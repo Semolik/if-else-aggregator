@@ -1,0 +1,101 @@
+from datetime import datetime
+import enum
+import uuid
+from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy import Column, Date, String, DateTime, func, Enum, Boolean, ForeignKey
+from sqlalchemy.orm import relationship
+from models.user_models import User
+from models.files_models import File
+from db.session import Base
+
+
+class CounterpartyType(enum.Enum):
+    # Юридическое лицо и организация
+    LegalEntityAndOrganization = 'LegalEntityAndOrganization'
+    # Индивидуальный предприниматель
+    IndividualEntrepreneur = 'IndividualEntrepreneur'
+
+
+class Counterparty(Base):
+    __tablename__ = "counterparties"
+    # Контрагенты
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id = Column(UUID(as_uuid=True), ForeignKey(User.id), nullable=False)
+
+
+class CounterpartyFavoritesRelation(Base):
+    __tablename__ = "counterparties_favorites_relation"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id = Column(UUID(as_uuid=True), ForeignKey(
+        User.id, ondelete="CASCADE"), nullable=False)
+    counterparty_id = Column(UUID(as_uuid=True), ForeignKey(
+        Counterparty.id, ondelete="CASCADE"), nullable=False)
+    created_at = Column(DateTime, server_default=func.now(), nullable=False)
+
+    user = relationship(
+        "User", foreign_keys=[user_id], cascade="all, delete-orphan", single_parent=True)
+    counterparty = relationship(
+        "Counterparty", foreign_keys=[counterparty_id], cascade="all, delete-orphan", single_parent=True)
+
+
+class CounterpartyRequest(Base):
+    __tablename__ = "counterparties_requests"
+    # Контрагенты
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    counterparty_id = Column(UUID(as_uuid=True), ForeignKey(
+        Counterparty.id, ondelete="CASCADE"), nullable=False)
+    name = Column(String, nullable=False)
+    address = Column(String, nullable=True)
+    phone = Column(String, nullable=False)
+    email = Column(String, nullable=False)
+    inn = Column(String, nullable=False)  # ИНН
+    created_at = Column(DateTime, server_default=func.now(), nullable=False)
+    counterparty_type = Column(Enum(CounterpartyType), nullable=False)
+    legal_address = Column(String, nullable=False)  # Юридический адрес
+    actual_address = Column(String, nullable=True)  # Фактический адрес
+    ogrn = Column(String, nullable=False)  # ОГРН и ОГРНИП
+    accepted = Column(Boolean, nullable=True)
+    passport_id = Column(UUID(as_uuid=True), ForeignKey(
+        "passports.id", ondelete="SET NULL"), nullable=True)
+    legal_entity_or_organization_id = Column(UUID(as_uuid=True), ForeignKey(
+        "legal_entities_and_organizations.id", ondelete="SET NULL"), nullable=True)
+    files = relationship("File", secondary="counterparty_files_relation",
+                         backref="counterparty_files_relation", cascade="all, delete-orphan", single_parent=True)
+    passport = relationship("Passport", foreign_keys=[
+                            passport_id], cascade="all, delete-orphan", single_parent=True)
+    legal_entity_or_organization = relationship(
+        "LegalEntityAndOrganization", foreign_keys=[legal_entity_or_organization_id], cascade="all, delete-orphan", single_parent=True)
+    counterparty = relationship(
+        "Counterparty", foreign_keys=[counterparty_id], cascade="all, delete-orphan", single_parent=True)
+
+
+class CounterpartyFilesRelation(Base):
+    __tablename__ = "counterparty_files_relation"
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    counterparty_request_id = Column(UUID(as_uuid=True), ForeignKey(
+        CounterpartyRequest.id, ondelete="CASCADE"), nullable=False)
+    file_id = Column(UUID(as_uuid=True),
+                     ForeignKey(File.id, ondelete="CASCADE"), nullable=False)
+
+
+class LegalEntityAndOrganization(Base):
+    __tablename__ = "legal_entities_and_organizations"
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    kpp = Column(String, nullable=False)
+
+
+class Passport(Base):
+    __tablename__ = "passports"
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    first_name = Column(String, nullable=False)  # Имя
+    last_name = Column(String, nullable=False)  # Фамилия
+    patronymic = Column(String, nullable=True)  # Отчество
+    birth_date = Column(Date, nullable=False)  # Дата рождения
+    passport_series = Column(String, nullable=False)  # Серия паспорта
+    passport_number = Column(String, nullable=False)  # Номер паспорта
+    passport_issued = Column(String, nullable=False)  # Кем выдан паспорт
+    passport_date = Column(Date, nullable=False)  # Дата выдачи паспорта
+    passport_code = Column(String, nullable=False)  # Код подразделения
+    passport_address = Column(String, nullable=False)  # Адрес регистрации
+    passport_issued_by = Column(String, nullable=False)  # Кем выдан паспорт

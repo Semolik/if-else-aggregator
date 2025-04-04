@@ -1,0 +1,33 @@
+from core.users_controller import auth_backend, fastapi_users
+from schemas.users import UserCreate, UserRead
+from core.users_controller import create_user, optional_current_user
+from fastapi import APIRouter, Depends, HTTPException
+from cruds.users_crud import UsersCRUD
+from db.session import get_async_session
+from models.user_models import UserRole
+
+api_router = APIRouter(prefix="/auth", tags=["auth"])
+
+api_router.include_router(
+    fastapi_users.get_auth_router(auth_backend), prefix="/jwt"
+)
+
+
+@api_router.post("/register", response_model=UserRead, status_code=201)
+async def register_user(
+        new_user: UserCreate, db=Depends(get_async_session),
+        current_user=Depends(optional_current_user)):
+    users_crud = UsersCRUD(db)
+    if await users_crud.get_user_by_email(new_user.email):
+        raise HTTPException(
+            status_code=400, detail="Пользователь с таким email уже существует")
+    if new_user.role in [UserRole.MODERATOR, UserRole.ADMIN] and (not current_user or current_user.role != UserRole.ADMIN):
+        raise HTTPException(
+            status_code=403, detail="Нет доступа к этой операции")
+    user = await create_user(
+        email=new_user.email,
+        password=new_user.password,
+        name=new_user.name,
+        role=new_user.role,
+    )
+    return await users_crud.get_user_by_id(user.id)

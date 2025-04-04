@@ -1,0 +1,123 @@
+from datetime import datetime
+import uuid
+from pydantic import BaseModel, field_validator, model_validator
+
+from schemas.files import File
+from schemas.helpers import ValidateJsonWithFormBody
+from models.counterparty_models import CounterpartyType
+
+
+class LegalEntityOrOrganization(BaseModel):
+    kpp: str
+
+    @field_validator("kpp")
+    def validate_kpp(cls, value):
+        if not value.isdigit() or len(value) != 9:
+            raise ValueError("КПП должен состоять из 9 цифр")
+        return value
+
+
+class Passport(BaseModel):
+    first_name: str
+    last_name: str
+    patronymic: str | None = None
+    birth_date: datetime
+    passport_series: str
+    passport_number: str
+    passport_issued: str
+    passport_date: datetime
+    passport_code: str
+    passport_address: str
+    passport_issued_by: str
+
+
+class CounterpartyCreateFieldsShort(BaseModel):
+
+    name: str
+    phone: str
+    email: str
+    inn: str
+    legal_address: str
+    actual_address: str
+    ogrn: str
+    counterparty_type: CounterpartyType
+
+    class Config:
+        from_attributes = True
+
+
+class CounterpartyCreateFields(CounterpartyCreateFieldsShort):
+    passport: Passport | None = None
+    legal_entity_or_organization: LegalEntityOrOrganization | None = None
+
+    class Config:
+        from_attributes = True
+
+
+class CounterpartyCreate(CounterpartyCreateFields, ValidateJsonWithFormBody):
+    @model_validator(mode='after')
+    def validate_passport(self):
+        if not self.inn.isdigit():
+            raise ValueError("ИНН должен содержать только цифры")
+        if not self.ogrn.isdigit():
+            raise ValueError("ОГРН должен содержать только цифры")
+
+        if self.counterparty_type == CounterpartyType.IndividualEntrepreneur:
+            if not self.passport:
+                raise ValueError("Для ИП необходимо указать паспортные данные")
+            if self.legal_entity_or_organization:
+                raise ValueError(
+                    "Для ИП данные юридического лица или организации не требуются")
+            if len(self.inn) != 12:
+                raise ValueError(
+                    "ИНН индивидуального предпринимателя должен состоять из 12 цифр")
+            if len(self.ogrn) != 15:
+                raise ValueError(
+                    "ОГРНИП должен состоять из 15 цифр для индивидуального предпринимателя")
+        if self.counterparty_type == CounterpartyType.LegalEntityAndOrganization:
+            if self.passport:
+                raise ValueError(
+                    "Для организаций паспортные данные не требуются")
+            if not self.legal_entity_or_organization:
+                raise ValueError(
+                    "Для организаций необходимо указать данные юридического лица или организации")
+            if len(self.inn) != 10:
+                raise ValueError(
+                    "ИНН организации должен состоять из 10 цифр")
+            if len(self.ogrn) != 13:
+                raise ValueError(
+                    "ОГРН должен состоять из 13 цифр для организаций")
+
+        return self
+
+
+class CounterpartyUpdate(CounterpartyCreate):
+    class Config:
+        exclude = {'type'}
+
+
+class CounterpartyRequestRead(CounterpartyCreateFields):
+    id: uuid.UUID
+    created_at: datetime
+    accepted: bool | None = None
+    files: list[File]
+
+    class Config:
+        from_attributes = True
+
+
+class CounterpartyCreateFieldsShortAccepted(CounterpartyCreateFieldsShort):
+    accepted: bool | None = None
+
+    class Config:
+        from_attributes = True
+
+
+class Counterparty(BaseModel):
+    id: uuid.UUID
+    user_id: uuid.UUID
+    data: CounterpartyCreateFieldsShortAccepted
+    last_request: CounterpartyCreateFieldsShortAccepted
+
+    class Config:
+        from_attributes = True

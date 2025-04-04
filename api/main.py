@@ -1,0 +1,41 @@
+from endpoints.files_endpoints import api_router as files_router
+from endpoints.users_endpoints import api_router as users_router
+from endpoints.auth_endpoints import api_router as auth_router
+from endpoints.counterparties_endpoints import api_router as counterparties_router
+from endpoints.counterparties_requests_endpoints import api_router as requests_router
+from endpoints.categories_endpoints import api_router as categories_router
+from contextlib import asynccontextmanager
+from fastapi import FastAPI
+from db.init import init_db
+from db.session import create_db_and_tables
+import event_listener
+from core.config import settings
+from fastapi.middleware.cors import CORSMiddleware
+app = FastAPI()
+
+app.include_router(auth_router)
+app.include_router(users_router)
+app.include_router(files_router)
+app.include_router(counterparties_router)
+app.include_router(requests_router)
+app.include_router(categories_router)
+
+
+main_app_lifespan = app.router.lifespan_context
+
+
+@asynccontextmanager
+async def lifespan_wrapper(app):
+    await create_db_and_tables()
+    await init_db()
+    async with main_app_lifespan(app) as maybe_state:
+        yield maybe_state
+
+app.router.lifespan_context = lifespan_wrapper
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.BACKEND_CORS_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["Content-Type", "Set-Cookie"]
+)
