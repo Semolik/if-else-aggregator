@@ -1,7 +1,7 @@
 from models.user_models import User, UserRole
 from typing import Union
 import uuid
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from cruds.users_crud import UsersCRUD
 from schemas.users import UserUpdate, UserRead, UserReadShort
 from core.users_controller import current_admin, current_moderator, current_user
@@ -76,6 +76,40 @@ async def get_user(
     if current_user.role_equal_or_higher(UserRole.MODERATOR):
         return UserRead.model_validate(user)
     return UserReadShort.model_validate(user)
+
+
+@api_router.post("/{user_id}/friend-status", response_model=bool)
+async def set_friend_status(
+    user_id: uuid.UUID,
+    status: bool = Query(...),
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_user)
+):
+    """
+    Установить статус дружбы с пользователем.
+
+    - Если status=True - отправить заявку на дружбу или принять существующую
+    - Если status=False - отклонить заявку или удалить из друзей
+
+    Обрабатывает также случай, когда от другого пользователя уже пришла заявка
+    """
+    users_crud = UsersCRUD(db)
+
+    user = await users_crud.get_user_by_id(user_id)
+    if user is None:
+        raise HTTPException(status_code=404, detail="Пользователь не найден")
+
+    if current_user.id == user.id:
+        raise HTTPException(
+            status_code=400, detail="Нельзя добавить себя в друзья")
+
+    result = await users_crud.handle_friend_request(
+        user_id=current_user.id,
+        friend_user_id=user_id,
+        status=status
+    )
+
+    return result
 
 
 @api_router.delete("/{user_id}", status_code=204)

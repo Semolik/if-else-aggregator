@@ -4,7 +4,7 @@ from cruds.base_crud import BaseCRUD
 from models.user_models import User
 from schemas.users import UserUpdate
 from core.users_controller import get_user_manager_context
-from models.user_models import UserRole, User
+from models.user_models import UserRole, User, FriendRelation
 from models.counterparty_models import Counterparty
 
 
@@ -49,3 +49,77 @@ class UsersCRUD(BaseCRUD):
         query = await self.db.execute(
             select(Counterparty).where(Counterparty.user_id == user.id))
         return query.scalar() is not None
+
+    async def create_friend_relation(
+            self,
+            user_id: uuid.UUID,
+            friend_user_id: uuid.UUID,
+    ) -> FriendRelation:
+        return await self.create(FriendRelation(
+            user_id=user_id,
+            friend_user_id=friend_user_id
+        ))
+
+    async def get_friend_relation(
+        self,
+        user_id: uuid.UUID,
+        friend_user_id: uuid.UUID
+    ) -> FriendRelation:
+        """Получить отношение дружбы между пользователями"""
+        query = select(FriendRelation).where(
+            FriendRelation.user_id == user_id,
+            FriendRelation.friend_user_id == friend_user_id
+        )
+        result = await self.db.execute(query)
+        return result.scalars().first()
+
+    async def handle_friend_request(
+        self,
+        user_id: uuid.UUID,
+        friend_user_id: uuid.UUID,
+        status: bool
+    ) -> bool:
+        """Обработка запроса на добавление в друзья"""
+        # Проверяем наличие входящей заявки от другого пользователя
+        existing_request = await self.get_friend_relation(user_id=friend_user_id, friend_user_id=user_id)
+
+        # Если есть входящая заявка и мы хотим добавить пользователя
+        if existing_request and status:
+            # Одобряем существующую заявку
+            existing_request.accepted = True
+            await self.db.commit()
+            return True
+
+        # Проверяем наличие исходящей заявки
+        friend_relation = await self.get_friend_relation(user_id=user_id, friend_user_id=friend_user_id)
+
+        if friend_relation:
+            # Если статус не изменился, ничего не делаем
+            if friend_relation.accepted == status:
+                return status
+
+            # Удаление из друзей
+            if not status:
+                await self.db.delete(friend_relation)
+                await self.db.commit()
+                return False
+
+            # Принятие заявки
+            friend_relation.accepted = True
+            await self.db.commit()
+            return True
+
+        # Если отношения нет и статус False, просто возвращаем False
+        if not status:
+            return False
+
+        # Создаем новую заявку в друзья
+        new_relation = FriendRelation(
+            user_id=user_id,
+            friend_user_id=friend_user_id,
+            accepted=False  # Заявка сначала не принята
+        )
+        self.db.add(new_relation)
+        await self.db.commit()
+
+        return False  # Заявка отправлена, но не принята

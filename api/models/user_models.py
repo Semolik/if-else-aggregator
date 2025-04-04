@@ -45,7 +45,7 @@ class User(SQLAlchemyBaseUserTableUUID, Base):
         # Models for user relationships (favorites and friends)
 
 
-class FriendsUsers(Base):
+class FriendRelation(Base):
     __tablename__ = "friends_users"
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     user_id = Column(UUID(as_uuid=True), ForeignKey(
