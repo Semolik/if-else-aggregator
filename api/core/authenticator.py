@@ -11,7 +11,7 @@ from makefun import with_signature
 
 from models.user_models import UserRole, is_role_compatible
 from models.counterparty_models import Counterparty, CounterpartyRequest
-from db.session import get_async_session
+from db.session import get_async_session_context
 
 # метод определения подходимости уровня роли
 
@@ -91,7 +91,7 @@ class CustomAuthenticator(Authenticator):
 
         # Дополнительная проверка для организаторов
         if organizer and user.role == UserRole.ORGANIZER:
-            async with get_async_session() as session:
+            async with get_async_session_context() as session:
                 has_accepted_counterparty = await session.execute(
                     select(Counterparty).join(CounterpartyRequest,
                                               CounterpartyRequest.counterparty_id == Counterparty.id)

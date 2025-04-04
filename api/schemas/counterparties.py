@@ -121,3 +121,14 @@ class Counterparty(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+class CounterpartyInfoPublic(CounterpartyCreateFieldsShort):
+    class Config:
+        from_attributes = True
+        exclude = {'inn', 'ogrn', 'legal_address'}
+
+
+class CounterpartyInfo(BaseModel):
+    id: uuid.UUID
+    data: CounterpartyInfoPublic

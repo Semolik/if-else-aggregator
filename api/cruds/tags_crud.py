@@ -1,0 +1,65 @@
+import uuid
+from sqlalchemy import func, select
+from cruds.base_crud import BaseCRUD
+from models.tags_models import Tag, FavoriteTagRelation
+from core.users_controller import get_user_manager_context
+
+
+class TagsCRUD(BaseCRUD):
+    async def create_tag(self, name: str) -> Tag:
+        tag = await self.create(Tag(name=name))
+        return tag
+
+    async def get_tag_by_id(self, tag_id: uuid.UUID) -> Tag:
+        query = await self.db.execute(select(Tag).where(Tag.id == tag_id))
+        return query.scalars().first()
+
+    async def search_tags(self, query_string: str = None, limit: int = 10) -> list[Tag]:
+        query = select(Tag)
+        if query_string:
+            query = query.where(func.lower(Tag.name).like(
+                f'%{query_string.lower()}%'))
+        query = query.limit(limit)
+        result = await self.db.execute(query)
+        return result.scalars().all()
+
+    async def get_favorite_tags(self, user_id: uuid.UUID) -> list[Tag]:
+        query = select(Tag).join(
+            FavoriteTagRelation,
+            FavoriteTagRelation.tag_id == Tag.id
+        ).where(
+            FavoriteTagRelation.user_id == user_id
+        ).order_by(FavoriteTagRelation.created_at.desc())
+        result = await self.db.execute(query)
+        return result.scalars().all()
+
+    async def update_tag(self, tag: Tag, name: str) -> Tag:
+        tag.name = name
+        tag = await self.update(tag)
+        return tag
+
+    async def get_tag_by_name(self, name: str) -> Tag:
+        result = await self.db.execute(select(Tag).where(func.lower(Tag.name) == func.lower(name)))
+        return result.scalars().first()
+
+    async def create_favorite_tag_relation(
+            self,
+            user_id: uuid.UUID,
+            tag_id: uuid.UUID,
+    ) -> FavoriteTagRelation:
+        return await self.create(FavoriteTagRelation(
+            user_id=user_id,
+            tag_id=tag_id
+        ))
+
+    async def get_favorite_tag_relation(
+            self,
+            user_id: uuid.UUID,
+            tag_id: uuid.UUID,
+    ) -> FavoriteTagRelation:
+        query = select(FavoriteTagRelation).where(
+            FavoriteTagRelation.user_id == user_id,
+            FavoriteTagRelation.tag_id == tag_id
+        )
+        result = await self.db.execute(query)
+        return result.scalars().first()

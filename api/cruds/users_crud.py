@@ -18,6 +18,11 @@ class UsersCRUD(BaseCRUD):
         result = await self.db.execute(user)
         return result.scalars().first()
 
+    async def update_user_role(self, user: User, role: UserRole) -> User:
+        user.role = role
+        user = await self.update(user)
+        return user
+
     async def update_user(self, user: User, user_data: UserUpdate, update_as_moderator: bool = False) -> User:
         if update_as_moderator:
             user.role = user_data.role

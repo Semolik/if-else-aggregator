@@ -1,0 +1,109 @@
+import uuid
+from typing import List
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import select
+
+from cruds.tags_crud import TagsCRUD
+from core.users_controller import current_user, current_moderator, current_organizer
+from db.session import get_async_session
+from models.tags_models import Tag
+from models.user_models import User
+
+from schemas.tags import TagCreate, TagRead, TagUpdate
+
+
+api_router = APIRouter(prefix="/tags", tags=["tags"])
+
+
+@api_router.post("", response_model=TagRead)
+async def create_tag(
+    tag: TagCreate,
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_organizer),
+):
+    tag_crud = TagsCRUD(db)
+    db_tag = await tag_crud.get_tag_by_name(name=tag.name)
+    if db_tag:
+        raise HTTPException(
+            status_code=400, detail="Тег с таким именем уже существует")
+    db_tag = await tag_crud.create_tag(name=tag.name)
+    return db_tag
+
+
+@api_router.put("/{tag_id}/favorite-status", response_model=bool)
+async def set_favorite_status(
+    tag_id: uuid.UUID,
+    status: bool = Query(...),
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_user),
+):
+    tag_crud = TagsCRUD(db)
+    db_tag = await tag_crud.get_tag_by_id(tag_id)
+    if not db_tag:
+        raise HTTPException(status_code=404, detail="Тег не найден")
+    favorite_relation = await tag_crud.get_favorite_tag_relation(
+        user_id=current_user.id, tag_id=tag_id)
+    if not status and favorite_relation:
+        await tag_crud.delete(favorite_relation)
+    elif status and not favorite_relation:
+        await tag_crud.create_favorite_tag_relation(
+            user_id=current_user.id, tag_id=tag_id)
+    return status
+
+
+@api_router.get('/tag-by-name', response_model=TagRead)
+async def get_tag_by_name(
+    name: str,
+    db=Depends(get_async_session),
+):
+    tag_crud = TagsCRUD(db)
+    db_tag = await tag_crud.get_tag_by_name(name=name)
+    if not db_tag:
+        raise HTTPException(status_code=404, detail="Тег не найден")
+    return db_tag
+
+
+@api_router.get("/search", response_model=List[TagRead])
+async def search_tags(
+    db=Depends(get_async_session),
+    query: str = Query(None),
+):
+    tag_crud = TagsCRUD(db)
+    tags = await tag_crud.search_tags(query_string=query)
+    return tags
+
+
+@api_router.get("/my", response_model=List[TagRead])
+async def get_my_tags(
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_user),
+):
+    tag_crud = TagsCRUD(db)
+    tags = await tag_crud.get_favorite_tags(user_id=current_user.id)
+    return tags
+
+
+@api_router.put("/{tag_id}", response_model=TagRead, dependencies=[Depends(current_moderator)])
+async def update_tag(
+    tag_id: uuid.UUID,
+    tag: TagUpdate,
+    db=Depends(get_async_session)
+):
+    tag_crud = TagsCRUD(db)
+    db_tag = await tag_crud.get_tag_by_id(tag_id)
+    if not db_tag:
+        raise HTTPException(status_code=404, detail="Тег не найден")
+    db_tag = await tag_crud.update_tag(tag=db_tag, name=tag.name)
+    return db_tag
+
+
+@api_router.delete("/{tag_id}", status_code=204, dependencies=[Depends(current_moderator)])
+async def delete_tag(
+    tag_id: uuid.UUID,
+    db=Depends(get_async_session)
+):
+    tag_crud = TagsCRUD(db)
+    db_tag = await tag_crud.get_tag_by_id(tag_id)
+    if not db_tag:
+        raise HTTPException(status_code=404, detail="Тег не найден")
+    await tag_crud.delete(db_tag)

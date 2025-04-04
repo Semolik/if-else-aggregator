@@ -4,6 +4,7 @@ from endpoints.auth_endpoints import api_router as auth_router
 from endpoints.counterparties_endpoints import api_router as counterparties_router
 from endpoints.counterparties_requests_endpoints import api_router as requests_router
 from endpoints.categories_endpoints import api_router as categories_router
+from endpoints.tags_endpoints import api_router as tags_router
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from db.init import init_db
@@ -19,6 +20,7 @@ app.include_router(files_router)
 app.include_router(counterparties_router)
 app.include_router(requests_router)
 app.include_router(categories_router)
+app.include_router(tags_router)
 
 
 main_app_lifespan = app.router.lifespan_context

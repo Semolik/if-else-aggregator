@@ -2,7 +2,8 @@ from datetime import datetime
 import enum
 import uuid
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy import Column, Date, String, DateTime, func, Enum, Boolean, ForeignKey
+from sqlalchemy import Column, Date, String, DateTime, func, Enum, Boolean, ForeignKey, select
+from sqlalchemy.orm import column_property, object_session
 from sqlalchemy.orm import relationship
 from models.user_models import User
 from models.files_models import File
@@ -16,35 +17,12 @@ class CounterpartyType(enum.Enum):
     IndividualEntrepreneur = 'IndividualEntrepreneur'
 
 
-class Counterparty(Base):
-    __tablename__ = "counterparties"
-    # Контрагенты
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    user_id = Column(UUID(as_uuid=True), ForeignKey(User.id), nullable=False)
-
-
-class CounterpartyFavoritesRelation(Base):
-    __tablename__ = "counterparties_favorites_relation"
-
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    user_id = Column(UUID(as_uuid=True), ForeignKey(
-        User.id, ondelete="CASCADE"), nullable=False)
-    counterparty_id = Column(UUID(as_uuid=True), ForeignKey(
-        Counterparty.id, ondelete="CASCADE"), nullable=False)
-    created_at = Column(DateTime, server_default=func.now(), nullable=False)
-
-    user = relationship(
-        "User", foreign_keys=[user_id], cascade="all, delete-orphan", single_parent=True)
-    counterparty = relationship(
-        "Counterparty", foreign_keys=[counterparty_id], cascade="all, delete-orphan", single_parent=True)
-
-
 class CounterpartyRequest(Base):
     __tablename__ = "counterparties_requests"
     # Контрагенты
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     counterparty_id = Column(UUID(as_uuid=True), ForeignKey(
-        Counterparty.id, ondelete="CASCADE"), nullable=False)
+        'counterparties.id', ondelete="CASCADE"), nullable=True)
     name = Column(String, nullable=False)
     address = Column(String, nullable=True)
     phone = Column(String, nullable=False)
@@ -68,6 +46,42 @@ class CounterpartyRequest(Base):
         "LegalEntityAndOrganization", foreign_keys=[legal_entity_or_organization_id], cascade="all, delete-orphan", single_parent=True)
     counterparty = relationship(
         "Counterparty", foreign_keys=[counterparty_id], cascade="all, delete-orphan", single_parent=True)
+
+
+class Counterparty(Base):
+    __tablename__ = "counterparties"
+    # Контрагенты
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id = Column(UUID(as_uuid=True), ForeignKey(User.id), nullable=False)
+    user = relationship(
+        "User", foreign_keys=[user_id])
+
+    last_accepted_request = relationship(
+        "CounterpartyRequest",
+        primaryjoin="and_(CounterpartyRequest.counterparty_id == Counterparty.id, CounterpartyRequest.accepted == True)",
+        order_by="CounterpartyRequest.created_at.desc()",
+        uselist=False,
+        viewonly=True,
+        post_update=True,
+        cascade="all, delete-orphan",
+        single_parent=True
+    )
+
+
+class CounterpartyFavoritesRelation(Base):
+    __tablename__ = "counterparties_favorites_relation"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id = Column(UUID(as_uuid=True), ForeignKey(
+        User.id, ondelete="CASCADE"), nullable=False)
+    counterparty_id = Column(UUID(as_uuid=True), ForeignKey(
+        Counterparty.id, ondelete="CASCADE"), nullable=False)
+    created_at = Column(DateTime, server_default=func.now(), nullable=False)
+
+    user = relationship(
+        "User", foreign_keys=[user_id])
+    counterparty = relationship(
+        "Counterparty", foreign_keys=[counterparty_id])
 
 
 class CounterpartyFilesRelation(Base):

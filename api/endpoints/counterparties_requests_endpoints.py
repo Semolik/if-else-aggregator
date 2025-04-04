@@ -98,13 +98,30 @@ async def update_counterparty_request_status(
     db=Depends(get_async_session),
 ):
     counterparties_crud = CounterpartiesCRUD(db)
-    db_counterparty = await counterparties_crud.get_counterparty_request_by_id(id)
-    if not db_counterparty:
+    db_counterparty_request = await counterparties_crud.get_counterparty_request_by_id(id)
+    if not db_counterparty_request:
         raise HTTPException(status_code=404, detail="Контрагент не найден")
     await counterparties_crud.update_counterparty_request_status(
-        counterparty=db_counterparty,
+        counterparty=db_counterparty_request,
         status=accepted
     )
+    db_counterparty = await counterparties_crud.get_counterparty_by_id(
+        db_counterparty_request.counterparty_id
+    )
+
+    has_accepted_counterparties = bool(
+        await counterparties_crud.get_last_accepted_request(user_id=db_counterparty.user_id)
+    )
+    if not has_accepted_counterparties and db_counterparty.user.role == UserRole.ORGANIZER:
+        await UsersCRUD(db).update_user_role(
+            user=db_counterparty.user,
+            role=UserRole.USER
+        )
+    if has_accepted_counterparties and db_counterparty.user.role == UserRole.USER:
+        await UsersCRUD(db).update_user_role(
+            user=db_counterparty.user,
+            role=UserRole.ORGANIZER
+        )
     return await counterparties_crud.get_counterparty_request_by_id(id)
 
 

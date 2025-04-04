@@ -4,7 +4,7 @@ from sqlalchemy.orm import selectinload
 from models.files_models import File
 from cruds.base_crud import BaseCRUD
 from models.counterparty_models import CounterpartyRequest, CounterpartyType, CounterpartyFilesRelation, LegalEntityAndOrganization, Passport, Counterparty, CounterpartyFavoritesRelation
-from schemas.counterparties import Counterparty as CounterpartySchema, CounterpartyCreateFieldsShortAccepted as CounterpartyCreateFieldsShortAcceptedSchema
+from schemas.counterparties import Counterparty as CounterpartySchema, CounterpartyCreateFieldsShortAccepted as CounterpartyCreateFieldsShortAcceptedSchema, CounterpartyInfo as CounterpartyInfoSchema, CounterpartyInfoPublic as CounterpartyInfoPublicSchema
 
 
 class CounterpartiesCRUD(BaseCRUD):
@@ -19,9 +19,50 @@ class CounterpartiesCRUD(BaseCRUD):
 
     async def get_counterparty_by_id(self, id: uuid.UUID) -> Counterparty:
         """Получить контрагента по ID"""
-        query = select(Counterparty).where(Counterparty.id == id)
+        query = select(Counterparty).where(Counterparty.id == id).options(
+            selectinload(Counterparty.user), selectinload(
+                Counterparty.last_accepted_request)
+        )
         result = await self.db.execute(query)
         return result.scalars().first()
+
+    async def get_favorite_counterparties(
+            self,
+            user_id: uuid.UUID,
+            page: int = 1,
+            page_size: int = 10,
+    ) -> list[CounterpartyInfoSchema]:
+        """Получить список любимых контрагентов"""
+        end = page * page_size
+        start = end - page_size
+
+        query = select(Counterparty).join(
+            CounterpartyFavoritesRelation,
+            CounterpartyFavoritesRelation.counterparty_id == Counterparty.id
+        ).where(
+            CounterpartyFavoritesRelation.user_id == user_id
+        ).options(
+            selectinload(Counterparty.user),
+            selectinload(Counterparty.last_accepted_request).options(
+                selectinload(CounterpartyRequest.files),
+                selectinload(CounterpartyRequest.passport),
+                selectinload(CounterpartyRequest.legal_entity_or_organization)
+            )
+        ).slice(start, end)
+
+        result = await self.db.execute(query)
+        counterparties = result.scalars().all()
+
+        counterparty_list = []
+        for counterparty in counterparties:
+            if counterparty.last_accepted_request and counterparty.last_accepted_request.accepted:
+                counterparty_list.append(CounterpartyInfoSchema(
+                    id=counterparty.id,
+                    data=CounterpartyInfoPublicSchema.model_validate(
+                        counterparty.last_accepted_request),
+                ))
+
+        return counterparty_list
 
     async def get_counterparty_favorites_relation(
             self,
@@ -151,20 +192,21 @@ class CounterpartiesCRUD(BaseCRUD):
         result = await self.db.execute(query)
         return result.scalars().all()
 
+    async def get_last_accepted_request(self, user_id: uuid.UUID) -> CounterpartyRequest | None:
+        query = select(CounterpartyRequest).join(Counterparty, Counterparty.id == CounterpartyRequest.counterparty_id).where(
+            Counterparty.user_id == user_id,
+            CounterpartyRequest.accepted == True
+        ).order_by(CounterpartyRequest.created_at.desc())
+        result = await self.db.execute(query)
+        return result.scalars().first()
+
     async def get_counterparty(self, counterparty: Counterparty) -> CounterpartySchema:
         last_request_query = select(CounterpartyRequest).where(
             CounterpartyRequest.counterparty_id == counterparty.id).order_by(CounterpartyRequest.created_at.desc())
         last_request_result = await self.db.execute(last_request_query)
         last_request = last_request_result.scalars().first()
-        last_accepted_request_query = select(CounterpartyRequest).where(
-            CounterpartyRequest.counterparty_id == counterparty.id,
-            CounterpartyRequest.accepted == True
-        ).order_by(CounterpartyRequest.created_at.desc())
 
-        last_accepted_request_result = await self.db.execute(
-            last_accepted_request_query)
-
-        last_accepted_request = last_accepted_request_result.scalars().first()
+        last_accepted_request = await self.get_last_accepted_request(counterparty.id)
         return CounterpartySchema(
             id=counterparty.id,
             user_id=counterparty.user_id,
