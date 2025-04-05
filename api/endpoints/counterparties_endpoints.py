@@ -155,4 +155,4 @@ async def create_event(
         longitude=event.longitude,
         tags_ids=event.tags_ids,
     )
-    return await event_crud.get_event_by_id(db_event.id)
+    return await event_crud.get_event_by_id(db_event.id, load_relations=True)

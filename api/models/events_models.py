@@ -47,3 +47,17 @@ class EventTagRelation(Base):
     tag_id = Column(UUID(as_uuid=True), ForeignKey(
         "tags.id"), primary_key=True)
     created_at = Column(DateTime, server_default=func.now(), nullable=False)
+
+
+class EventUserInterested(Base):
+    __tablename__ = "events_users_interested"
+    user_id = Column(UUID(as_uuid=True), ForeignKey(
+        "users.id"), primary_key=True)
+    event_id = Column(UUID(as_uuid=True), ForeignKey(
+        "events.id"), primary_key=True)
+    created_at = Column(DateTime, server_default=func.now(), nullable=False)
+    visited = Column(Boolean, default=False, nullable=False)
+    event = relationship(
+        Event, foreign_keys=[event_id], overlaps="events_users_interested")
+    user = relationship(
+        "User", foreign_keys=[user_id], overlaps="events_users_interested")

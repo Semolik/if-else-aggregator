@@ -1,0 +1,105 @@
+import { defineStore } from "pinia";
+import { AuthService, UsersService, UserRole } from "@/client";
+
+const roleHierarchy = {
+    [UserRole.USER]: 1,
+    [UserRole.ORGANIZER]: 2,
+    [UserRole.MODERATOR]: 3,
+    [UserRole.ADMIN]: 4,
+};
+export const useAuthStore = defineStore({
+    id: "auth",
+    state: () => ({
+        logined: false,
+        userData: null,
+    }),
+    getters: {
+        getters: {
+            // Получение текущей роли пользователя
+            userRole() {
+                return this.userData?.role || null;
+            },
+
+            // Проверка, является ли пользователь администратором
+            isAdmin() {
+                return this.userData?.role === UserRole.ADMIN;
+            },
+
+            // Проверка, является ли пользователь модератором или выше
+            isModerator() {
+                return this.roleEqualOrHigher(UserRole.MODERATOR);
+            },
+
+            // Проверка, является ли пользователь организатором или выше
+            isOrganizer() {
+                return this.roleEqualOrHigher(UserRole.ORGANIZER);
+            },
+        },
+    },
+    actions: {
+        roleEqualOrHigher(requiredRole) {
+            if (!this.userData || !this.userData.role) return false;
+
+            const userRoleLevel = roleHierarchy[this.userData.role] || 0;
+            const requiredRoleLevel = roleHierarchy[requiredRole] || 0;
+
+            return userRoleLevel >= requiredRoleLevel;
+        },
+        resetSavedData() {
+            this.logined = false;
+            this.userData = null;
+        },
+        async logout() {
+            try {
+                await AuthService.authJwtLogoutAuthJwtLogoutPost();
+            } catch (error) {}
+            this.resetSavedData();
+        },
+        async login(username, password) {
+            this.logined = false;
+            try {
+                this.userData = await AuthService.authJwtLoginAuthJwtLoginPost({
+                    username: username,
+                    password: password,
+                });
+                this.logined = true;
+            } catch (error) {
+                this.resetSavedData();
+                return error;
+            }
+        },
+        async getUserData() {
+            try {
+                this.userData = await UsersService.usersCurrentUserUsersMeGet();
+                this.logined = true;
+            } catch (error) {
+                console.log(error);
+                this.resetSavedData();
+            }
+        },
+        async updateProfile(data) {
+            try {
+                this.userData = await UsersService.updateUserMeUsersMePut({
+                    ...this.userData,
+                    ...data,
+                });
+            } catch (error) {
+                return error;
+            }
+        },
+        async registerRequest(username, password, name) {
+            this.logined = false;
+            try {
+                this.userData = await AuthService.registerUserAuthRegisterPost({
+                    username,
+                    password,
+                    name,
+                });
+                this.logined = true;
+            } catch (error) {
+                this.resetSavedData();
+                return error;
+            }
+        },
+    },
+});

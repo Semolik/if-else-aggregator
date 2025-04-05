@@ -88,3 +88,8 @@ class EventRead(EventReadShort):
 class AreaInfo(BaseModel):
     lower_left: Coordinates
     upper_right: Coordinates
+
+
+class InterestedStatus(BaseModel):
+    interested: bool
+    visited: bool
