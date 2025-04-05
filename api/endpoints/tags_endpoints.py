@@ -73,8 +73,8 @@ async def search_tags(
     return tags
 
 
-@api_router.get("/my", response_model=List[TagRead])
-async def get_my_tags(
+@api_router.get("/favorites", response_model=List[TagRead])
+async def get_favorite_tags(
     db=Depends(get_async_session),
     current_user: User = Depends(current_user),
 ):

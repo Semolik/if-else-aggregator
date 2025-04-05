@@ -24,9 +24,6 @@ class CounterpartyRequest(Base):
     counterparty_id = Column(UUID(as_uuid=True), ForeignKey(
         'counterparties.id', ondelete="CASCADE"), nullable=True)
     name = Column(String, nullable=False)
-    address = Column(String, nullable=True)
-    phone = Column(String, nullable=False)
-    email = Column(String, nullable=False)
     inn = Column(String, nullable=False)  # ИНН
     created_at = Column(DateTime, server_default=func.now(), nullable=False)
     counterparty_type = Column(Enum(CounterpartyType), nullable=False)
@@ -38,6 +35,8 @@ class CounterpartyRequest(Base):
         "passports.id", ondelete="SET NULL"), nullable=True)
     legal_entity_or_organization_id = Column(UUID(as_uuid=True), ForeignKey(
         "legal_entities_and_organizations.id", ondelete="SET NULL"), nullable=True)
+    edit_by_user_id = Column(UUID(as_uuid=True), ForeignKey(
+        User.id, ondelete="SET NULL"), nullable=True)
     files = relationship("File", secondary="counterparty_files_relation",
                          backref="counterparty_files_relation", cascade="all, delete-orphan", single_parent=True)
     passport = relationship("Passport", foreign_keys=[
@@ -66,6 +65,42 @@ class Counterparty(Base):
         cascade="all, delete-orphan",
         single_parent=True
     )
+    last_request = relationship(
+        "CounterpartyRequest",
+        primaryjoin="CounterpartyRequest.counterparty_id == Counterparty.id",
+        order_by="CounterpartyRequest.created_at.desc()",
+        uselist=False,
+        viewonly=True,
+        post_update=True,
+        cascade="all, delete-orphan",
+        single_parent=True
+    )
+
+    contacts = relationship(
+        "CounterpartyContacts",
+        backref="counterparty",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        uselist=False
+    )
+
+
+class CounterpartyContacts(Base):
+    __tablename__ = "counterparty_contacts"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    counterparty_id = Column(
+        UUID(as_uuid=True),
+        ForeignKey("counterparties.id", ondelete="CASCADE"),
+        nullable=False
+    )
+    phone = Column(String, nullable=False)
+    email = Column(String, nullable=False)
+    whatsapp = Column(String, nullable=False, default="")
+    website = Column(String, nullable=False, default="")
+    vk = Column(String, nullable=False, default="")
+    telegram = Column(String, nullable=False, default="")
+    ok = Column(String, nullable=False, default="")
 
 
 class CounterpartyFavoritesRelation(Base):

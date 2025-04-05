@@ -1,11 +1,10 @@
 from typing import List
-from pydantic import BaseModel
 from cruds.users_crud import UsersCRUD
 from utilities.files import validate_content_length, save_file
 from models.user_models import User, UserRole
 import uuid
-from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, Form
-from schemas.counterparties import CounterpartyCreate, Passport, CounterpartyRequestRead, Counterparty
+from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, Form
+from schemas.counterparties import CounterpartyCreate, CounterpartyRequestRead
 from core.users_controller import current_admin, current_moderator, current_user
 from db.session import get_async_session
 from cruds.counterparties_crud import CounterpartiesCRUD
@@ -15,7 +14,7 @@ api_router = APIRouter(
     prefix="/counterparties/requests", tags=["counterparties_requests"])
 
 
-@api_router.post("", dependencies=[Depends(validate_content_length(mb_size=20))])
+@api_router.post("", dependencies=[Depends(validate_content_length(mb_size=20))], response_model=CounterpartyRequestRead)
 async def create_accreditation_request(
     files: List[UploadFile],
     counterparty_id: uuid.UUID = Query(None),
@@ -41,6 +40,9 @@ async def create_accreditation_request(
     else:
         db_counterparty = await counterparties_crud.create_counterparty(
             user_id=current_user.id
+        )
+        await counterparties_crud.create_counterparty_contacts(
+            counterparty_id=db_counterparty.id,
         )
 
     files = [await save_file(db=db, upload_file=file) for file in files]
@@ -74,8 +76,6 @@ async def create_accreditation_request(
         passport_id=db_passport_id,
         legal_entity_or_organization_id=db_legal_entity_id,
         name=counterparty.name,
-        phone=counterparty.phone,
-        email=counterparty.email,
         counterparty_type=counterparty.counterparty_type,
         legal_address=counterparty.legal_address,
         actual_address=counterparty.actual_address,

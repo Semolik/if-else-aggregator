@@ -3,8 +3,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 from models.files_models import File
 from cruds.base_crud import BaseCRUD
-from models.counterparty_models import CounterpartyRequest, CounterpartyType, CounterpartyFilesRelation, LegalEntityAndOrganization, Passport, Counterparty, CounterpartyFavoritesRelation
-from schemas.counterparties import Counterparty as CounterpartySchema, CounterpartyCreateFieldsShortAccepted as CounterpartyCreateFieldsShortAcceptedSchema, CounterpartyInfo as CounterpartyInfoSchema, CounterpartyInfoPublic as CounterpartyInfoPublicSchema
+from models.counterparty_models import CounterpartyRequest, CounterpartyType, \
+    CounterpartyFilesRelation, LegalEntityAndOrganization, Passport, Counterparty, \
+    CounterpartyFavoritesRelation, CounterpartyContacts
+from schemas.counterparties import CounterpartyInfo as CounterpartyInfoSchema, CounterpartyInfoPublic as CounterpartyInfoPublicSchema
 
 
 class CounterpartiesCRUD(BaseCRUD):
@@ -17,21 +19,85 @@ class CounterpartiesCRUD(BaseCRUD):
         ))
         return counterparty
 
+    async def get_counterparty_contacts(
+            self,
+            counterparty_id: uuid.UUID,
+    ) -> CounterpartyContacts:
+        """Получить контакты контрагента"""
+        query = select(CounterpartyContacts).where(
+            CounterpartyContacts.counterparty_id == counterparty_id)
+        result = await self.db.execute(query)
+        return result.scalars().first()
+
+    async def create_counterparty_contacts(
+            self,
+            counterparty_id: uuid.UUID,
+            phone: str = "",
+            email: str = "",
+            website: str = "",
+            whatsapp: str = "",
+            vk: str = "",
+            telegram: str = "",
+            ok: str = "",
+    ) -> CounterpartyContacts:
+        return await self.create(CounterpartyContacts(
+            counterparty_id=counterparty_id,
+            phone=phone,
+            email=email,
+            website=website,
+            vk=vk,
+            telegram=telegram,
+            whatsapp=whatsapp,
+            ok=ok
+
+        ))
+
+    async def update_counterparty_contacts(
+            self,
+            counterparty_contacts: CounterpartyContacts,
+            phone: str,
+            email: str,
+            website: str,
+            whatsapp: str,
+            vk: str,
+            telegram: str,
+            ok: str,
+    ) -> CounterpartyContacts:
+        counterparty_contacts.phone = phone
+        counterparty_contacts.email = email
+        counterparty_contacts.website = website
+        counterparty_contacts.whatsapp = whatsapp
+        counterparty_contacts.vk = vk
+        counterparty_contacts.telegram = telegram
+        counterparty_contacts.ok = ok
+        return await self.update(counterparty_contacts)
+
     async def get_counterparty_by_id(self, id: uuid.UUID) -> Counterparty:
         """Получить контрагента по ID"""
         query = select(Counterparty).where(Counterparty.id == id).options(
-            selectinload(Counterparty.user), selectinload(
-                Counterparty.last_accepted_request)
+            selectinload(Counterparty.user),  selectinload(Counterparty.contacts), selectinload(
+                Counterparty.last_accepted_request).options
+            (selectinload(CounterpartyRequest.files),
+             selectinload(CounterpartyRequest.passport),
+             selectinload(
+                CounterpartyRequest.legal_entity_or_organization),
+             ),
+            selectinload(Counterparty.last_request).options(
+                selectinload(CounterpartyRequest.files),
+                selectinload(CounterpartyRequest.passport),
+                selectinload(CounterpartyRequest.legal_entity_or_organization),
+            )
+
         )
         result = await self.db.execute(query)
         return result.scalars().first()
 
     async def get_favorite_counterparties(
-            self,
-            user_id: uuid.UUID,
-            page: int = 1,
-            page_size: int = 10,
-    ) -> list[CounterpartyInfoSchema]:
+        self,
+        user_id: uuid.UUID,
+        page: int = 1,
+        page_size: int = 10,
+    ) -> list[Counterparty]:
         """Получить список любимых контрагентов"""
         end = page * page_size
         start = end - page_size
@@ -43,25 +109,15 @@ class CounterpartiesCRUD(BaseCRUD):
             CounterpartyFavoritesRelation.user_id == user_id
         ).options(
             selectinload(Counterparty.user),
+            selectinload(Counterparty.contacts),
             selectinload(Counterparty.last_accepted_request).options(
                 selectinload(CounterpartyRequest.files),
                 selectinload(CounterpartyRequest.passport),
-                selectinload(CounterpartyRequest.legal_entity_or_organization)
+                selectinload(CounterpartyRequest.legal_entity_or_organization),
             )
         ).slice(start, end)
-
         result = await self.db.execute(query)
-        counterparties = result.scalars().all()
-
-        counterparty_list = []
-        for counterparty in counterparties:
-            if counterparty.last_accepted_request and counterparty.last_accepted_request.accepted:
-                counterparty_list.append(CounterpartyInfoSchema(
-                    id=counterparty.id,
-                    data=CounterpartyInfoPublicSchema.model_validate(
-                        counterparty.last_accepted_request),
-                ))
-
+        counterparty_list = result.scalars().all()
         return counterparty_list
 
     async def get_counterparty_favorites_relation(
@@ -86,12 +142,30 @@ class CounterpartiesCRUD(BaseCRUD):
             counterparty_id=counterparty_id
         ))
 
+    async def update_counterparty_request(
+            self,
+            counterparty_request: CounterpartyRequest,
+            edit_by_user_id: uuid.UUID,
+            name: str,
+            ogrn: str,
+            inn: str,
+            legal_address: str,
+            actual_address: str,
+    ) -> CounterpartyRequest:
+        """Обновить данные контрагента"""
+        counterparty_request.name = name
+        counterparty_request.ogrn = ogrn
+        counterparty_request.inn = inn
+        counterparty_request.legal_address = legal_address
+        counterparty_request.actual_address = actual_address
+        counterparty_request.edit_by_user_id = edit_by_user_id
+        await self.db.commit()
+        return counterparty_request
+
     async def create_counterparty_request(
             self,
             counterparty_id: uuid.UUID,
             name: str,
-            phone: str,
-            email: str,
             counterparty_type: CounterpartyType,
             files: list[File],
             ogrn: str,
@@ -105,8 +179,6 @@ class CounterpartiesCRUD(BaseCRUD):
             counterparty_id=counterparty_id,
             name=name,
             legal_address=legal_address,
-            phone=phone,
-            email=email,
             actual_address=actual_address,
             counterparty_type=counterparty_type,
             ogrn=ogrn,
@@ -163,6 +235,37 @@ class CounterpartiesCRUD(BaseCRUD):
         ))
         return passport
 
+    async def update_passport(
+            self,
+            passport: Passport,
+            first_name: str,
+            last_name: str,
+            patronymic: str | None,
+            birth_date: str,
+            passport_series: str,
+            passport_number: str,
+            passport_issued: str,
+            passport_date: str,
+            passport_code: str,
+            passport_address: str,
+            passport_issued_by: str,
+
+
+    ) -> Passport:
+        passport.first_name = first_name
+        passport.last_name = last_name
+        passport.patronymic = patronymic
+        passport.birth_date = birth_date
+        passport.passport_series = passport_series
+        passport.passport_number = passport_number
+        passport.passport_issued = passport_issued
+        passport.passport_date = passport_date
+        passport.passport_code = passport_code
+        passport.passport_address = passport_address
+        passport.passport_issued_by = passport_issued_by
+        await self.db.commit()
+        return passport
+
     async def create_legal_entity_or_organization(
             self,
             kpp: str,
@@ -200,28 +303,20 @@ class CounterpartiesCRUD(BaseCRUD):
         result = await self.db.execute(query)
         return result.scalars().first()
 
-    async def get_counterparty(self, counterparty: Counterparty) -> CounterpartySchema:
-        last_request_query = select(CounterpartyRequest).where(
-            CounterpartyRequest.counterparty_id == counterparty.id).order_by(CounterpartyRequest.created_at.desc())
-        last_request_result = await self.db.execute(last_request_query)
-        last_request = last_request_result.scalars().first()
-
-        last_accepted_request = await self.get_last_accepted_request(counterparty.id)
-        return CounterpartySchema(
-            id=counterparty.id,
-            user_id=counterparty.user_id,
-            data=CounterpartyCreateFieldsShortAcceptedSchema.model_validate(
-                last_accepted_request) if last_accepted_request else CounterpartyCreateFieldsShortAcceptedSchema.model_validate(
-                last_request),
-            last_request=CounterpartyCreateFieldsShortAcceptedSchema.model_validate(
-                last_request),
+    async def get_counterparties(self, user_id: uuid.UUID):
+        query = select(Counterparty).where(Counterparty.user_id == user_id).options(
+            selectinload(Counterparty.user),
+            selectinload(Counterparty.contacts),
+            selectinload(Counterparty.last_accepted_request).options(
+                selectinload(CounterpartyRequest.files),
+                selectinload(CounterpartyRequest.passport),
+                selectinload(CounterpartyRequest.legal_entity_or_organization),
+            ),
+            selectinload(Counterparty.last_request).options(
+                selectinload(CounterpartyRequest.files),
+                selectinload(CounterpartyRequest.passport),
+                selectinload(CounterpartyRequest.legal_entity_or_organization),
+            )
         )
-
-    async def get_counterparties(self, user_id: uuid.UUID) -> list[CounterpartySchema]:
-        query = select(Counterparty).where(Counterparty.user_id == user_id)
-        counterparties = []
         result = await self.db.execute(query)
-        for counterparty in result.scalars().all():
-            counterparty_data = await self.get_counterparty(counterparty)
-            counterparties.append(counterparty_data)
-        return counterparties
+        return result.scalars().all()

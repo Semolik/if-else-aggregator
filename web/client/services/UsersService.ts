@@ -2,6 +2,7 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { FriendStatusResponse } from '../models/FriendStatusResponse';
 import type { UserRead } from '../models/UserRead';
 import type { UserReadShort } from '../models/UserReadShort';
 import type { UserUpdate } from '../models/UserUpdate';
@@ -97,6 +98,37 @@ export class UsersService {
             url: '/users/{user_id}',
             path: {
                 'user_id': userId,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Set Friend Status
+     * Установить статус дружбы с пользователем.
+     *
+     * - Если status=True - отправить заявку на дружбу или принять существующую
+     * - Если status=False - отклонить заявку или удалить из друзей
+     *
+     * Обрабатывает также случай, когда от другого пользователя уже пришла заявка
+     * @param userId
+     * @param status
+     * @returns FriendStatusResponse Successful Response
+     * @throws ApiError
+     */
+    public static setFriendStatusUsersUserIdFriendStatusPost(
+        userId: string,
+        status: boolean,
+    ): CancelablePromise<FriendStatusResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/users/{user_id}/friend-status',
+            path: {
+                'user_id': userId,
+            },
+            query: {
+                'status': status,
             },
             errors: {
                 422: `Validation Error`,

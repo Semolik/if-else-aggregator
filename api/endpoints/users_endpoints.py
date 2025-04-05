@@ -3,7 +3,7 @@ from typing import Union
 import uuid
 from fastapi import APIRouter, Depends, HTTPException, Query
 from cruds.users_crud import UsersCRUD
-from schemas.users import UserUpdate, UserRead, UserReadShort
+from schemas.users import FriendStatusResponse, UserUpdate, UserRead, UserReadShort
 from core.users_controller import current_admin, current_moderator, current_user
 from db.session import get_async_session
 
@@ -78,7 +78,7 @@ async def get_user(
     return UserReadShort.model_validate(user)
 
 
-@api_router.post("/{user_id}/friend-status", response_model=bool)
+@api_router.post("/{user_id}/friend-status", response_model=FriendStatusResponse)
 async def set_friend_status(
     user_id: uuid.UUID,
     status: bool = Query(...),

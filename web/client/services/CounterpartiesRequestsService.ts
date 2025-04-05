@@ -12,13 +12,13 @@ export class CounterpartiesRequestsService {
      * Create Accreditation Request
      * @param formData
      * @param counterpartyId
-     * @returns any Successful Response
+     * @returns CounterpartyRequestRead Successful Response
      * @throws ApiError
      */
     public static createAccreditationRequestCounterpartiesRequestsPost(
         formData: Body_create_accreditation_request_counterparties_requests_post,
         counterpartyId?: string,
-    ): CancelablePromise<any> {
+    ): CancelablePromise<CounterpartyRequestRead> {
         return __request(OpenAPI, {
             method: 'POST',
             url: '/counterparties/requests',
@@ -58,41 +58,18 @@ export class CounterpartiesRequestsService {
         });
     }
     /**
-     * Get Counterparties
+     * Get Counterparties Requests
      * @param page
      * @returns CounterpartyRequestRead Successful Response
      * @throws ApiError
      */
-    public static getCounterpartiesCounterpartiesRequestsMyGet(
+    public static getCounterpartiesRequestsCounterpartiesRequestsMyGet(
         page: number = 1,
     ): CancelablePromise<Array<CounterpartyRequestRead>> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/counterparties/requests/my',
             query: {
-                'page': page,
-            },
-            errors: {
-                422: `Validation Error`,
-            },
-        });
-    }
-    /**
-     * Get Counterparties
-     * @param userId
-     * @param page
-     * @returns CounterpartyRequestRead Successful Response
-     * @throws ApiError
-     */
-    public static getCounterpartiesCounterpartiesRequestsGet(
-        userId?: (string | null),
-        page: number = 1,
-    ): CancelablePromise<Array<CounterpartyRequestRead>> {
-        return __request(OpenAPI, {
-            method: 'GET',
-            url: '/counterparties/requests/',
-            query: {
-                'user_id': userId,
                 'page': page,
             },
             errors: {

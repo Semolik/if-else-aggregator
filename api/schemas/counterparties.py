@@ -31,14 +31,14 @@ class Passport(BaseModel):
     passport_issued_by: str
 
 
-class CounterpartyCreateFieldsShort(BaseModel):
-
+class CounterpartyInfoPublic(BaseModel):
     name: str
-    phone: str
-    email: str
+    actual_address: str
+
+
+class CounterpartyCreateFieldsShort(CounterpartyInfoPublic):
     inn: str
     legal_address: str
-    actual_address: str
     ogrn: str
     counterparty_type: CounterpartyType
 
@@ -54,7 +54,29 @@ class CounterpartyCreateFields(CounterpartyCreateFieldsShort):
         from_attributes = True
 
 
+class CounterpartyContactsFields(BaseModel):
+    phone: str
+    email: str
+    website: str
+    vk: str
+    telegram: str
+    ok: str
+    whatsapp: str
+
+    class Config:
+        from_attributes = True
+
+
+class CounterpartyContactRead(CounterpartyContactsFields):
+    id: uuid.UUID
+    counterparty_id: uuid.UUID
+
+    class Config:
+        from_attributes = True
+
+
 class CounterpartyCreate(CounterpartyCreateFields, ValidateJsonWithFormBody):
+
     @model_validator(mode='after')
     def validate_passport(self):
         if not self.inn.isdigit():
@@ -98,9 +120,12 @@ class CounterpartyUpdate(CounterpartyCreate):
 
 class CounterpartyRequestRead(CounterpartyCreateFields):
     id: uuid.UUID
+
+    counterparty_id: uuid.UUID
     created_at: datetime
     accepted: bool | None = None
     files: list[File]
+    edit_by_user_id: uuid.UUID | None = None
 
     class Config:
         from_attributes = True
@@ -116,19 +141,17 @@ class CounterpartyCreateFieldsShortAccepted(CounterpartyCreateFieldsShort):
 class Counterparty(BaseModel):
     id: uuid.UUID
     user_id: uuid.UUID
-    data: CounterpartyCreateFieldsShortAccepted
+    last_accepted_request: CounterpartyCreateFieldsShortAccepted
     last_request: CounterpartyCreateFieldsShortAccepted
+    contacts: CounterpartyContactsFields
 
     class Config:
         from_attributes = True
-
-
-class CounterpartyInfoPublic(CounterpartyCreateFieldsShort):
-    class Config:
-        from_attributes = True
-        exclude = {'inn', 'ogrn', 'legal_address'}
 
 
 class CounterpartyInfo(BaseModel):
     id: uuid.UUID
-    data: CounterpartyInfoPublic
+    last_accepted_request: CounterpartyInfoPublic
+
+    class Config:
+        from_attributes = True

@@ -2,7 +2,7 @@ import uuid
 from sqlalchemy import select
 from cruds.base_crud import BaseCRUD
 from models.user_models import User
-from schemas.users import UserUpdate
+from schemas.users import FriendStatusResponse, UserUpdate
 from core.users_controller import get_user_manager_context
 from models.user_models import UserRole, User, FriendRelation
 from models.counterparty_models import Counterparty
@@ -78,8 +78,7 @@ class UsersCRUD(BaseCRUD):
         user_id: uuid.UUID,
         friend_user_id: uuid.UUID,
         status: bool
-    ) -> bool:
-        """Обработка запроса на добавление в друзья"""
+    ) -> FriendStatusResponse:
         # Проверяем наличие входящей заявки от другого пользователя
         existing_request = await self.get_friend_relation(user_id=friend_user_id, friend_user_id=user_id)
 
@@ -88,30 +87,31 @@ class UsersCRUD(BaseCRUD):
             # Одобряем существующую заявку
             existing_request.accepted = True
             await self.db.commit()
-            return True
-
+            # Заявка есть и она принята
+            return FriendStatusResponse(request_sent=True, request_accepted=True)
         # Проверяем наличие исходящей заявки
         friend_relation = await self.get_friend_relation(user_id=user_id, friend_user_id=friend_user_id)
 
         if friend_relation:
-            # Если статус не изменился, ничего не делаем
+            # Если статус не изменился, возвращаем текущее состояние
             if friend_relation.accepted == status:
-                return status
+                return FriendStatusResponse(request_sent=True, request_accepted=friend_relation.accepted)
 
-            # Удаление из друзей
+            # Удаление из друзей или отмена заявки
             if not status:
                 await self.db.delete(friend_relation)
                 await self.db.commit()
-                return False
+                # Заявка больше нет и она не принята
+                return FriendStatusResponse(request_sent=False, request_accepted=False)
 
-            # Принятие заявки
+            # Принятие заявки (маловероятный сценарий, но на всякий случай)
             friend_relation.accepted = True
             await self.db.commit()
-            return True
+            return FriendStatusResponse(request_sent=True, request_accepted=True)
 
-        # Если отношения нет и статус False, просто возвращаем False
+        # Если отношения нет и статус False, значит никаких действий не требуется
         if not status:
-            return False
+            return FriendStatusResponse(request_sent=False, request_accepted=False)
 
         # Создаем новую заявку в друзья
         new_relation = FriendRelation(
@@ -122,4 +122,5 @@ class UsersCRUD(BaseCRUD):
         self.db.add(new_relation)
         await self.db.commit()
 
-        return False  # Заявка отправлена, но не принята
+        # Заявка есть, но не принята
+        return FriendStatusResponse(request_sent=True, request_accepted=False)

@@ -46,3 +46,8 @@ class UserReadShort(UserRead):
     class Config:
         from_attributes = True
         exclude = {'password', 'role', 'email'}
+
+
+class FriendStatusResponse(BaseModel):
+    request_sent: bool
+    request_accepted: bool

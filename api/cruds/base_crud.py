@@ -1,6 +1,7 @@
-from typing import Any, List
+from typing import Any, List, Optional, TypeVar
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
+T = TypeVar('T')
 
 
 class BaseCRUD:
@@ -21,12 +22,12 @@ class BaseCRUD:
         count = query.scalars().count()
         return count // per_page + 1
 
-    async def update(self, model):
+    async def update(self, model: T) -> T:
         await self.db.commit()
         await self.db.refresh(model)
         return model
 
-    async def create(self, model):
+    async def create(self, model: T) -> T:
         self.db.add(model)
         await self.db.commit()
         return model

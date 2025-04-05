@@ -2,8 +2,8 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-export type Body_create_accreditation_request_counterparties_get = {
-    files: Array<Blob>;
-    counterparty: any;
+export type FriendStatusResponse = {
+    request_sent: boolean;
+    request_accepted: boolean;
 };
 

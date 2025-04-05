@@ -45,6 +45,15 @@ class CategoryCRUD(BaseCRUD):
         result = await self.db.execute(query)
         return result.scalars().all()
 
+    async def search_categories(self, name: str, limit: int = 10):
+
+        query = select(Category).where(
+            Category.name.ilike(f'%{name}%'),
+            Category.parent_id.isnot(None)
+        ).limit(limit)
+        result = await self.db.execute(query)
+        return result.scalars().all()
+
     async def get_subcategories(self, parent_id: uuid.UUID):
         """Получить подкатегории для указанной родительской категории"""
         query = select(Category).where(Category.parent_id == parent_id)

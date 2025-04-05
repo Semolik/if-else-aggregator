@@ -2,32 +2,112 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-import type { Body_create_accreditation_request_counterparties_get } from '../models/Body_create_accreditation_request_counterparties_get';
-import type { Body_create_accreditation_request_counterparties_requests_post } from '../models/Body_create_accreditation_request_counterparties_requests_post';
+import type { Body_create_event_counterparties__counterparty_id__events_post } from '../models/Body_create_event_counterparties__counterparty_id__events_post';
+import type { Counterparty } from '../models/Counterparty';
+import type { CounterpartyContactRead } from '../models/CounterpartyContactRead';
+import type { CounterpartyContactsFields } from '../models/CounterpartyContactsFields';
+import type { CounterpartyInfo } from '../models/CounterpartyInfo';
 import type { CounterpartyRequestRead } from '../models/CounterpartyRequestRead';
+import type { EventRead } from '../models/EventRead';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import { OpenAPI } from '../core/OpenAPI';
 import { request as __request } from '../core/request';
 export class CounterpartiesService {
     /**
-     * Create Accreditation Request
-     * @param formData
-     * @param counterpartyId
-     * @returns any Successful Response
+     * Get My Counterparties
+     * @returns Counterparty Successful Response
      * @throws ApiError
      */
-    public static createAccreditationRequestCounterpartiesGet(
-        formData: Body_create_accreditation_request_counterparties_get,
-        counterpartyId?: string,
-    ): CancelablePromise<any> {
+    public static getMyCounterpartiesCounterpartiesMyGet(): CancelablePromise<Array<Counterparty>> {
         return __request(OpenAPI, {
             method: 'GET',
-            url: '/counterparties',
+            url: '/counterparties/my',
+        });
+    }
+    /**
+     * Get Favorite Counterparties
+     * @param page
+     * @returns CounterpartyInfo Successful Response
+     * @throws ApiError
+     */
+    public static getFavoriteCounterpartiesCounterpartiesFavoritesGet(
+        page: number = 1,
+    ): CancelablePromise<Array<CounterpartyInfo>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/counterparties/favorites',
             query: {
+                'page': page,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Set Favorite Status
+     * @param counterpartyId
+     * @param status
+     * @returns boolean Successful Response
+     * @throws ApiError
+     */
+    public static setFavoriteStatusCounterpartiesCounterpartyIdFavoriteStatusPut(
+        counterpartyId: string,
+        status: boolean,
+    ): CancelablePromise<boolean> {
+        return __request(OpenAPI, {
+            method: 'PUT',
+            url: '/counterparties/{counterparty_id}/favorite-status',
+            path: {
                 'counterparty_id': counterpartyId,
             },
-            formData: formData,
-            mediaType: 'multipart/form-data',
+            query: {
+                'status': status,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Update Counterparty Contacts
+     * @param counterpartyId
+     * @param requestBody
+     * @returns CounterpartyContactRead Successful Response
+     * @throws ApiError
+     */
+    public static updateCounterpartyContactsCounterpartiesCounterpartyIdContactsPut(
+        counterpartyId: string,
+        requestBody: CounterpartyContactsFields,
+    ): CancelablePromise<CounterpartyContactRead> {
+        return __request(OpenAPI, {
+            method: 'PUT',
+            url: '/counterparties/{counterparty_id}/contacts',
+            path: {
+                'counterparty_id': counterpartyId,
+            },
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Get Counterparties
+     * @param page
+     * @returns CounterpartyRequestRead Successful Response
+     * @throws ApiError
+     */
+    public static getCounterpartiesCounterpartiesCounterpartyIdRequestsGet(
+        page: number = 1,
+    ): CancelablePromise<Array<CounterpartyRequestRead>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/counterparties/{counterparty_id}/requests',
+            query: {
+                'page': page,
+            },
             errors: {
                 422: `Validation Error`,
             },
@@ -54,92 +134,24 @@ export class CounterpartiesService {
         });
     }
     /**
-     * Create Accreditation Request
-     * @param formData
+     * Create Event
      * @param counterpartyId
-     * @returns any Successful Response
+     * @param formData
+     * @returns EventRead Successful Response
      * @throws ApiError
      */
-    public static createAccreditationRequestCounterpartiesRequestsPost(
-        formData: Body_create_accreditation_request_counterparties_requests_post,
-        counterpartyId?: string,
-    ): CancelablePromise<any> {
+    public static createEventCounterpartiesCounterpartyIdEventsPost(
+        counterpartyId: string,
+        formData: Body_create_event_counterparties__counterparty_id__events_post,
+    ): CancelablePromise<EventRead> {
         return __request(OpenAPI, {
             method: 'POST',
-            url: '/counterparties/requests',
-            query: {
+            url: '/counterparties/{counterparty_id}/events',
+            path: {
                 'counterparty_id': counterpartyId,
             },
             formData: formData,
             mediaType: 'multipart/form-data',
-            errors: {
-                422: `Validation Error`,
-            },
-        });
-    }
-    /**
-     * Update Counterparty Request Status
-     * @param id
-     * @param accepted
-     * @returns CounterpartyRequestRead Successful Response
-     * @throws ApiError
-     */
-    public static updateCounterpartyRequestStatusCounterpartiesRequestsIdStatusPut(
-        id: string,
-        accepted?: (boolean | null),
-    ): CancelablePromise<CounterpartyRequestRead> {
-        return __request(OpenAPI, {
-            method: 'PUT',
-            url: '/counterparties/requests/{id}/status',
-            path: {
-                'id': id,
-            },
-            query: {
-                'accepted': accepted,
-            },
-            errors: {
-                422: `Validation Error`,
-            },
-        });
-    }
-    /**
-     * Get Counterparties
-     * @param page
-     * @returns CounterpartyRequestRead Successful Response
-     * @throws ApiError
-     */
-    public static getCounterpartiesCounterpartiesRequestsMyGet(
-        page: number = 1,
-    ): CancelablePromise<Array<CounterpartyRequestRead>> {
-        return __request(OpenAPI, {
-            method: 'GET',
-            url: '/counterparties/requests/my',
-            query: {
-                'page': page,
-            },
-            errors: {
-                422: `Validation Error`,
-            },
-        });
-    }
-    /**
-     * Get Counterparties
-     * @param userId
-     * @param page
-     * @returns CounterpartyRequestRead Successful Response
-     * @throws ApiError
-     */
-    public static getCounterpartiesCounterpartiesRequestsGet(
-        userId?: (string | null),
-        page: number = 1,
-    ): CancelablePromise<Array<CounterpartyRequestRead>> {
-        return __request(OpenAPI, {
-            method: 'GET',
-            url: '/counterparties/requests/',
-            query: {
-                'user_id': userId,
-                'page': page,
-            },
             errors: {
                 422: `Validation Error`,
             },

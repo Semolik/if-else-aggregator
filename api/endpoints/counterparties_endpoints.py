@@ -1,12 +1,14 @@
 from typing import List
 from pydantic import BaseModel
+from cruds.events_cruds import EventsCRUD
+from schemas.events import EventRead, EventCreate
 from cruds.users_crud import UsersCRUD
-from utilities.files import validate_content_length, save_file
+from utilities.files import validate_content_length, save_image
 from models.user_models import User, UserRole
 import uuid
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, Form
-from schemas.counterparties import CounterpartyCreate, CounterpartyInfo, Passport, CounterpartyRequestRead, Counterparty
-from core.users_controller import current_admin, current_moderator, current_user, current_organizer
+from schemas.counterparties import CounterpartyContactRead, CounterpartyContactsFields, CounterpartyCreate, CounterpartyInfo, Passport, CounterpartyRequestRead, Counterparty
+from core.users_controller import current_admin, current_moderator, current_user, current_organizer, optional_current_user
 from db.session import get_async_session
 from cruds.counterparties_crud import CounterpartiesCRUD
 
@@ -56,6 +58,35 @@ async def set_favorite_status(
     return status
 
 
+@api_router.put("/{counterparty_id}/contacts", response_model=CounterpartyContactRead)
+async def update_counterparty_contacts(
+    counterparty_id: uuid.UUID,
+    contacts: CounterpartyContactsFields,
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_organizer),
+):
+    counterparties_crud = CounterpartiesCRUD(db)
+    db_counterparty = await counterparties_crud.get_counterparty_by_id(counterparty_id)
+    if not db_counterparty:
+        raise HTTPException(status_code=404, detail="Контрагент не найден")
+    if db_counterparty.user_id != current_user.id or not current_user.role_equal_or_higher(UserRole.MODERATOR):
+        raise HTTPException(status_code=403, detail="Нет доступа")
+    counterparty_contacts = await counterparties_crud.get_counterparty_contacts(counterparty_id)
+    if not counterparty_contacts:
+        raise HTTPException(status_code=404, detail="Контакты не найдены")
+    db_counterparty_contacts = await counterparties_crud.update_counterparty_contacts(
+        counterparty_contacts=counterparty_contacts,
+        phone=contacts.phone,
+        email=contacts.email,
+        website=contacts.website,
+        telegram=contacts.telegram,
+        vk=contacts.vk,
+        whatsapp=contacts.whatsapp,
+        ok=contacts.ok,
+    )
+    return db_counterparty_contacts
+
+
 @api_router.get("/{counterparty_id}/requests", response_model=List[CounterpartyRequestRead])
 async def get_counterparties(
     db=Depends(get_async_session),
@@ -66,17 +97,62 @@ async def get_counterparties(
     return await counterparties_crud.get_counterparties_requests(page=page)
 
 
-@api_router.get("/{id}", response_model=CounterpartyRequestRead)
+@api_router.get("/{id}", response_model=CounterpartyInfo)
 async def get_counterparty(
     id: uuid.UUID,
     db=Depends(get_async_session),
-    current_user: User = Depends(current_user),
 ):
     counterparties_crud = CounterpartiesCRUD(db)
     db_counterparty = await counterparties_crud.get_counterparty_by_id(id)
     if not db_counterparty:
         raise HTTPException(status_code=404, detail="Контрагент не найден")
-    if db_counterparty.user_id != current_user.id and not current_user.role_equal_or_higher(
-            UserRole.MODERATOR):
-        raise HTTPException(status_code=403, detail="Нет доступа")
     return db_counterparty
+
+
+@api_router.post("/{counterparty_id}/events", response_model=EventRead)
+async def create_event(
+    counterparty_id: uuid.UUID,
+    event: str = Form(...),
+    preview_image: UploadFile = File(...),
+    detail_image: UploadFile = File(None),
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_organizer),
+):
+    event: EventCreate
+    try:
+        event = EventCreate.model_validate_json(event)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=f"Ошибка валидации: {e}")
+    counterparties_crud = CounterpartiesCRUD(db)
+    db_counterparty = await counterparties_crud.get_counterparty_by_id(counterparty_id)
+    if not db_counterparty:
+        raise HTTPException(status_code=404, detail="Контрагент не найден")
+    if db_counterparty.user_id != current_user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
+        raise HTTPException(status_code=403, detail="Нет доступа")
+
+    preview_image_id = (await save_image(
+        db=db,
+        upload_file=preview_image,
+        detail_error_message="Превью изображение повреждено",
+    )).id
+    detail_image_id = (await save_image(
+        db=db,
+        upload_file=detail_image,
+        detail_error_message="Детальное изображение повреждено",
+    )).id if detail_image else None
+    event_crud = EventsCRUD(db)
+    db_event = await event_crud.create_event(
+        name=event.name,
+        detail_image_id=detail_image_id,
+        preview_image_id=preview_image_id,
+        description=event.description,
+        counterparty_id=counterparty_id,
+        start_date=event.start_date,
+        end_date=event.end_date,
+        online=event.online,
+        location=event.location,
+        latitude=event.latitude,
+        longitude=event.longitude,
+        tags_ids=event.tags_ids,
+    )
+    return await event_crud.get_event_by_id(db_event.id)

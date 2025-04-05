@@ -9,7 +9,7 @@ class Base(DeclarativeBase):
     pass
 
 
-engine = create_async_engine(settings.POSTGRES_URI)
+engine = create_async_engine(settings.POSTGRES_URI, plugins=["geoalchemy2"])
 async_session_maker = async_sessionmaker(engine, expire_on_commit=False)
 
 

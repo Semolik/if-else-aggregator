@@ -5,6 +5,7 @@ from endpoints.counterparties_endpoints import api_router as counterparties_rout
 from endpoints.counterparties_requests_endpoints import api_router as requests_router
 from endpoints.categories_endpoints import api_router as categories_router
 from endpoints.tags_endpoints import api_router as tags_router
+from endpoints.events_endpoints import api_router as events_router
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from db.init import init_db
@@ -21,6 +22,7 @@ app.include_router(counterparties_router)
 app.include_router(requests_router)
 app.include_router(categories_router)
 app.include_router(tags_router)
+app.include_router(events_router)
 
 
 main_app_lifespan = app.router.lifespan_context

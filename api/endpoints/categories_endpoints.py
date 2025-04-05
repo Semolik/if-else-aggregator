@@ -15,7 +15,6 @@ async def create_category(
     category: CategoryCreate,
     db=Depends(get_async_session),
 ):
-    """Создать новую категорию (только для модераторов)"""
     category_crud = CategoryCRUD(db)
 
     if category.parent_id:
@@ -23,6 +22,9 @@ async def create_category(
         if not parent:
             raise HTTPException(
                 status_code=404, detail="Родительская категория не найдена")
+        if parent.id is not None:
+            raise HTTPException(
+                "Максимальная вложенность категорий - 1 уровень")
 
     db_category = await category_crud.create_category(
         name=category.name,
@@ -43,6 +45,17 @@ async def get_categories(
     """
     category_crud = CategoryCRUD(db)
     return await category_crud.get_categories(parent_id=parent_id)
+
+
+@api_router.get("/search", response_model=List[CategoryRead])
+async def search_categories(
+    name: str,
+    db=Depends(get_async_session),
+):
+    """Поиск категорий по имени с уровнем вложенности 1"""
+    category_crud = CategoryCRUD(db)
+    categories = await category_crud.search_categories(name=name)
+    return categories
 
 
 @api_router.get("/{category_id}", response_model=CategoryRead)

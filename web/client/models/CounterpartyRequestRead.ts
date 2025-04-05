@@ -3,12 +3,11 @@
 /* tslint:disable */
 /* eslint-disable */
 import type { CounterpartyType } from './CounterpartyType';
+import type { File } from './File';
 import type { LegalEntityOrOrganization } from './LegalEntityOrOrganization';
 import type { Passport } from './Passport';
 export type CounterpartyRequestRead = {
     name: string;
-    phone: string;
-    email: string;
     inn: string;
     legal_address: string;
     actual_address: string;
@@ -17,7 +16,10 @@ export type CounterpartyRequestRead = {
     passport?: (Passport | null);
     legal_entity_or_organization?: (LegalEntityOrOrganization | null);
     id: string;
+    counterparty_id: string;
     created_at: string;
     accepted?: (boolean | null);
+    files: Array<File>;
+    edit_by_user_id?: (string | null);
 };
 

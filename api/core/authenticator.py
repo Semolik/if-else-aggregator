@@ -71,7 +71,8 @@ class CustomAuthenticator(Authenticator):
 
         if not user and not optional:
             raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED, detail="Not authenticated")
+                status_code=status.HTTP_401_UNAUTHORIZED, detail="Необходима авторизация"
+            )
 
         # Определяем минимальный требуемый уровень прав
         required_role = UserRole.USER
@@ -86,7 +87,7 @@ class CustomAuthenticator(Authenticator):
         if user and not is_role_compatible(user.role, required_role):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="Insufficient permissions",
+                detail="Недостаточно прав для выполнения операции",
             )
 
         # Дополнительная проверка для организаторов

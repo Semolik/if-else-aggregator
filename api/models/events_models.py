@@ -1,0 +1,49 @@
+import uuid
+from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy import Boolean, Column, DateTime, String, ForeignKey, func
+from sqlalchemy.orm import relationship
+from db.session import Base
+from geoalchemy2 import Geometry
+from models.counterparty_models import Counterparty
+from models.tags_models import Tag
+from models.files_models import Image
+
+
+class Event(Base):
+    __tablename__ = "events"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    name = Column(String, nullable=False)
+    description = Column(String, nullable=False)
+    counterparty_id = Column(UUID(as_uuid=True), ForeignKey(
+        "counterparties.id", onupdate="CASCADE", ondelete="CASCADE"
+    ), nullable=False)
+    counterparty = relationship(
+        Counterparty, foreign_keys=[counterparty_id])
+    start_date = Column(DateTime, nullable=False)
+    end_date = Column(DateTime, nullable=False)
+    online = Column(Boolean, nullable=False)
+    location = Column(String, nullable=False)
+    coordinates = Column(Geometry('POINT'), nullable=True)
+    tags = relationship(
+        Tag, secondary="events_tags_relation")
+    preview_image_id = Column(UUID(as_uuid=True), ForeignKey(
+        Image.id), nullable=False)
+    preview_image = relationship(
+        Image, foreign_keys=[preview_image_id])
+    detail_image_id = Column(UUID(as_uuid=True), ForeignKey(
+        Image.id), nullable=True)
+    detail_image = relationship(
+        Image, foreign_keys=[detail_image_id])
+
+
+class EventTagRelation(Base):
+    __tablename__ = "events_tags_relation"
+
+    event_id = Column(UUID(as_uuid=True), ForeignKey(
+        "events.id"), primary_key=True)
+    event = relationship(
+        Event, foreign_keys=[event_id], overlaps="events_tags_relation,tags")
+    tag_id = Column(UUID(as_uuid=True), ForeignKey(
+        "tags.id"), primary_key=True)
+    created_at = Column(DateTime, server_default=func.now(), nullable=False)
