@@ -80,3 +80,23 @@ class EventsCRUD(BaseCRUD):
             )
         )
         return query.scalars().first()
+
+    async def get_events_in_area(self, lower_left_latitude: float, lower_left_longitude: float,
+                                 upper_right_latitude: float, upper_right_longitude: float) -> List[Event]:
+        query = await self.db.execute(
+            select(Event).where(
+                func.ST_Contains(
+                    func.ST_MakeEnvelope(lower_left_longitude, lower_left_latitude,
+                                         upper_right_longitude, upper_right_latitude, 4326),
+                    Event.coordinates
+                )
+            ).order_by(desc(Event.start_date)).options(
+                selectinload(Event.tags), selectinload(Event.counterparty).selectinload(
+                    Counterparty.last_accepted_request),
+
+
+                selectinload(Event.preview_image), selectinload(
+                    Event.detail_image)
+            )
+        )
+        return query.scalars().all()

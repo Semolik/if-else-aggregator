@@ -55,8 +55,7 @@ class Coordinates(BaseModel):
     longitude: float
 
 
-class EventRead(BaseModel):
-    """Схема для чтения события"""
+class EventReadShort(BaseModel):
     id: uuid.UUID
     name: str
     description: str
@@ -64,10 +63,9 @@ class EventRead(BaseModel):
     end_date: datetime
     online: bool
     location: str
-    counterparty: CounterpartyInfo
+    counterparty_id: uuid.UUID
     tags: List[TagRead]
     preview_image: ImageLink
-    detail_image: Optional[ImageLink] = None
     coordinates: Optional[Coordinates] = None
 
     @model_validator(mode='before')
@@ -80,3 +78,13 @@ class EventRead(BaseModel):
                     longitude=point.x
                 )
         return data
+
+
+class EventRead(EventReadShort):
+    counterparty: CounterpartyInfo
+    detail_image: Optional[ImageLink] = None
+
+
+class AreaInfo(BaseModel):
+    lower_left: Coordinates
+    upper_right: Coordinates
