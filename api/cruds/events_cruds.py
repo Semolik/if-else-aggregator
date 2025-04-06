@@ -77,23 +77,23 @@ class EventsCRUD(BaseCRUD):
         return await self.update(event)
 
     async def get_event_by_id(self, event_id: uuid.UUID, load_relations: bool = False) -> Optional[Event]:
-        with self.db.no_autoflush:
-            query = select(Event).where(Event.id == event_id)
-            if load_relations:
-                query = query.options(
-                    selectinload(Event.tags),
-                    selectinload(Event.counterparty),
-                    selectinload(Event.preview_image),
-                    selectinload(Event.detail_image),
-                    selectinload(Event.city),
-                    selectinload(Event.counterparty).options(
-                        selectinload(Counterparty.last_accepted_request)
-                    )
+
+        query = select(Event).where(Event.id == event_id)
+        if load_relations:
+            query = query.options(
+                selectinload(Event.tags),
+                selectinload(Event.counterparty),
+                selectinload(Event.preview_image),
+                selectinload(Event.detail_image),
+                selectinload(Event.city),
+                selectinload(Event.counterparty).options(
+                    selectinload(Counterparty.last_accepted_request)
                 )
-            result = await self.db.execute(
-                query
             )
-            return result.scalars().first()
+        result = await self.db.execute(
+            query
+        )
+        return result.scalars().first()
 
     async def get_events_in_area(self, lower_left_latitude: float, lower_left_longitude: float,
                                  upper_right_latitude: float, upper_right_longitude: float) -> List[Event]:

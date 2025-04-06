@@ -2,7 +2,7 @@ from typing import List
 from pydantic import BaseModel
 from cruds.cities_crud import CitiesCRUD
 from cruds.events_cruds import EventsCRUD
-from schemas.events import EventRead, EventCreate
+from schemas.events import EventRead, EventCreate, InterestedStatus
 from cruds.users_crud import UsersCRUD
 from utilities.files import validate_content_length, save_image
 from models.user_models import User, UserRole
@@ -164,6 +164,45 @@ async def create_event(
     return await event_crud.get_event_by_id(db_event.id, load_relations=True)
 
 
+@api_router.get("/{counterparty_id}/events", response_model=List[EventRead])
+async def get_events(
+    counterparty_id: uuid.UUID,
+    page: int = Query(1, ge=1),
+    db=Depends(get_async_session),
+    current_user: User = Depends(optional_current_user),
+):
+    counterparties_crud = CounterpartiesCRUD(db)
+    db_counterparty = await counterparties_crud.get_counterparty_by_id(counterparty_id)
+    if not db_counterparty:
+        raise HTTPException(status_code=404, detail="Контрагент не найден")
+    if not db_counterparty.last_accepted_request:
+        raise HTTPException(status_code=403, detail="Контрагент не принят")
+    events = await counterparties_crud.get_counterparty_events(
+        counterparty_id=counterparty_id, page=page)
+    events_crud = EventsCRUD(db)
+    events_objects = []
+    with db.no_autoflush:
+        for event in events:
+            event_obj = EventRead.model_validate(event)
+            interested = False
+            visited = False
+            if current_user:
+                # Проверяем, есть ли у пользователя интерес к мероприятию
+                relation = await events_crud.get_interested_event_relation(
+                    event_id=event.id,
+                    user_id=current_user.id
+                )
+                if relation:
+                    interested = True
+                    visited = relation.visited
+            event_obj.interested_status = InterestedStatus(
+                interested=interested,
+                visited=visited
+            )
+            events_objects.append(event_obj)
+        return events_objects
+
+
 @api_router.delete('/{counterparty_id}', status_code=204)
 async def delete_counterparty(
     counterparty_id: uuid.UUID,
@@ -177,3 +216,11 @@ async def delete_counterparty(
     if db_counterparty.user_id != current_user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
         raise HTTPException(status_code=403, detail="Нет доступа")
     await counterparties_crud.delete(db_counterparty)
+    has_accepted_counterparties = bool(
+        await counterparties_crud.get_last_accepted_request(user_id=db_counterparty.user_id)
+    )
+    if not has_accepted_counterparties and db_counterparty.user.role == UserRole.ORGANIZER:
+        await UsersCRUD(db).update_user_role(
+            user=db_counterparty.user,
+            role=UserRole.USER
+        )

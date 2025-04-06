@@ -134,8 +134,9 @@ class CounterpartyRequestRead(CounterpartyCreateFields):
         from_attributes = True
 
 
-class CounterpartyCreateFieldsShortAccepted(CounterpartyCreateFieldsShort):
+class CounterpartyFieldsShortAccepted(CounterpartyCreateFieldsShort):
     accepted: bool | None = None
+    id: uuid.UUID
 
     class Config:
         from_attributes = True
@@ -144,8 +145,8 @@ class CounterpartyCreateFieldsShortAccepted(CounterpartyCreateFieldsShort):
 class Counterparty(BaseModel):
     id: uuid.UUID
     user_id: uuid.UUID
-    last_accepted_request: CounterpartyCreateFieldsShortAccepted | None = None
-    last_request: CounterpartyCreateFieldsShortAccepted
+    last_accepted_request: CounterpartyFieldsShortAccepted | None = None
+    last_request: CounterpartyFieldsShortAccepted
     contacts: CounterpartyContactsFields
 
     class Config:

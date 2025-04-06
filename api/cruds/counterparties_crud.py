@@ -7,6 +7,7 @@ from models.counterparty_models import CounterpartyRequest, CounterpartyType, \
     CounterpartyFilesRelation, LegalEntityAndOrganization, Passport, Counterparty, \
     CounterpartyFavoritesRelation, CounterpartyContacts
 from schemas.counterparties import CounterpartyInfo as CounterpartyInfoSchema, CounterpartyInfoPublic as CounterpartyInfoPublicSchema
+from models.events_models import Event
 
 
 class CounterpartiesCRUD(BaseCRUD):
@@ -86,7 +87,7 @@ class CounterpartiesCRUD(BaseCRUD):
                 selectinload(CounterpartyRequest.files),
                 selectinload(CounterpartyRequest.passport),
                 selectinload(CounterpartyRequest.legal_entity_or_organization),
-            )
+            ),
 
         )
         result = await self.db.execute(query)
@@ -320,3 +321,24 @@ class CounterpartiesCRUD(BaseCRUD):
         )
         result = await self.db.execute(query)
         return result.scalars().all()
+
+    async def get_counterparty_events(self, counterparty_id: uuid.UUID, page: int = 1, page_size: int = 10):
+        with self.db.no_autoflush:
+            end = page * page_size
+            start = end - page_size
+
+            query = select(Event).join(
+                Event.counterparty
+            ).where(
+                Event.counterparty_id == counterparty_id
+            ).order_by(Event.start_date.desc()).options(
+                selectinload(Event.tags),
+                selectinload(Event.city),
+                selectinload(Event.counterparty).options(
+                    selectinload(Counterparty.last_accepted_request)
+                ),
+                selectinload(Event.preview_image),
+                selectinload(Event.detail_image)
+            ).slice(start, end)
+            result = await self.db.execute(query)
+            return result.scalars().all()
