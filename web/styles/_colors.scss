@@ -10,17 +10,12 @@ $octonary-bg: rgb(185, 185, 185);
 $nonary-bg: rgb(175, 175, 175);
 $denary-bg: rgb(165, 165, 165);
 
-$accent: rgb(71, 39, 232);
+$accent: #0066ff;
 $accent-light: color.mix(white, $accent, 80%);
 $accent-hover: color.mix(white, $accent, 20%);
 $accent-hover-2: color.mix(white, $accent, 40%);
 $accent-light-hover: color.mix(white, $accent-light, 20%);
-$accent-error: hsl(0, 81%, 53%);
-$accent-error-hover: hsl(0, 81%, 43%);
-
-$accent-error-light: color.mix(white, $accent-error, 70%);
-$accent-error-light-hover: color.mix(white, $accent-error-light, 20%);
 
 $border-color: rgb(230, 230, 230);
 $text-color: rgb(0, 0, 0);
-$text-color-secondary: rgb(100, 100, 100);
+$text-color-secondary: rgb(51, 51, 51);

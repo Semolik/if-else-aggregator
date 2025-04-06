@@ -2,6 +2,7 @@
     <NuxtLoadingIndicator />
     <div class="default-layout">
         <Header />
+        <login-modal />
         <div class="default-layout__content">
             <slot />
         </div>

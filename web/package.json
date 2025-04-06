@@ -13,6 +13,7 @@
     "dependencies": {
         "@formkit/auto-animate": "^0.8.2",
         "@nuxt/icon": "^1.11.0",
+        "@nuxt/ui": "^3.0.2",
         "@nuxtjs/google-fonts": "^3.2.0",
         "@nuxtjs/leaflet": "^1.2.6",
         "@pinia/nuxt": "^0.10.1",
@@ -26,6 +27,6 @@
     },
     "devDependencies": {
         "openapi-typescript-codegen": "^0.29.0",
-        "sass-embedded": "^1.86.3"
+        "sass": "^1.77.6"
     }
 }

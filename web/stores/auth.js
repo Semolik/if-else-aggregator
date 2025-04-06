@@ -7,8 +7,7 @@ const roleHierarchy = {
     [UserRole.MODERATOR]: 3,
     [UserRole.ADMIN]: 4,
 };
-export const useAuthStore = defineStore({
-    id: "auth",
+export const useAuthStore = defineStore("auth", {
     state: () => ({
         logined: false,
         userData: null,

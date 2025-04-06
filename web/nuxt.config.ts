@@ -4,13 +4,17 @@ export default defineNuxtConfig({
     devtools: { enabled: true },
     plugins: [{ src: "~/plugins/api-client.js" }],
     modules: [
-      "@pinia/nuxt",
-      "@nuxtjs/google-fonts",
-      "@nuxt/icon",
-      "@formkit/auto-animate/nuxt",
-      "@nuxtjs/leaflet",
-      "@vueuse/nuxt",
+        "@pinia/nuxt",
+        "@nuxtjs/google-fonts",
+        "@nuxt/icon",
+        "@formkit/auto-animate/nuxt",
+        "@nuxtjs/leaflet",
+        "@vueuse/nuxt",
+        "@nuxt/ui",
     ],
+    ui: {
+        colorMode: false,
+    },
     ssr: false,
 
     googleFonts: {
@@ -32,7 +36,7 @@ export default defineNuxtConfig({
             },
         },
     },
-    css: ["@/styles/global.scss"],
+    css: ["@/styles/global.scss", "@/styles/main.css"],
     nitro: {
         devProxy: {
             "/api": {

@@ -1,0 +1,115 @@
+<template>
+    <div class="login-modal__body">
+        <app-input
+            v-model="name"
+            type="text"
+            placeholder="Введите имя"
+            label="Имя"
+            v-if="mode === LoginModalType.REGISTRATION"
+        />
+        <app-input
+            v-model="login"
+            type="text"
+            placeholder="Введите email"
+            :label="
+                !login.length || emailValid
+                    ? 'Email'
+                    : 'Email (некорректный email)'
+            "
+        />
+        <app-input
+            label="Пароль"
+            v-model="password"
+            type="password"
+            placeholder="Пароль"
+        />
+        <app-input
+            :label="
+                passwordRepeat && !passwordsMatch
+                    ? 'Повторите пароль (пароли не совпадают)'
+                    : 'Повторите пароль'
+            "
+            v-model="passwordRepeat"
+            type="password"
+            placeholder="Пароль"
+            v-if="mode === LoginModalType.REGISTRATION"
+        />
+        <div class="role-selector" v-if="mode === LoginModalType.REGISTRATION">
+            <div class="label">Выберите роль:</div>
+            <UTabs
+                color="neutral"
+                :content="false"
+                :items="items"
+                class="w-full"
+                v-model="role"
+            />
+        </div>
+        <app-button :active="formValid">
+            {{ mode === LoginModalType.LOGIN ? "Войти" : "Зарегистрироваться" }}
+        </app-button>
+    </div>
+</template>
+<script setup>
+import { LoginModalType } from "~/stores/app-state";
+import { useAuthStore } from "~/stores/auth";
+import { UserRole } from "@/client";
+const authStore = useAuthStore();
+const { mode } = defineProps({
+    mode: {
+        type: String,
+        default: LoginModalType.LOGIN,
+    },
+});
+const role = ref(UserRole.USER);
+const items = ref([
+    {
+        label: "Пользователь",
+        value: UserRole.USER,
+    },
+    {
+        label: "Организатор",
+        value: UserRole.ORGANIZER,
+    },
+]);
+const login = ref("");
+const name = ref("");
+const password = ref("");
+const passwordRepeat = ref("");
+const passwordsMatch = computed(() => password.value === passwordRepeat.value);
+const email_regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const emailValid = computed(() => {
+    return email_regex.test(login.value);
+});
+const formValid = computed(() => {
+    if (mode === LoginModalType.LOGIN) {
+        return login.value.length > 0 && password.value.length > 0;
+    } else {
+        return (
+            login.value.length > 0 &&
+            emailValid.value &&
+            password.value.length > 0 &&
+            name.value.length > 0 &&
+            passwordRepeat.value.length > 0 &&
+            passwordsMatch.value
+        );
+    }
+});
+</script>
+<style lang="scss" scoped>
+.login-modal__body {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    .role-selector {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        .label {
+            font-size: 14px;
+            color: $text-color;
+            text-decoration: none;
+            margin-left: 3px;
+        }
+    }
+}
+</style>

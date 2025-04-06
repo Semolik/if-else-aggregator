@@ -4,10 +4,17 @@
         <nav>
             <ul>
                 <li class="hide-logged">
-                    <nuxt-link> Войти </nuxt-link>
+                    <div class="link" @click="appStateStore.openLoginModal">
+                        Войти
+                    </div>
                 </li>
                 <li class="hide-logged">
-                    <nuxt-link class="blue"> Зарегистрироваться </nuxt-link>
+                    <div
+                        class="blue link"
+                        @click="appStateStore.openRegisterModal"
+                    >
+                        Зарегистрироваться
+                    </div>
                 </li>
             </ul>
         </nav>
@@ -16,6 +23,12 @@
         </div>
     </header>
 </template>
+<script setup>
+import { useAppStateStore } from "~/stores/app-state";
+import { storeToRefs } from "pinia";
+
+const appStateStore = useAppStateStore();
+</script>
 <style lang="scss" scoped>
 header {
     color: black;
@@ -109,7 +122,7 @@ header {
                     position: relative;
                     top: 20%;
                 }
-                a {
+                .link {
                     align-items: center;
                     text-decoration: none;
                     position: relative;
@@ -119,6 +132,7 @@ header {
                     padding-left: 10px;
                     padding-right: 10px;
                     height: 60px;
+                    cursor: pointer;
 
                     &.blue {
                         transition: box-shadow 0.1s, color 0.1s, background 0.1s;
