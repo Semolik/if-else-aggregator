@@ -5,6 +5,7 @@ from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy import Column, Date, String, DateTime, func, Enum, Boolean, ForeignKey
 from fastapi_users.db import SQLAlchemyBaseUserTableUUID
 from db.session import Base
+from sqlalchemy.orm import relationship
 
 
 class UserRole(enum.Enum):
@@ -38,6 +39,7 @@ class User(SQLAlchemyBaseUserTableUUID, Base):
     updated_at = Column(DateTime, server_default=func.now(),
                         onupdate=func.now(), nullable=False)
     role = Column(Enum(UserRole), default=UserRole.USER, nullable=False)
+    events_private = Column(Boolean, default=False, nullable=False)
 
     def role_equal_or_higher(self, required_role: UserRole) -> bool:
         return is_role_compatible(self.role, required_role)

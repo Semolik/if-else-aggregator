@@ -1,11 +1,13 @@
 import uuid
-from sqlalchemy import select
+from sqlalchemy import and_, select
 from cruds.base_crud import BaseCRUD
 from models.user_models import User
 from schemas.users import FriendStatusResponse, UserUpdate
 from core.users_controller import get_user_manager_context
 from models.user_models import UserRole, User, FriendRelation
 from models.counterparty_models import Counterparty
+from sqlalchemy.orm import selectinload
+from models.events_models import Event
 
 
 class UsersCRUD(BaseCRUD):
@@ -28,6 +30,7 @@ class UsersCRUD(BaseCRUD):
             user.role = user_data.role
         user.name = user_data.name
         user.email = user_data.email
+        user.events_private = user_data.events_private
         if user_data.password:
             async with get_user_manager_context(self.db) as user_manager:
                 user.hashed_password = user_manager.password_helper.hash(
@@ -124,3 +127,21 @@ class UsersCRUD(BaseCRUD):
 
         # Заявка есть, но не принята
         return FriendStatusResponse(request_sent=True, request_accepted=False)
+
+    async def users_is_friends(
+        self,
+        user_id: uuid.UUID,
+        friend_user_id: uuid.UUID
+    ) -> bool:
+        query = select(FriendRelation).where(
+            and_(
+                FriendRelation.user_id == user_id,
+                FriendRelation.friend_user_id == friend_user_id
+            ) | and_(
+                FriendRelation.user_id == friend_user_id,
+                FriendRelation.friend_user_id == user_id
+            ),
+            FriendRelation.accepted == True
+        )
+        result = await self.db.execute(query)
+        return result.scalars().first() is not None

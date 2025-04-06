@@ -79,7 +79,6 @@ async def get_subcategories(
     """Получить подкатегории указанной категории"""
     category_crud = CategoryCRUD(db)
 
-    # Проверяем существование родительской категории
     parent = await category_crud.get_category_by_id(category_id)
     if not parent:
         raise HTTPException(status_code=404, detail="Категория не найдена")

@@ -40,3 +40,17 @@ class File(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+class ImageInfo(BaseModel):
+    id: UUID
+    url: str = None
+
+    @validator('url', pre=True, always=True)
+    def set_url(cls, url, values, **kwargs):
+        if url is not None:
+            return url
+        return get_image_link(values['id'])
+
+    class Config:
+        from_attributes = True

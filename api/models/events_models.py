@@ -1,12 +1,20 @@
 import uuid
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy import Boolean, Column, DateTime, String, ForeignKey, func
+from sqlalchemy import Boolean, Column, DateTime, String, ForeignKey, func, Float
 from sqlalchemy.orm import relationship
 from db.session import Base
 from geoalchemy2 import Geometry
 from models.counterparty_models import Counterparty
 from models.tags_models import Tag
 from models.files_models import Image
+
+
+class City(Base):
+    __tablename__ = "cities"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    name = Column(String, nullable=False)
+    coordinates = Column(Geometry('POINT'), nullable=True)
 
 
 class Event(Base):
@@ -25,6 +33,10 @@ class Event(Base):
     online = Column(Boolean, nullable=False)
     location = Column(String, nullable=False)
     coordinates = Column(Geometry('POINT'), nullable=True)
+    city_id = Column(UUID(as_uuid=True), ForeignKey(
+        "cities.id", onupdate="CASCADE", ondelete="SET NULL"), nullable=True)
+    city = relationship(
+        City, foreign_keys=[city_id], overlaps="events")
     tags = relationship(
         Tag, secondary="events_tags_relation")
     preview_image_id = Column(UUID(as_uuid=True), ForeignKey(
@@ -41,11 +53,14 @@ class EventTagRelation(Base):
     __tablename__ = "events_tags_relation"
 
     event_id = Column(UUID(as_uuid=True), ForeignKey(
-        "events.id"), primary_key=True)
+        "events.id",  ondelete="CASCADE"
+    ), primary_key=True)
     event = relationship(
-        Event, foreign_keys=[event_id], overlaps="events_tags_relation,tags")
+        Event, foreign_keys=[event_id], overlaps="events_tags_relation,tags", cascade="all, delete-orphan", single_parent=True)
     tag_id = Column(UUID(as_uuid=True), ForeignKey(
-        "tags.id"), primary_key=True)
+        "tags.id",  ondelete="CASCADE"), primary_key=True)
+    tag = relationship(
+        Tag, foreign_keys=[tag_id], overlaps="events_tags_relation,tags", cascade="all, delete-orphan", single_parent=True)
     created_at = Column(DateTime, server_default=func.now(), nullable=False)
 
 

@@ -35,6 +35,9 @@ class CounterpartyInfoPublic(BaseModel):
     name: str
     actual_address: str
 
+    class Config:
+        from_attributes = True
+
 
 class CounterpartyCreateFieldsShort(CounterpartyInfoPublic):
     inn: str
@@ -141,7 +144,7 @@ class CounterpartyCreateFieldsShortAccepted(CounterpartyCreateFieldsShort):
 class Counterparty(BaseModel):
     id: uuid.UUID
     user_id: uuid.UUID
-    last_accepted_request: CounterpartyCreateFieldsShortAccepted
+    last_accepted_request: CounterpartyCreateFieldsShortAccepted | None = None
     last_request: CounterpartyCreateFieldsShortAccepted
     contacts: CounterpartyContactsFields
 

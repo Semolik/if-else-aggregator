@@ -1,5 +1,6 @@
 from typing import List
 from pydantic import BaseModel
+from cruds.cities_crud import CitiesCRUD
 from cruds.events_cruds import EventsCRUD
 from schemas.events import EventRead, EventCreate
 from cruds.users_crud import UsersCRUD
@@ -129,7 +130,11 @@ async def create_event(
         raise HTTPException(status_code=404, detail="Контрагент не найден")
     if db_counterparty.user_id != current_user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
         raise HTTPException(status_code=403, detail="Нет доступа")
-
+    if event.city_id:
+        cities_crud = CitiesCRUD(db)
+        city = await cities_crud.get_city_by_id(event.city_id)
+        if not city:
+            raise HTTPException(status_code=404, detail="Город не найден")
     preview_image_id = (await save_image(
         db=db,
         upload_file=preview_image,
@@ -153,6 +158,22 @@ async def create_event(
         location=event.location,
         latitude=event.latitude,
         longitude=event.longitude,
+        city_id=event.city_id,
         tags_ids=event.tags_ids,
     )
     return await event_crud.get_event_by_id(db_event.id, load_relations=True)
+
+
+@api_router.delete('/{counterparty_id}', status_code=204)
+async def delete_counterparty(
+    counterparty_id: uuid.UUID,
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_user),
+):
+    counterparties_crud = CounterpartiesCRUD(db)
+    db_counterparty = await counterparties_crud.get_counterparty_by_id(counterparty_id)
+    if not db_counterparty:
+        raise HTTPException(status_code=404, detail="Контрагент не найден")
+    if db_counterparty.user_id != current_user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
+        raise HTTPException(status_code=403, detail="Нет доступа")
+    await counterparties_crud.delete(db_counterparty)

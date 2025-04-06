@@ -1,13 +1,14 @@
 from datetime import datetime
 from typing import List
+from schemas.files import ImageInfo
 from cruds.events_cruds import EventsCRUD
-from schemas.events import AreaInfo, EventRead, InterestedStatus
+from schemas.events import EventRead, EventUpdate, InterestedStatus
 from cruds.users_crud import UsersCRUD
-from utilities.files import validate_content_length, save_file
+from utilities.files import save_image, validate_content_length, save_file
 from models.user_models import User, UserRole
 import uuid
-from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, Form
-from core.users_controller import current_admin, current_moderator, current_user
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, Form
+from core.users_controller import current_admin, current_moderator, current_user, current_organizer, optional_current_user
 from db.session import get_async_session
 from cruds.counterparties_crud import CounterpartiesCRUD
 
@@ -32,6 +33,110 @@ async def get_events_in_area(
         upper_right_longitude=upper_right_longitude,
     )
     return events
+
+
+@api_router.put('/{event_id}', response_model=EventRead)
+async def update_event(
+    event_id: uuid.UUID,
+    event: EventUpdate,
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_organizer),
+):
+    events_crud = EventsCRUD(db)
+    db_event = await events_crud.get_event_by_id(event_id, load_relations=True)
+    if not db_event:
+        raise HTTPException(status_code=404, detail="Мероприятие не найдено")
+    if db_event.counterparty.user_id != current_user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
+        raise HTTPException(status_code=403, detail="Нет доступа")
+    await events_crud.update_event(
+        event=db_event,
+        name=event.name,
+        description=event.description,
+        start_date=event.start_date,
+        end_date=event.end_date,
+        online=event.online,
+        location=event.location,
+        city_id=event.city_id,
+        latitude=event.latitude,
+        longitude=event.longitude,
+    )
+    return db_event
+
+
+@api_router.get('/{event_id}', response_model=EventRead)
+async def get_event(
+    event_id: uuid.UUID,
+    db=Depends(get_async_session),
+    current_user: User = Depends(optional_current_user),
+):
+    events_crud = EventsCRUD(db)
+    db_event = await events_crud.get_event_by_id(event_id, load_relations=True)
+    if not db_event:
+        raise HTTPException(status_code=404, detail="Мероприятие не найдено")
+    event_obj = EventRead.model_validate(db_event)
+    interested = False
+    visited = False
+    if current_user:
+        # Проверяем, есть ли у пользователя интерес к мероприятию
+        relation = await events_crud.get_interested_event_relation(
+            event_id=event_id,
+            user_id=current_user.id
+        )
+        if relation:
+            interested = True
+            visited = relation.visited
+    event_obj.interested_status = InterestedStatus(
+        interested=interested,
+        visited=visited
+    )
+    return event_obj
+
+
+@api_router.post('/{event_id}/image', response_model=ImageInfo, dependencies=[Depends(validate_content_length(mb_size=10))])
+async def update_event_image(
+    event_id: uuid.UUID,
+    image: UploadFile = File(...),
+    is_detail: bool = Query(False, description="Детальное изображение"),
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_organizer),
+):
+    events_crud = EventsCRUD(db)
+    db_event = await events_crud.get_event_by_id(event_id, load_relations=True)
+    if not db_event:
+        raise HTTPException(status_code=404, detail="Мероприятие не найдено")
+    if db_event.counterparty.user_id != current_user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
+        raise HTTPException(status_code=403, detail="Нет доступа")
+    image = await save_image(
+        db=db,
+        upload_file=image,
+        resize_image_options=(1000, 1000),
+    )
+    if is_detail:
+        await events_crud.update_detail_image(
+            event=db_event,
+            detail_image_id=image.id
+        )
+    else:
+        await events_crud.update_preview_image(
+            event=db_event,
+            preview_image_id=image.id
+        )
+    return image
+
+
+@api_router.delete('/{event_id}/detail-image', status_code=204)
+async def delete_event_detail_image(
+    event_id: uuid.UUID,
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_organizer),
+):
+    events_crud = EventsCRUD(db)
+    db_event = await events_crud.get_event_by_id(event_id, load_relations=True)
+    if not db_event:
+        raise HTTPException(status_code=404, detail="Мероприятие не найдено")
+    if db_event.counterparty.user_id != current_user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
+        raise HTTPException(status_code=403, detail="Нет доступа")
+    await events_crud.delete_detail_image(db_event)
 
 
 @api_router.put('/{event_id}/interested-status', response_model=InterestedStatus)

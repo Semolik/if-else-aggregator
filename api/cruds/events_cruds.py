@@ -1,9 +1,10 @@
 import uuid
 from datetime import datetime
 from typing import List, Optional
-from sqlalchemy import select, desc, func
+from sqlalchemy import delete, select, desc, func
 from sqlalchemy.orm import selectinload
 from geoalchemy2.functions import ST_GeomFromText
+from models.files_models import Image
 from cruds.base_crud import BaseCRUD
 from models.events_models import Event, EventTagRelation, EventUserInterested
 from models.counterparty_models import Counterparty, CounterpartyRequest
@@ -19,8 +20,9 @@ class EventsCRUD(BaseCRUD):
         start_date: datetime,
         end_date: datetime,
         online: bool,
-        location: str,
-        latitude: float,
+        location: Optional[str],
+        latitude: Optional[float],
+        city_id: Optional[uuid.UUID],
         longitude: float,
         preview_image_id: uuid.UUID,
         detail_image_id: Optional[uuid.UUID],
@@ -37,7 +39,9 @@ class EventsCRUD(BaseCRUD):
             detail_image_id=detail_image_id,
             online=online,
             location=location,
-            coordinates=ST_GeomFromText(f'POINT({longitude} {latitude})', 4326)
+            coordinates=ST_GeomFromText(
+                f'POINT({longitude} {latitude})', 4326) if latitude and longitude else None,
+            city_id=city_id
         ))
 
         for tag_id in tags_ids:
@@ -57,8 +61,9 @@ class EventsCRUD(BaseCRUD):
         end_date: datetime,
         online: bool,
         location: str,
-        latitude: float,
-        longitude: float
+        latitude: Optional[float],
+        longitude: Optional[float],
+        city_id: Optional[uuid.UUID],
     ) -> Event:
         event.name = name
         event.description = description
@@ -67,21 +72,28 @@ class EventsCRUD(BaseCRUD):
         event.online = online
         event.location = location
         event.coordinates = ST_GeomFromText(
-            f'POINT({longitude} {latitude})', 4326)
+            f'POINT({longitude} {latitude})', 4326) if latitude and longitude else None
+        event.city_id = city_id
         return await self.update(event)
 
     async def get_event_by_id(self, event_id: uuid.UUID, load_relations: bool = False) -> Optional[Event]:
-        query = select(Event).where(Event.id == event_id)
-        if load_relations:
-            query = query.options(
-                selectinload(Event.tags), selectinload(Event.counterparty),
-                selectinload(Event.preview_image), selectinload(
-                    Event.detail_image)
+        with self.db.no_autoflush:
+            query = select(Event).where(Event.id == event_id)
+            if load_relations:
+                query = query.options(
+                    selectinload(Event.tags),
+                    selectinload(Event.counterparty),
+                    selectinload(Event.preview_image),
+                    selectinload(Event.detail_image),
+                    selectinload(Event.city),
+                    selectinload(Event.counterparty).options(
+                        selectinload(Counterparty.last_accepted_request)
+                    )
+                )
+            result = await self.db.execute(
+                query
             )
-        result = await self.db.execute(
-            query
-        )
-        return result.scalars().first()
+            return result.scalars().first()
 
     async def get_events_in_area(self, lower_left_latitude: float, lower_left_longitude: float,
                                  upper_right_latitude: float, upper_right_longitude: float) -> List[Event]:
@@ -110,6 +122,7 @@ class EventsCRUD(BaseCRUD):
         # Загружаем связанные данные
         query = query.options(
             selectinload(Event.tags),
+            selectinload(Event.city),
             selectinload(Event.counterparty).options(
                 selectinload(Counterparty.last_accepted_request)
             ),
@@ -152,3 +165,66 @@ class EventsCRUD(BaseCRUD):
     ) -> EventUserInterested:
         event_user_interested.visited = visited
         return await self.update(event_user_interested)
+
+    async def get_user_interested_events(
+        self,
+        user_id: uuid.UUID,
+        page: int = 1,
+        page_size: int = 10
+    ) -> List[Event]:
+        query = select(Event).join(
+            EventUserInterested,
+            EventUserInterested.event_id == Event.id
+        ).where(
+            EventUserInterested.user_id == user_id
+        ).order_by(desc(Event.start_date))
+
+        query = query.options(
+            selectinload(Event.tags),
+            selectinload(Event.city),
+            selectinload(Event.counterparty),
+            selectinload(Event.preview_image),
+            selectinload(Event.detail_image)
+        )
+
+        end = page * page_size
+        start = end - page_size
+        query = query.slice(start, end)
+
+        result = await self.db.execute(query)
+        return result.scalars().all()
+
+    async def update_detail_image(
+        self,
+        event: Event,
+        detail_image_id: uuid.UUID
+    ) -> Event:
+        tmp_id = event.detail_image_id
+        event.detail_image_id = detail_image_id
+        if tmp_id:
+            await self.db.execute(
+                delete(Image).where(Image.id == tmp_id)
+            )
+
+    async def update_preview_image(
+        self,
+        event: Event,
+        preview_image_id: uuid.UUID
+    ) -> Event:
+        tmp_id = event.preview_image_id
+        event.preview_image_id = preview_image_id
+        if tmp_id:
+            await self.db.execute(
+                delete(Image).where(Image.id == tmp_id)
+            )
+
+    async def delete_detail_image(
+        self,
+        event: Event
+    ) -> Event:
+        tmp_id = event.detail_image_id
+        event.detail_image_id = None
+        if tmp_id:
+            await self.db.execute(
+                delete(Image).where(Image.id == tmp_id)
+            )

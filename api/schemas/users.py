@@ -2,12 +2,13 @@ from datetime import date, datetime
 from typing import Any, Dict, Optional, Type, TypeVar
 import uuid
 from pydantic import BaseModel, EmailStr
+from schemas.events import EventReadShort
 from models.user_models import UserRole
 
 
 class BaseUserFields(BaseModel):
-    name: str
     role: UserRole
+    name: str
 
 
 class UserCreate(BaseUserFields):
@@ -30,22 +31,23 @@ class UserCreate(BaseUserFields):
 
 class UserUpdate(UserCreate):
     password: Optional[str] = None
+    events_private: bool
 
 
-class UserRead(BaseUserFields):
+class UserReadShort(BaseUserFields):
     id: uuid.UUID
+    events_private: bool
+
+    class Config:
+        from_attributes = True
+
+
+class UserRead(UserReadShort):
     email: EmailStr
-    name: str
 
     class Config:
         from_attributes = True
         exclude = {'password'}
-
-
-class UserReadShort(UserRead):
-    class Config:
-        from_attributes = True
-        exclude = {'password', 'role', 'email'}
 
 
 class FriendStatusResponse(BaseModel):

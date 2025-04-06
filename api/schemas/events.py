@@ -19,6 +19,7 @@ class EventBase(BaseModel):
     end_date: datetime = Field(default_factory=datetime.now)
     online: bool
     location: str
+    city_id: Optional[uuid.UUID] = None
 
     @field_validator('start_date', 'end_date')
     def remove_timezone(cls, value):
@@ -26,12 +27,6 @@ class EventBase(BaseModel):
         if value.tzinfo is not None:
             return value.replace(tzinfo=None)
         return value
-
-
-class EventCreate(EventBase):
-    tags_ids: List[uuid.UUID]
-    latitude: float
-    longitude: float
 
     @field_validator('end_date')
     def end_date_must_be_after_start_date(cls, value, info):
@@ -50,23 +45,35 @@ class EventCreate(EventBase):
         return value
 
 
+class EventUpdate(EventBase):
+    latitude: float | None = Field(None, ge=-90, le=90)
+    longitude: float | None = Field(None, ge=-180, le=180)
+
+    @model_validator(mode='after')
+    def check_coordinates_or_city_id(cls, values):
+        coordinates = values.latitude is not None and values.longitude is not None
+        city_id = values.city_id is not None
+
+        if not coordinates and not city_id:
+            raise ValueError(
+                'Необходимо указать либо координаты (latitude, longitude), либо city_id')
+
+        return values
+
+
+class EventCreate(EventUpdate):
+    tags_ids: List[uuid.UUID]
+
+
 class Coordinates(BaseModel):
     latitude: float
     longitude: float
 
 
-class EventReadShort(BaseModel):
+class CityRead(BaseModel):
     id: uuid.UUID
     name: str
-    description: str
-    start_date: datetime
-    end_date: datetime
-    online: bool
-    location: str
-    counterparty_id: uuid.UUID
-    tags: List[TagRead]
-    preview_image: ImageLink
-    coordinates: Optional[Coordinates] = None
+    coordinates: Coordinates
 
     @model_validator(mode='before')
     def validate_and_transform(cls, data):
@@ -79,17 +86,45 @@ class EventReadShort(BaseModel):
                 )
         return data
 
+    class Config:
+        from_attributes = True
+        arbitrary_types_allowed = True
+        json_encoders = {
+            uuid.UUID: lambda v: str(v),
+        }
 
-class EventRead(EventReadShort):
-    counterparty: CounterpartyInfo
-    detail_image: Optional[ImageLink] = None
 
+class EventReadShort(EventBase):
+    id: uuid.UUID
+    tags: List[TagRead]
+    preview_image: ImageLink
+    coordinates: Optional[Coordinates] = None
+    city: CityRead | None = None
 
-class AreaInfo(BaseModel):
-    lower_left: Coordinates
-    upper_right: Coordinates
+    @model_validator(mode='before')
+    def validate_and_transform(cls, data):
+        if hasattr(data, "__dict__") and hasattr(data, "__table__"):
+            if hasattr(data, "coordinates") and data.coordinates:
+                point = to_shape(data.coordinates)
+                data.coordinates = Coordinates(
+                    latitude=point.y,
+                    longitude=point.x
+                )
+        return data
+
+    class Config:
+        from_attributes = True
 
 
 class InterestedStatus(BaseModel):
     interested: bool
     visited: bool
+
+
+class EventRead(EventReadShort):
+    counterparty: CounterpartyInfo
+    detail_image: ImageLink | None = None
+    interested_status: InterestedStatus | None = None
+
+    class Config:
+        from_attributes = True

@@ -1,5 +1,7 @@
+from cruds.events_cruds import EventsCRUD
+from schemas.events import EventRead, EventReadShort
 from models.user_models import User, UserRole
-from typing import Union
+from typing import List, Union
 import uuid
 from fastapi import APIRouter, Depends, HTTPException, Query
 from cruds.users_crud import UsersCRUD
@@ -75,6 +77,7 @@ async def get_user(
         raise HTTPException(status_code=404, detail="Пользователь не найден")
     if current_user.role_equal_or_higher(UserRole.MODERATOR):
         return UserRead.model_validate(user)
+
     return UserReadShort.model_validate(user)
 
 
@@ -125,3 +128,29 @@ async def delete_user(
     if current_user.id != user.id and current_user.role_equal_or_higher(UserRole.MODERATOR):
         raise HTTPException(status_code=403, detail="Нет доступа")
     await users_crud.delete(user)
+
+
+@api_router.get('/{user_id}/interested-events', response_model=List[EventRead])
+async def get_user_interested_events(
+    user_id: uuid.UUID,
+    page: int = Query(1, ge=1),
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_user),
+):
+    users_crud = UsersCRUD(db)
+    user = await users_crud.get_user_by_id(user_id)
+    if user is None:
+        raise HTTPException(status_code=404, detail="Пользователь не найден")
+    users_is_friends = await users_crud.users_is_friends(
+        user_id=current_user.id,
+        friend_user_id=user_id
+    )
+
+    if user.events_private and current_user.id != user_id and not users_is_friends:
+        raise HTTPException(
+            status_code=403, detail="Нет доступа к мероприятиям пользователя")
+    events_crud = EventsCRUD(db)
+    return await events_crud.get_user_interested_events(
+        user_id=user_id,
+        page=page
+    )

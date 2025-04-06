@@ -6,8 +6,13 @@ from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 from core.config import settings
-
+from geoalchemy2 import alembic_helpers
 from alembic import context
+from models.user_models import *
+from models.tags_models import *
+from models.counterparty_models import *
+from models.events_models import *
+from models.counterparty_models import *
 
 from db.session import Base
 # this is the Alembic Config object, which provides
@@ -24,6 +29,11 @@ if config.config_file_name is not None:
 # from myapp import mymodel
 target_metadata = Base.metadata
 
+
+def include_name(name, type_, parent_names):
+    if type_ == "table":
+        return name in target_metadata.tables
+    return True
 # other values from the config, defined by the needs of env.py,
 # can be acquired:
 # my_important_option = config.get_main_option("my_important_option")
@@ -48,6 +58,10 @@ def run_migrations_offline() -> None:
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
+        include_object=alembic_helpers.include_object,
+        process_revision_directives=alembic_helpers.writer,
+        render_item=alembic_helpers.render_item,
+        include_name=include_name
     )
 
     with context.begin_transaction():
@@ -55,7 +69,14 @@ def run_migrations_offline() -> None:
 
 
 def do_run_migrations(connection: Connection) -> None:
-    context.configure(connection=connection, target_metadata=target_metadata)
+    context.configure(
+        connection=connection,
+        target_metadata=target_metadata,
+        dialect_opts={"paramstyle": "named"},
+        include_object=alembic_helpers.include_object,
+        process_revision_directives=alembic_helpers.writer,
+        render_item=alembic_helpers.render_item,
+        include_name=include_name)
 
     with context.begin_transaction():
         context.run_migrations()
@@ -74,45 +95,6 @@ async def run_async_migrations() -> None:
     )
     async with connectable.connect() as connection:
         await connection.run_sync(do_run_migrations)
-    # await connectable.dispose()
-    # # conn_str = f"postgres://{settings.POSTGRES_USER}:{settings.POSTGRES_PASSWORD}@{settings.POSTGRES_SERVER}/postgres"
-    # # conn = await asyncpg.connect(conn_str)
-    # # db_exists = await conn.fetchval("SELECT 1 FROM pg_database WHERE datname=$1", settings.POSTGRES_DB)
-    # # if not db_exists:
-    # #     print("Database does not exist. Creating...")
-    # #     await conn.execute(f"CREATE DATABASE {settings.POSTGRES_DB}")
-    # # await conn.close()
-    # # connectable = async_engine_from_config(
-    # #     config.get_section(config.config_ini_section, {}),
-    # #     prefix="sqlalchemy.",
-    # #     poolclass=pool.NullPool,
-    # # )
-
-    # # async with connectable.connect() as connection:
-    # #     await connection.run_sync(do_run_migrations)
-    # async with connectable.connect() as connection:
-    #     #     try:
-    #     #         await connectio..fetchval(
-    #     #             "SELECT 1 FROM pg_database WHERE datname=$1", settings.POSTGRES_DB
-    #     #         )
-    #     #     except Exception as e:
-    #     #         print("Database does not exist", e)
-    #     #         await connection.close()
-
-    #     #         conn = await asyncpg.connect(conn_str)
-    #     #         await conn.execute(f"CREATE DATABASE {settings.POSTGRES_DB}")
-    #     #         await conn.close()
-    #     #         connectable = async_engine_from_config(
-    #     #             config.get_section(config.config_ini_section, {}),
-    #     #             prefix="sqlalchemy.",
-    #     #             poolclass=pool.NullPool,
-    #     #         )
-    #     #         connection = await connectable.connect()
-    #     try:
-    #         await connection.run_sync(do_run_migrations)
-    #     except Exception as e:
-    #         target_metadata.create_all(connectable)
-
     await connectable.dispose()
 
 
