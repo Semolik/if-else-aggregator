@@ -1,5 +1,6 @@
 from datetime import datetime
 from typing import List
+from utilities.events import set_event_interested_status
 from schemas.files import ImageInfo
 from cruds.events_cruds import EventsCRUD
 from schemas.events import EventRead, EventUpdate, InterestedStatus
@@ -24,6 +25,7 @@ async def get_events_in_area(
     upper_right_latitude: float = Query(...),
     upper_right_longitude: float = Query(...),
     db=Depends(get_async_session),
+    current_user: User = Depends(optional_current_user),
 ):
     events_crud = EventsCRUD(db)
     events = await events_crud.get_events_in_area(
@@ -32,7 +34,31 @@ async def get_events_in_area(
         upper_right_latitude=upper_right_latitude,
         upper_right_longitude=upper_right_longitude,
     )
-    return events
+    return [await set_event_interested_status(
+        db_event=event,
+        session=db,
+        current_user=current_user,
+        schema=EventRead
+    ) for event in events]
+
+
+@api_router.get('/interested', response_model=List[EventRead])
+async def get_interested_events(
+    page: int = Query(1, ge=1),
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_user),
+):
+    events_crud = EventsCRUD(db)
+    events = await events_crud.get_interested_events(
+        user_id=current_user.id,
+        page=page
+    )
+    return [await set_event_interested_status(
+        db_event=event,
+        session=db,
+        current_user=current_user,
+        schema=EventRead
+    ) for event in events]
 
 
 @api_router.put('/{event_id}', response_model=EventRead)
@@ -73,23 +99,12 @@ async def get_event(
     db_event = await events_crud.get_event_by_id(event_id, load_relations=True)
     if not db_event:
         raise HTTPException(status_code=404, detail="Мероприятие не найдено")
-    event_obj = EventRead.model_validate(db_event)
-    interested = False
-    visited = False
-    if current_user:
-        # Проверяем, есть ли у пользователя интерес к мероприятию
-        relation = await events_crud.get_interested_event_relation(
-            event_id=event_id,
-            user_id=current_user.id
-        )
-        if relation:
-            interested = True
-            visited = relation.visited
-    event_obj.interested_status = InterestedStatus(
-        interested=interested,
-        visited=visited
+    return await set_event_interested_status(
+        db_event=db_event,
+        session=db,
+        current_user=current_user,
+        schema=EventRead
     )
-    return event_obj
 
 
 @api_router.post('/{event_id}/image', response_model=ImageInfo, dependencies=[Depends(validate_content_length(mb_size=10))])
@@ -139,7 +154,7 @@ async def delete_event_detail_image(
     await events_crud.delete_detail_image(db_event)
 
 
-@api_router.put('/{event_id}/interested-status', response_model=InterestedStatus)
+@api_router.put('/{event_id}/interested', response_model=InterestedStatus)
 async def set_interested_status(
     event_id: uuid.UUID,
     interested: bool = Query(..., description="Интерес к мероприятию"),
@@ -201,3 +216,18 @@ async def set_interested_status(
             await events_crud.delete(relation)
 
         return InterestedStatus(interested=False, visited=False)
+
+
+@api_router.delete('/{event_id}', status_code=204)
+async def delete_event(
+    event_id: uuid.UUID,
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_organizer),
+):
+    events_crud = EventsCRUD(db)
+    db_event = await events_crud.get_event_by_id(event_id, load_relations=True)
+    if not db_event:
+        raise HTTPException(status_code=404, detail="Мероприятие не найдено")
+    if db_event.counterparty.user_id != current_user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
+        raise HTTPException(status_code=403, detail="Нет доступа")
+    await events_crud.delete(db_event)

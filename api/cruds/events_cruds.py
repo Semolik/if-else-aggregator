@@ -76,75 +76,108 @@ class EventsCRUD(BaseCRUD):
         event.city_id = city_id
         return await self.update(event)
 
-    async def get_event_by_id(self, event_id: uuid.UUID, load_relations: bool = False) -> Optional[Event]:
-
-        query = select(Event).where(Event.id == event_id)
-        if load_relations:
-            query = query.options(
-                selectinload(Event.tags),
-                selectinload(Event.counterparty),
-                selectinload(Event.preview_image),
-                selectinload(Event.detail_image),
-                selectinload(Event.city),
-                selectinload(Event.counterparty).options(
-                    selectinload(Counterparty.last_accepted_request)
+    async def get_event_by_id(self, event_id: uuid.UUID,  load_relations: bool = False) -> Optional[Event]:
+        with self.db.no_autoflush:
+            query = select(Event).where(Event.id == event_id)
+            if load_relations:
+                query = query.options(
+                    selectinload(Event.tags),
+                    selectinload(Event.counterparty),
+                    selectinload(Event.preview_image),
+                    selectinload(Event.detail_image),
+                    selectinload(Event.city),
+                    selectinload(Event.counterparty).options(
+                        selectinload(Counterparty.last_accepted_request)
+                    )
                 )
+            result = await self.db.execute(
+                query
             )
-        result = await self.db.execute(
-            query
-        )
-        return result.scalars().first()
+            return result.scalars().first()
 
     async def get_events_in_area(self, lower_left_latitude: float, lower_left_longitude: float,
                                  upper_right_latitude: float, upper_right_longitude: float) -> List[Event]:
-        accepted_counterparty_subquery = select(CounterpartyRequest.counterparty_id).where(
-            CounterpartyRequest.accepted == True
-        ).distinct().subquery()
+        with self.db.no_autoflush:
+            accepted_counterparty_subquery = select(CounterpartyRequest.counterparty_id).where(
+                CounterpartyRequest.accepted == True
+            ).distinct().subquery()
 
-        query = select(Event).join(
-            Counterparty,
-            Event.counterparty_id == Counterparty.id
-        ).where(
-            # Проверяем, что контрагент имеет принятую заявку
-            Counterparty.id.in_(accepted_counterparty_subquery),
+            query = select(Event).join(
+                Counterparty,
+                Event.counterparty_id == Counterparty.id
+            ).where(
+                # Проверяем, что контрагент имеет принятую заявку
+                Counterparty.id.in_(accepted_counterparty_subquery),
 
-            # Проверяем, что событие находится в заданной области
-            func.ST_Contains(
-                func.ST_MakeEnvelope(
-                    lower_left_longitude, lower_left_latitude,
-                    upper_right_longitude, upper_right_latitude,
-                    4326
+                # Проверяем, что событие находится в заданной области
+                func.ST_Contains(
+                    func.ST_MakeEnvelope(
+                        lower_left_longitude, lower_left_latitude,
+                        upper_right_longitude, upper_right_latitude,
+                        4326
+                    ),
+                    Event.coordinates
+                )
+            ).order_by(desc(Event.start_date))
+
+            # Загружаем связанные данные
+            query = query.options(
+                selectinload(Event.tags),
+                selectinload(Event.city),
+                selectinload(Event.counterparty).options(
+                    selectinload(Counterparty.last_accepted_request)
                 ),
-                Event.coordinates
+                selectinload(Event.preview_image),
+                selectinload(Event.detail_image)
             )
-        ).order_by(desc(Event.start_date))
 
-        # Загружаем связанные данные
-        query = query.options(
-            selectinload(Event.tags),
-            selectinload(Event.city),
-            selectinload(Event.counterparty).options(
-                selectinload(Counterparty.last_accepted_request)
-            ),
-            selectinload(Event.preview_image),
-            selectinload(Event.detail_image)
-        )
+            # Выполняем запрос
+            result = await self.db.execute(query)
+            return result.scalars().all()
 
-        # Выполняем запрос
-        result = await self.db.execute(query)
-        return result.scalars().all()
+    async def get_interested_events(
+        self,
+        user_id: uuid.UUID,
+        page: int = 1,
+        page_size: int = 10
+    ) -> List[Event]:
+        with self.db.no_autoflush:
+            query = select(Event).join(
+                EventUserInterested,
+                EventUserInterested.event_id == Event.id
+            ).where(
+                EventUserInterested.user_id == user_id
+            ).order_by(desc(Event.start_date))
+
+            query = query.options(
+                selectinload(Event.tags),
+                selectinload(Event.city),
+                selectinload(Event.counterparty).options(
+                    selectinload(Counterparty.last_accepted_request)
+                ),
+                selectinload(Event.preview_image),
+                selectinload(Event.detail_image)
+            )
+
+            end = page * page_size
+            start = end - page_size
+            query = query.slice(start, end)
+
+            result = await self.db.execute(query)
+            return result.scalars().all()
 
     async def get_interested_event_relation(
         self,
         event_id: uuid.UUID,
         user_id: uuid.UUID
     ) -> Optional[EventUserInterested]:
-        query = select(EventUserInterested).where(
-            EventUserInterested.event_id == event_id,
-            EventUserInterested.user_id == user_id
-        )
-        result = await self.db.execute(query)
-        return result.scalars().first()
+        with self.db.no_autoflush:
+            query = select(EventUserInterested).where(
+                EventUserInterested.event_id == event_id,
+                EventUserInterested.user_id == user_id
+            )
+            result = await self.db.execute(query)
+            return result.scalars().first()
 
     async def create_interested_event_relation(
         self,
@@ -172,27 +205,28 @@ class EventsCRUD(BaseCRUD):
         page: int = 1,
         page_size: int = 10
     ) -> List[Event]:
-        query = select(Event).join(
-            EventUserInterested,
-            EventUserInterested.event_id == Event.id
-        ).where(
-            EventUserInterested.user_id == user_id
-        ).order_by(desc(Event.start_date))
+        with self.db.no_autoflush:
+            query = select(Event).join(
+                EventUserInterested,
+                EventUserInterested.event_id == Event.id
+            ).where(
+                EventUserInterested.user_id == user_id
+            ).order_by(desc(Event.start_date))
 
-        query = query.options(
-            selectinload(Event.tags),
-            selectinload(Event.city),
-            selectinload(Event.counterparty),
-            selectinload(Event.preview_image),
-            selectinload(Event.detail_image)
-        )
+            query = query.options(
+                selectinload(Event.tags),
+                selectinload(Event.city),
+                selectinload(Event.counterparty),
+                selectinload(Event.preview_image),
+                selectinload(Event.detail_image)
+            )
 
-        end = page * page_size
-        start = end - page_size
-        query = query.slice(start, end)
+            end = page * page_size
+            start = end - page_size
+            query = query.slice(start, end)
 
-        result = await self.db.execute(query)
-        return result.scalars().all()
+            result = await self.db.execute(query)
+            return result.scalars().all()
 
     async def update_detail_image(
         self,

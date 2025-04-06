@@ -1,5 +1,5 @@
 import uuid
-from sqlalchemy import and_, select
+from sqlalchemy import and_, or_, select
 from cruds.base_crud import BaseCRUD
 from models.user_models import User
 from schemas.users import FriendStatusResponse, UserUpdate
@@ -145,3 +145,29 @@ class UsersCRUD(BaseCRUD):
         )
         result = await self.db.execute(query)
         return result.scalars().first() is not None
+
+    async def get_friends(
+        self,
+        user_id: uuid.UUID,
+        with_invites: bool = False,
+        page: int = 1,
+        page_size: int = 10
+    ) -> list[User]:
+        end = page * page_size
+        start = end - page_size
+        query = select(User).join(
+            FriendRelation,
+            or_(
+                and_(FriendRelation.user_id == user_id,
+                     FriendRelation.friend_user_id == User.id),
+                and_(FriendRelation.friend_user_id == user_id,
+                     FriendRelation.user_id == User.id)
+            )
+        ).where(User.id != user_id)
+        if not with_invites:
+            query = query.where(FriendRelation.accepted == True)
+        query = query.order_by(
+            FriendRelation.updated_at.desc()).slice(start, end)
+
+        result = await self.db.execute(query)
+        return result.scalars().all()

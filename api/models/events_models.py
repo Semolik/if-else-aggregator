@@ -1,12 +1,18 @@
+from operator import or_
 import uuid
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy import Boolean, Column, DateTime, String, ForeignKey, func, Float
+from sqlalchemy import Boolean, Column, DateTime, String, ForeignKey, and_, func, Float, select
 from sqlalchemy.orm import relationship
+from schemas.events import InterestedStatus
 from db.session import Base
 from geoalchemy2 import Geometry
 from models.counterparty_models import Counterparty
 from models.tags_models import Tag
 from models.files_models import Image
+from sqlalchemy.orm import object_session
+from sqlalchemy.ext.hybrid import hybrid_property
+from sqlalchemy.sql import bindparam
+from models.user_models import FriendRelation, User
 
 
 class City(Base):
@@ -19,6 +25,7 @@ class City(Base):
 
 class Event(Base):
     __tablename__ = "events"
+    current_user_id = None
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     name = Column(String, nullable=False)
@@ -67,9 +74,10 @@ class EventTagRelation(Base):
 class EventUserInterested(Base):
     __tablename__ = "events_users_interested"
     user_id = Column(UUID(as_uuid=True), ForeignKey(
-        "users.id"), primary_key=True)
+        "users.id", ondelete="CASCADE"
+    ), primary_key=True)
     event_id = Column(UUID(as_uuid=True), ForeignKey(
-        "events.id"), primary_key=True)
+        "events.id", ondelete="CASCADE"), primary_key=True)
     created_at = Column(DateTime, server_default=func.now(), nullable=False)
     visited = Column(Boolean, default=False, nullable=False)
     event = relationship(

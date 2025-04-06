@@ -94,12 +94,18 @@ class CityRead(BaseModel):
         }
 
 
+class InterestedStatus(BaseModel):
+    interested: bool
+    visited: bool
+
+
 class EventReadShort(EventBase):
     id: uuid.UUID
     tags: List[TagRead]
     preview_image: ImageLink
     coordinates: Optional[Coordinates] = None
     city: CityRead | None = None
+    interested_status: InterestedStatus | None = None
 
     @model_validator(mode='before')
     def validate_and_transform(cls, data):
@@ -116,15 +122,9 @@ class EventReadShort(EventBase):
         from_attributes = True
 
 
-class InterestedStatus(BaseModel):
-    interested: bool
-    visited: bool
-
-
 class EventRead(EventReadShort):
     counterparty: CounterpartyInfo
     detail_image: ImageLink | None = None
-    interested_status: InterestedStatus | None = None
 
     class Config:
         from_attributes = True

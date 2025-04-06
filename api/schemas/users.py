@@ -53,3 +53,18 @@ class UserRead(UserReadShort):
 class FriendStatusResponse(BaseModel):
     request_sent: bool
     request_accepted: bool
+
+
+class FriendUser(UserReadShort):
+    status: FriendStatusResponse
+
+    class Config:
+        from_attributes = True
+
+
+class FriendUserModerator(FriendUser, UserRead):
+    events_private: bool
+    role: UserRole
+
+    class Config:
+        from_attributes = True
