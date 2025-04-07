@@ -1,12 +1,14 @@
 import uuid
 from datetime import datetime
-from typing import List, Optional
-from sqlalchemy import delete, select, desc, func
+from typing import List, Literal, Optional
+from pydantic import Tag
+from sqlalchemy import delete, select, desc, func, update
 from sqlalchemy.orm import selectinload
 from geoalchemy2.functions import ST_GeomFromText
+from models.categories_models import Category
 from models.files_models import Image
 from cruds.base_crud import BaseCRUD
-from models.events_models import Event, EventTagRelation, EventUserInterested
+from models.events_models import Event, EventInvitation, EventInviteStatus, EventTagRelation, EventUserInterested
 from models.counterparty_models import Counterparty, CounterpartyRequest
 
 
@@ -27,6 +29,7 @@ class EventsCRUD(BaseCRUD):
         preview_image_id: uuid.UUID,
         detail_image_id: Optional[uuid.UUID],
         tags_ids: List[uuid.UUID],
+        category_id: uuid.UUID
     ) -> Event:
 
         event = await self.create(Event(
@@ -36,6 +39,7 @@ class EventsCRUD(BaseCRUD):
             start_date=start_date,
             end_date=end_date,
             preview_image_id=preview_image_id,
+            category_id=category_id,
             detail_image_id=detail_image_id,
             online=online,
             location=location,
@@ -61,9 +65,11 @@ class EventsCRUD(BaseCRUD):
         end_date: datetime,
         online: bool,
         location: str,
+        category_id: uuid.UUID,
         latitude: Optional[float],
         longitude: Optional[float],
         city_id: Optional[uuid.UUID],
+        tags_ids: List[uuid.UUID]
     ) -> Event:
         event.name = name
         event.description = description
@@ -74,21 +80,46 @@ class EventsCRUD(BaseCRUD):
         event.coordinates = ST_GeomFromText(
             f'POINT({longitude} {latitude})', 4326) if latitude and longitude else None
         event.city_id = city_id
+        event.category_id = category_id
+
+        current_tags_ids = set([tag.id for tag in event.tags])
+        new_tags_ids = set(tags_ids)
+        tags_to_add = new_tags_ids - current_tags_ids
+        tags_to_remove = current_tags_ids - new_tags_ids
+        for tag_id in tags_to_add:
+            await self.create(EventTagRelation(
+                event_id=event.id,
+                tag_id=tag_id
+            ))
+        if tags_to_remove:
+            await self.db.execute(
+                delete(EventTagRelation).where(
+                    EventTagRelation.event_id == event.id,
+                    EventTagRelation.tag_id.in_(list(tags_to_remove))
+                )
+            )
+
         return await self.update(event)
+
+    def get_load_event_relations(self):
+        return [
+            selectinload(Event.tags),
+            selectinload(Event.counterparty),
+            selectinload(Event.preview_image),
+            selectinload(Event.detail_image),
+            selectinload(Event.category),
+            selectinload(Event.city),
+            selectinload(Event.counterparty).options(
+                selectinload(Counterparty.last_accepted_request)
+            )
+        ]
 
     async def get_event_by_id(self, event_id: uuid.UUID,  load_relations: bool = False) -> Optional[Event]:
         with self.db.no_autoflush:
             query = select(Event).where(Event.id == event_id)
             if load_relations:
                 query = query.options(
-                    selectinload(Event.tags),
-                    selectinload(Event.counterparty),
-                    selectinload(Event.preview_image),
-                    selectinload(Event.detail_image),
-                    selectinload(Event.city),
-                    selectinload(Event.counterparty).options(
-                        selectinload(Counterparty.last_accepted_request)
-                    )
+                    *self.get_load_event_relations()
                 )
             result = await self.db.execute(
                 query
@@ -122,13 +153,7 @@ class EventsCRUD(BaseCRUD):
 
             # Загружаем связанные данные
             query = query.options(
-                selectinload(Event.tags),
-                selectinload(Event.city),
-                selectinload(Event.counterparty).options(
-                    selectinload(Counterparty.last_accepted_request)
-                ),
-                selectinload(Event.preview_image),
-                selectinload(Event.detail_image)
+                *self.get_load_event_relations()
             )
 
             # Выполняем запрос
@@ -150,13 +175,7 @@ class EventsCRUD(BaseCRUD):
             ).order_by(desc(Event.start_date))
 
             query = query.options(
-                selectinload(Event.tags),
-                selectinload(Event.city),
-                selectinload(Event.counterparty).options(
-                    selectinload(Counterparty.last_accepted_request)
-                ),
-                selectinload(Event.preview_image),
-                selectinload(Event.detail_image)
+                *self.get_load_event_relations()
             )
 
             end = page * page_size
@@ -214,11 +233,7 @@ class EventsCRUD(BaseCRUD):
             ).order_by(desc(Event.start_date))
 
             query = query.options(
-                selectinload(Event.tags),
-                selectinload(Event.city),
-                selectinload(Event.counterparty),
-                selectinload(Event.preview_image),
-                selectinload(Event.detail_image)
+                *self.get_load_event_relations()
             )
 
             end = page * page_size
@@ -262,3 +277,168 @@ class EventsCRUD(BaseCRUD):
             await self.db.execute(
                 delete(Image).where(Image.id == tmp_id)
             )
+
+    async def get_category_events(self, category_id: uuid.UUID, sort_by: Literal['date', 'popularity'] = 'date', page: int = 1, page_size: int = 10):
+        end = page * page_size
+        start = end - page_size
+        query = select(Event).join(
+            Category,
+            Event.category_id == Category.id
+        ).where(Category.id == category_id)
+        if sort_by == 'popularity':
+            popularity_subquery = (
+                select(EventUserInterested.event_id, func.count(
+                    EventUserInterested.user_id).label("popularity"))
+                .group_by(EventUserInterested.event_id)
+                .subquery()
+            )
+            query = query.outerjoin(
+                popularity_subquery,
+                Event.id == popularity_subquery.c.event_id
+            ).order_by(popularity_subquery.c.popularity.desc())
+        else:
+            query = query.order_by(Event.start_date.asc())
+        query = query.slice(start, end)
+        query = query.options(
+            *self.get_load_event_relations()
+        )
+        result = await self.db.execute(query)
+        return result.scalars().all()
+
+    async def create_event_invitation(
+        self,
+            from_user_id: uuid.UUID,
+            to_user_id: uuid.UUID,
+            event_id: uuid.UUID
+    ) -> EventInvitation:
+        return await self.create(EventInvitation(
+            from_user_id=from_user_id,
+            to_user_id=to_user_id,
+            event_id=event_id
+        ))
+
+    async def get_event_invitation_by_from_and_to_user(
+        self,
+        from_user_id: uuid.UUID,
+        to_user_id: uuid.UUID,
+        event_id: uuid.UUID
+    ) -> Optional[EventInvitation]:
+        with self.db.no_autoflush:
+            query = select(EventInvitation).where(
+                EventInvitation.from_user_id == from_user_id,
+                EventInvitation.to_user_id == to_user_id,
+                EventInvitation.event_id == event_id
+            )
+            result = await self.db.execute(query)
+            return result.scalars().first()
+
+    async def get_event_invitation(
+        self,
+        event_invitation_id: uuid.UUID
+    ) -> EventInvitation:
+        with self.db.no_autoflush:
+            query = select(EventInvitation).where(
+                EventInvitation.id == event_invitation_id
+            ).options(
+                selectinload(EventInvitation.event).options(
+                    *self.get_load_event_relations()
+                ),
+                selectinload(EventInvitation.from_user),
+                selectinload(EventInvitation.to_user)
+            )
+            result = await self.db.execute(query)
+            return result.scalars().first()
+
+    async def update_event_invitation_viewed(
+        self,
+        event_invitation: EventInvitation,
+        viewed: bool
+    ) -> EventInvitation:
+        event_invitation.viewed = viewed
+        return await self.update(event_invitation)
+
+    async def update_event_invitation_status(
+        self,
+        event_invitation: EventInvitation,
+        status: EventInviteStatus
+    ) -> EventInvitation:
+        event_invitation.status = status
+        return await self.update(event_invitation)
+
+    async def get_event_invitations_by_user_id(
+            self,
+            user_id: uuid.UUID,
+            page: int = 1,
+            page_size: int = 10,
+            status: Optional[EventInviteStatus] = None
+    ) -> List[EventInvitation]:
+        with self.db.no_autoflush:
+            query = select(EventInvitation).where(
+                EventInvitation.to_user_id == user_id,
+            ).order_by(desc(EventInvitation.created_at))
+            if status:
+                query = query.where(EventInvitation.status == status)
+
+            query = query.options(
+                selectinload(EventInvitation.event).options(
+                    *self.get_load_event_relations()
+                ),
+                selectinload(EventInvitation.from_user),
+                selectinload(EventInvitation.to_user)
+            )
+
+            end = page * page_size
+            start = end - page_size
+            query = query.slice(start, end)
+
+            result = await self.db.execute(query)
+            return result.scalars().all()
+
+    async def set_all_event_invitations_viewed(
+        self,
+        user_id: uuid.UUID
+    ) -> None:
+        with self.db.no_autoflush:
+            await self.db.execute(
+                update(EventInvitation).where(
+                    EventInvitation.to_user_id == user_id,
+                    EventInvitation.viewed == False
+                ).values(viewed=True)
+            )
+
+    async def get_unviewed_event_invitations_count(
+        self,
+        user_id: uuid.UUID
+    ) -> int:
+        with self.db.no_autoflush:
+            query = select(func.count(EventInvitation.id)).where(
+                EventInvitation.to_user_id == user_id,
+                EventInvitation.viewed == False
+            )
+            result = await self.db.execute(query)
+            return result.scalar() or 0
+
+    async def get_events_by_tag(
+        self,
+        tag_id: uuid.UUID,
+        page: int = 1,
+        page_size: int = 10
+    ) -> List[Event]:
+        with self.db.no_autoflush:
+            query = select(Event).join(
+                EventTagRelation,
+                EventTagRelation.event_id == Event.id
+            ).where(
+                EventTagRelation.tag_id == tag_id
+            ).order_by(desc(Event.start_date))
+
+            query = query.options(
+                *self.get_load_event_relations()
+            )
+
+            end = page * page_size
+            start = end - page_size
+            query = query.slice(start, end)
+
+            result = await self.db.execute(query)
+            return result.scalars().all()

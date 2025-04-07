@@ -5,6 +5,6 @@
 import type { CounterpartyInfoPublic } from './CounterpartyInfoPublic';
 export type CounterpartyInfo = {
     id: string;
-    data: CounterpartyInfoPublic;
+    last_accepted_request: CounterpartyInfoPublic;
 };
 

@@ -2,6 +2,7 @@ import uuid
 from sqlalchemy import func, select
 from cruds.base_crud import BaseCRUD
 from models.tags_models import Tag, FavoriteTagRelation
+from models.events_models import EventTagRelation
 from core.users_controller import get_user_manager_context
 
 
@@ -14,11 +15,26 @@ class TagsCRUD(BaseCRUD):
         query = await self.db.execute(select(Tag).where(Tag.id == tag_id))
         return query.scalars().first()
 
-    async def search_tags(self, query_string: str = None, limit: int = 10) -> list[Tag]:
-        query = select(Tag)
+    async def get_tags(self, query_string: str = None, limit: int = 10) -> list[Tag]:
+        # Use a subquery to count event associations for each tag
+        event_count_subquery = (
+            select(EventTagRelation.tag_id, func.count(
+                EventTagRelation.event_id).label("event_count"))
+            .group_by(EventTagRelation.tag_id)
+            .subquery()
+        )
+
+        # Main query with left join to include tags with no events
+        query = (
+            select(Tag)
+            .outerjoin(event_count_subquery, Tag.id == event_count_subquery.c.tag_id)
+            .order_by(func.coalesce(event_count_subquery.c.event_count, 0).desc())
+        )
+
         if query_string:
             query = query.where(func.lower(Tag.name).like(
                 f'%{query_string.lower()}%'))
+
         query = query.limit(limit)
         result = await self.db.execute(query)
         return result.scalars().all()

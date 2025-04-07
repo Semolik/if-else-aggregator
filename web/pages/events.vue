@@ -6,21 +6,25 @@
     <div style="margin-top: 40px">
         <div style="display: flex; flex-direction: column">
             <div>CityID</div>
-            <input v-model="cityId" />
+            <app-input v-model="cityId" />
         </div>
         <div style="display: flex; flex-direction: column">
             <div>Counterparty ID</div>
-            <input v-model="counterpartyId" />
+            <app-input v-model="counterpartyId" />
+        </div>
+        <div style="display: flex; flex-direction: column">
+            <div>Category ID</div>
+            <app-input v-model="categoryId" />
         </div>
         <div style="display: flex; flex-direction: column">
             <div>Tags IDs</div>
-            <input v-model="tags_ids" />
+            <app-input v-model="tags_ids" />
         </div>
         <div style="display: flex; flex-direction: column">
             <div>Preview Image</div>
             <input type="file" ref="fileInput2" />
         </div>
-        <div @click="createEvent">Create Event</div>
+        <apbutton @click="createEvent" active>Create Event</apbutton>
     </div>
 </template>
 <script setup>
@@ -33,6 +37,7 @@ const fileInput2 = ref(null);
 const cityId = ref("");
 const counterpartyId = ref("");
 const tags_ids = ref("");
+const categoryId = ref("");
 const sendreq = async () => {
     await CounterpartiesRequestsService.createAccreditationRequestCounterpartiesRequestsPost(
         {
@@ -56,6 +61,7 @@ const sendreq = async () => {
     );
 };
 const createEvent = async () => {
+    console.log("City ID:", cityId.value);
     await CounterpartiesService.createEventCounterpartiesCounterpartyIdEventsPost(
         counterpartyId.value,
         {
@@ -70,6 +76,7 @@ const createEvent = async () => {
                 longitude: cityId.value ? null : -74.006,
                 city_id: cityId.value || null,
                 tags_ids: tags_ids.value.split(",").map((tag) => tag.trim()),
+                category_id: categoryId.value || null,
             }),
             preview_image: fileInput2.value.files[0],
         }

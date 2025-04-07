@@ -35,3 +35,14 @@ async def get_city(
         return await cities_crud.get_city_by_id(db_city.id)
     else:
         return db_city
+
+
+@api_router.get("", response_model=List[CityRead])
+async def get_cities(
+    db=Depends(get_async_session),
+):
+    """
+    Получить список городов
+    """
+    cities_crud = CitiesCRUD(db)
+    return await cities_crud.get_used_cities()

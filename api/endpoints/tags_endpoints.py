@@ -3,8 +3,11 @@ from typing import List
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 
+from utilities.events import set_event_interested_status
+from cruds.events_cruds import EventsCRUD
+from schemas.events import EventRead, EventReadShort
 from cruds.tags_crud import TagsCRUD
-from core.users_controller import current_user, current_moderator, current_organizer
+from core.users_controller import current_user, current_moderator, current_organizer, optional_current_user
 from db.session import get_async_session
 from models.tags_models import Tag
 from models.user_models import User
@@ -63,13 +66,13 @@ async def get_tag_by_name(
     return db_tag
 
 
-@api_router.get("/search", response_model=List[TagRead])
-async def search_tags(
+@api_router.get("", response_model=List[TagRead])
+async def get_tags(
     db=Depends(get_async_session),
     query: str = Query(None),
 ):
     tag_crud = TagsCRUD(db)
-    tags = await tag_crud.search_tags(query_string=query)
+    tags = await tag_crud.get_tags(query_string=query)
     return tags
 
 
@@ -107,3 +110,27 @@ async def delete_tag(
     if not db_tag:
         raise HTTPException(status_code=404, detail="Тег не найден")
     await tag_crud.delete(db_tag)
+
+
+@api_router.get("/{tag_id}/events", response_model=List[EventRead])
+async def get_events_by_tag(
+    tag_id: uuid.UUID,
+    page: int = Query(1, ge=1),
+    current_user: User = Depends(optional_current_user),
+    db=Depends(get_async_session),
+):
+    events_crud = EventsCRUD(db)
+    tag_crud = TagsCRUD(db)
+    db_tag = await tag_crud.get_tag_by_id(tag_id)
+    if not db_tag:
+        raise HTTPException(status_code=404, detail="Тег не найден")
+    events = await events_crud.get_events_by_tag(
+        tag_id=tag_id,
+        page=page
+    )
+    return [await set_event_interested_status(
+        db_event=event,
+        session=db,
+        current_user=current_user,
+        schema=EventRead
+    ) for event in events]

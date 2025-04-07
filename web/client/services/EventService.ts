@@ -1,0 +1,209 @@
+/* generated using openapi-typescript-codegen -- do not edit */
+/* istanbul ignore file */
+/* tslint:disable */
+/* eslint-disable */
+import type { Body_update_event_image_events__event_id__image_post } from '../models/Body_update_event_image_events__event_id__image_post';
+import type { EventRead } from '../models/EventRead';
+import type { EventUpdate } from '../models/EventUpdate';
+import type { ImageInfo } from '../models/ImageInfo';
+import type { InterestedStatus } from '../models/InterestedStatus';
+import type { CancelablePromise } from '../core/CancelablePromise';
+import { OpenAPI } from '../core/OpenAPI';
+import { request as __request } from '../core/request';
+export class EventService {
+    /**
+     * Get Events In Area
+     * @param lowerLeftLatitude
+     * @param lowerLeftLongitude
+     * @param upperRightLatitude
+     * @param upperRightLongitude
+     * @returns EventRead Successful Response
+     * @throws ApiError
+     */
+    public static getEventsInAreaEventsGet(
+        lowerLeftLatitude: number,
+        lowerLeftLongitude: number,
+        upperRightLatitude: number,
+        upperRightLongitude: number,
+    ): CancelablePromise<Array<EventRead>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/events',
+            query: {
+                'lower_left_latitude': lowerLeftLatitude,
+                'lower_left_longitude': lowerLeftLongitude,
+                'upper_right_latitude': upperRightLatitude,
+                'upper_right_longitude': upperRightLongitude,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Get Interested Events
+     * @param page
+     * @returns EventRead Successful Response
+     * @throws ApiError
+     */
+    public static getInterestedEventsEventsInterestedGet(
+        page: number = 1,
+    ): CancelablePromise<Array<EventRead>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/events/interested',
+            query: {
+                'page': page,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Update Event
+     * @param eventId
+     * @param requestBody
+     * @returns EventRead Successful Response
+     * @throws ApiError
+     */
+    public static updateEventEventsEventIdPut(
+        eventId: string,
+        requestBody: EventUpdate,
+    ): CancelablePromise<EventRead> {
+        return __request(OpenAPI, {
+            method: 'PUT',
+            url: '/events/{event_id}',
+            path: {
+                'event_id': eventId,
+            },
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Get Event
+     * @param eventId
+     * @returns EventRead Successful Response
+     * @throws ApiError
+     */
+    public static getEventEventsEventIdGet(
+        eventId: string,
+    ): CancelablePromise<EventRead> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/events/{event_id}',
+            path: {
+                'event_id': eventId,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Delete Event
+     * @param eventId
+     * @returns void
+     * @throws ApiError
+     */
+    public static deleteEventEventsEventIdDelete(
+        eventId: string,
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/events/{event_id}',
+            path: {
+                'event_id': eventId,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Update Event Image
+     * @param eventId
+     * @param formData
+     * @param isDetail Детальное изображение
+     * @returns ImageInfo Successful Response
+     * @throws ApiError
+     */
+    public static updateEventImageEventsEventIdImagePost(
+        eventId: string,
+        formData: Body_update_event_image_events__event_id__image_post,
+        isDetail: boolean = false,
+    ): CancelablePromise<ImageInfo> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/events/{event_id}/image',
+            path: {
+                'event_id': eventId,
+            },
+            query: {
+                'is_detail': isDetail,
+            },
+            formData: formData,
+            mediaType: 'multipart/form-data',
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Delete Event Detail Image
+     * @param eventId
+     * @returns void
+     * @throws ApiError
+     */
+    public static deleteEventDetailImageEventsEventIdDetailImageDelete(
+        eventId: string,
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/events/{event_id}/detail-image',
+            path: {
+                'event_id': eventId,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Set Interested Status
+     * Установить статус интереса к мероприятию и/или отметить как посещенное.
+     *
+     * - Если interested=True: добавить в список желаемых
+     * - Если interested=False: удалить из списка желаемых
+     * - Если visited=True: отметить как посещенное (только если дата мероприятия в прошлом)
+     * @param eventId
+     * @param interested Интерес к мероприятию
+     * @param visited Отметка о посещении
+     * @returns InterestedStatus Successful Response
+     * @throws ApiError
+     */
+    public static setInterestedStatusEventsEventIdInterestedPut(
+        eventId: string,
+        interested: boolean,
+        visited: boolean = false,
+    ): CancelablePromise<InterestedStatus> {
+        return __request(OpenAPI, {
+            method: 'PUT',
+            url: '/events/{event_id}/interested',
+            path: {
+                'event_id': eventId,
+            },
+            query: {
+                'interested': interested,
+                'visited': visited,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+}

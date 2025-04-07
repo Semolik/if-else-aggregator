@@ -2,9 +2,11 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { EventRead } from '../models/EventRead';
 import type { FriendStatusResponse } from '../models/FriendStatusResponse';
+import type { FriendUser } from '../models/FriendUser';
+import type { FriendUserModerator } from '../models/FriendUserModerator';
 import type { UserRead } from '../models/UserRead';
-import type { UserReadShort } from '../models/UserReadShort';
 import type { UserUpdate } from '../models/UserUpdate';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import { OpenAPI } from '../core/OpenAPI';
@@ -72,7 +74,7 @@ export class UsersService {
      */
     public static getUserUsersUserIdGet(
         userId: string,
-    ): CancelablePromise<(UserReadShort | UserRead)> {
+    ): CancelablePromise<(FriendUser | FriendUserModerator)> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/users/{user_id}',
@@ -105,6 +107,29 @@ export class UsersService {
         });
     }
     /**
+     * Get Friends
+     * @param withInvites
+     * @param page
+     * @returns FriendUser Successful Response
+     * @throws ApiError
+     */
+    public static getFriendsUsersFriendsGet(
+        withInvites: boolean = false,
+        page: number = 1,
+    ): CancelablePromise<Array<FriendUser>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/users/friends',
+            query: {
+                'with_invites': withInvites,
+                'page': page,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
      * Set Friend Status
      * Установить статус дружбы с пользователем.
      *
@@ -129,6 +154,31 @@ export class UsersService {
             },
             query: {
                 'status': status,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Get User Interested Events
+     * @param userId
+     * @param page
+     * @returns EventRead Successful Response
+     * @throws ApiError
+     */
+    public static getUserInterestedEventsUsersUserIdEventsGet(
+        userId: string,
+        page: number = 1,
+    ): CancelablePromise<Array<EventRead>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/users/{user_id}/events',
+            path: {
+                'user_id': userId,
+            },
+            query: {
+                'page': page,
             },
             errors: {
                 422: `Validation Error`,

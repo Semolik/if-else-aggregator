@@ -1,10 +1,9 @@
 from datetime import datetime
-import json
 from typing import List, Optional
 import uuid
-from pydantic import BaseModel, Field, model_validator, root_validator, validator
-from sqlalchemy import func
-
+from geoalchemy2 import WKBElement, WKTElement
+from pydantic import BaseModel, Field, model_validator
+from schemas.categories import CategoryRead
 from schemas.counterparties import CounterpartyInfo
 from schemas.files import ImageLink
 from schemas.tags import TagRead
@@ -20,6 +19,7 @@ class EventBase(BaseModel):
     online: bool
     location: str
     city_id: Optional[uuid.UUID] = None
+    category_id: uuid.UUID
 
     @field_validator('start_date', 'end_date')
     def remove_timezone(cls, value):
@@ -46,6 +46,7 @@ class EventBase(BaseModel):
 
 
 class EventUpdate(EventBase):
+    tags_ids: List[uuid.UUID]
     latitude: float | None = Field(None, ge=-90, le=90)
     longitude: float | None = Field(None, ge=-180, le=180)
 
@@ -62,7 +63,7 @@ class EventUpdate(EventBase):
 
 
 class EventCreate(EventUpdate):
-    tags_ids: List[uuid.UUID]
+    ...
 
 
 class Coordinates(BaseModel):
@@ -106,11 +107,12 @@ class EventReadShort(EventBase):
     coordinates: Optional[Coordinates] = None
     city: CityRead | None = None
     interested_status: InterestedStatus | None = None
+    category: CategoryRead
 
     @model_validator(mode='before')
     def validate_and_transform(cls, data):
         if hasattr(data, "__dict__") and hasattr(data, "__table__"):
-            if hasattr(data, "coordinates") and data.coordinates:
+            if hasattr(data, "coordinates") and data.coordinates and (isinstance(data.coordinates, WKBElement) or isinstance(data.coordinates, WKTElement)):
                 point = to_shape(data.coordinates)
                 data.coordinates = Coordinates(
                     latitude=point.y,

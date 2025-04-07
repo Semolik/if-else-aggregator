@@ -3,8 +3,10 @@
 /* tslint:disable */
 /* eslint-disable */
 import type { CategoryCreate } from '../models/CategoryCreate';
+import type { CategoryNested } from '../models/CategoryNested';
 import type { CategoryRead } from '../models/CategoryRead';
 import type { CategoryUpdate } from '../models/CategoryUpdate';
+import type { EventRead } from '../models/EventRead';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import { OpenAPI } from '../core/OpenAPI';
 import { request as __request } from '../core/request';
@@ -75,12 +77,12 @@ export class CategoriesService {
      * Get Category
      * Получить категорию по ID с ее подкатегориями
      * @param categoryId
-     * @returns CategoryRead Successful Response
+     * @returns CategoryNested Successful Response
      * @throws ApiError
      */
     public static getCategoryCategoriesCategoryIdGet(
         categoryId: string,
-    ): CancelablePromise<CategoryRead> {
+    ): CancelablePromise<CategoryNested> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/categories/{category_id}',
@@ -139,20 +141,28 @@ export class CategoriesService {
         });
     }
     /**
-     * Get Subcategories
-     * Получить подкатегории указанной категории
+     * Get Category Events
+     * Получить мероприятия в категории
      * @param categoryId
-     * @returns CategoryRead Successful Response
+     * @param page
+     * @param sort
+     * @returns EventRead Successful Response
      * @throws ApiError
      */
-    public static getSubcategoriesCategoriesCategoryIdSubcategoriesGet(
+    public static getCategoryEventsCategoriesCategoryIdEventsGet(
         categoryId: string,
-    ): CancelablePromise<Array<CategoryRead>> {
+        page: number = 1,
+        sort: 'date' | 'popularity' = 'date',
+    ): CancelablePromise<Array<EventRead>> {
         return __request(OpenAPI, {
             method: 'GET',
-            url: '/categories/{category_id}/subcategories',
+            url: '/categories/{category_id}/events',
             path: {
                 'category_id': categoryId,
+            },
+            query: {
+                'page': page,
+                'sort': sort,
             },
             errors: {
                 422: `Validation Error`,

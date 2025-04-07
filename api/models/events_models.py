@@ -1,18 +1,20 @@
-from operator import or_
 import uuid
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy import Boolean, Column, DateTime, String, ForeignKey, and_, func, Float, select
+from sqlalchemy import Boolean, Column, DateTime, Enum, String, ForeignKey, func
 from sqlalchemy.orm import relationship
-from schemas.events import InterestedStatus
+from models.categories_models import Category
 from db.session import Base
 from geoalchemy2 import Geometry
 from models.counterparty_models import Counterparty
 from models.tags_models import Tag
 from models.files_models import Image
-from sqlalchemy.orm import object_session
-from sqlalchemy.ext.hybrid import hybrid_property
-from sqlalchemy.sql import bindparam
-from models.user_models import FriendRelation, User
+import enum
+
+
+class EventInviteStatus(enum.Enum):
+    PENDING = "pending"
+    ACCEPTED = "accepted"
+    REJECTED = "rejected"
 
 
 class City(Base):
@@ -35,11 +37,15 @@ class Event(Base):
     ), nullable=False)
     counterparty = relationship(
         Counterparty, foreign_keys=[counterparty_id])
+    category_id = Column(UUID(as_uuid=True), ForeignKey(
+        Category.id, onupdate="CASCADE", ondelete="CASCADE"), nullable=False)
+    category = relationship(
+        Category, foreign_keys=[category_id], overlaps="events")
     start_date = Column(DateTime, nullable=False)
     end_date = Column(DateTime, nullable=False)
     online = Column(Boolean, nullable=False)
-    location = Column(String, nullable=False)
     coordinates = Column(Geometry('POINT'), nullable=True)
+    location = Column(String, nullable=True)
     city_id = Column(UUID(as_uuid=True), ForeignKey(
         "cities.id", onupdate="CASCADE", ondelete="SET NULL"), nullable=True)
     city = relationship(
@@ -84,3 +90,28 @@ class EventUserInterested(Base):
         Event, foreign_keys=[event_id], overlaps="events_users_interested")
     user = relationship(
         "User", foreign_keys=[user_id], overlaps="events_users_interested")
+
+
+class EventInvitation(Base):
+    __tablename__ = "event_invitations"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    event_id = Column(UUID(as_uuid=True), ForeignKey(
+        "events.id", ondelete="CASCADE"), nullable=False)
+    from_user_id = Column(UUID(as_uuid=True), ForeignKey(
+        "users.id", ondelete="CASCADE"), nullable=False)
+    to_user_id = Column(UUID(as_uuid=True), ForeignKey(
+        "users.id", ondelete="CASCADE"), nullable=False)
+    status = Column(Enum(EventInviteStatus), nullable=False,
+                    default=EventInviteStatus.PENDING)
+    created_at = Column(DateTime, server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime, server_default=func.now(),
+                        onupdate=func.now(), nullable=False)
+
+    event = relationship(
+        Event, foreign_keys=[event_id], overlaps="event_invitations", cascade="all, delete-orphan", single_parent=True)
+    from_user = relationship(
+        "User", foreign_keys=[from_user_id], cascade="all, delete-orphan", single_parent=True)
+    to_user = relationship(
+        "User", foreign_keys=[to_user_id], cascade="all, delete-orphan", single_parent=True)
+    viewed = Column(Boolean, default=False, nullable=False)

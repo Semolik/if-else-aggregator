@@ -39,3 +39,7 @@ class CitiesCRUD(BaseCRUD):
                 f'POINT({longitude} {latitude})', 4326)
         ))
         return query.scalars().first()
+
+    async def get_used_cities(self) -> List[City]:
+        query = await self.db.execute(select(City).join(Event, Event.city_id == City.id))
+        return query.scalars().all()

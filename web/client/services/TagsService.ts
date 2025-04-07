@@ -29,6 +29,26 @@ export class TagsService {
         });
     }
     /**
+     * Get Tags
+     * @param query
+     * @returns TagRead Successful Response
+     * @throws ApiError
+     */
+    public static getTagsTagsGet(
+        query?: string,
+    ): CancelablePromise<Array<TagRead>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/tags',
+            query: {
+                'query': query,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
      * Set Favorite Status
      * @param tagId
      * @param status
@@ -67,26 +87,6 @@ export class TagsService {
             url: '/tags/tag-by-name',
             query: {
                 'name': name,
-            },
-            errors: {
-                422: `Validation Error`,
-            },
-        });
-    }
-    /**
-     * Search Tags
-     * @param query
-     * @returns TagRead Successful Response
-     * @throws ApiError
-     */
-    public static searchTagsTagsSearchGet(
-        query?: string,
-    ): CancelablePromise<Array<TagRead>> {
-        return __request(OpenAPI, {
-            method: 'GET',
-            url: '/tags/search',
-            query: {
-                'query': query,
             },
             errors: {
                 422: `Validation Error`,

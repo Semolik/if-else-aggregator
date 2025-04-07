@@ -1,5 +1,7 @@
 from datetime import datetime
 from typing import List
+from utilities.cities import city_name_to_coordinates, coordinates_to_city_name
+from cruds.cities_crud import CitiesCRUD
 from utilities.events import set_event_interested_status
 from schemas.files import ImageInfo
 from cruds.events_cruds import EventsCRUD
@@ -12,7 +14,7 @@ from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, 
 from core.users_controller import current_admin, current_moderator, current_user, current_organizer, optional_current_user
 from db.session import get_async_session
 from cruds.counterparties_crud import CounterpartiesCRUD
-
+from cruds.category_crud import CategoriesCRUD
 
 api_router = APIRouter(
     prefix="/events", tags=["event"])
@@ -74,8 +76,41 @@ async def update_event(
         raise HTTPException(status_code=404, detail="Мероприятие не найдено")
     if db_event.counterparty.user_id != current_user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
         raise HTTPException(status_code=403, detail="Нет доступа")
+    categories_crud = CategoriesCRUD(db)
+    db_category = await categories_crud.get_category_by_id(event.category_id)
+    if not db_category:
+        raise HTTPException(status_code=404, detail="Категория не найдена")
+    if not db_category.parent_id:
+        raise HTTPException(
+            status_code=400, detail="Нельзя использовать категорию верхнего уровня")
+    cities_crud = CitiesCRUD(db)
+    if event.city_id:
+        city = await cities_crud.get_city_by_id(event.city_id)
+        if not city:
+            raise HTTPException(status_code=404, detail="Город не найден")
+    elif event.latitude and event.longitude:
+        found_city_name = coordinates_to_city_name(
+            event.latitude,
+            event.longitude
+        )
+        if found_city_name:
+            city = await cities_crud.get_city_by_name(found_city_name)
+            if city:
+                event.city_id = city.id
+            else:
+                info = city_name_to_coordinates(
+                    found_city_name)
+                if info:
+                    city = await cities_crud.create_city(
+                        name=found_city_name,
+                        latitude=info[0].latitude,
+                        longitude=info[0].longitude
+                    )
+                    event.city_id = city.id
     await events_crud.update_event(
+        tags_ids=event.tags_ids,
         event=db_event,
+        category_id=event.category_id,
         name=event.name,
         description=event.description,
         start_date=event.start_date,

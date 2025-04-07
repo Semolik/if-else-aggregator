@@ -1,0 +1,14 @@
+/* generated using openapi-typescript-codegen -- do not edit */
+/* istanbul ignore file */
+/* tslint:disable */
+/* eslint-disable */
+import type { FriendStatusResponse } from './FriendStatusResponse';
+import type { UserRole } from './UserRole';
+export type FriendUser = {
+    role: UserRole;
+    name: string;
+    id: string;
+    events_private: boolean;
+    status: FriendStatusResponse;
+};
+

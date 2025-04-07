@@ -116,12 +116,12 @@ export class CounterpartiesService {
     /**
      * Get Counterparty
      * @param id
-     * @returns CounterpartyRequestRead Successful Response
+     * @returns CounterpartyInfo Successful Response
      * @throws ApiError
      */
     public static getCounterpartyCounterpartiesIdGet(
         id: string,
-    ): CancelablePromise<CounterpartyRequestRead> {
+    ): CancelablePromise<CounterpartyInfo> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/counterparties/{id}',
@@ -152,6 +152,51 @@ export class CounterpartiesService {
             },
             formData: formData,
             mediaType: 'multipart/form-data',
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Get Events
+     * @param counterpartyId
+     * @param page
+     * @returns EventRead Successful Response
+     * @throws ApiError
+     */
+    public static getEventsCounterpartiesCounterpartyIdEventsGet(
+        counterpartyId: string,
+        page: number = 1,
+    ): CancelablePromise<Array<EventRead>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/counterparties/{counterparty_id}/events',
+            path: {
+                'counterparty_id': counterpartyId,
+            },
+            query: {
+                'page': page,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Delete Counterparty
+     * @param counterpartyId
+     * @returns void
+     * @throws ApiError
+     */
+    public static deleteCounterpartyCounterpartiesCounterpartyIdDelete(
+        counterpartyId: string,
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/counterparties/{counterparty_id}',
+            path: {
+                'counterparty_id': counterpartyId,
+            },
             errors: {
                 422: `Validation Error`,
             },

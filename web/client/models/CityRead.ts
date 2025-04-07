@@ -2,11 +2,10 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-import type { UserRole } from './UserRole';
-export type UserReadShort = {
-    name: string;
-    role: UserRole;
+import type { Coordinates } from './Coordinates';
+export type CityRead = {
     id: string;
-    email: string;
+    name: string;
+    coordinates: Coordinates;
 };
 

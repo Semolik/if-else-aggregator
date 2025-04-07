@@ -8,9 +8,9 @@ import type { LegalEntityOrOrganization } from './LegalEntityOrOrganization';
 import type { Passport } from './Passport';
 export type CounterpartyRequestRead = {
     name: string;
+    actual_address: string;
     inn: string;
     legal_address: string;
-    actual_address: string;
     ogrn: string;
     counterparty_type: CounterpartyType;
     passport?: (Passport | null);

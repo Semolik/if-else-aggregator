@@ -3,12 +3,12 @@
 /* tslint:disable */
 /* eslint-disable */
 import type { CounterpartyContactsFields } from './CounterpartyContactsFields';
-import type { CounterpartyCreateFieldsShortAccepted } from './CounterpartyCreateFieldsShortAccepted';
+import type { CounterpartyFieldsShortAccepted } from './CounterpartyFieldsShortAccepted';
 export type Counterparty = {
     id: string;
     user_id: string;
-    data: CounterpartyCreateFieldsShortAccepted;
-    last_request: CounterpartyCreateFieldsShortAccepted;
+    last_accepted_request?: (CounterpartyFieldsShortAccepted | null);
+    last_request: CounterpartyFieldsShortAccepted;
     contacts: CounterpartyContactsFields;
 };
 

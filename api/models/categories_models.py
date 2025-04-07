@@ -17,4 +17,7 @@ class Category(Base):
         "categories.id", ondelete="SET NULL"), nullable=True)
 
     subcategories = relationship(
-        "Category", backref="parent", remote_side=[id], cascade="all")
+        "Category",
+        primaryjoin="Category.parent_id == Category.id",
+        viewonly=True,
+    )

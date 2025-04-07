@@ -1,12 +1,13 @@
 
+from typing import Literal
 import uuid
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload
 from cruds.base_crud import BaseCRUD
 from models.categories_models import Category
 
 
-class CategoryCRUD(BaseCRUD):
+class CategoriesCRUD(BaseCRUD):
 
     async def create_category(
             self,
@@ -22,19 +23,20 @@ class CategoryCRUD(BaseCRUD):
         ))
         return category
 
-    async def get_category_by_id(self, id: uuid.UUID) -> Category:
-        """Получить категорию по ID с подкатегориями"""
-        query = select(Category).where(Category.id == id).options(
-            selectinload(Category.subcategories)
-        )
-        result = await self.db.execute(query)
+    async def get_category_by_id(self, id: uuid.UUID, with_parent: bool = False):
+        query = select(Category).where(Category.id == id)
+
+        if with_parent:
+            query = query.where(
+                Category.parent_id.isnot(None)
+            )
+        result = await self.db.execute(query.options(
+            selectinload(Category.subcategories).selectinload(
+                Category.subcategories),
+        ))
         return result.scalars().first()
 
     async def get_categories(self, parent_id: uuid.UUID = None):
-        """
-        Получить список категорий
-        Если parent_id = None - возвращает корневые категории
-        """
         query = select(Category)
 
         if parent_id is None:

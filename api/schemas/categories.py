@@ -28,6 +28,7 @@ class CategoryRead(CategoryBase):
 
 # Для рекурсивного представления категорий с подкатегориями
 class CategoryNested(CategoryRead):
+
     subcategories: List["CategoryNested"] = []
 
     class Config:

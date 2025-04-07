@@ -68,10 +68,13 @@ class UsersCRUD(BaseCRUD):
         user_id: uuid.UUID,
         friend_user_id: uuid.UUID
     ) -> FriendRelation:
-        """Получить отношение дружбы между пользователями"""
         query = select(FriendRelation).where(
-            FriendRelation.user_id == user_id,
-            FriendRelation.friend_user_id == friend_user_id
+            or_(
+                and_(FriendRelation.user_id == user_id,
+                     FriendRelation.friend_user_id == friend_user_id),
+                and_(FriendRelation.user_id == friend_user_id,
+                     FriendRelation.friend_user_id == user_id)
+            )
         )
         result = await self.db.execute(query)
         return result.scalars().first()

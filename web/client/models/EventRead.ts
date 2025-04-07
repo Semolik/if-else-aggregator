@@ -2,24 +2,29 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-import type { CounterpartyInfoPublic } from './CounterpartyInfoPublic';
+import type { CategoryRead } from './CategoryRead';
+import type { CityRead } from './CityRead';
+import type { Coordinates } from './Coordinates';
+import type { CounterpartyInfo } from './CounterpartyInfo';
+import type { InterestedStatus } from './InterestedStatus';
 import type { TagRead } from './TagRead';
-/**
- * Схема для чтения события
- */
 export type EventRead = {
     name: string;
     description: string;
-    start_date: string;
-    end_date: string;
+    start_date?: string;
+    end_date?: string;
     online: boolean;
     location: string;
-    latitude: number;
-    longitude: number;
+    city_id?: (string | null);
+    category_id: string;
     id: string;
-    counterparty: CounterpartyInfoPublic;
     tags: Array<TagRead>;
     preview_image: string;
+    coordinates?: (Coordinates | null);
+    city?: (CityRead | null);
+    interested_status?: (InterestedStatus | null);
+    category: CategoryRead;
+    counterparty: CounterpartyInfo;
     detail_image?: (string | null);
 };
 

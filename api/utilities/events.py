@@ -1,7 +1,7 @@
 from schemas.events import EventRead
 from models.events_models import Event
 from models.user_models import User
-from models.events_models import InterestedStatus
+from schemas.events import InterestedStatus
 from cruds.events_cruds import EventsCRUD
 from db.session import AsyncSession
 
