@@ -1,9 +1,11 @@
+from schemas.files import ImageLink
+from utilities.files import save_image
 from cruds.events_cruds import EventsCRUD
 from schemas.events import EventRead, EventReadShort
 from models.user_models import User, UserRole
 from typing import List, Union
 import uuid
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from cruds.users_crud import UsersCRUD
 from schemas.users import FriendStatusResponse, FriendUser, FriendUserModerator, UserUpdate, UserRead, UserReadShort
 from core.users_controller import current_admin, current_moderator, current_user
@@ -56,6 +58,33 @@ async def update_user(
     if current_user.id != db_user.id and current_user.role_equal_or_higher(UserRole.MODERATOR):
         raise HTTPException(status_code=403, detail="Нет доступа")
     return await update_handler(db=db, user=db_user, user_data=user, current_user=current_user)
+
+
+@api_router.put('/me/avatar', response_model=ImageLink)
+async def update_user_image(
+    userPicture: UploadFile = File(...),
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_user)
+):
+    db_image = await save_image(
+        db=db,
+        upload_file=userPicture,
+    )
+    users_crud = UsersCRUD(db)
+    await users_crud.update_user_image(
+        user=current_user,
+        image_id=db_image.id
+    )
+    return db_image
+
+
+@api_router.delete('/me/avatar', status_code=204)
+async def delete_user_image(
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_user)
+):
+    users_crud = UsersCRUD(db)
+    await users_crud.delete_user_image(user=current_user)
 
 
 @api_router.get("/me", response_model=UserRead, name="users:current_user")

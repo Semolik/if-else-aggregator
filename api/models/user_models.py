@@ -4,6 +4,7 @@ import uuid
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy import Column, Date, String, DateTime, func, Enum, Boolean, ForeignKey
 from fastapi_users.db import SQLAlchemyBaseUserTableUUID
+from models.files_models import Image
 from db.session import Base
 from sqlalchemy.orm import relationship
 
@@ -40,6 +41,17 @@ class User(SQLAlchemyBaseUserTableUUID, Base):
                         onupdate=func.now(), nullable=False)
     role = Column(Enum(UserRole), default=UserRole.USER, nullable=False)
     events_private = Column(Boolean, default=False, nullable=False)
+    image_id = Column(
+        UUID(as_uuid=True),
+        ForeignKey(
+            Image.id, ondelete="SET NULL"),
+        nullable=True,
+    )
+    image = relationship(
+        Image,
+        foreign_keys=[image_id],
+        cascade="all,delete",
+    )
 
     def role_equal_or_higher(self, required_role: UserRole) -> bool:
         return is_role_compatible(self.role, required_role)

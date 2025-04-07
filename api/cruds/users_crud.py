@@ -1,5 +1,6 @@
 import uuid
-from sqlalchemy import and_, or_, select
+from sqlalchemy import and_, delete, or_, select
+from models.files_models import Image
 from cruds.base_crud import BaseCRUD
 from models.user_models import User
 from schemas.users import FriendStatusResponse, UserUpdate
@@ -12,13 +13,41 @@ from models.events_models import Event
 
 class UsersCRUD(BaseCRUD):
     async def get_user_by_id(self, user_id: uuid.UUID) -> User:
-        query = await self.db.execute(select(User).where(User.id == user_id))
+        query = await self.db.execute(select(User).where(User.id == user_id).options(
+            selectinload(User.image)
+        ))
         return query.scalars().first()
 
     async def get_user_by_email(self, email: str) -> User:
-        user = select(User).where(User.email == email)
+        user = select(User).where(User.email == email).options(
+            selectinload(User.image)
+        )
         result = await self.db.execute(user)
         return result.scalars().first()
+
+    async def update_user_image(
+            self,
+            user: User,
+            image_id: uuid.UUID
+    ) -> User:
+        if user.image_id:
+            tmp_id = user.image_id
+            user.image_id = None
+            await self.update(user)
+            await self.db.execute(
+                delete(Image).where(Image.id == tmp_id))
+        user.image_id = image_id
+        user = await self.update(user)
+        return user
+
+    async def delete_user_image(self, user: User) -> User:
+        if user.image_id:
+            tmp_id = user.image_id
+            user.image_id = None
+            await self.update(user)
+            await self.db.execute(
+                delete(Image).where(Image.id == tmp_id))
+        return user
 
     async def update_user_role(self, user: User, role: UserRole) -> User:
         user.role = role
@@ -166,7 +195,9 @@ class UsersCRUD(BaseCRUD):
                 and_(FriendRelation.friend_user_id == user_id,
                      FriendRelation.user_id == User.id)
             )
-        ).where(User.id != user_id)
+        ).where(User.id != user_id).options(
+            selectinload(User.image)
+        )
         if not with_invites:
             query = query.where(FriendRelation.accepted == True)
         query = query.order_by(
