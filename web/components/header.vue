@@ -2,7 +2,7 @@
     <header>
         <nuxt-link class="header_logo" href="/"> IF-ELSE-AGGREGATOR </nuxt-link>
         <nav>
-            <ul>
+            <ul v-if="!authStore.logined">
                 <li class="hide-logged">
                     <div class="link" @click="appStateStore.openLoginModal">
                         Войти
@@ -17,6 +17,17 @@
                     </div>
                 </li>
             </ul>
+            <ul v-else>
+                <div class="logined">
+                    <UDropdownMenu arrow :items="items" size="xl">
+                        <UAvatar
+                            icon="i-lucide-image"
+                            size="xl"
+                            :src="authStore.userData?.image"
+                        />
+                    </UDropdownMenu>
+                </div>
+            </ul>
         </nav>
         <div class="bread-crumb-menu">
             <Icon name="ci:hamburger-lg" />
@@ -25,8 +36,23 @@
 </template>
 <script setup>
 import { useAppStateStore } from "~/stores/app-state";
-
+import { useAuthStore } from "~/stores/auth";
 const appStateStore = useAppStateStore();
+const authStore = useAuthStore();
+const items = ref([
+    {
+        label: "Profile",
+        icon: "i-lucide-user",
+    },
+    {
+        label: "Billing",
+        icon: "i-lucide-credit-card",
+    },
+    {
+        label: "Settings",
+        icon: "i-lucide-cog",
+    },
+]);
 </script>
 <style lang="scss" scoped>
 header {
@@ -105,7 +131,11 @@ header {
             display: inline-flex;
             height: 100%;
             margin: 0;
-
+            .logined {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
             li {
                 list-style: none;
                 font-size: 100%;

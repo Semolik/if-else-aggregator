@@ -44,7 +44,7 @@
                 v-model="role"
             />
         </div>
-        <app-button :active="formValid">
+        <app-button :active="formValid" @click="handleSubmit">
             {{ mode === LoginModalType.LOGIN ? "Войти" : "Зарегистрироваться" }}
         </app-button>
     </div>
@@ -53,7 +53,9 @@
 import { LoginModalType } from "~/stores/app-state";
 import { useAuthStore } from "~/stores/auth";
 import { UserRole } from "@/client";
+const { $toast } = useNuxtApp();
 const authStore = useAuthStore();
+const emit = defineEmits(["logined"]);
 const { mode } = defineProps({
     mode: {
         type: String,
@@ -94,6 +96,25 @@ const formValid = computed(() => {
         );
     }
 });
+const handleSubmit = async () => {
+    if (!formValid.value) {
+        return;
+    }
+    var error =
+        mode === LoginModalType.LOGIN
+            ? await authStore.login(login.value, password.value)
+            : await authStore.registerRequest(
+                  login.value,
+                  password.value,
+                  name.value
+              );
+    if (error) {
+        $toast.error(HandleOpenApiError(error).message);
+        return;
+    } else {
+        emit("logined");
+    }
+};
 </script>
 <style lang="scss" scoped>
 .login-modal__body {

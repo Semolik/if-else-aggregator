@@ -16,7 +16,7 @@
     </div>
 </template>
 <script setup>
-import { useAppStateStore, LoginModalType } from "~/stores/app-state";
+import { useAppStateStore } from "~/stores/app-state";
 import { storeToRefs } from "pinia";
 const mounted = ref(false);
 onMounted(() => {

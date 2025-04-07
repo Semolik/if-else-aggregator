@@ -21,7 +21,10 @@ const { loginModalOpen, loginModalMode } = storeToRefs(appStateStore);
         }"
     >
         <template #body>
-            <login-form :mode="loginModalMode" />
+            <login-form
+                :mode="loginModalMode"
+                @logined="appStateStore.closeModal"
+            />
         </template>
     </UModal>
 </template>

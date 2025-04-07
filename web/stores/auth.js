@@ -57,10 +57,11 @@ export const useAuthStore = defineStore("auth", {
         async login(username, password) {
             this.logined = false;
             try {
-                this.userData = await AuthService.authJwtLoginAuthJwtLoginPost({
+                await AuthService.authJwtLoginAuthJwtLoginPost({
                     username: username,
                     password: password,
                 });
+                await this.getUserData();
                 this.logined = true;
             } catch (error) {
                 this.resetSavedData();

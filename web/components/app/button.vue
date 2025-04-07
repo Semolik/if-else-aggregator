@@ -9,7 +9,6 @@
             { min: min },
             { light: light },
         ]"
-        @click="$emit('click')"
     >
         <div :class="['button-content', { loading: loading }]">
             <slot />
