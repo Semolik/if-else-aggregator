@@ -27,4 +27,16 @@ export class CitiesService {
             },
         });
     }
+    /**
+     * Get Cities
+     * Получить список городов
+     * @returns CityRead Successful Response
+     * @throws ApiError
+     */
+    public static getCitiesCitiesGet(): CancelablePromise<Array<CityRead>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/cities',
+        });
+    }
 }

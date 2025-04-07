@@ -2,6 +2,7 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { EventRead } from '../models/EventRead';
 import type { TagCreate } from '../models/TagCreate';
 import type { TagRead } from '../models/TagRead';
 import type { TagUpdate } from '../models/TagUpdate';
@@ -142,6 +143,31 @@ export class TagsService {
             url: '/tags/{tag_id}',
             path: {
                 'tag_id': tagId,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Get Events By Tag
+     * @param tagId
+     * @param page
+     * @returns EventRead Successful Response
+     * @throws ApiError
+     */
+    public static getEventsByTagTagsTagIdEventsGet(
+        tagId: string,
+        page: number = 1,
+    ): CancelablePromise<Array<EventRead>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/tags/{tag_id}/events',
+            path: {
+                'tag_id': tagId,
+            },
+            query: {
+                'page': page,
             },
             errors: {
                 422: `Validation Error`,

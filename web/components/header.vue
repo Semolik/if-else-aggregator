@@ -25,7 +25,6 @@
 </template>
 <script setup>
 import { useAppStateStore } from "~/stores/app-state";
-import { storeToRefs } from "pinia";
 
 const appStateStore = useAppStateStore();
 </script>
@@ -33,11 +32,11 @@ const appStateStore = useAppStateStore();
 header {
     color: black;
     user-select: none;
-    box-shadow: rgba(0, 0, 0, 0.075) 0 1px;
+    border-bottom: 1px solid $border-color;
     height: 60px;
     width: 100%;
     position: fixed;
-
+    top: 0;
     .bread-crumb-menu {
         display: none;
         position: absolute;
@@ -113,7 +112,7 @@ header {
                 height: 100%;
                 position: relative;
                 .divider {
-                    background: rgba(0, 0, 0, 0.075);
+                    background: $border-color;
                     display: block;
                     height: 60%;
                     width: 1px;

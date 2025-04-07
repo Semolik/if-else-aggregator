@@ -2,6 +2,7 @@
     <NuxtLoadingIndicator />
     <div class="default-layout">
         <Header />
+        <div id="teleports"></div>
         <login-modal />
         <div class="default-layout__content">
             <slot />
@@ -9,6 +10,9 @@
     </div>
 </template>
 <style lang="scss">
+body {
+    padding-top: 60px;
+}
 .default-layout {
     display: flex;
     flex-direction: column;
@@ -17,13 +21,13 @@
     overflow-y: auto;
     isolation: isolate;
     &__content {
-        padding-top: 60px;
         flex: 1;
         min-width: 0;
         max-height: 100%;
         width: 100%;
         max-width: 1250px;
         margin: 0 auto;
+        z-index: 0;
     }
 }
 </style>

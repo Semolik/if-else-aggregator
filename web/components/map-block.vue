@@ -153,7 +153,7 @@ const onMapReady = (mapka) => {
             padding: 20px;
             max-width: 350px;
             right: -350px;
-
+            
             width: 100%;
             transition: right 0.5s ease-in-out;
             top: 0;
@@ -163,7 +163,6 @@ const onMapReady = (mapka) => {
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-
             .popup-header h3 {
                 margin: 0;
                 font-size: 1.5rem;

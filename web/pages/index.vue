@@ -1,7 +1,9 @@
 <template>
     <div class="index-page">
         <map-block />
-
+        <Teleport to="#teleports" v-if="mounted">
+            <search />
+        </Teleport>
         <app-button class="login-button" @click="appStateStore.openLoginModal">
             Открыть модальное окно входа
         </app-button>
@@ -16,7 +18,10 @@
 <script setup>
 import { useAppStateStore, LoginModalType } from "~/stores/app-state";
 import { storeToRefs } from "pinia";
-
+const mounted = ref(false);
+onMounted(() => {
+    mounted.value = true;
+});
 const appStateStore = useAppStateStore();
 const { loginModalOpen, loginModalMode } = storeToRefs(appStateStore);
 </script>

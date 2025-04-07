@@ -1,0 +1,294 @@
+<template>
+    <div
+        :class="['search-container', { active: searchFocused }]"
+        class=""
+        ref="search"
+    >
+        <div class="search-palette">
+            <div class="input-container">
+                <Icon name="ci:search-magnifying-glass" class="icon"></Icon>
+                <input
+                    type="text"
+                    placeholder="Поиск по мероприятиям, тегам и организациям..."
+                    @focus="searchFocused = true"
+                />
+                <div class="filterTitle" @click="filtersOpen = !filtersOpen">
+                    <span> Включить фильтры </span>
+                    <USwitch
+                        color="neutral"
+                        v-model="filtersOpen"
+                        @click.stop="() => {}"
+                    />
+                </div>
+            </div>
+        </div>
+        <div
+            :class="[
+                'dropdown-menu-сontainer',
+                { 'filters-open': filtersOpen },
+            ]"
+        >
+            <div class="dropdown-menu">
+                <div class="filter-item">
+                    <div class="menu-label">Город</div>
+                    <USelectMenu
+                        v-model="selectedCity"
+                        placeholder="Выберите город"
+                        size="lg"
+                        :search-input="{
+                            placeholder: 'Поиск города',
+                            icon: 'i-lucide-search',
+                        }"
+                        :items="cities"
+                        label-key="name"
+                        class="w-60"
+                        color="neutral"
+                    />
+                </div>
+                <div class="filter-item">
+                    <div class="menu-label">Теги</div>
+                    <USelectMenu
+                        v-model="selectedTags"
+                        :search-input="{
+                            placeholder: 'Поиск тегов',
+                            icon: 'i-lucide-search',
+                        }"
+                        placeholder="Выберите теги"
+                        size="lg"
+                        :items="tags"
+                        label-key="name"
+                        class="w-60"
+                        multiple
+                        color="neutral"
+                    />
+                </div>
+                <div class="filter-item">
+                    <div class="menu-label">Категории</div>
+                    <USelectMenu
+                        placeholder="Выберите категории"
+                        size="lg"
+                        :search-input="{
+                            placeholder: 'Поиск категорий',
+                            icon: 'i-lucide-search',
+                        }"
+                        label-key="name"
+                        class="w-60"
+                        multiple
+                        color="neutral"
+                    />
+                </div>
+                <div class="filter-item">
+                    <div class="menu-label">Формат мероприятия</div>
+                    <UTabs
+                        color="neutral"
+                        :content="false"
+                        :items="formats"
+                        class="w-80"
+                        v-model="selectedFormat"
+                    />
+                </div>
+                <div class="filter-item">
+                    <div class="menu-label">Дата начала</div>
+                    <UInput type="date" size="xl" color="neutral" />
+                </div>
+                <div class="filter-item">
+                    <div class="menu-label">Дата окончания</div>
+                    <UInput type="date" size="xl" color="neutral" />
+                </div>
+                <div class="search-button-container">
+                    <UButton
+                        color="neutral"
+                        size="md"
+                        class="px-10 text-center flex justify-center"
+                    >
+                        Поиск
+                    </UButton>
+                </div>
+            </div>
+            <div :class="['results-container', { active: searchFocused }]">
+                контент поиска
+            </div>
+        </div>
+
+        <div
+            class="global-placeholder"
+            @click="
+                () => {
+                    searchFocused = false;
+                    filtersOpen = false;
+                }
+            "
+        ></div>
+    </div>
+</template>
+<script setup>
+import { TagsService, CitiesService } from "@/client";
+const filtersOpen = ref(false);
+const searchFocused = ref(false);
+watch(filtersOpen, (newVal) => {
+    if (newVal) {
+        searchFocused.value = true;
+    }
+});
+const tags = ref(await TagsService.getTagsTagsGet());
+const selectedTags = ref([]);
+
+const formats = ref([
+    {
+        label: "Не важно",
+        value: "any",
+    },
+    {
+        label: "Онлайн",
+        value: "online",
+    },
+    {
+        label: "Оффлайн",
+        value: "offline",
+    },
+]);
+const selectedFormat = ref(formats.value[0].value);
+const cities = ref(await CitiesService.getCitiesCitiesGet());
+const selectedCity = ref(null);
+</script>
+<style lang="scss" scoped>
+.search-container {
+    width: 100%;
+    z-index: 3;
+    position: relative;
+    .results-container,
+    .search-palette {
+        z-index: 4;
+    }
+    &.active {
+        .global-placeholder {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .search-palette .input-container {
+            .filterTitle span,
+            input {
+                color: $text-color;
+            }
+        }
+    }
+
+    .search-palette {
+        position: relative;
+        background-color: white;
+
+        .input-container {
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid $border-color;
+            padding-left: 20px;
+            background-color: white;
+            transition: all 0.15s ease;
+
+            .filterTitle {
+                user-select: none;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 15px;
+                padding-right: 20px;
+                span {
+                    white-space: nowrap;
+                    color: $text-color-tertiary;
+                }
+            }
+
+            .icon {
+                color: black;
+                width: 28px;
+                height: 28px;
+            }
+
+            input {
+                border: none;
+                outline: none;
+                margin: 14px;
+                font-size: 16px;
+                height: 40px;
+                padding: 0 15px;
+                color: $text-color-tertiary;
+                width: 100%;
+
+                &::placeholder {
+                    color: #aaa;
+                }
+            }
+        }
+    }
+    $dropdown-menu-height: 90px;
+    .dropdown-menu-сontainer {
+        position: relative;
+        width: 100%;
+        z-index: 2;
+        &.filters-open {
+            .dropdown-menu {
+                top: 0;
+            }
+            .results-container.active {
+                top: calc(100% + $dropdown-menu-height);
+            }
+        }
+        .dropdown-menu {
+            position: absolute;
+            top: -$dropdown-menu-height;
+            width: 100%;
+            left: 0;
+            height: $dropdown-menu-height;
+            transition: top 0.15s ease;
+            padding: 10px;
+            gap: 20px;
+            background-color: white;
+            display: flex;
+            border-bottom: 1px solid $border-color;
+
+            .filter-item {
+                display: flex;
+                flex-direction: column;
+                gap: 5px;
+
+                .menu-label {
+                    font-size: 14px;
+                    color: $text-color;
+                    font-weight: 600;
+                }
+            }
+            .search-button-container {
+                padding-top: 25px;
+                padding-bottom: 5px;
+                width: 100%;
+                display: flex;
+            }
+        }
+
+        .results-container {
+            padding: 10px;
+            position: absolute;
+            top: -60px;
+            left: 0;
+            width: 100%;
+            background-color: white;
+            transition: all 0.15s ease;
+            border-bottom: 1px solid $border-color;
+            &.active {
+                top: 0;
+            }
+        }
+    }
+
+    .global-placeholder {
+        position: fixed;
+
+        background-color: rgba(0, 0, 0, 0.5);
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.15s ease;
+        inset: 0;
+        z-index: 1;
+    }
+}
+</style>

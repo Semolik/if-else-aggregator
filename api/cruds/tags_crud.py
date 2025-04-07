@@ -15,7 +15,7 @@ class TagsCRUD(BaseCRUD):
         query = await self.db.execute(select(Tag).where(Tag.id == tag_id))
         return query.scalars().first()
 
-    async def get_tags(self, query_string: str = None, limit: int = 10) -> list[Tag]:
+    async def get_tags(self, query_string: str = None) -> list[Tag]:
         # Use a subquery to count event associations for each tag
         event_count_subquery = (
             select(EventTagRelation.tag_id, func.count(
@@ -35,7 +35,6 @@ class TagsCRUD(BaseCRUD):
             query = query.where(func.lower(Tag.name).like(
                 f'%{query_string.lower()}%'))
 
-        query = query.limit(limit)
         result = await self.db.execute(query)
         return result.scalars().all()
 
