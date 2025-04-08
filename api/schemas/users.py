@@ -46,6 +46,7 @@ class UserReadShort(BaseUserFields):
 
 class UserRead(UserReadShort):
     email: EmailStr
+    has_accepted_counterparties: bool
 
     class Config:
         from_attributes = True

@@ -10,11 +10,15 @@ $octonary-bg: rgb(185, 185, 185);
 $nonary-bg: rgb(175, 175, 175);
 $denary-bg: rgb(165, 165, 165);
 
-$accent: #0066ff;
+$accent: hsl(216, 100%, 50%);
 $accent-light: color.mix(white, $accent, 80%);
 $accent-hover: color.mix(white, $accent, 20%);
 $accent-hover-2: color.mix(white, $accent, 40%);
 $accent-light-hover: color.mix(white, $accent-light, 20%);
+
+$accent-red: hsl(0, 100%, 50%);
+$accent-red-hover: color.mix(white, $accent-red, 20%);
+$accent-red-light: color.mix(white, $accent-red, 80%);
 
 $border-color: rgb(230, 230, 230);
 $text-color: rgb(0, 0, 0);

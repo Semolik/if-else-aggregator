@@ -5,7 +5,6 @@ from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy import Column, Date, String, DateTime, func, Enum, Boolean, ForeignKey, select
 from sqlalchemy.orm import column_property, object_session
 from sqlalchemy.orm import relationship
-from models.user_models import User
 from models.files_models import File
 from db.session import Base
 
@@ -36,7 +35,7 @@ class CounterpartyRequest(Base):
     legal_entity_or_organization_id = Column(UUID(as_uuid=True), ForeignKey(
         "legal_entities_and_organizations.id", ondelete="SET NULL"), nullable=True)
     edit_by_user_id = Column(UUID(as_uuid=True), ForeignKey(
-        User.id, ondelete="SET NULL"), nullable=True)
+        'users.id', ondelete="SET NULL"), nullable=True)
     files = relationship("File", secondary="counterparty_files_relation",
                          backref="counterparty_files_relation", cascade="all, delete-orphan", single_parent=True)
     passport = relationship("Passport", foreign_keys=[
@@ -51,7 +50,8 @@ class Counterparty(Base):
     __tablename__ = "counterparties"
     # Контрагенты
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    user_id = Column(UUID(as_uuid=True), ForeignKey(User.id), nullable=False)
+    user_id = Column(UUID(as_uuid=True), ForeignKey(
+        'users.id'), nullable=False)
     user = relationship(
         "User", foreign_keys=[user_id])
 
@@ -108,7 +108,7 @@ class CounterpartyFavoritesRelation(Base):
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     user_id = Column(UUID(as_uuid=True), ForeignKey(
-        User.id, ondelete="CASCADE"), nullable=False)
+        'users.id', ondelete="CASCADE"), nullable=False)
     counterparty_id = Column(UUID(as_uuid=True), ForeignKey(
         Counterparty.id, ondelete="CASCADE"), nullable=False)
     created_at = Column(DateTime, server_default=func.now(), nullable=False)

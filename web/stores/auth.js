@@ -13,26 +13,26 @@ export const useAuthStore = defineStore("auth", {
         userData: null,
     }),
     getters: {
-        getters: {
-            // Получение текущей роли пользователя
-            userRole() {
-                return this.userData?.role || null;
-            },
+        // Получение текущей роли пользователя
+        userRole() {
+            return this.userData?.role || null;
+        },
+        isUser() {
+            return this.userData?.role === UserRole.USER;
+        },
+        // Проверка, является ли пользователь администратором
+        isAdmin() {
+            return this.userData?.role === UserRole.ADMIN;
+        },
 
-            // Проверка, является ли пользователь администратором
-            isAdmin() {
-                return this.userData?.role === UserRole.ADMIN;
-            },
+        // Проверка, является ли пользователь модератором или выше
+        isModerator() {
+            return this.userData?.role === UserRole.MODERATOR;
+        },
 
-            // Проверка, является ли пользователь модератором или выше
-            isModerator() {
-                return this.roleEqualOrHigher(UserRole.MODERATOR);
-            },
-
-            // Проверка, является ли пользователь организатором или выше
-            isOrganizer() {
-                return this.roleEqualOrHigher(UserRole.ORGANIZER);
-            },
+        // Проверка, является ли пользователь организатором или выше
+        isOrganizer() {
+            return this.userData?.role === UserRole.ORGANIZER;
         },
     },
     actions: {

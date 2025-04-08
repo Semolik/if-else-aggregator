@@ -18,6 +18,7 @@
                 </nuxt-link>
             </div>
         </div>
+        <slot name="bottom" />
     </aside>
 </template>
 <script setup>
@@ -28,7 +29,7 @@ const { blocks } = defineProps({
     },
 });
 </script>
-<style lang="scss" scoped>
+<style lang="scss">
 aside {
     display: flex;
     flex-direction: column;
@@ -77,21 +78,15 @@ aside {
                 gap: 10px;
                 border-radius: 10px;
                 color: $text-color-secondary;
-                @include md(true) {
-                    @include flex-center;
-                }
 
                 &.router-link-exact-active {
                     color: $text-color;
                     background-color: rgba(0, 0, 0, 0.05);
-                    svg {
-                        color: $accent;
-                    }
                 }
 
-                svg {
-                    width: 25px;
-                    height: 25px;
+                .iconify {
+                    width: 20px;
+                    height: 20px;
                     color: $text-color-secondary;
                 }
                 .name {

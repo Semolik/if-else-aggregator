@@ -1,9 +1,11 @@
 <template>
     <div class="index-page">
         <map-block />
-        <Teleport to="#teleports" v-if="mounted">
-            <search />
-        </Teleport>
+        <client-only>
+            <Teleport to="#teleports">
+                <search />
+            </Teleport>
+        </client-only>
         <app-button class="login-button" @click="appStateStore.openLoginModal">
             Открыть модальное окно входа
         </app-button>
@@ -17,10 +19,6 @@
 </template>
 <script setup>
 import { useAppStateStore } from "~/stores/app-state";
-const mounted = ref(false);
-onMounted(() => {
-    mounted.value = true;
-});
 
 const appStateStore = useAppStateStore();
 </script>

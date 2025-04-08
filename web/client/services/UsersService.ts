@@ -2,6 +2,7 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { Body_update_user_image_users_me_avatar_put } from '../models/Body_update_user_image_users_me_avatar_put';
 import type { EventRead } from '../models/EventRead';
 import type { FriendStatusResponse } from '../models/FriendStatusResponse';
 import type { FriendUser } from '../models/FriendUser';
@@ -104,6 +105,36 @@ export class UsersService {
             errors: {
                 422: `Validation Error`,
             },
+        });
+    }
+    /**
+     * Update User Image
+     * @param formData
+     * @returns string Successful Response
+     * @throws ApiError
+     */
+    public static updateUserImageUsersMeAvatarPut(
+        formData: Body_update_user_image_users_me_avatar_put,
+    ): CancelablePromise<string> {
+        return __request(OpenAPI, {
+            method: 'PUT',
+            url: '/users/me/avatar',
+            formData: formData,
+            mediaType: 'multipart/form-data',
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Delete User Image
+     * @returns void
+     * @throws ApiError
+     */
+    public static deleteUserImageUsersMeAvatarDelete(): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/users/me/avatar',
         });
     }
     /**

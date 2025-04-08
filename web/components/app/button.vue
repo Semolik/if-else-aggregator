@@ -1,6 +1,6 @@
 <template>
     <component
-        :is="to ? 'router-link' : 'button'"
+        :is="to ? 'router-link' : as"
         :to="to"
         :type="type"
         :class="[
@@ -8,7 +8,9 @@
             { active: active },
             { min: min },
             { light: light },
+            { red },
         ]"
+        v-bind="$attrs"
     >
         <div :class="['button-content', { loading: loading }]">
             <slot />
@@ -25,6 +27,14 @@
 <script setup>
 defineProps({
     active: {
+        type: Boolean,
+        default: false,
+    },
+    as: {
+        type: String,
+        default: "button",
+    },
+    red: {
         type: Boolean,
         default: false,
     },
@@ -78,6 +88,19 @@ a.app-button.light.router-link-exact-active {
     overflow: hidden;
     user-select: none;
     text-decoration: none;
+    &.red {
+        background-color: $accent-red-light;
+
+        &.active {
+            background-color: $accent-red !important;
+            color: white;
+            &:hover {
+                background-color: $accent-red-hover !important;
+                color: white;
+            }
+        }
+    }
+
     .button-content {
         @include flex-center;
         opacity: 1;

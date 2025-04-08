@@ -8,6 +8,7 @@ export type FriendUser = {
     role: UserRole;
     name: string;
     id: string;
+    image?: (string | null);
     events_private: boolean;
     status: FriendStatusResponse;
 };

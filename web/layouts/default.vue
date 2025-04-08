@@ -26,6 +26,7 @@ body {
     // Apply grid when asidebar has elements
     &:has(#asidebar:not(:empty)) {
         display: grid;
+        grid-template-columns: min-content 1fr;
         &:has(#teleports:empty) {
             #asidebar {
                 grid-column: 1;

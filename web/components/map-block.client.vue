@@ -27,24 +27,24 @@
                     </button>
                 </template>
             </div>
-            <client-only v-if="width">
-                <LMap
-                    ref="map"
-                    style="width: {{ width }}px;"
-                    class="leaflet-wrapper"
-                    :zoom="13"
-                    :center="[53.347397, 83.778433]"
-                    :use-global-leaflet="true"
-                    @ready="onMapReady"
-                >
-                    <LTileLayer
-                        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                        attribution='&amp;copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors'
-                        layer-type="base"
-                        name="OpenStreetMap"
-                    />
-                </LMap>
-            </client-only>
+
+            <LMap
+                v-if="width"
+                ref="map"
+                style="width: {{ width }}px;"
+                class="leaflet-wrapper"
+                :zoom="13"
+                :center="[53.347397, 83.778433]"
+                :use-global-leaflet="true"
+                @ready="onMapReady"
+            >
+                <LTileLayer
+                    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                    attribution='&amp;copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors'
+                    layer-type="base"
+                    name="OpenStreetMap"
+                />
+            </LMap>
         </div>
     </div>
 </template>
@@ -153,7 +153,7 @@ const onMapReady = (mapka) => {
             padding: 20px;
             max-width: 350px;
             right: -350px;
-            
+
             width: 100%;
             transition: right 0.5s ease-in-out;
             top: 0;

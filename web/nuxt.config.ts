@@ -2,7 +2,7 @@
 export default defineNuxtConfig({
     compatibilityDate: "2024-11-01",
     devtools: { enabled: true },
-    plugins: [{ src: "~/plugins/api-client.js" }],
+
     modules: [
         "@pinia/nuxt",
         "@nuxtjs/google-fonts",
@@ -16,8 +16,13 @@ export default defineNuxtConfig({
     ui: {
         colorMode: false,
     },
-    ssr: false,
-
+    icon: {
+        provider: "server",
+        localApiEndpoint: "/icons-api",
+        serverBundle: {
+            collections: ["material-symbols"], // <!--- this
+        },
+    },
     googleFonts: {
         families: {
             Inter: [400, 600, 700, 800],

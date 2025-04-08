@@ -38,7 +38,7 @@
                         size="lg"
                         :search-input="{
                             placeholder: 'Поиск города',
-                            icon: 'i-lucide-search',
+                            icon: 'material-symbols:search',
                         }"
                         :items="cities"
                         label-key="name"
@@ -52,7 +52,7 @@
                         v-model="selectedTags"
                         :search-input="{
                             placeholder: 'Поиск тегов',
-                            icon: 'i-lucide-search',
+                            icon: 'material-symbols:search',
                         }"
                         placeholder="Выберите теги"
                         size="lg"
@@ -70,7 +70,7 @@
                         size="lg"
                         :search-input="{
                             placeholder: 'Поиск категорий',
-                            icon: 'i-lucide-search',
+                            icon: 'material-symbols:search',
                         }"
                         label-key="name"
                         class="w-60"

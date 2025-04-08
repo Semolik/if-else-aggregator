@@ -2,11 +2,12 @@ from datetime import datetime
 import enum
 import uuid
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy import Column, Date, String, DateTime, func, Enum, Boolean, ForeignKey
+from sqlalchemy import Column, Date, String, DateTime, and_, exists, func, Enum, Boolean, ForeignKey, select
 from fastapi_users.db import SQLAlchemyBaseUserTableUUID
+from models.counterparty_models import CounterpartyRequest, Counterparty
 from models.files_models import Image
 from db.session import Base
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import relationship, column_property
 
 
 class UserRole(enum.Enum):
@@ -51,6 +52,17 @@ class User(SQLAlchemyBaseUserTableUUID, Base):
         Image,
         foreign_keys=[image_id],
         cascade="all,delete",
+    )
+    has_accepted_counterparties = column_property(
+        select(
+            exists().where(
+                and_(
+                    Counterparty.user_id == id,  # Проверяем контрагентов текущего пользователя
+                    CounterpartyRequest.counterparty_id == Counterparty.id,  # Связываем с запросами
+                    CounterpartyRequest.accepted == True  # Проверяем, что запрос принят
+                )
+            )
+        ).scalar_subquery()
     )
 
     def role_equal_or_higher(self, required_role: UserRole) -> bool:

@@ -19,15 +19,16 @@
             </ul>
             <ul v-else>
                 <div class="logined">
-                    <UAvatar
-                        icon="i-lucide-image"
-                        size="xl"
-                        :src="authStore.userData?.image"
-                        :ui="{
-                            root: 'cursor-pointer inline-flex items-center justify-center shrink-0 select-none overflow-hidden rounded-full align-middle bg-(--ui-bg-elevated)',
-                        }"
-                        @click="() => $router.push(routesNames.lk)"
-                    />
+                    <NuxtLink :to="{ name: routesNames.lk.userProfile }">
+                        <UAvatar
+                            icon="material-symbols:image"
+                            size="xl"
+                            :src="authStore.userData?.image"
+                            :ui="{
+                                root: 'cursor-pointer inline-flex items-center justify-center shrink-0 select-none overflow-hidden rounded-full align-middle bg-(--ui-bg-elevated)',
+                            }"
+                        />
+                    </NuxtLink>
                 </div>
             </ul>
         </nav>
@@ -72,12 +73,12 @@ header {
             height: 60px;
             width: 60px;
             font-size: 20px;
-            @include flex-center;
 
             span {
                 height: 22px;
                 width: 22px;
             }
+            @include flex-center;
         }
     }
 
@@ -124,9 +125,6 @@ header {
                 justify-content: center;
             }
             li {
-                @include sm(true) {
-                    display: none;
-                }
                 list-style: none;
                 font-size: 100%;
                 height: 100%;
@@ -177,6 +175,9 @@ header {
                             background: #005ce6;
                         }
                     }
+                }
+                @include sm(true) {
+                    display: none;
                 }
             }
         }
