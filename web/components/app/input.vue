@@ -1,5 +1,5 @@
 <template>
-    <div :class="['app-input', { white }]">
+    <div :class="['app-input', { white, red }]">
         <div class="label-container">
             <label class="app-input__label" v-if="label">{{ label }}</label>
             <nuxt-link
@@ -50,6 +50,10 @@ const props = defineProps({
         type: Object,
         default: null,
     },
+    red: {
+        type: Boolean,
+        default: false,
+    },
     type: {
         type: String,
     },
@@ -93,6 +97,9 @@ const modelValue = computed({
     }
     &.white .app-input__input {
         background-color: white;
+    }
+    &.red .app-input__input {
+        border: 1px solid $accent-red;
     }
     &__input {
         border-radius: 8px;

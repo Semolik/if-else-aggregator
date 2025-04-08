@@ -4,6 +4,12 @@
         <app-input white label="ИНН" v-model="inn" />
         <app-input white label="Юридический адрес" v-model="legalAddress" />
         <app-input white label="Фактический адрес" v-model="actualAddress" />
+        <app-input
+            white
+            label="ОГРН или ОГРНИП"
+            v-model="ogrn"
+            :type="type === 'LegalEntityAndOrganization' ? 'number' : 'text'"
+        />
         <UTabs
             color="neutral"
             :content="false"
@@ -92,8 +98,10 @@ const name = ref("");
 const inn = ref("");
 const legalAddress = ref("");
 const actualAddress = ref("");
+const kpp = ref("");
+const registrationAddress = ref("");
 const type = ref(types.value[0].value);
-
+const ogrn = ref("");
 const passport = ref({
     series: "",
     number: "",
@@ -101,6 +109,64 @@ const passport = ref({
     dateOfIssue: "",
     departmentCode: "",
     registrationAddress: "",
+});
+const nameValid = computed(() => {
+    return name.value.length > 0;
+});
+const innValid = computed(() => {
+    if (type.value === "LegalEntityAndOrganization") {
+        return inn.value.length === 10;
+    } else {
+        return inn.value.length === 12;
+    }
+});
+const kppValid = computed(() => {
+    if (type.value === "LegalEntityAndOrganization") {
+        return kpp.value.length === 9;
+    } else {
+        return true;
+    }
+});
+const legalAddressValid = computed(() => {
+    return legalAddress.value.length > 0;
+});
+const actualAddressValid = computed(() => {
+    return actualAddress.value.length > 0;
+});
+const ogrnValid = computed(() => {
+    if (type.value === "LegalEntityAndOrganization") {
+        return ogrn.value.length === 13;
+    } else {
+        return ogrn.value.length === 15;
+    }
+});
+const registrationAddressValid = computed(() => {
+    return registrationAddress.value.length > 0;
+});
+
+const passportValid = computed(() => {
+    return (
+        passport.value.firstName.length > 0 &&
+        passport.value.lastName.length > 0 &&
+        passport.value.middleName.length > 0 &&
+        passport.value.birthDate.length > 0 &&
+        passport.value.passportSeries.length > 0 &&
+        passport.value.passportNumber.length > 0 &&
+        passport.value.issuedBy.length > 0 &&
+        passport.value.dateOfIssue.length > 0 &&
+        passport.value.departmentCode.length > 0
+    );
+});
+const formValid = computed(() => {
+    return (
+        nameValid.value &&
+        innValid.value &&
+        legalAddressValid.value &&
+        actualAddressValid.value &&
+        ogrnValid.value &&
+        registrationAddressValid.value &&
+        passportValid.value
+    );
 });
 </script>
 <style scoped lang="scss">
