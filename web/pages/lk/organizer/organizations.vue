@@ -1,6 +1,14 @@
 <template>
     <div class="organizations-page">
-        <app-button class="add-button" active> Создать организацию </app-button>
+        <app-button
+            class="add-button"
+            active
+            :to="{
+                name: routesNames.lk.organizationsCreate,
+            }"
+        >
+            Создать организацию
+        </app-button>
         <organizations-card
             v-for="(counterparty, index) in counterparties"
             :key="index"

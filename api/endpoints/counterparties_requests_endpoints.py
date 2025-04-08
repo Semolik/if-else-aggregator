@@ -59,7 +59,6 @@ async def create_accreditation_request(
             birth_date=counterparty.passport.birth_date,
             passport_series=counterparty.passport.passport_series,
             passport_number=counterparty.passport.passport_number,
-            passport_issued=counterparty.passport.passport_issued,
             passport_date=counterparty.passport.passport_date,
             passport_code=counterparty.passport.passport_code,
             passport_address=counterparty.passport.passport_address,

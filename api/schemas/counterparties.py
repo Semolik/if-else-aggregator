@@ -24,7 +24,6 @@ class Passport(BaseModel):
     birth_date: datetime
     passport_series: str
     passport_number: str
-    passport_issued: str
     passport_date: datetime
     passport_code: str
     passport_address: str

@@ -143,7 +143,6 @@ class Passport(Base):
     birth_date = Column(Date, nullable=False)  # Дата рождения
     passport_series = Column(String, nullable=False)  # Серия паспорта
     passport_number = Column(String, nullable=False)  # Номер паспорта
-    passport_issued = Column(String, nullable=False)  # Кем выдан паспорт
     passport_date = Column(Date, nullable=False)  # Дата выдачи паспорта
     passport_code = Column(String, nullable=False)  # Код подразделения
     passport_address = Column(String, nullable=False)  # Адрес регистрации

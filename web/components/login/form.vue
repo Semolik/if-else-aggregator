@@ -106,7 +106,8 @@ const handleSubmit = async () => {
             : await authStore.registerRequest(
                   login.value,
                   password.value,
-                  name.value
+                  name.value,
+                  role.value
               );
     if (error) {
         $toast.error(HandleOpenApiError(error).message);

@@ -221,7 +221,6 @@ class CounterpartiesCRUD(BaseCRUD):
             patronymic: str,
             passport_series: str,
             passport_number: str,
-            passport_issued: str,
             passport_date: str,
             passport_code: str,
             passport_address: str,
@@ -234,7 +233,6 @@ class CounterpartiesCRUD(BaseCRUD):
             patronymic=patronymic,
             passport_series=passport_series,
             passport_number=passport_number,
-            passport_issued=passport_issued,
             passport_date=passport_date,
             passport_code=passport_code,
             passport_address=passport_address,
@@ -252,7 +250,6 @@ class CounterpartiesCRUD(BaseCRUD):
             birth_date: str,
             passport_series: str,
             passport_number: str,
-            passport_issued: str,
             passport_date: str,
             passport_code: str,
             passport_address: str,
@@ -266,7 +263,6 @@ class CounterpartiesCRUD(BaseCRUD):
         passport.birth_date = birth_date
         passport.passport_series = passport_series
         passport.passport_number = passport_number
-        passport.passport_issued = passport_issued
         passport.passport_date = passport_date
         passport.passport_code = passport_code
         passport.passport_address = passport_address
