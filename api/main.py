@@ -9,6 +9,7 @@ from endpoints.events_endpoints import api_router as events_router
 from endpoints.cities_endpoints import api_router as cities_router
 from endpoints.search_endpoints import api_router as search_router
 from endpoints.events_invitations_endpoints import api_router as events_invitations_router
+from endpoints.mock_data_endpoints import api_router as mock_data_router
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from db.init import init_db
@@ -18,6 +19,7 @@ from core.config import settings
 from fastapi.middleware.cors import CORSMiddleware
 app = FastAPI()
 
+app.include_router(mock_data_router)
 app.include_router(auth_router)
 app.include_router(users_router)
 app.include_router(files_router)

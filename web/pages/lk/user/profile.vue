@@ -4,7 +4,7 @@
             <UAvatar
                 :src="tempImageUrl || imageFile"
                 icon="material-symbols:image"
-                :ui="{ root: 'size-30 text-2xl border-1' }"
+                :ui="{ root: 'size-30 text-2xl avatar' }"
             />
         </div>
         <app-button active for="open-file" as="label">
@@ -112,5 +112,8 @@ onBeforeUnmount(() => {
 .avatar-container {
     display: flex;
     justify-content: center;
+}
+.avatar {
+    border: 1px solid $border-color;
 }
 </style>

@@ -137,6 +137,8 @@ class CounterpartyRequestRead(CounterpartyCreateFields):
 class CounterpartyFieldsShortAccepted(CounterpartyCreateFieldsShort):
     accepted: bool | None = None
     id: uuid.UUID
+    passport: Passport | None = None
+    legal_entity_or_organization: LegalEntityOrOrganization | None = None
 
     class Config:
         from_attributes = True
@@ -156,6 +158,7 @@ class Counterparty(BaseModel):
 class CounterpartyInfo(BaseModel):
     id: uuid.UUID
     last_accepted_request: CounterpartyInfoPublic
+    contacts: CounterpartyContactsFields
 
     class Config:
         from_attributes = True

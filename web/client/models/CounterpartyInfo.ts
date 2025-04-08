@@ -2,9 +2,11 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { CounterpartyContactsFields } from './CounterpartyContactsFields';
 import type { CounterpartyInfoPublic } from './CounterpartyInfoPublic';
 export type CounterpartyInfo = {
     id: string;
     last_accepted_request: CounterpartyInfoPublic;
+    contacts: CounterpartyContactsFields;
 };
 

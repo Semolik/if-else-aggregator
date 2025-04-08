@@ -102,7 +102,7 @@ const modelValue = computed({
         color: $text-color;
         outline: none;
         &:focus {
-            border-color: $accent;
+            border-color: black;
         }
     }
     input {

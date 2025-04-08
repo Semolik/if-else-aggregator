@@ -9,6 +9,7 @@ from models.user_models import UserRole, User, FriendRelation
 from models.counterparty_models import Counterparty
 from sqlalchemy.orm import selectinload
 from models.events_models import Event
+from core.config import settings
 
 
 class UsersCRUD(BaseCRUD):
@@ -17,6 +18,18 @@ class UsersCRUD(BaseCRUD):
             selectinload(User.image)
         ))
         return query.scalars().first()
+
+    async def search_users(self, query_string: str = None, page: int = 1, page_size: int = settings.user_endpoints_users_count) -> list[User]:
+        end = page * page_size
+        start = end - page_size
+        query = select(User)
+        if query_string:
+            query = query.where(User.name.ilike(f"%{query_string}%"))
+
+        query = query.options(selectinload(User.image)).order_by(
+            User.name).slice(start, end)
+        result = await self.db.execute(query)
+        return result.scalars().all()
 
     async def get_user_by_email(self, email: str) -> User:
         user = select(User).where(User.email == email).options(
@@ -181,25 +194,60 @@ class UsersCRUD(BaseCRUD):
     async def get_friends(
         self,
         user_id: uuid.UUID,
-        with_invites: bool = False,
         page: int = 1,
-        page_size: int = 10
+        page_size: int = settings.user_endpoints_users_count,
+        query_string: str = None
     ) -> list[User]:
         end = page * page_size
         start = end - page_size
         query = select(User).join(
             FriendRelation,
-            or_(
+            and_(or_(
                 and_(FriendRelation.user_id == user_id,
                      FriendRelation.friend_user_id == User.id),
                 and_(FriendRelation.friend_user_id == user_id,
                      FriendRelation.user_id == User.id)
-            )
+            ), FriendRelation.accepted == True)
         ).where(User.id != user_id).options(
             selectinload(User.image)
         )
-        if not with_invites:
-            query = query.where(FriendRelation.accepted == True)
+
+        if query_string:
+            query = query.where(
+                User.name.ilike(f"%{query_string}%")
+            )
+        query = query.order_by(
+            FriendRelation.updated_at.desc()).slice(start, end)
+
+        result = await self.db.execute(query)
+        return result.scalars().all()
+
+    async def get_friends_invites(
+        self,
+        user_id: uuid.UUID,
+        page: int = 1,
+        page_size: int = settings.user_endpoints_users_count,
+        query_string: str = None,
+        from_user: bool = False
+    ) -> list[User]:
+        end = page * page_size
+        start = end - page_size
+
+        # if from_user (use invites user sended) else use invites user received
+        query = select(User).join(
+            FriendRelation,
+            and_(
+                and_(FriendRelation.user_id == user_id,
+                     FriendRelation.friend_user_id == User.id) if from_user else
+                and_(FriendRelation.friend_user_id == user_id,
+                     FriendRelation.user_id == User.id), FriendRelation.accepted == False)
+        ).where(User.id != user_id).options(
+            selectinload(User.image)
+        )
+        if query_string:
+            query = query.where(
+                User.name.ilike(f"%{query_string}%")
+            )
         query = query.order_by(
             FriendRelation.updated_at.desc()).slice(start, end)
 

@@ -1,7 +1,7 @@
 <template>
     <div class="lk-page">
         <client-only>
-            <Teleport to="#asidebar">
+            <Teleport to="#asidebar" v-if="mounted">
                 <app-aside :blocks="blocks">
                     <template #bottom>
                         <div class="aside-block mt-auto">
@@ -26,8 +26,13 @@
 <script setup>
 import { routesNames } from "@typed-router";
 import { useAuthStore } from "~/stores/auth";
+const mounted = ref(false);
+onMounted(() => {
+    mounted.value = true;
+});
 definePageMeta({
     middleware: ["user"],
+    layout: "lk",
 });
 const authStore = useAuthStore();
 const logout = async () => {
@@ -51,6 +56,11 @@ const blocks = computed(() => {
                     path: routesNames.lk.userEvents,
                     icon: "material-symbols:event-note",
                 },
+                {
+                    name: "Друзья",
+                    path: routesNames.lk.userFriends,
+                    icon: "material-symbols:person-add",
+                },
             ],
         },
     ];
@@ -64,9 +74,9 @@ const blocks = computed(() => {
             });
         }
         organizer_items.push({
-            name: "Заявки аккредитации",
-            path: routesNames.lk.organizerAccreditationRequests,
-            icon: "material-symbols:assignment",
+            name: "Организации",
+            path: routesNames.lk.organizerOrganizations,
+            icon: "material-symbols:work",
         });
         user_blocks.push({
             name: "Кабинет организатора",
@@ -94,12 +104,5 @@ const blocks = computed(() => {
     padding: 10px;
     height: 100%;
     width: 100%;
-    overflow: hidden;
-    @include sm(true) {
-        flex-direction: column;
-        padding: 0;
-        height: 100vh;
-        width: 100vw;
-    }
 }
 </style>

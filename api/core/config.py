@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     @property
     def BACKEND_CORS_ORIGINS_LIST(self) -> List[str]:
         return self.BACKEND_CORS_ORIGINS.split(',')
+    user_endpoints_users_count: int = 30
 
     class Config:
         case_sensitive = True

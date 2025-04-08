@@ -134,6 +134,26 @@ export class CounterpartiesService {
         });
     }
     /**
+     * Get Counterparty Full Info
+     * @param id
+     * @returns Counterparty Successful Response
+     * @throws ApiError
+     */
+    public static getCounterpartyFullInfoCounterpartiesIdFullInfoGet(
+        id: string,
+    ): CancelablePromise<Counterparty> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/counterparties/{id}/full-info',
+            path: {
+                'id': id,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
      * Create Event
      * @param counterpartyId
      * @param formData

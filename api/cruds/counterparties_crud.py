@@ -1,3 +1,4 @@
+from datetime import datetime
 import uuid
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
@@ -217,22 +218,28 @@ class CounterpartiesCRUD(BaseCRUD):
             self,
             first_name: str,
             last_name: str,
-            middle_name: str,
-            series: str,
-            number: str,
-            issued_by: str,
-            issued_date: str,
-            issued_code: str,
+            patronymic: str,
+            passport_series: str,
+            passport_number: str,
+            passport_issued: str,
+            passport_date: str,
+            passport_code: str,
+            passport_address: str,
+            passport_issued_by: str,
+            birth_date: datetime,
     ) -> Passport:
         passport = await self.create(Passport(
             first_name=first_name,
             last_name=last_name,
-            middle_name=middle_name,
-            series=series,
-            number=number,
-            issued_by=issued_by,
-            issued_date=issued_date,
-            issued_code=issued_code
+            patronymic=patronymic,
+            passport_series=passport_series,
+            passport_number=passport_number,
+            passport_issued=passport_issued,
+            passport_date=passport_date,
+            passport_code=passport_code,
+            passport_address=passport_address,
+            passport_issued_by=passport_issued_by,
+            birth_date=birth_date,
         ))
         return passport
 

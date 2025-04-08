@@ -95,7 +95,7 @@ a.app-button.light.router-link-exact-active {
             background-color: $accent-red !important;
             color: white;
             &:hover {
-                background-color: $accent-red-hover !important;
+                background-color: $accent-red-hover;
                 color: white;
             }
         }

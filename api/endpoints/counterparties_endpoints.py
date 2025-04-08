@@ -111,6 +111,21 @@ async def get_counterparty(
     return db_counterparty
 
 
+@api_router.get("/{id}/full-info", response_model=Counterparty)
+async def get_counterparty_full_info(
+    id: uuid.UUID,
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_user),
+):
+    counterparties_crud = CounterpartiesCRUD(db)
+    db_counterparty = await counterparties_crud.get_counterparty_by_id(id)
+    if not db_counterparty:
+        raise HTTPException(status_code=404, detail="Контрагент не найден")
+    if db_counterparty.user_id != current_user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
+        raise HTTPException(status_code=403, detail="Нет доступа")
+    return db_counterparty
+
+
 @api_router.post("/{counterparty_id}/events", response_model=EventRead)
 async def create_event(
     counterparty_id: uuid.UUID,

@@ -43,17 +43,30 @@ const sendreq = async () => {
         {
             counterparty: JSON.stringify({
                 actual_address: "123 Main St, Suite 400, New York, NY 10001",
-                inn: "1234567890", // Valid format for Russian INN
+                inn: "123456789012", // Valid format for Russian INN
                 name: "Acme Corporation LLC",
-                legal_entity_or_organization: {
-                    kpp: "770701001", // Valid KPP format
+                // legal_entity_or_organization: {
+                //     kpp: "770701001", // Valid KPP format
+                // },
+                passport: {
+                    first_name: "John",
+                    last_name: "Doe",
+                    patronymic: null,
+                    birth_date: "1990-01-01T00:00:00Z",
+                    passport_series: "1234",
+                    passport_number: "567890",
+                    passport_issued: "MVD",
+                    passport_date: "2010-01-01T00:00:00Z",
+                    passport_code: "123-456",
+                    passport_address: "123 Main St, New York, NY 10001",
+                    passport_issued_by: "Department of State",
                 },
                 legal_address: "123 Main St, Suite 400, New York, NY 10001",
                 phone: "+7 (495) 123-45-67",
-                ogrn: "1027700132195", // Valid OGRN format
+                ogrn: "123456789012345", // Valid OGRN format
                 actual_address: "123 Main St, Suite 400, New York, NY 10001",
                 legal_address: "123 Main St, Suite 400, New York, NY 10001",
-                counterparty_type: "LegalEntityAndOrganization",
+                counterparty_type: "IndividualEntrepreneur",
                 email: "contact@acmecorp.com",
             }),
             files: [fileInput.value.files[0]],

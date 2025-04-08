@@ -61,6 +61,7 @@ export { CounterpartiesRequestsService } from './services/CounterpartiesRequests
 export { EventService } from './services/EventService';
 export { EventInvitationsService } from './services/EventInvitationsService';
 export { FilesService } from './services/FilesService';
+export { MockService } from './services/MockService';
 export { SearchService } from './services/SearchService';
 export { TagsService } from './services/TagsService';
 export { UsersService } from './services/UsersService';
