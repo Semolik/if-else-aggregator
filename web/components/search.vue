@@ -13,7 +13,8 @@
                     @focus="searchFocused = true"
                 />
                 <div class="filterTitle" @click="filtersOpen = !filtersOpen">
-                    <span> Включить фильтры </span>
+                    <span class="large-label"> Включить фильтры </span>
+                    <span class="small-label"> Фильтры </span>
                     <USwitch
                         color="neutral"
                         v-model="filtersOpen"
@@ -191,10 +192,27 @@ const selectedCity = ref(null);
                 align-items: center;
                 justify-content: center;
                 gap: 15px;
-                padding-right: 20px;
+
                 span {
                     white-space: nowrap;
                     color: $text-color-tertiary;
+                }
+                .small-label {
+                    font-size: 12px;
+                }
+                @include md(true) {
+                    gap: 5px;
+                    padding-right: 10px;
+                    .large-label {
+                        display: none;
+                    }
+                    flex-direction: column;
+                }
+                @include md {
+                    padding-right: 20px;
+                    .small-label {
+                        display: none;
+                    }
                 }
             }
 

@@ -19,13 +19,15 @@
             </ul>
             <ul v-else>
                 <div class="logined">
-                    <UDropdownMenu arrow :items="items" size="xl">
-                        <UAvatar
-                            icon="i-lucide-image"
-                            size="xl"
-                            :src="authStore.userData?.image"
-                        />
-                    </UDropdownMenu>
+                    <UAvatar
+                        icon="i-lucide-image"
+                        size="xl"
+                        :src="authStore.userData?.image"
+                        :ui="{
+                            root: 'cursor-pointer inline-flex items-center justify-center shrink-0 select-none overflow-hidden rounded-full align-middle bg-(--ui-bg-elevated)',
+                        }"
+                        @click="() => $router.push(routesNames.lk)"
+                    />
                 </div>
             </ul>
         </nav>
@@ -35,24 +37,12 @@
     </header>
 </template>
 <script setup>
+import { routesNames } from "@typed-router";
+
 import { useAppStateStore } from "~/stores/app-state";
 import { useAuthStore } from "~/stores/auth";
 const appStateStore = useAppStateStore();
 const authStore = useAuthStore();
-const items = ref([
-    {
-        label: "Profile",
-        icon: "i-lucide-user",
-    },
-    {
-        label: "Billing",
-        icon: "i-lucide-credit-card",
-    },
-    {
-        label: "Settings",
-        icon: "i-lucide-cog",
-    },
-]);
 </script>
 <style lang="scss" scoped>
 header {
@@ -122,9 +112,6 @@ header {
         top: 0;
         height: 60px;
 
-        @include sm(true) {
-            display: none;
-        }
         ul {
             text-align: center;
             list-style: none;
@@ -137,6 +124,9 @@ header {
                 justify-content: center;
             }
             li {
+                @include sm(true) {
+                    display: none;
+                }
                 list-style: none;
                 font-size: 100%;
                 height: 100%;
@@ -164,7 +154,10 @@ header {
                     cursor: pointer;
 
                     &.blue {
-                        transition: box-shadow 0.1s, color 0.1s, background 0.1s;
+                        transition:
+                            box-shadow 0.1s,
+                            color 0.1s,
+                            background 0.1s;
                         cursor: pointer;
                         text-align: center;
                         white-space: nowrap;
@@ -175,7 +168,8 @@ header {
                         line-height: 36px;
                         background: #0066ff;
                         color: white;
-                        box-shadow: rgba(255, 255, 255, 0) 0 0 0 3px,
+                        box-shadow:
+                            rgba(255, 255, 255, 0) 0 0 0 3px,
                             rgba(0, 102, 255, 0) 0 0 0 4px;
                         margin-top: 13px;
 

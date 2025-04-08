@@ -17,13 +17,12 @@
 </template>
 <script setup>
 import { useAppStateStore } from "~/stores/app-state";
-import { storeToRefs } from "pinia";
 const mounted = ref(false);
 onMounted(() => {
     mounted.value = true;
 });
+
 const appStateStore = useAppStateStore();
-const { loginModalOpen, loginModalMode } = storeToRefs(appStateStore);
 </script>
 <style lang="scss" scoped>
 .index-page {

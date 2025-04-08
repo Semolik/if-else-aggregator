@@ -1,9 +1,11 @@
 <template>
     <NuxtLoadingIndicator />
+    <login-modal />
     <div class="default-layout">
         <Header />
+        <div id="asidebar"></div>
         <div id="teleports"></div>
-        <login-modal />
+
         <div class="default-layout__content">
             <slot />
         </div>
@@ -20,6 +22,29 @@ body {
     max-width: 100%;
     overflow-y: auto;
     isolation: isolate;
+
+    // Apply grid when asidebar has elements
+    &:has(#asidebar:not(:empty)) {
+        display: grid;
+        &:has(#teleports:empty) {
+            #asidebar {
+                grid-column: 1;
+                grid-row: 1;
+                min-width: min-content;
+                height: 100%;
+            }
+
+            .default-layout__content {
+                grid-column: 2;
+                grid-row: 1;
+            }
+
+            #teleports {
+                display: none;
+            }
+        }
+    }
+
     &__content {
         flex: 1;
         min-width: 0;

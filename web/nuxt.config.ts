@@ -11,6 +11,7 @@ export default defineNuxtConfig({
         "@nuxtjs/leaflet",
         "@vueuse/nuxt",
         "@nuxt/ui",
+        "nuxt-typed-router",
     ],
     ui: {
         colorMode: false,
