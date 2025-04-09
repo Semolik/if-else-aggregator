@@ -30,7 +30,7 @@
         />
         <app-input
             white
-            label="ОГРН или ОГРНИП"
+            :label="type === 'LegalEntityAndOrganization' ? 'ОГРН' : 'ОГРНИП'"
             v-model="ogrn"
             :validator="ogrnValidator"
             @validationState="(state) => (ogrnIsValid = state)"
@@ -156,11 +156,14 @@
                 </div>
             </div>
         </template>
-        {{ isValid }}
-        <app-button :active="isValid">Отправить запрос</app-button>
+        <app-button :active="isValid" @click="sendRequest">
+            Отправить запрос
+        </app-button>
     </app-form>
 </template>
 <script setup>
+import { CounterpartiesRequestsService } from "@/client";
+import { routesNames } from "@typed-router";
 const types = ref([
     {
         label: "Юр. лицо или организация",
@@ -296,6 +299,7 @@ const passportIsValid = computed(() => {
         passportDepartmentCodeIsValid.value
     );
 });
+const { $toast, $router } = useNuxtApp();
 const isValid = computed(() => {
     if (type.value === "LegalEntityAndOrganization") {
         return (
@@ -317,6 +321,50 @@ const isValid = computed(() => {
         );
     }
 });
+const sendRequest = async () => {
+    if (!isValid.value) {
+        return;
+    }
+    const data = {
+        name: name.value,
+        inn: inn.value,
+        legal_address: legalAddress.value,
+        actual_address: actualAddress.value,
+        ogrn: ogrn.value,
+        counterparty_type: type.value,
+    };
+    if (type.value === "IndividualEntrepreneur") {
+        data.passport = {
+            first_name: passportFirstName.value,
+            last_name: passportLastName.value,
+            patronymic: passportPatronymic.value,
+            birth_date: passportBirthDate.value,
+            passport_series: passportSeries.value,
+            passport_number: passportNumber.value,
+            passport_issued_by: passportIssuedBy.value,
+            passport_date: passportDateOfIssue.value,
+            passport_code: passportDepartmentCode.value,
+            passport_address: passportRegistrationAddress.value,
+        };
+    } else {
+        data.legal_entity_or_organization = {
+            kpp: kpp.value,
+        };
+    }
+    try {
+        const request =
+            await CounterpartiesRequestsService.createAccreditationRequestCounterpartiesRequestsPost(
+                data
+            );
+        $toast.success("Запрос успешно отправлен");
+        $router.push({
+            name: routesNames.lk.organizationsIdRequests,
+            params: { id: request.counterparty_id },
+        });
+    } catch (error) {
+        $toast.error(HandleOpenApiError(error).message);
+    }
+};
 </script>
 <style scoped lang="scss">
 .passport {
