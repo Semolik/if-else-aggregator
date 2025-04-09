@@ -65,13 +65,13 @@ async def update_counterparty_contacts(
     counterparty_id: uuid.UUID,
     contacts: CounterpartyContactsFields,
     db=Depends(get_async_session),
-    current_user: User = Depends(current_organizer),
+    current_user: User = Depends(current_user),
 ):
     counterparties_crud = CounterpartiesCRUD(db)
     db_counterparty = await counterparties_crud.get_counterparty_by_id(counterparty_id)
     if not db_counterparty:
         raise HTTPException(status_code=404, detail="Контрагент не найден")
-    if db_counterparty.user_id != current_user.id or not current_user.role_equal_or_higher(UserRole.MODERATOR):
+    if db_counterparty.user_id != current_user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
         raise HTTPException(status_code=403, detail="Нет доступа")
     counterparty_contacts = await counterparties_crud.get_counterparty_contacts(counterparty_id)
     if not counterparty_contacts:

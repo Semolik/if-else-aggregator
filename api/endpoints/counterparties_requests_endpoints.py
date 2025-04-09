@@ -18,7 +18,7 @@ api_router = APIRouter(
 async def create_accreditation_request(
     files: List[UploadFile],
     counterparty_id: uuid.UUID = Query(None),
-    counterparty=Form(str),
+    counterparty=Form(...),
     db=Depends(get_async_session),
     current_user: User = Depends(current_user),
 ):

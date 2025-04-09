@@ -14,7 +14,7 @@
             :key="index"
             :counterparty="counterparty"
             :to="{
-                name: routesNames.lk.organizationsId,
+                name: routesNames.lk.id.index,
                 params: { id: counterparty.id },
             }"
         />

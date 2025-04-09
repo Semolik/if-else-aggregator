@@ -1,40 +1,56 @@
 <template>
     <app-form maxWidth="800px">
-        <app-input
-            white
-            label="Наименование"
-            v-model="name"
-            :validator="nameValidator"
-            @validationState="(state) => (nameIsValid = state)"
-        />
-        <app-input
-            white
-            label="ИНН"
-            v-model="inn"
-            :validator="innValidator"
-            @validationState="(state) => (innIsValid = state)"
-        />
-        <app-input
-            white
-            label="Юридический адрес"
-            v-model="legalAddress"
-            :validator="legalAddressValidator"
-            @validationState="(state) => (legalAddressIsValid = state)"
-        />
-        <app-input
-            white
-            label="Фактический адрес"
-            v-model="actualAddress"
-            :validator="actualAddressValidator"
-            @validationState="(state) => (actualAddressIsValid = state)"
-        />
-        <app-input
-            white
-            :label="type === 'LegalEntityAndOrganization' ? 'ОГРН' : 'ОГРНИП'"
-            v-model="ogrn"
-            :validator="ogrnValidator"
-            @validationState="(state) => (ogrnIsValid = state)"
-        />
+        <div class="input-group">
+            <app-input
+                white
+                label="Наименование"
+                v-model="name"
+                :validator="nameValidator"
+                @validationState="(state) => (nameIsValid = state)"
+            />
+            <app-input
+                white
+                label="ИНН"
+                v-model="inn"
+                :validator="innValidator"
+                @validationState="(state) => (innIsValid = state)"
+            />
+        </div>
+        <div class="input-group">
+            <app-input
+                white
+                label="Юридический адрес"
+                v-model="legalAddress"
+                :validator="legalAddressValidator"
+                @validationState="(state) => (legalAddressIsValid = state)"
+            />
+            <app-input
+                white
+                label="Фактический адрес"
+                v-model="actualAddress"
+                :validator="actualAddressValidator"
+                @validationState="(state) => (actualAddressIsValid = state)"
+            />
+        </div>
+        <div class="input-group">
+            <app-input
+                white
+                :label="
+                    type === 'LegalEntityAndOrganization' ? 'ОГРН' : 'ОГРНИП'
+                "
+                v-model="ogrn"
+                :validator="ogrnValidator"
+                @validationState="(state) => (ogrnIsValid = state)"
+            />
+            <app-input
+                v-if="type === 'LegalEntityAndOrganization'"
+                white
+                label="КПП"
+                v-model="kpp"
+                :validator="kppValidator"
+                @validationState="(state) => (kppIsValid = state)"
+            />
+        </div>
         <UTabs
             color="neutral"
             :content="false"
@@ -43,18 +59,9 @@
             v-model="type"
         />
 
-        <template v-if="type === 'LegalEntityAndOrganization'">
-            <app-input
-                white
-                label="КПП"
-                v-model="kpp"
-                :validator="kppValidator"
-                @validationState="(state) => (kppIsValid = state)"
-            />
-        </template>
-        <template v-else>
+        <template v-if="type === 'IndividualEntrepreneur'">
             <div class="passport">
-                <div class="passport-group">
+                <div class="input-group">
                     <app-input
                         white
                         label="Имя"
@@ -83,7 +90,7 @@
                         "
                     />
                 </div>
-                <div class="passport-group">
+                <div class="input-group">
                     <app-input
                         white
                         label="Дата рождения"
@@ -113,7 +120,7 @@
                         "
                     />
                 </div>
-                <div class="passport-group">
+                <div class="input-group">
                     <app-input
                         white
                         label="Кем выдан"
@@ -143,7 +150,7 @@
                         "
                     />
                 </div>
-                <div class="passport-group">
+                <div class="input-group">
                     <app-input
                         white
                         label="Адрес регистрации"
@@ -156,6 +163,12 @@
                 </div>
             </div>
         </template>
+        <div class="flex flex-col gap-1">
+            <span class="text-neutral-500 text-sm">
+                Прикрепить подтверждающие документы
+            </span>
+        </div>
+        <app-input-files v-model="files" />
         <app-button :active="isValid" @click="sendRequest">
             Отправить запрос
         </app-button>
@@ -164,6 +177,7 @@
 <script setup>
 import { CounterpartiesRequestsService } from "@/client";
 import { routesNames } from "@typed-router";
+const files = ref([]);
 const types = ref([
     {
         label: "Юр. лицо или организация",
@@ -308,7 +322,8 @@ const isValid = computed(() => {
             legalAddressIsValid.value &&
             actualAddressIsValid.value &&
             kppIsValid.value &&
-            ogrnIsValid.value
+            ogrnIsValid.value &&
+            files.value.length > 0
         );
     } else {
         return (
@@ -317,11 +332,13 @@ const isValid = computed(() => {
             legalAddressIsValid.value &&
             actualAddressIsValid.value &&
             ogrnIsValid.value &&
-            passportIsValid.value
+            passportIsValid.value &&
+            files.value.length > 0
         );
     }
 });
 const sendRequest = async () => {
+    console.log(files.value);
     if (!isValid.value) {
         return;
     }
@@ -354,7 +371,7 @@ const sendRequest = async () => {
     try {
         const request =
             await CounterpartiesRequestsService.createAccreditationRequestCounterpartiesRequestsPost(
-                data
+                { counterparty: data, files: files.value }
             );
         $toast.success("Запрос успешно отправлен");
         $router.push({
@@ -367,19 +384,19 @@ const sendRequest = async () => {
 };
 </script>
 <style scoped lang="scss">
+.input-group {
+    display: flex;
+    gap: 20px;
+    justify-content: space-between;
+
+    @include xl(true) {
+        flex-direction: column;
+    }
+}
 .passport {
     display: flex;
     flex-direction: column;
 
     gap: 20px;
-    .passport-group {
-        display: flex;
-        gap: 20px;
-        justify-content: space-between;
-
-        @include xl(true) {
-            flex-direction: column;
-        }
-    }
 }
 </style>
