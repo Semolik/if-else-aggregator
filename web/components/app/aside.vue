@@ -1,7 +1,7 @@
 <template>
     <teleport
         v-if="mounted"
-        to="#sidebar"
+        to="#sidebar-content"
         :disabled="$viewport.isGreaterThan('lg')"
     >
         <aside>

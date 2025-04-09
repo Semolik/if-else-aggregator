@@ -28,20 +28,30 @@
             </UBadge>
         </div>
         <OrganizationsAllFields :request="request" />
-        <UTabs
-            v-if="changeStateButtons"
-            color="neutral"
-            :content="false"
-            :items="types"
-            class="w-full"
-            v-model="selectedTypeValue"
-            @update:modelValue="handleChangeStatus"
-        />
+        <div class="moderator-actions" v-if="moderatorMode">
+            <UTabs
+                color="neutral"
+                :content="false"
+                :items="types"
+                class="w-full"
+                v-model="selectedTypeValue"
+                @update:modelValue="handleChangeStatus"
+            />
+            <app-button
+                active
+                :to="{
+                    name: routesNames.lk.requestsId,
+                    params: { id: request.id },
+                }"
+            >
+                Изменить данные
+            </app-button>
+        </div>
     </nuxt-link>
 </template>
 
 <script setup>
-import { ref, watch } from "vue";
+import { routesNames } from "@typed-router";
 import { CounterpartiesRequestsService } from "@/client";
 const emit = defineEmits(["update:request"]);
 
@@ -54,7 +64,7 @@ const props = defineProps({
         type: Object,
         required: false,
     },
-    changeStateButtons: {
+    moderatorMode: {
         type: Boolean,
         default: false,
     },
@@ -141,7 +151,15 @@ async function handleChangeStatus(newTypeValue) {
     &:hover {
         border-color: black;
     }
+    .moderator-actions {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 10px;
 
+        @include md(true) {
+            grid-template-columns: 1fr;
+        }
+    }
     .item-head {
         display: flex;
         justify-content: space-between;

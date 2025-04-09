@@ -14,7 +14,7 @@
                     v-for="(request, index) in searchResults"
                     :key="index"
                     v-model:request="searchResults[index]"
-                    change-state-buttons
+                    moderator-mode
                 />
 
                 <div v-if="!searchResults.length" class="empty-results">
@@ -56,7 +56,7 @@
 import { ref, watch } from "vue";
 import { useInfiniteScroll } from "@vueuse/core";
 import { CounterpartiesRequestsService } from "@/client";
-
+import { routesNames } from "@typed-router";
 const searchQuery = ref("");
 const searchResults = ref([]);
 const allResults = ref([]);

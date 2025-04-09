@@ -36,26 +36,45 @@
             <Icon name="ci:hamburger-lg" />
         </div>
 
-        <!-- затемнение -->
         <div
             class="overlay"
             :class="{ active: isSidebarOpen }"
             @click="closeSidebar"
         ></div>
 
-        <!-- Боковое меню -->
-        <div
-            class="sidebar"
-            :class="{ active: isSidebarOpen }"
-            id="sidebar"
-        ></div>
+        <div class="sidebar" :class="{ active: isSidebarOpen }" id="sidebar">
+            <div id="sidebar-content" class="sidebar-content"></div>
+            <div class="default-sidebar-content">
+                <app-button
+                    active
+                    @click="
+                        () => {
+                            isSidebarOpen = false;
+                            appStateStore.openLoginModal();
+                        }
+                    "
+                >
+                    Войти в аккаунт
+                </app-button>
+                <app-button
+                    active
+                    @click="
+                        () => {
+                            isSidebarOpen = false;
+                            appStateStore.openRegisterModal();
+                        }
+                    "
+                >
+                    Зарегистрироваться
+                </app-button>
+            </div>
+        </div>
     </header>
 </template>
 
 <script setup>
 import { ref } from "vue";
 import { routesNames } from "@typed-router";
-
 import { useAppStateStore } from "~/stores/app-state";
 import { useAuthStore } from "~/stores/auth";
 
@@ -63,9 +82,8 @@ const appStateStore = useAppStateStore();
 const authStore = useAuthStore();
 
 const isSidebarOpen = ref(false);
-const isSmScreen = ref(window.innerWidth < 640); // примерно соответствует sm breakpoint
+const isSmScreen = ref(window.innerWidth < 640);
 
-// Проверяем изменение размера экрана
 window.addEventListener("resize", () => {
     isSmScreen.value = window.innerWidth < 640;
 });
@@ -246,68 +264,41 @@ header {
     width: 280px;
     height: 100%;
     background-color: #fff;
-
     transition:
         left 0.3s ease-in-out,
         transform 0.3s ease-in-out;
     z-index: 1000;
+
     @include sm(true) {
         left: -100vw;
         width: 100vw;
     }
+
     @include sm {
         display: none;
         box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
     }
+
     &.active {
         left: 0;
     }
 
-    ul {
-        list-style: none;
-        padding: 20px;
-        margin: 0;
-
-        li {
-            margin-bottom: 15px;
-
-            a,
-            .link {
-                text-decoration: none;
-                color: #333;
-                font-size: 16px;
-
-                &:hover {
-                    color: #0066ff;
-                }
-            }
-
-            .blue.link {
-                background: #0066ff;
-                color: white;
-                padding: 10px;
-                border-radius: 5px;
-                text-align: center;
-
-                &:hover {
-                    background: #005ce6;
-                }
-            }
-        }
+    .sidebar-content {
+        display: flex;
     }
 
-    .close-sidebar {
-        position: absolute;
-        top: 10px;
-        right: 10px;
-        font-size: 20px;
-        background: none;
-        border: none;
-        cursor: pointer;
-
-        &:hover {
-            color: red;
-        }
+    .default-sidebar-content {
+        display: none;
     }
+
+    .sidebar-content:empty + .default-sidebar-content {
+        display: flex;
+    }
+}
+
+.default-sidebar-content {
+    padding: 20px;
+    flex-direction: column;
+    gap: 10px;
 }
 </style>
