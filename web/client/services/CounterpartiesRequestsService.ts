@@ -33,6 +33,32 @@ export class CounterpartiesRequestsService {
         });
     }
     /**
+     * Get All Counterparties Requests
+     * @param status
+     * @param query
+     * @param page
+     * @returns CounterpartyRequestRead Successful Response
+     * @throws ApiError
+     */
+    public static getAllCounterpartiesRequestsCounterpartiesRequestsGet(
+        status: 'accepted' | 'rejected' | 'pending' | 'all',
+        query: string,
+        page: number = 1,
+    ): CancelablePromise<Array<CounterpartyRequestRead>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/counterparties/requests',
+            query: {
+                'page': page,
+                'status': status,
+                'query': query,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
      * Update Counterparty Request Status
      * @param id
      * @param accepted

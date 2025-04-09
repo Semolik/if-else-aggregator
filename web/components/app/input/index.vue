@@ -58,7 +58,7 @@
 <script setup>
 const props = defineProps({
     modelValue: {
-        type: String,
+        type: [Number, String, Date],
         default: "",
     },
     white: {

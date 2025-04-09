@@ -165,6 +165,9 @@ watch(
     padding: 10px;
     gap: 20px;
     width: 100%;
+    @include sm(true) {
+        gap: 10px;
+    }
     @include xxl(true) {
         grid-template-columns: 1fr;
         padding: 0;
@@ -195,7 +198,10 @@ watch(
 
         .search-input {
             width: 100%;
-            margin-bottom: 10px;
+
+            @include sm {
+                margin-bottom: 10px;
+            }
         }
 
         .results {

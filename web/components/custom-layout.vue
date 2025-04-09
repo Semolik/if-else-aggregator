@@ -54,6 +54,7 @@ body {
                 grid-row: 1;
                 min-width: min-content;
                 height: 100%;
+                z-index: -1;
             }
 
             .default-layout__content {

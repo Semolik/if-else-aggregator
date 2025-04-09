@@ -108,6 +108,8 @@ async def get_counterparty(
     db_counterparty = await counterparties_crud.get_counterparty_by_id(id)
     if not db_counterparty:
         raise HTTPException(status_code=404, detail="Контрагент не найден")
+    if not db_counterparty.last_accepted_request:
+        raise HTTPException(status_code=403, detail="Контрагент не принят")
     return db_counterparty
 
 

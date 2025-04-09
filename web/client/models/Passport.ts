@@ -9,7 +9,6 @@ export type Passport = {
     birth_date: string;
     passport_series: string;
     passport_number: string;
-    passport_issued: string;
     passport_date: string;
     passport_code: string;
     passport_address: string;

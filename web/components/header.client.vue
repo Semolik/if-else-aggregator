@@ -32,18 +32,51 @@
                 </div>
             </ul>
         </nav>
-        <div class="bread-crumb-menu">
+        <div class="bread-crumb-menu" @click.stop="toggleSidebar">
             <Icon name="ci:hamburger-lg" />
         </div>
+
+        <!-- затемнение -->
+        <div
+            class="overlay"
+            :class="{ active: isSidebarOpen }"
+            @click="closeSidebar"
+        ></div>
+
+        <!-- Боковое меню -->
+        <div
+            class="sidebar"
+            :class="{ active: isSidebarOpen }"
+            id="sidebar"
+        ></div>
     </header>
 </template>
+
 <script setup>
+import { ref } from "vue";
 import { routesNames } from "@typed-router";
 
 import { useAppStateStore } from "~/stores/app-state";
 import { useAuthStore } from "~/stores/auth";
+
 const appStateStore = useAppStateStore();
 const authStore = useAuthStore();
+
+const isSidebarOpen = ref(false);
+const isSmScreen = ref(window.innerWidth < 640); // примерно соответствует sm breakpoint
+
+// Проверяем изменение размера экрана
+window.addEventListener("resize", () => {
+    isSmScreen.value = window.innerWidth < 640;
+});
+
+const toggleSidebar = () => {
+    isSidebarOpen.value = !isSidebarOpen.value;
+};
+
+const closeSidebar = () => {
+    isSidebarOpen.value = false;
+};
 </script>
 <style lang="scss" scoped>
 header {
@@ -54,6 +87,7 @@ header {
     width: 100%;
     position: fixed;
     top: 0;
+    z-index: 10;
     .bread-crumb-menu {
         display: none;
         position: absolute;
@@ -67,7 +101,7 @@ header {
         color: black;
         left: 0;
 
-        @include sm(true) {
+        @include lg(true) {
             display: block;
             width: 100%;
             height: 60px;
@@ -79,6 +113,10 @@ header {
                 width: 22px;
             }
             @include flex-center;
+        }
+
+        @include sm(true) {
+            display: block;
         }
     }
 
@@ -98,7 +136,7 @@ header {
             color: #0066ff;
             text-decoration: none;
         }
-        @include sm(true) {
+        @include lg(true) {
             width: 100%;
             text-align: center;
             font-size: 14px;
@@ -180,6 +218,95 @@ header {
                     display: none;
                 }
             }
+        }
+    }
+}
+.overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 999;
+
+    &.active {
+        display: block;
+        @include sm(true) {
+            display: none;
+        }
+    }
+}
+
+.sidebar {
+    position: fixed;
+    top: 60px;
+    left: -280px;
+    width: 280px;
+    height: 100%;
+    background-color: #fff;
+
+    transition:
+        left 0.3s ease-in-out,
+        transform 0.3s ease-in-out;
+    z-index: 1000;
+    @include sm(true) {
+        left: -100vw;
+        width: 100vw;
+    }
+    @include sm {
+        display: none;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+    }
+    &.active {
+        left: 0;
+    }
+
+    ul {
+        list-style: none;
+        padding: 20px;
+        margin: 0;
+
+        li {
+            margin-bottom: 15px;
+
+            a,
+            .link {
+                text-decoration: none;
+                color: #333;
+                font-size: 16px;
+
+                &:hover {
+                    color: #0066ff;
+                }
+            }
+
+            .blue.link {
+                background: #0066ff;
+                color: white;
+                padding: 10px;
+                border-radius: 5px;
+                text-align: center;
+
+                &:hover {
+                    background: #005ce6;
+                }
+            }
+        }
+    }
+
+    .close-sidebar {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        font-size: 20px;
+        background: none;
+        border: none;
+        cursor: pointer;
+
+        &:hover {
+            color: red;
         }
     }
 }

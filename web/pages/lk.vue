@@ -25,6 +25,7 @@
 </template>
 <script setup>
 import { routesNames } from "@typed-router";
+import { UserRole } from "~/client";
 import { useAuthStore } from "~/stores/auth";
 const mounted = ref(false);
 onMounted(() => {
@@ -92,6 +93,17 @@ const blocks = computed(() => {
                 },
             ],
         });
+    } else if (authStore.roleEqualOrHigher(UserRole.MODERATOR)) {
+        user_blocks.push({
+            name: "Кабинет администрирования",
+            items: [
+                {
+                    name: "Аккредитация",
+                    path: routesNames.lk.requests,
+                    icon: "material-symbols:work",
+                },
+            ],
+        });
     }
 
     return user_blocks;
@@ -102,7 +114,7 @@ const blocks = computed(() => {
     display: flex;
     flex-direction: row;
     padding: 10px;
-    height: 100%;
+    min-height: 100%;
     width: 100%;
 }
 </style>

@@ -1,6 +1,6 @@
 from datetime import datetime
 import uuid
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload
 from models.files_models import File
 from cruds.base_crud import BaseCRUD
@@ -9,6 +9,7 @@ from models.counterparty_models import CounterpartyRequest, CounterpartyType, \
     CounterpartyFavoritesRelation, CounterpartyContacts
 from schemas.counterparties import CounterpartyInfo as CounterpartyInfoSchema, CounterpartyInfoPublic as CounterpartyInfoPublicSchema
 from models.events_models import Event
+from typing import Literal
 
 
 class CounterpartiesCRUD(BaseCRUD):
@@ -281,11 +282,16 @@ class CounterpartiesCRUD(BaseCRUD):
         )
         return legal_entity_or_organization
 
-    async def get_counterparties_requests(self, user_id: uuid.UUID = None, page: int = 1, page_size: int = 10):
+    async def get_counterparties_requests(self, status: Literal['accepted', 'rejected', 'pending', 'all'], user_id: uuid.UUID = None, query_string: str = None, page: int = 1,  page_size: int = 10):
         end = page * page_size
         start = end - page_size
 
-        query = select(CounterpartyRequest).join(Counterparty, Counterparty.id == CounterpartyRequest.counterparty_id).order_by(CounterpartyRequest.created_at.desc()).options(
+        query = select(CounterpartyRequest).join(
+            Counterparty,
+            Counterparty.id == CounterpartyRequest.counterparty_id
+        ).order_by(
+            CounterpartyRequest.created_at.desc()
+        ).options(
             selectinload(CounterpartyRequest.files),
             selectinload(CounterpartyRequest.passport),
             selectinload(CounterpartyRequest.legal_entity_or_organization),
@@ -293,6 +299,19 @@ class CounterpartiesCRUD(BaseCRUD):
 
         if user_id:
             query = query.where(Counterparty.user_id == user_id)
+        if query_string:
+            query = query.where(func.lower(CounterpartyRequest.name).like(
+                f'%{query_string.lower()}%'))
+        # Добавляем фильтрацию по статусу
+        if status != 'all':
+            if status == 'accepted':
+                query = query.where(CounterpartyRequest.accepted == True)
+            elif status == 'rejected':
+                query = query.where(CounterpartyRequest.accepted == False)
+            elif status == 'pending':
+                query = query.where(CounterpartyRequest.accepted.is_(None))
+            else:
+                raise ValueError(f"Invalid status: {status}")
 
         query = query.slice(start, end)
 

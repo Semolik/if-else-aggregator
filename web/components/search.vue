@@ -162,6 +162,11 @@ const selectedCity = ref(null);
         z-index: 4;
     }
     &.active {
+        z-index: 20;
+        .results-container,
+        .search-palette {
+            z-index: 4;
+        }
         .global-placeholder {
             opacity: 1;
             pointer-events: auto;

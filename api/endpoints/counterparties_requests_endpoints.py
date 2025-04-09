@@ -1,4 +1,4 @@
-from typing import List
+from typing import List, Literal
 from cruds.users_crud import UsersCRUD
 from utilities.files import validate_content_length, save_file
 from models.user_models import User, UserRole
@@ -12,6 +12,18 @@ from cruds.counterparties_crud import CounterpartiesCRUD
 
 api_router = APIRouter(
     prefix="/counterparties/requests", tags=["counterparties_requests"])
+
+
+@api_router.get("", response_model=List[CounterpartyRequestRead])
+async def get_all_counterparties_requests(
+    db=Depends(get_async_session),
+    page: int = Query(1, ge=1),
+    status: Literal['accepted', 'rejected', 'pending', 'all'] = Query(...),
+    query: str = Query(...),
+    current_user: User = Depends(current_moderator),
+):
+    counterparties_crud = CounterpartiesCRUD(db)
+    return await counterparties_crud.get_counterparties_requests(page=page, status=status, query_string=query)
 
 
 @api_router.post("", dependencies=[Depends(validate_content_length(mb_size=20))], response_model=CounterpartyRequestRead)
