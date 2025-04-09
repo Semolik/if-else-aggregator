@@ -1,14 +1,39 @@
 <template>
     <app-form maxWidth="800px">
-        <app-input white label="Наименование" v-model="name" />
-        <app-input white label="ИНН" v-model="inn" />
-        <app-input white label="Юридический адрес" v-model="legalAddress" />
-        <app-input white label="Фактический адрес" v-model="actualAddress" />
+        <app-input
+            white
+            label="Наименование"
+            v-model="name"
+            :validator="nameValidator"
+            @validationState="(state) => (nameIsValid = state)"
+        />
+        <app-input
+            white
+            label="ИНН"
+            v-model="inn"
+            :validator="innValidator"
+            @validationState="(state) => (innIsValid = state)"
+        />
+        <app-input
+            white
+            label="Юридический адрес"
+            v-model="legalAddress"
+            :validator="legalAddressValidator"
+            @validationState="(state) => (legalAddressIsValid = state)"
+        />
+        <app-input
+            white
+            label="Фактический адрес"
+            v-model="actualAddress"
+            :validator="actualAddressValidator"
+            @validationState="(state) => (actualAddressIsValid = state)"
+        />
         <app-input
             white
             label="ОГРН или ОГРНИП"
             v-model="ogrn"
-            :type="type === 'LegalEntityAndOrganization' ? 'number' : 'text'"
+            :validator="ogrnValidator"
+            @validationState="(state) => (ogrnIsValid = state)"
         />
         <UTabs
             color="neutral"
@@ -17,70 +42,122 @@
             class="w-full"
             v-model="type"
         />
+
         <template v-if="type === 'LegalEntityAndOrganization'">
-            <app-input white label="КПП" v-model="kpp" />
+            <app-input
+                white
+                label="КПП"
+                v-model="kpp"
+                :validator="kppValidator"
+                @validationState="(state) => (kppIsValid = state)"
+            />
         </template>
         <template v-else>
             <div class="passport">
                 <div class="passport-group">
-                    <app-input white label="Имя" v-model="passport.firstName" />
+                    <app-input
+                        white
+                        label="Имя"
+                        v-model="passportFirstName"
+                        :validator="passportFirstNameValidator"
+                        @validationState="
+                            (state) => (passportFirstNameIsValid = state)
+                        "
+                    />
                     <app-input
                         white
                         label="Фамилия"
-                        v-model="passport.lastName"
+                        v-model="passportLastName"
+                        :validator="passportLastNameValidator"
+                        @validationState="
+                            (state) => (passportLastNameIsValid = state)
+                        "
                     />
                     <app-input
                         white
                         label="Отчество"
-                        v-model="passport.middleName"
+                        v-model="passportPatronymic"
+                        :validator="passportPatronymicValidator"
+                        @validationState="
+                            (state) => (passportPatronymicIsValid = state)
+                        "
                     />
                 </div>
                 <div class="passport-group">
                     <app-input
                         white
                         label="Дата рождения"
-                        v-model="passport.birthDate"
                         type="date"
+                        v-model="passportBirthDate"
+                        :validator="passportBirthDateValidator"
+                        @validationState="
+                            (state) => (passportBirthDateIsValid = state)
+                        "
                     />
                     <app-input
                         white
                         label="Серия паспорта"
-                        v-model="passport.passportSeries"
+                        :validator="passportSeriesValidator"
+                        v-model="passportSeries"
+                        @validationState="
+                            (state) => (passportSeriesIsValid = state)
+                        "
                     />
                     <app-input
                         white
                         label="Номер паспорта"
-                        v-model="passport.passportNumber"
+                        :validator="passportNumberValidator"
+                        v-model="passportNumber"
+                        @validationState="
+                            (state) => (passportNumberIsValid = state)
+                        "
                     />
                 </div>
                 <div class="passport-group">
                     <app-input
                         white
                         label="Кем выдан"
-                        v-model="passport.issuedBy"
+                        v-model="passportIssuedBy"
+                        :validator="passportIssuedByValidator"
+                        @validationState="
+                            (state) => (passportIssuedByIsValid = state)
+                        "
                     />
                     <app-input
                         white
                         label="Дата выдачи"
-                        v-model="passport.dateOfIssue"
                         type="date"
+                        v-model="passportDateOfIssue"
+                        :validator="passportDateOfIssueValidator"
+                        @validationState="
+                            (state) => (passportDateOfIssueIsValid = state)
+                        "
                     />
                     <app-input
                         white
                         label="Код подразделения"
-                        v-model="passport.departmentCode"
+                        v-model="passportDepartmentCode"
+                        :validator="passportDepartmentCodeValidator"
+                        @validationState="
+                            (state) => (passportDepartmentCodeIsValid = state)
+                        "
                     />
                 </div>
                 <div class="passport-group">
                     <app-input
                         white
                         label="Адрес регистрации"
-                        v-model="registrationAddress"
+                        v-model="passportRegistrationAddress"
+                        :validator="passportRegistrationAddressValidator"
+                        @validationState="
+                            (state) => (legalAddressIsValid = state)
+                        "
                     />
                 </div>
             </div>
         </template>
-        <app-button active>Отправить запрос</app-button>
+        {{ isValid }}
+        <app-button :active="isValid">Отправить запрос</app-button>
     </app-form>
 </template>
 <script setup>
@@ -94,79 +171,151 @@ const types = ref([
         value: "IndividualEntrepreneur",
     },
 ]);
+const isNumeric = (value) => {
+    return /^[0-9]+$/.test(value);
+};
 const name = ref("");
 const inn = ref("");
 const legalAddress = ref("");
 const actualAddress = ref("");
 const kpp = ref("");
-const registrationAddress = ref("");
 const type = ref(types.value[0].value);
 const ogrn = ref("");
-const passport = ref({
-    series: "",
-    number: "",
-    issuedBy: "",
-    dateOfIssue: "",
-    departmentCode: "",
-    registrationAddress: "",
-});
-const nameValid = computed(() => {
-    return name.value.length > 0;
-});
-const innValid = computed(() => {
-    if (type.value === "LegalEntityAndOrganization") {
-        return inn.value.length === 10;
-    } else {
-        return inn.value.length === 12;
-    }
-});
-const kppValid = computed(() => {
-    if (type.value === "LegalEntityAndOrganization") {
-        return kpp.value.length === 9;
-    } else {
-        return true;
-    }
-});
-const legalAddressValid = computed(() => {
-    return legalAddress.value.length > 0;
-});
-const actualAddressValid = computed(() => {
-    return actualAddress.value.length > 0;
-});
-const ogrnValid = computed(() => {
-    if (type.value === "LegalEntityAndOrganization") {
-        return ogrn.value.length === 13;
-    } else {
-        return ogrn.value.length === 15;
-    }
-});
-const registrationAddressValid = computed(() => {
-    return registrationAddress.value.length > 0;
-});
 
-const passportValid = computed(() => {
+const nameValidator = () => {
+    return name.value.length > 0;
+};
+const innValidator = (value) => {
+    if (isNumeric(value) === false) {
+        return false;
+    }
+    if (type.value === "LegalEntityAndOrganization") {
+        return value.length === 10;
+    } else {
+        return value.length === 12;
+    }
+};
+const ogrnValidator = (value) => {
+    if (isNumeric(value) === false) {
+        return false;
+    }
+    if (type.value === "LegalEntityAndOrganization") {
+        return value.length === 13;
+    } else {
+        return value.length === 15;
+    }
+};
+const kppValidator = (value) => {
+    if (isNumeric(value) === false) {
+        return false;
+    }
+    return value.length === 9;
+};
+const legalAddressValidator = (value) => {
+    return value.length > 0;
+};
+const actualAddressValidator = (value) => {
+    return value.length > 0;
+};
+
+const nameIsValid = ref(false);
+const innIsValid = ref(false);
+const legalAddressIsValid = ref(false);
+const actualAddressIsValid = ref(false);
+const kppIsValid = ref(false);
+const ogrnIsValid = ref(false);
+
+const passportFirstName = ref("");
+const passportLastName = ref("");
+const passportPatronymic = ref("");
+const passportBirthDate = ref(new Date());
+const passportSeries = ref("");
+const passportNumber = ref("");
+const passportIssuedBy = ref("");
+const passportDateOfIssue = ref("");
+const passportDepartmentCode = ref("");
+const passportRegistrationAddress = ref("");
+const passportFirstNameValidator = (value) => {
+    console.log(value);
+    return value.length > 0;
+};
+const passportLastNameValidator = (value) => {
+    return value.length > 0;
+};
+const passportPatronymicValidator = (value) => {
+    return value.length > 0;
+};
+const passportBirthDateValidator = (value) => {
+    return !!value;
+};
+const passportSeriesValidator = (value) => {
+    if (isNumeric(value) === false) {
+        return false;
+    }
+    return value.length === 4;
+};
+const passportNumberValidator = (value) => {
+    if (isNumeric(value) === false) {
+        return false;
+    }
+    return value.length === 6;
+};
+const passportIssuedByValidator = (value) => {
+    return value.length > 0;
+};
+const passportDateOfIssueValidator = (value) => {
+    return !!value;
+};
+const passportDepartmentCodeValidator = (value) => {
+    return value.length === 6;
+};
+const passportRegistrationAddressValidator = (value) => {
+    return value.length > 0;
+};
+
+const passportFirstNameIsValid = ref(false);
+const passportLastNameIsValid = ref(false);
+const passportPatronymicIsValid = ref(false);
+const passportBirthDateIsValid = ref(false);
+const passportSeriesIsValid = ref(false);
+const passportNumberIsValid = ref(false);
+const passportIssuedByIsValid = ref(false);
+const passportDateOfIssueIsValid = ref(false);
+const passportDepartmentCodeIsValid = ref(false);
+
+const passportIsValid = computed(() => {
     return (
-        passport.value.firstName.length > 0 &&
-        passport.value.lastName.length > 0 &&
-        passport.value.middleName.length > 0 &&
-        passport.value.birthDate.length > 0 &&
-        passport.value.passportSeries.length > 0 &&
-        passport.value.passportNumber.length > 0 &&
-        passport.value.issuedBy.length > 0 &&
-        passport.value.dateOfIssue.length > 0 &&
-        passport.value.departmentCode.length > 0
+        passportFirstNameIsValid.value &&
+        passportLastNameIsValid.value &&
+        passportPatronymicIsValid.value &&
+        passportBirthDateIsValid.value &&
+        passportSeriesIsValid.value &&
+        passportNumberIsValid.value &&
+        passportIssuedByIsValid.value &&
+        passportDateOfIssueIsValid.value &&
+        passportDepartmentCodeIsValid.value
     );
 });
-const formValid = computed(() => {
-    return (
-        nameValid.value &&
-        innValid.value &&
-        legalAddressValid.value &&
-        actualAddressValid.value &&
-        ogrnValid.value &&
-        registrationAddressValid.value &&
-        passportValid.value
-    );
+const isValid = computed(() => {
+    if (type.value === "LegalEntityAndOrganization") {
+        return (
+            nameIsValid.value &&
+            innIsValid.value &&
+            legalAddressIsValid.value &&
+            actualAddressIsValid.value &&
+            kppIsValid.value &&
+            ogrnIsValid.value
+        );
+    } else {
+        return (
+            nameIsValid.value &&
+            innIsValid.value &&
+            legalAddressIsValid.value &&
+            actualAddressIsValid.value &&
+            ogrnIsValid.value &&
+            passportIsValid.value
+        );
+    }
 });
 </script>
 <style scoped lang="scss">
