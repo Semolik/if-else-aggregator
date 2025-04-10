@@ -4,16 +4,9 @@
             <Teleport to="#asidebar" v-if="mounted">
                 <app-aside :blocks="blocks">
                     <template #bottom>
-                        <div class="aside-block mt-auto">
-                            <div class="items">
-                                <div
-                                    class="aside-item bg-gray-100 hover:bg-gray-200 cursor-pointer"
-                                    @click="logout"
-                                >
-                                    <Icon name="material-symbols:logout" />
-                                    <span> Выйти </span>
-                                </div>
-                            </div>
+                        <div class="logout" @click="logout">
+                            <Icon name="material-symbols:logout" />
+                            <span> Выйти </span>
                         </div>
                     </template>
                 </app-aside>
@@ -116,5 +109,21 @@ const blocks = computed(() => {
     padding: 10px;
     min-height: 100%;
     width: 100%;
+}
+.logout {
+    margin-top: auto;
+    display: flex;
+    padding: 10px;
+    text-decoration: none;
+    align-items: center;
+    gap: 10px;
+    border-radius: 10px;
+    color: $text-color;
+    background-color: rgba(0, 0, 0, 0.05);
+    cursor: pointer;
+
+    &:hover {
+        background-color: rgba(0, 0, 0, 0.1);
+    }
 }
 </style>

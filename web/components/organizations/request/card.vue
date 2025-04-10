@@ -5,29 +5,22 @@
                 {{ request.name }}
             </div>
             {{ stringDate }}
-            <UBadge
-                color="error"
-                v-if="request.accepted === false"
+            <OrganizationsRequestBadge
+                :status="request.accepted"
                 class="badge"
-            >
-                Отклонено
-            </UBadge>
-            <UBadge
-                color="warning"
-                v-else-if="request.accepted === null"
-                class="badge"
-            >
-                На рассмотрении
-            </UBadge>
-            <UBadge
-                color="success"
-                v-else-if="request.accepted === true"
-                class="badge"
-            >
-                Принято
-            </UBadge>
+            />
         </div>
         <OrganizationsAllFields :request="request" />
+        <div class="request-files">
+            <a
+                class="file"
+                v-for="file in request.files"
+                target="_blank"
+                :href="file.url"
+            >
+                {{ file.file_name }}
+            </a>
+        </div>
         <div class="moderator-actions" v-if="moderatorMode">
             <UTabs
                 color="neutral"
@@ -180,6 +173,23 @@ async function handleChangeStatus(newTypeValue) {
         .item-name {
             font-weight: 600;
             color: $text-color;
+        }
+    }
+    .request-files {
+        display: flex;
+
+        .file {
+            text-decoration: none;
+            gap: 5px;
+            display: flex;
+            align-items: baseline;
+            background-color: $quaternary-bg;
+            padding: 5px 15px;
+            border-radius: 10px;
+
+            &:hover {
+                background-color: $quinary-bg;
+            }
         }
     }
 }

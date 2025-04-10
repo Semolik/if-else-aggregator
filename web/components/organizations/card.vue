@@ -8,24 +8,9 @@
                         : counterparty.last_request.name
                 }}
             </div>
-            <UBadge
-                color="danger"
-                v-if="counterparty.last_request.accepted == false"
-            >
-                Отклонено
-            </UBadge>
-            <UBadge
-                color="warning"
-                v-if="counterparty.last_request.accepted == null"
-            >
-                На рассмотрении
-            </UBadge>
-            <UBadge
-                color="success"
-                v-else-if="counterparty.last_request.accepted == true"
-            >
-                Принято
-            </UBadge>
+            <OrganizationsRequestBadge
+                :status="counterparty.last_request.accepted"
+            />
         </div>
         <div class="items-body">
             <div class="item">

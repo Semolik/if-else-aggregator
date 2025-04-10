@@ -27,6 +27,7 @@ export type { CounterpartyInfo } from './models/CounterpartyInfo';
 export type { CounterpartyInfoPublic } from './models/CounterpartyInfoPublic';
 export type { CounterpartyRequestRead } from './models/CounterpartyRequestRead';
 export { CounterpartyType } from './models/CounterpartyType';
+export type { CounterpartyUpdate } from './models/CounterpartyUpdate';
 export type { ErrorModel } from './models/ErrorModel';
 export type { EventInvitationRead } from './models/EventInvitationRead';
 export { EventInviteStatus } from './models/EventInviteStatus';

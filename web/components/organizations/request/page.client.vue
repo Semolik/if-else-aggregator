@@ -1,15 +1,18 @@
 <template>
-    <app-form
-        maxWidth="800px"
-        :headline="
-            counterpartyRequest
-                ? `Запрос на аккредитацию ${counterpartyRequest.name}`
-                : null
-        "
-    >
-        <div :class="['warning', { hide: !dataIsEqualLastRequest }]">
+    <app-form maxWidth="800px" :headline="headline">
+        {{ isValid }} {{ dataIsEqualLastRequest }}
+        {{ dataIsEqualLastRequest }} button{{ buttonActive }}
+        <div
+            :class="['warning', { hide: !dataIsEqualLastRequest }]"
+            v-if="!requestEditId"
+        >
             Введите данные отличающиеся от прошлого запроса
         </div>
+        <OrganizationsRequestBadge
+            :status="counterpartyRequest.accepted"
+            v-if="requestEditId"
+            view
+        />
         <div class="input-group">
             <app-input
                 white
@@ -61,13 +64,14 @@
                 @validationState="(state) => (kppIsValid = state)"
             />
         </div>
+
         <UTabs
             color="neutral"
             :content="false"
             :items="types"
             class="w-full"
             v-model="type"
-            v-if="!counterpartyRequest"
+            v-if="!counterpartyRequest && !requestEditId"
         />
 
         <template v-if="type === 'IndividualEntrepreneur'">
@@ -85,6 +89,7 @@
                             (state) => (passportFirstNameIsValid = state)
                         "
                     />
+
                     <app-input
                         white
                         label="Фамилия"
@@ -94,15 +99,24 @@
                             (state) => (passportLastNameIsValid = state)
                         "
                     />
-                    <app-input
-                        white
-                        label="Отчество"
-                        v-model="passportPatronymic"
-                        :validator="passportPatronymicValidator"
-                        @validationState="
-                            (state) => (passportPatronymicIsValid = state)
-                        "
-                    />
+
+                    <div class="patronymic">
+                        <app-input
+                            white
+                            label="Отчество"
+                            v-model="passportPatronymic"
+                            :validator="passportPatronymicValidator"
+                            :disabled="noPatronymic"
+                            @validationState="
+                                (state) => (passportPatronymicIsValid = state)
+                            "
+                        />
+                        <UCheckbox
+                            label="Нет отчества"
+                            v-model="noPatronymic"
+                            color="neutral"
+                        />
+                    </div>
                 </div>
                 <div class="input-group">
                     <app-input
@@ -177,26 +191,63 @@
                 </div>
             </div>
         </template>
-        <div class="flex flex-col gap-1">
+        <template v-if="!requestEditId">
+            <div class="flex flex-col gap-1">
+                <span class="text-neutral-500 text-sm">
+                    Прикрепить подтверждающие документы
+                </span>
+            </div>
+            <app-input-files v-model="files" />
+        </template>
+
+        <div class="flex flex-col gap-1" v-if="requestEditId">
             <span class="text-neutral-500 text-sm">
-                Прикрепить подтверждающие документы
+                Статус заявки {{ requestAcceptChanged ? " (изменено)" : "" }}
             </span>
+            <UTabs
+                color="neutral"
+                :content="false"
+                :items="AcceptTypes"
+                class="w-full"
+                v-model="selectedAcceptType"
+            />
         </div>
-        <app-input-files v-model="files" />
-        <app-button :active="isValid" @click="sendRequest">
-            Отправить запрос
+
+        <app-button :active="buttonActive" @click="sendRequest">
+            {{ requestEditId ? "Сохранить" : "Отправить запрос" }}
         </app-button>
     </app-form>
 </template>
 <script setup>
 import { CounterpartiesService, CounterpartiesRequestsService } from "@/client";
 import { routesNames } from "@typed-router";
-const { counterpartyId } = defineProps({
+const { counterpartyId, requestEditId } = defineProps({
     counterpartyId: {
         type: String,
         required: false,
     },
+    requestEditId: {
+        type: String,
+        required: false,
+    },
 });
+const AcceptTypes = [
+    {
+        label: "Принято",
+        value: "accepted",
+    },
+    {
+        label: "На рассмотрении",
+        value: "pending",
+    },
+    {
+        label: "Отклонено",
+        value: "rejected",
+    },
+];
+const selectedAcceptType = ref(AcceptTypes[1]);
+
+const headline = ref([]);
 const files = ref([]);
 const types = ref([
     {
@@ -229,6 +280,7 @@ const passportDateOfIssue = ref("");
 const passportDepartmentCode = ref("");
 const passportRegistrationAddress = ref("");
 const counterpartyRequest = ref(null);
+const noPatronymic = ref(false);
 
 const nameIsValid = ref(false);
 const innIsValid = ref(false);
@@ -247,48 +299,72 @@ const passportIssuedByIsValid = ref(false);
 const passportDateOfIssueIsValid = ref(false);
 const passportDepartmentCodeIsValid = ref(false);
 
-if (counterpartyId) {
-    const counterparty =
-        await CounterpartiesService.getCounterpartyFullInfoCounterpartiesIdFullInfoGet(
-            counterpartyId
-        );
-    counterpartyRequest.value =
-        counterparty.last_accepted_request ?? counterparty.last_request;
-    name.value = counterparty.last_request.name;
-    type.value = counterparty.last_request.counterparty_type;
-    inn.value = counterparty.last_request.inn;
-    legalAddress.value = counterparty.last_request.legal_address;
-    actualAddress.value = counterparty.last_request.actual_address;
-    ogrn.value = counterparty.last_request.ogrn;
+watch(noPatronymic, (newValue) => {
+    if (newValue) {
+        passportPatronymic.value = "";
+        passportPatronymicIsValid.value = true;
+    } else {
+        passportPatronymicIsValid.value = false;
+    }
+});
+const getAcceptValue = (status) => {
+    var value;
+    switch (status) {
+        case false:
+            value = "rejected";
+            break;
+        case null:
+            value = "pending";
+            break;
+        case true:
+            value = "accepted";
+            break;
+    }
+    return value;
+};
+const acceptValueToStatus = (value) => {
+    var status;
+    switch (value) {
+        case "rejected":
+            status = false;
+            break;
+        case "pending":
+            status = null;
+            break;
+        case "accepted":
+            status = true;
+            break;
+    }
+    return status;
+};
 
+const setDataFromRequest = (request) => {
+    name.value = request.name;
+    type.value = request.counterparty_type;
+    inn.value = request.inn;
+    legalAddress.value = request.legal_address;
+    actualAddress.value = request.actual_address;
+    ogrn.value = request.ogrn;
+    selectedAcceptType.value = getAcceptValue(request.accepted);
     nameIsValid.value = true;
     innIsValid.value = true;
     legalAddressIsValid.value = true;
     actualAddressIsValid.value = true;
     ogrnIsValid.value = true;
 
-    if (
-        counterparty.last_request.counterparty_type === "IndividualEntrepreneur"
-    ) {
-        passportFirstName.value = counterparty.last_request.passport.first_name;
-        passportLastName.value = counterparty.last_request.passport.last_name;
-        passportPatronymic.value =
-            counterparty.last_request.passport.patronymic;
-        passportBirthDate.value =
-            counterparty.last_request.passport.birth_date.split("T")[0];
-        passportSeries.value =
-            counterparty.last_request.passport.passport_series;
-        passportNumber.value =
-            counterparty.last_request.passport.passport_number;
-        passportIssuedBy.value =
-            counterparty.last_request.passport.passport_issued_by;
+    if (request.counterparty_type === "IndividualEntrepreneur") {
+        passportFirstName.value = request.passport.first_name;
+        passportLastName.value = request.passport.last_name;
+        passportPatronymic.value = request.passport.patronymic;
+        passportBirthDate.value = request.passport.birth_date.split("T")[0];
+        passportSeries.value = request.passport.passport_series;
+        passportNumber.value = request.passport.passport_number;
+        passportIssuedBy.value = request.passport.passport_issued_by;
         passportDateOfIssue.value =
-            counterparty.last_request.passport.passport_date.split("T")[0];
-        passportDepartmentCode.value =
-            counterparty.last_request.passport.passport_code;
-        passportRegistrationAddress.value =
-            counterparty.last_request.passport.passport_address;
-
+            request.passport.passport_date.split("T")[0];
+        passportDepartmentCode.value = request.passport.passport_code;
+        passportRegistrationAddress.value = request.passport.passport_address;
+        noPatronymic.value = passportPatronymic.value === null;
         passportFirstNameIsValid.value = true;
         passportLastNameIsValid.value = true;
         passportPatronymicIsValid.value = true;
@@ -299,11 +375,29 @@ if (counterpartyId) {
         passportDateOfIssueIsValid.value = true;
         passportDepartmentCodeIsValid.value = true;
     } else {
-        kpp.value = counterparty.last_request.kpp;
+        kpp.value = request.kpp;
         kppIsValid.value = true;
     }
+};
+if (counterpartyId) {
+    const counterparty =
+        await CounterpartiesService.getCounterpartyFullInfoCounterpartiesIdFullInfoGet(
+            counterpartyId
+        );
+    setDataFromRequest(counterparty.last_request);
+    counterpartyRequest.value =
+        counterparty.last_accepted_request ?? counterparty.last_request;
+    headline.value = `Запрос на аккредитацию ${counterpartyRequest.name}`;
 }
-
+if (requestEditId) {
+    const request =
+        await CounterpartiesRequestsService.getCounterpartyRequestCounterpartiesRequestsIdGet(
+            requestEditId
+        );
+    counterpartyRequest.value = request;
+    setDataFromRequest(request);
+    headline.value = `Запрос на аккредитацию ${request.name}`;
+}
 const nameValidator = () => {
     return name.value.length > 0;
 };
@@ -341,14 +435,14 @@ const actualAddressValidator = (value) => {
 };
 
 const passportFirstNameValidator = (value) => {
-    console.log(value);
     return value.length > 0;
 };
 const passportLastNameValidator = (value) => {
     return value.length > 0;
 };
 const passportPatronymicValidator = (value) => {
-    return true;
+    if (noPatronymic.value) return true;
+    return value.length > 0;
 };
 const passportBirthDateValidator = (value) => {
     return !!value;
@@ -391,6 +485,13 @@ const passportIsValid = computed(() => {
         passportDepartmentCodeIsValid.value
     );
 });
+const requestAcceptChanged = computed(() => {
+    if (!counterpartyRequest.value) return;
+    return (
+        getAcceptValue(counterpartyRequest.value.accepted) !==
+        selectedAcceptType.value
+    );
+});
 const dataIsEqualLastRequest = computed(() => {
     if (counterpartyRequest.value) {
         return (
@@ -406,7 +507,9 @@ const dataIsEqualLastRequest = computed(() => {
                   passportLastName.value ===
                       counterpartyRequest.value.passport.last_name &&
                   passportPatronymic.value ===
-                      counterpartyRequest.value.passport.patronymic &&
+                      (noPatronymic.value
+                          ? ""
+                          : counterpartyRequest.value.passport.patronymic) &&
                   passportBirthDate.value ===
                       counterpartyRequest.value.passport.birth_date.split(
                           "T"
@@ -430,7 +533,12 @@ const dataIsEqualLastRequest = computed(() => {
     return false;
 });
 const { $toast, $router } = useNuxtApp();
+
 const isValid = computed(() => {
+    if (!requestEditId && !files.value.length) {
+        return false;
+    }
+
     if (type.value === "LegalEntityAndOrganization") {
         return (
             nameIsValid.value &&
@@ -438,9 +546,7 @@ const isValid = computed(() => {
             legalAddressIsValid.value &&
             actualAddressIsValid.value &&
             kppIsValid.value &&
-            ogrnIsValid.value &&
-            files.value.length > 0 &&
-            !dataIsEqualLastRequest.value
+            ogrnIsValid.value
         );
     } else {
         return (
@@ -449,15 +555,38 @@ const isValid = computed(() => {
             legalAddressIsValid.value &&
             actualAddressIsValid.value &&
             ogrnIsValid.value &&
-            passportIsValid.value &&
-            files.value.length > 0 &&
-            !dataIsEqualLastRequest.value
+            passportIsValid.value
         );
     }
 });
+const buttonActive = computed(() => {
+    if (requestEditId) {
+        return (
+            (!dataIsEqualLastRequest.value || requestAcceptChanged.value) &&
+            isValid.value
+        );
+    }
+    return isValid.value;
+});
 const sendRequest = async () => {
-    if (!isValid.value) {
+    if (!buttonActive.value) {
         return;
+    }
+    if (counterpartyRequest.value) {
+        if (!requestAcceptChanged.value) {
+            console.log(
+                acceptValueToStatus(selectedAcceptType.value),
+                selectedAcceptType.value
+            );
+            var new_request_data =
+                await CounterpartiesRequestsService.updateCounterpartyRequestStatusCounterpartiesRequestsIdStatusPut(
+                    counterpartyRequest.value.id,
+                    acceptValueToStatus(selectedAcceptType.value)
+                );
+            counterpartyRequest.value = new_request_data;
+        }
+
+        if (dataIsEqualLastRequest.value) return;
     }
     const data = {
         name: name.value,
@@ -471,7 +600,7 @@ const sendRequest = async () => {
         data.passport = {
             first_name: passportFirstName.value,
             last_name: passportLastName.value,
-            patronymic: passportPatronymic.value,
+            patronymic: passportPatronymic.value || null,
             birth_date: passportBirthDate.value,
             passport_series: passportSeries.value,
             passport_number: passportNumber.value,
@@ -486,16 +615,25 @@ const sendRequest = async () => {
         };
     }
     try {
-        const request =
-            await CounterpartiesRequestsService.createAccreditationRequestCounterpartiesRequestsPost(
-                { counterparty: data, files: files.value },
-                counterpartyId
-            );
-        $toast.success("Запрос успешно отправлен");
-        $router.push({
-            name: routesNames.lk.id.requests,
-            params: { id: request.counterparty_id },
-        });
+        if (requestEditId) {
+            var request =
+                await CounterpartiesRequestsService.updateCounterpartyRequestStatusCounterpartiesRequestsIdPut(
+                    requestEditId,
+                    data
+                );
+            counterpartyRequest.value = request;
+        } else {
+            var request =
+                await CounterpartiesRequestsService.createAccreditationRequestCounterpartiesRequestsPost(
+                    { counterparty: data, files: files.value },
+                    counterpartyId
+                );
+            $toast.success("Запрос успешно отправлен");
+            $router.push({
+                name: routesNames.lk.id.requests,
+                params: { id: request.counterparty_id },
+            });
+        }
     } catch (error) {
         console.log(error);
         $toast.error(HandleOpenApiError(error).message);
@@ -517,6 +655,11 @@ const sendRequest = async () => {
     flex-direction: column;
 
     gap: 20px;
+    .patronymic {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
 }
 
 .warning {

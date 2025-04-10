@@ -215,6 +215,40 @@ class CounterpartiesCRUD(BaseCRUD):
         await self.db.commit()
         return counterparty
 
+    async def get_passport_by_id(self, passport_id) -> Passport:
+        query = select(Passport).where(
+            Passport.id == passport_id)
+        result = await self.db.execute(query)
+        return result.scalars().first()
+
+    async def update_passport(
+            self,
+            passport: Passport,
+            first_name: str,
+            last_name: str,
+            patronymic: str,
+            passport_series: str,
+            passport_number: str,
+            passport_date: str,
+            passport_code: str,
+            passport_address: str,
+            passport_issued_by: str,
+            birth_date: datetime,
+    ) -> Passport:
+
+        passport.first_name = first_name
+        passport.last_name = last_name
+        passport.patronymic = patronymic
+        passport.passport_series = passport_series
+        passport.passport_number = passport_number
+        passport.passport_date = passport_date
+        passport.passport_code = passport_code
+        passport.passport_address = passport_address
+        passport.passport_issued_by = passport_issued_by
+        passport.birth_date = birth_date
+
+        return await self.update(passport)
+
     async def create_passport(
             self,
             first_name: str,
@@ -281,6 +315,16 @@ class CounterpartiesCRUD(BaseCRUD):
             )
         )
         return legal_entity_or_organization
+
+    async def get_legal_entity_or_organization_by_id(self, id):
+        query = select(LegalEntityAndOrganization).where(
+            LegalEntityAndOrganization.id == id)
+        result = await self.db.execute(query)
+        return result.scalars().first()
+
+    async def update_legal_entity_or_organization(self, legal_entity_or_organization: LegalEntityAndOrganization, kpp: str):
+        legal_entity_or_organization.kpp = kpp
+        return await self.update(legal_entity_or_organization)
 
     async def get_counterparties_requests(self, status: Literal['accepted', 'rejected', 'pending', 'all'], user_id: uuid.UUID = None, query_string: str = None, page: int = 1,  page_size: int = 10):
         end = page * page_size

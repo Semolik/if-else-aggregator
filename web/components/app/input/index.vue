@@ -157,6 +157,9 @@ const onInput = (e) => {
     }
     &.white .app-input__input {
         background-color: white;
+        &:disabled {
+            background-color: $tertiary-bg;
+        }
     }
     &.red .app-input__input {
         border: 1px solid $accent-red;
