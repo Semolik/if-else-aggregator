@@ -199,6 +199,7 @@
             </div>
             <app-input-files v-model="files" />
         </template>
+        <OrganizationsRequestFiles v-else :files="counterpartyRequest.files" />
 
         <div class="flex flex-col gap-1" v-if="requestEditId">
             <span class="text-neutral-500 text-sm">
