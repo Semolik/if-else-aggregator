@@ -12,7 +12,7 @@
             <div class="results" v-auto-animate>
                 <organizations-request-card
                     v-for="(request, index) in searchResults"
-                    :key="index"
+                    :key="request.id"
                     v-model:request="searchResults[index]"
                     moderator-mode
                 />
@@ -56,7 +56,6 @@
 import { ref, watch } from "vue";
 import { useInfiniteScroll } from "@vueuse/core";
 import { CounterpartiesRequestsService } from "@/client";
-import { routesNames } from "@typed-router";
 const searchQuery = ref("");
 const searchResults = ref([]);
 const allResults = ref([]);
@@ -193,21 +192,6 @@ watch(
                 display: flex;
                 justify-content: center;
                 align-items: center;
-            }
-            .friend-card {
-                .field-action {
-                    background-color: black;
-                    width: 100%;
-                    font-size: 14px;
-                    padding: 5px 10px;
-                    border-radius: 10px;
-                    color: white;
-                    text-align: center;
-
-                    &:hover {
-                        background-color: hsl(0, 0%, 20%);
-                    }
-                }
             }
         }
     }

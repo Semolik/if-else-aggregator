@@ -7,5 +7,6 @@ export type CategoryRead = {
     description?: (string | null);
     id: string;
     parent_id?: (string | null);
+    subcategories_count?: number;
 };
 

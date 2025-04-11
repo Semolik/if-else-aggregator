@@ -36,7 +36,7 @@ class CategoriesCRUD(BaseCRUD):
         ))
         return result.scalars().first()
 
-    async def get_categories(self, parent_id: uuid.UUID = None):
+    async def get_categories(self, parent_id: uuid.UUID = None, string_query: str = None):
         query = select(Category)
 
         if parent_id is None:
@@ -44,15 +44,11 @@ class CategoriesCRUD(BaseCRUD):
         else:
             query = query.where(Category.parent_id == parent_id)
 
-        result = await self.db.execute(query)
-        return result.scalars().all()
+        if string_query:
+            query = query.where(
+                func.lower(Category.name).contains(func.lower(string_query))
+            )
 
-    async def search_categories(self, name: str, limit: int = 10):
-
-        query = select(Category).where(
-            Category.name.ilike(f'%{name}%'),
-            Category.parent_id.isnot(None)
-        ).limit(limit)
         result = await self.db.execute(query)
         return result.scalars().all()
 

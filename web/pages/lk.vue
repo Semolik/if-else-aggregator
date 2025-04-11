@@ -91,6 +91,11 @@ const blocks = computed(() => {
             name: "Кабинет администрирования",
             items: [
                 {
+                    name: "Категории",
+                    icon: "material-symbols:list",
+                    path: routesNames.lk.categories,
+                },
+                {
                     name: "Аккредитация",
                     path: routesNames.lk.requests,
                     icon: "material-symbols:work",
@@ -109,6 +114,10 @@ const blocks = computed(() => {
     padding: 10px;
     min-height: 100%;
     width: 100%;
+
+    &:has(.full-height) {
+        height: 100%;
+    }
 }
 .logout {
     margin-top: auto;

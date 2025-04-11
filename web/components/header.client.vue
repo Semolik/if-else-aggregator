@@ -119,7 +119,7 @@ header {
         color: black;
         left: 0;
 
-        @include lg(true) {
+        @include xl(true) {
             display: block;
             width: 100%;
             height: 60px;
@@ -154,7 +154,7 @@ header {
             color: #0066ff;
             text-decoration: none;
         }
-        @include lg(true) {
+        @include xl(true) {
             width: 100%;
             text-align: center;
             font-size: 14px;

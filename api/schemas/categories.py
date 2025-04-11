@@ -21,6 +21,7 @@ class CategoryUpdate(BaseModel):
 class CategoryRead(CategoryBase):
     id: uuid.UUID
     parent_id: Optional[uuid.UUID] = None
+    subcategories_count: int = 0
 
     class Config:
         from_attributes = True
