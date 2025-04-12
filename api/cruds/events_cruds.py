@@ -442,3 +442,44 @@ class EventsCRUD(BaseCRUD):
 
             result = await self.db.execute(query)
             return result.scalars().all()
+
+    async def search_events(
+            self,
+            query_string: str | None = None,
+            online: Optional[bool] = None,
+            tags_ids: Optional[List[uuid.UUID]] = None,
+            date_from: Optional[datetime] = None,
+            date_to: Optional[datetime] = None,
+            city_id: Optional[uuid.UUID] = None) -> List[Event]:
+        with self.db.no_autoflush:
+            # events with accepted counterparty
+            accepted_counterparty_subquery = select(CounterpartyRequest.counterparty_id).where(
+                CounterpartyRequest.accepted == True
+            ).distinct().subquery()
+            query = select(Event).join(
+                Counterparty,
+                Event.counterparty_id == Counterparty.id
+            ).where(
+                Counterparty.id.in_(accepted_counterparty_subquery)
+            )
+            if online is not None:
+                query = query.where(Event.online == online)
+            if tags_ids:
+                query = query.join(EventTagRelation).where(
+                    EventTagRelation.tag_id.in_(tags_ids)
+                )
+            if date_from:
+                query = query.where(Event.start_date >= date_from)
+            if date_to:
+                query = query.where(Event.start_date <= date_to)
+            if city_id:
+                query = query.where(Event.city_id == city_id)
+            if query_string:
+                query = query.where(Event.name.ilike(f'%{query_string}%'))
+
+            query = query.order_by(desc(Event.start_date))
+            query = query.options(
+                *self.get_load_event_relations()
+            )
+            result = await self.db.execute(query)
+            return result.scalars().all()

@@ -251,15 +251,12 @@ header {
 
     &.active {
         display: block;
-        @include sm(true) {
-            display: none;
-        }
     }
 }
 
 .sidebar {
     position: fixed;
-    top: 60px;
+    top: 0;
     left: -280px;
     width: 280px;
     height: 100%;
@@ -269,13 +266,12 @@ header {
         transform 0.3s ease-in-out;
     z-index: 1000;
 
-    @include sm(true) {
+    @include lg(true) {
         left: -100vw;
         width: 100vw;
     }
 
-    @include sm {
-        display: none;
+    @include lg {
         box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
     }
 
