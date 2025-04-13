@@ -76,7 +76,9 @@ const category = ref(
         : null
 );
 const rootCategories = ref(
-    await CategoriesService.getCategoriesCategoriesGet(null, null)
+    (await CategoriesService.getCategoriesCategoriesGet(null, null)).filter(
+        (category) => category.id !== categoryId
+    )
 );
 const items = [
     {

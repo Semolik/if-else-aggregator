@@ -170,6 +170,10 @@ const onDelete = () => {
                 > * {
                     flex-grow: 1;
                 }
+
+                @include sm(true) {
+                    flex-direction: column;
+                }
             }
         }
 
