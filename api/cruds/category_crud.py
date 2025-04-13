@@ -60,32 +60,13 @@ class CategoriesCRUD(BaseCRUD):
 
     async def update_category(
             self,
-            category_id: uuid.UUID,
+            category: Category,
             name: str = None,
             description: str = None,
             parent_id: uuid.UUID = None
     ) -> Category:
-        """Обновить категорию"""
-        category = await self.get_category_by_id(category_id)
-        if not category:
-            return None
 
-        if name is not None:
-            category.name = name
-        if description is not None:
-            category.description = description
-        if parent_id is not None and parent_id != category.id:
-            category.parent_id = parent_id
-
-        await self.db.commit()
-        return category
-
-    async def delete_category(self, category_id: uuid.UUID) -> bool:
-        """Удалить категорию"""
-        category = await self.get_category_by_id(category_id)
-        if not category:
-            return False
-
-        await self.db.delete(category)
-        await self.db.commit()
-        return True
+        category.name = name
+        category.description = description
+        category.parent_id = parent_id
+        return await self.update(category)

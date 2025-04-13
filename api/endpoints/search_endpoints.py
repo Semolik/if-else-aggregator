@@ -2,16 +2,14 @@ from datetime import date
 import uuid
 from typing import List
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import select
 
 from utilities.events import set_event_interested_status
 from cruds.events_cruds import EventsCRUD
 from cruds.search_crud import SearchCRUD
 from schemas.search import SearchEntity
 from cruds.tags_crud import TagsCRUD
-from core.users_controller import current_user, current_moderator, current_organizer, optional_current_user
+from core.users_controller import optional_current_user
 from db.session import get_async_session
-from models.tags_models import Tag
 from models.user_models import User
 
 

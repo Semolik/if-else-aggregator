@@ -122,7 +122,7 @@ async def update_category(
             )
 
     updated_category = await category_crud.update_category(
-        category_id=category_id,
+        category=existing_category,
         name=category.name,
         description=category.description,
         parent_id=category.parent_id
@@ -144,9 +144,4 @@ async def delete_category(
     if not existing_category:
         raise HTTPException(status_code=404, detail="Категория не найдена")
 
-    success = await category_crud.delete_category(category_id)
-    if not success:
-        raise HTTPException(
-            status_code=500, detail="Не удалось удалить категорию")
-
-    return {"message": "Категория успешно удалена"}
+    await category_crud.delete(existing_category)

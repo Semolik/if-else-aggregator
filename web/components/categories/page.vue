@@ -3,6 +3,12 @@
         <div
             :class="['categories-page-results', { empty: !allResults.length }]"
         >
+            <CategoriesDeleteModal
+                v-model="deleteCategoryModalOpen"
+                :category-id="parentId"
+                v-if="parentId"
+                @deleteCategory="onDelete"
+            />
             <div class="category-info">
                 <div class="name" v-if="parent">
                     {{ parent.name }}
@@ -11,18 +17,35 @@
                     {{ parent.description }}
                 </div>
                 <div class="actions">
-                    <app-button active class="action" v-if="parent">
+                    <app-button
+                        active
+                        class="action"
+                        v-if="parent"
+                        :to="{
+                            name: routesNames.lk.categoriesIdEdit,
+                            params: { id: parent.id },
+                        }"
+                    >
                         Изменить текущую категорию
                     </app-button>
                     <app-button
                         active
                         class="action"
                         v-if="!parent || (parent && !parent.parent_id)"
+                        :to="{
+                            name: routesNames.lk.categoriesCreate,
+                            query: { parent_id: parentId || null },
+                        }"
                     >
                         Добавить новую
                         {{ parent ? "подкатегорию" : "категорию" }}
                     </app-button>
-                    <app-button active class="action" v-if="parent">
+                    <app-button
+                        active
+                        class="action"
+                        v-if="parent"
+                        @click="deleteCategoryModalOpen = true"
+                    >
                         Удалить категорию
                     </app-button>
                 </div>
@@ -103,6 +126,14 @@ watch(
         immediate: true,
     }
 );
+const deleteCategoryModalOpen = ref(false);
+const onDelete = () => {
+    const router = useRouter();
+    router.push({
+        name: routesNames.lk.categories,
+    });
+    deleteCategoryModalOpen.value = false;
+};
 </script>
 <style lang="scss" scoped>
 .categories-page {
