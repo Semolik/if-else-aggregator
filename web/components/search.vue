@@ -6,7 +6,9 @@
     >
         <div class="search-palette">
             <div class="input-container">
-                <Icon name="ci:search-magnifying-glass" class="icon"></Icon>
+                <div class="icon-container">
+                    <Icon name="ci:search-magnifying-glass" class="icon"></Icon>
+                </div>
                 <input
                     type="text"
                     placeholder="Поиск по мероприятиям, тегам и организациям..."
@@ -14,7 +16,7 @@
                 />
                 <div class="filterTitle" @click="filtersOpen = !filtersOpen">
                     <span class="large-label"> Включить фильтры </span>
-                    <span class="small-label"> Фильтры </span>
+                    <span class="small-label"></span>
                     <USwitch
                         color="neutral"
                         v-model="filtersOpen"
@@ -42,7 +44,7 @@
                         }"
                         :items="cities"
                         label-key="name"
-                        class="w-60"
+                        class="md:w-60"
                         color="neutral"
                     />
                 </div>
@@ -95,15 +97,6 @@
                 <div class="filter-item">
                     <div class="menu-label">Дата окончания</div>
                     <UInput type="date" size="xl" color="neutral" />
-                </div>
-                <div class="search-button-container">
-                    <UButton
-                        color="neutral"
-                        size="md"
-                        class="px-10 text-center flex justify-center"
-                    >
-                        Поиск
-                    </UButton>
                 </div>
             </div>
             <div :class="['results-container', { active: searchFocused }]">
@@ -162,6 +155,39 @@ const selectedCity = ref(null);
         z-index: 4;
     }
     &.active {
+        @include md(true){
+        display: grid;
+        align-items: center;
+        position:absolute;
+        top: 0;
+        .input-container .icon-container{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 10px;
+            margin-top: 5px;
+            order: 2;
+            background: #000;
+            width: 35px !important;
+            height: 35px !important;
+            aspect-ratio: 1;
+            margin-right: 20px;
+        }
+        .input-container .icon-container .icon{
+            background: white;
+            width: 20px !important;
+            height: 20px !important;
+        }
+        .input-container input{
+            padding: 0px 0px !important;
+            margin-left: 0px !important;
+            order: 0;
+        }
+        .input-container .filterTitle{
+            order: 1;
+            
+        }
+    }
         .global-placeholder {
             opacity: 1;
             pointer-events: auto;
@@ -239,6 +265,10 @@ const selectedCity = ref(null);
         }
     }
     $dropdown-menu-height: 90px;
+    --dropdown-menu-height: 90px;
+    @include md(true){
+        --dropdown-menu-height: 60px;
+    }
     .dropdown-menu-сontainer {
         position: relative;
         width: 100%;
@@ -248,15 +278,15 @@ const selectedCity = ref(null);
                 top: 0;
             }
             .results-container.active {
-                top: calc(100% + $dropdown-menu-height);
+                top: calc(100% + var(--dropdown-menu-height));
             }
         }
         .dropdown-menu {
             position: absolute;
-            top: -$dropdown-menu-height;
+            top: calc(-1 * var(--dropdown-menu-height));
             width: 100%;
             left: 0;
-            height: $dropdown-menu-height;
+            height: var(--dropdown-menu-height);
             transition: top 0.15s ease;
             padding: 10px;
             gap: 20px;
@@ -264,22 +294,29 @@ const selectedCity = ref(null);
             display: flex;
             border-bottom: 1px solid $border-color;
 
+            @include md(true){
+                overflow-x: auto;
+                gap: 10px;
+                &::-webkit-scrollbar{
+                    display: none;
+                }
+            }
+            
+
             .filter-item {
                 display: flex;
                 flex-direction: column;
                 gap: 5px;
+                
 
                 .menu-label {
                     font-size: 14px;
                     color: $text-color;
                     font-weight: 600;
+                    @include md(true){
+                        display: none;
+                    }
                 }
-            }
-            .search-button-container {
-                padding-top: 25px;
-                padding-bottom: 5px;
-                width: 100%;
-                display: flex;
             }
         }
 
