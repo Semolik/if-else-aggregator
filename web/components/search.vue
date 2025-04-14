@@ -155,39 +155,40 @@ const selectedCity = ref(null);
         z-index: 4;
     }
     &.active {
-        @include md(true){
-        display: grid;
-        align-items: center;
-        position:absolute;
-        top: 0;
-        .input-container .icon-container{
-            display: flex;
-            justify-content: center;
+        z-index: 10;
+        @include md(true) {
+            display: grid;
             align-items: center;
-            border-radius: 10px;
-            margin-top: 5px;
-            order: 2;
-            background: #000;
-            width: 35px !important;
-            height: 35px !important;
-            aspect-ratio: 1;
-            margin-right: 20px;
+            position: absolute;
+            top: 0;
+
+            .input-container .icon-container {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                border-radius: 10px;
+                margin-top: 5px;
+                order: 2;
+                background: #000;
+                width: 35px !important;
+                height: 35px !important;
+                aspect-ratio: 1;
+                margin-right: 20px;
+            }
+            .input-container .icon-container .icon {
+                background: white;
+                width: 20px !important;
+                height: 20px !important;
+            }
+            .input-container input {
+                padding: 0px 0px !important;
+                margin-left: 0px !important;
+                order: 0;
+            }
+            .input-container .filterTitle {
+                order: 1;
+            }
         }
-        .input-container .icon-container .icon{
-            background: white;
-            width: 20px !important;
-            height: 20px !important;
-        }
-        .input-container input{
-            padding: 0px 0px !important;
-            margin-left: 0px !important;
-            order: 0;
-        }
-        .input-container .filterTitle{
-            order: 1;
-            
-        }
-    }
         .global-placeholder {
             opacity: 1;
             pointer-events: auto;
@@ -266,7 +267,7 @@ const selectedCity = ref(null);
     }
     $dropdown-menu-height: 90px;
     --dropdown-menu-height: 90px;
-    @include md(true){
+    @include md(true) {
         --dropdown-menu-height: 60px;
     }
     .dropdown-menu-сontainer {
@@ -294,14 +295,13 @@ const selectedCity = ref(null);
             display: flex;
             border-bottom: 1px solid $border-color;
 
-            @include md(true){
+            @include md(true) {
                 overflow-x: auto;
                 gap: 10px;
-                &::-webkit-scrollbar{
+                &::-webkit-scrollbar {
                     display: none;
                 }
             }
-            
 
             .filter-item {
                 display: flex;
@@ -313,7 +313,7 @@ const selectedCity = ref(null);
                     font-size: 14px;
                     color: $text-color;
                     font-weight: 600;
-                    @include md(true){
+                    @include md(true) {
                         display: none;
                     }
                 }

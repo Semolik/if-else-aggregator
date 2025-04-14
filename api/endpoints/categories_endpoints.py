@@ -41,6 +41,7 @@ async def create_category(
 @api_router.get("", response_model=List[CategoryRead])
 async def get_categories(
     parent_id: Optional[uuid.UUID] = Query(None),
+    query: Optional[str] = Query(None),
     db=Depends(get_async_session),
 ):
     """
@@ -48,18 +49,7 @@ async def get_categories(
     Если parent_id не указан - возвращаются корневые категории
     """
     category_crud = CategoriesCRUD(db)
-    return await category_crud.get_categories(parent_id=parent_id)
-
-
-@api_router.get("/search", response_model=List[CategoryRead])
-async def search_categories(
-    name: str,
-    db=Depends(get_async_session),
-):
-    """Поиск категорий по имени с уровнем вложенности 1"""
-    category_crud = CategoriesCRUD(db)
-    categories = await category_crud.search_categories(name=name)
-    return categories
+    return await category_crud.get_categories(parent_id=parent_id, string_query=query)
 
 
 @api_router.get("/{category_id}", response_model=CategoryNested)
@@ -67,7 +57,6 @@ async def get_category(
     category_id: uuid.UUID,
     db=Depends(get_async_session),
 ):
-    """Получить категорию по ID с ее подкатегориями"""
     category_crud = CategoriesCRUD(db)
     category = await category_crud.get_category_by_id(category_id)
     if not category:
@@ -133,7 +122,7 @@ async def update_category(
             )
 
     updated_category = await category_crud.update_category(
-        category_id=category_id,
+        category=existing_category,
         name=category.name,
         description=category.description,
         parent_id=category.parent_id
@@ -155,9 +144,4 @@ async def delete_category(
     if not existing_category:
         raise HTTPException(status_code=404, detail="Категория не найдена")
 
-    success = await category_crud.delete_category(category_id)
-    if not success:
-        raise HTTPException(
-            status_code=500, detail="Не удалось удалить категорию")
-
-    return {"message": "Категория успешно удалена"}
+    await category_crud.delete(existing_category)

@@ -1,15 +1,9 @@
 import uuid
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy import Column, DateTime, String, ForeignKey, func
-from sqlalchemy.orm import relationship
+from sqlalchemy import Column, DateTime, String, ForeignKey, func, select
+from sqlalchemy.orm import relationship, aliased, column_property
 from db.session import Base
-
-
-class Tag(Base):
-    __tablename__ = "tags"
-
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    name = Column(String, nullable=False, unique=True)
+from models.events_models import EventTagRelation
 
 
 class FavoriteTagRelation(Base):
@@ -20,3 +14,18 @@ class FavoriteTagRelation(Base):
     tag_id = Column(UUID(as_uuid=True), ForeignKey(
         "tags.id"), primary_key=True)
     created_at = Column(DateTime, server_default=func.now(), nullable=False)
+
+
+class Tag(Base):
+    __tablename__ = "tags"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    name = Column(String, nullable=False, unique=True)
+    events_count = column_property(
+        select(func.count(EventTagRelation.event_id)).where(
+            EventTagRelation.tag_id == id).correlate_except(EventTagRelation).scalar_subquery()
+    )
+    likes_count = column_property(
+        select(func.count(FavoriteTagRelation.user_id)).where(
+            FavoriteTagRelation.tag_id == id).correlate_except(FavoriteTagRelation).scalar_subquery()
+    )

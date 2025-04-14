@@ -8,6 +8,7 @@ import type { FriendStatusResponse } from '../models/FriendStatusResponse';
 import type { FriendUser } from '../models/FriendUser';
 import type { FriendUserModerator } from '../models/FriendUserModerator';
 import type { UserRead } from '../models/UserRead';
+import type { UserReadShort } from '../models/UserReadShort';
 import type { UserUpdate } from '../models/UserUpdate';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import { OpenAPI } from '../core/OpenAPI';
@@ -138,21 +139,70 @@ export class UsersService {
         });
     }
     /**
+     * Search Users
+     * @param query
+     * @param page
+     * @returns UserReadShort Successful Response
+     * @throws ApiError
+     */
+    public static searchUsersUsersSearchGet(
+        query?: string,
+        page: number = 1,
+    ): CancelablePromise<Array<UserReadShort>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/users/search',
+            query: {
+                'query': query,
+                'page': page,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
      * Get Friends
-     * @param withInvites
+     * @param query
      * @param page
      * @returns FriendUser Successful Response
      * @throws ApiError
      */
     public static getFriendsUsersFriendsGet(
-        withInvites: boolean = false,
+        query?: string,
         page: number = 1,
     ): CancelablePromise<Array<FriendUser>> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/users/friends',
             query: {
-                'with_invites': withInvites,
+                'query': query,
+                'page': page,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Get Friends Invitations
+     * @param query
+     * @param invitationType
+     * @param page
+     * @returns FriendUser Successful Response
+     * @throws ApiError
+     */
+    public static getFriendsInvitationsUsersFriendsInvitationsGet(
+        query?: string,
+        invitationType: 'sent' | 'received' = 'received',
+        page: number = 1,
+    ): CancelablePromise<Array<FriendUser>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/users/friends/invitations',
+            query: {
+                'query': query,
+                'invitation_type': invitationType,
                 'page': page,
             },
             errors: {

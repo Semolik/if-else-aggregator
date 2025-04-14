@@ -27,6 +27,7 @@ export type { CounterpartyInfo } from './models/CounterpartyInfo';
 export type { CounterpartyInfoPublic } from './models/CounterpartyInfoPublic';
 export type { CounterpartyRequestRead } from './models/CounterpartyRequestRead';
 export { CounterpartyType } from './models/CounterpartyType';
+export type { CounterpartyUpdate } from './models/CounterpartyUpdate';
 export type { ErrorModel } from './models/ErrorModel';
 export type { EventInvitationRead } from './models/EventInvitationRead';
 export { EventInviteStatus } from './models/EventInviteStatus';
@@ -61,6 +62,7 @@ export { CounterpartiesRequestsService } from './services/CounterpartiesRequests
 export { EventService } from './services/EventService';
 export { EventInvitationsService } from './services/EventInvitationsService';
 export { FilesService } from './services/FilesService';
+export { MockService } from './services/MockService';
 export { SearchService } from './services/SearchService';
 export { TagsService } from './services/TagsService';
 export { UsersService } from './services/UsersService';

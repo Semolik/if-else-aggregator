@@ -26,7 +26,7 @@ def get_file_path(file: File) -> str:
 
 
 def get_file_link(file_id: UUID) -> str:
-    return f"/files/{file_id}"
+    return f"/api/files/{file_id}"
 
 
 def get_image_link(image_id: UUID) -> str:

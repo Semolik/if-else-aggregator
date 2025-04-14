@@ -80,7 +80,6 @@ class SearchCRUD(BaseCRUD):
         for entity in result:
             entity_id = uuid.UUID(entity[0])
             entity_type = entity[2]
-            entity_data_json = None
             if entity_type == event_entity_type:
                 entity_data = await EventsCRUD(self.db).get_event_by_id(
                     event_id=entity_id,
@@ -92,7 +91,7 @@ class SearchCRUD(BaseCRUD):
                 )
             elif entity_type == counterparty_entity_type:
                 entity_data = await CounterpartiesCRUD(self.db).get_counterparty_by_id(
-                    counterparty_id=entity_id,
+                    id=entity_id,
                 )
             search_entities.append(SearchEntity(
                 id=entity_id,

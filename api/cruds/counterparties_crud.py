@@ -1,5 +1,6 @@
+from datetime import datetime
 import uuid
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload
 from models.files_models import File
 from cruds.base_crud import BaseCRUD
@@ -8,6 +9,7 @@ from models.counterparty_models import CounterpartyRequest, CounterpartyType, \
     CounterpartyFavoritesRelation, CounterpartyContacts
 from schemas.counterparties import CounterpartyInfo as CounterpartyInfoSchema, CounterpartyInfoPublic as CounterpartyInfoPublicSchema
 from models.events_models import Event
+from typing import Literal
 
 
 class CounterpartiesCRUD(BaseCRUD):
@@ -213,26 +215,64 @@ class CounterpartiesCRUD(BaseCRUD):
         await self.db.commit()
         return counterparty
 
+    async def get_passport_by_id(self, passport_id) -> Passport:
+        query = select(Passport).where(
+            Passport.id == passport_id)
+        result = await self.db.execute(query)
+        return result.scalars().first()
+
+    async def update_passport(
+            self,
+            passport: Passport,
+            first_name: str,
+            last_name: str,
+            patronymic: str,
+            passport_series: str,
+            passport_number: str,
+            passport_date: str,
+            passport_code: str,
+            passport_address: str,
+            passport_issued_by: str,
+            birth_date: datetime,
+    ) -> Passport:
+
+        passport.first_name = first_name
+        passport.last_name = last_name
+        passport.patronymic = patronymic
+        passport.passport_series = passport_series
+        passport.passport_number = passport_number
+        passport.passport_date = passport_date
+        passport.passport_code = passport_code
+        passport.passport_address = passport_address
+        passport.passport_issued_by = passport_issued_by
+        passport.birth_date = birth_date
+
+        return await self.update(passport)
+
     async def create_passport(
             self,
             first_name: str,
             last_name: str,
-            middle_name: str,
-            series: str,
-            number: str,
-            issued_by: str,
-            issued_date: str,
-            issued_code: str,
+            patronymic: str,
+            passport_series: str,
+            passport_number: str,
+            passport_date: str,
+            passport_code: str,
+            passport_address: str,
+            passport_issued_by: str,
+            birth_date: datetime,
     ) -> Passport:
         passport = await self.create(Passport(
             first_name=first_name,
             last_name=last_name,
-            middle_name=middle_name,
-            series=series,
-            number=number,
-            issued_by=issued_by,
-            issued_date=issued_date,
-            issued_code=issued_code
+            patronymic=patronymic,
+            passport_series=passport_series,
+            passport_number=passport_number,
+            passport_date=passport_date,
+            passport_code=passport_code,
+            passport_address=passport_address,
+            passport_issued_by=passport_issued_by,
+            birth_date=birth_date,
         ))
         return passport
 
@@ -245,7 +285,6 @@ class CounterpartiesCRUD(BaseCRUD):
             birth_date: str,
             passport_series: str,
             passport_number: str,
-            passport_issued: str,
             passport_date: str,
             passport_code: str,
             passport_address: str,
@@ -259,7 +298,6 @@ class CounterpartiesCRUD(BaseCRUD):
         passport.birth_date = birth_date
         passport.passport_series = passport_series
         passport.passport_number = passport_number
-        passport.passport_issued = passport_issued
         passport.passport_date = passport_date
         passport.passport_code = passport_code
         passport.passport_address = passport_address
@@ -278,11 +316,26 @@ class CounterpartiesCRUD(BaseCRUD):
         )
         return legal_entity_or_organization
 
-    async def get_counterparties_requests(self, user_id: uuid.UUID = None, page: int = 1, page_size: int = 10):
+    async def get_legal_entity_or_organization_by_id(self, id):
+        query = select(LegalEntityAndOrganization).where(
+            LegalEntityAndOrganization.id == id)
+        result = await self.db.execute(query)
+        return result.scalars().first()
+
+    async def update_legal_entity_or_organization(self, legal_entity_or_organization: LegalEntityAndOrganization, kpp: str):
+        legal_entity_or_organization.kpp = kpp
+        return await self.update(legal_entity_or_organization)
+
+    async def get_counterparties_requests(self, status: Literal['accepted', 'rejected', 'pending', 'all'], user_id: uuid.UUID = None, query_string: str = None, page: int = 1,  page_size: int = 10):
         end = page * page_size
         start = end - page_size
 
-        query = select(CounterpartyRequest).join(Counterparty, Counterparty.id == CounterpartyRequest.counterparty_id).order_by(CounterpartyRequest.created_at.desc()).options(
+        query = select(CounterpartyRequest).join(
+            Counterparty,
+            Counterparty.id == CounterpartyRequest.counterparty_id
+        ).order_by(
+            CounterpartyRequest.created_at.desc()
+        ).options(
             selectinload(CounterpartyRequest.files),
             selectinload(CounterpartyRequest.passport),
             selectinload(CounterpartyRequest.legal_entity_or_organization),
@@ -290,6 +343,19 @@ class CounterpartiesCRUD(BaseCRUD):
 
         if user_id:
             query = query.where(Counterparty.user_id == user_id)
+        if query_string:
+            query = query.where(func.lower(CounterpartyRequest.name).like(
+                f'%{query_string.lower()}%'))
+        # Добавляем фильтрацию по статусу
+        if status != 'all':
+            if status == 'accepted':
+                query = query.where(CounterpartyRequest.accepted == True)
+            elif status == 'rejected':
+                query = query.where(CounterpartyRequest.accepted == False)
+            elif status == 'pending':
+                query = query.where(CounterpartyRequest.accepted.is_(None))
+            else:
+                raise ValueError(f"Invalid status: {status}")
 
         query = query.slice(start, end)
 
@@ -304,7 +370,7 @@ class CounterpartiesCRUD(BaseCRUD):
         result = await self.db.execute(query)
         return result.scalars().first()
 
-    async def get_counterparties(self, user_id: uuid.UUID):
+    async def get_counterparties(self, user_id: uuid.UUID, accepted: bool = None):
         query = select(Counterparty).where(Counterparty.user_id == user_id).options(
             selectinload(Counterparty.user),
             selectinload(Counterparty.contacts),
@@ -318,11 +384,13 @@ class CounterpartiesCRUD(BaseCRUD):
                 selectinload(CounterpartyRequest.passport),
                 selectinload(CounterpartyRequest.legal_entity_or_organization),
             )
-        )
+        ).distinct()
+        if accepted is not None:
+            query = query.where(CounterpartyRequest.accepted == accepted)
         result = await self.db.execute(query)
         return result.scalars().all()
 
-    async def get_counterparty_events(self, counterparty_id: uuid.UUID, page: int = 1, page_size: int = 10):
+    async def get_counterparty_events(self, counterparty_id: uuid.UUID, status: Literal["all", "upcoming", "past", "now"], query_string: str, page: int = 1, page_size: int = 10):
         with self.db.no_autoflush:
             end = page * page_size
             start = end - page_size
@@ -339,6 +407,17 @@ class CounterpartiesCRUD(BaseCRUD):
                 ),
                 selectinload(Event.preview_image),
                 selectinload(Event.detail_image)
-            ).slice(start, end)
+            )
+            if query_string:
+                query = query.where(func.lower(Event.name).like(
+                    f'%{query_string.lower()}%'))
+            if status == "upcoming":
+                query = query.where(Event.start_date > func.now())
+            elif status == "past":
+                query = query.where(Event.end_date < func.now())
+            elif status == "now":
+                query = query.where(
+                    func.date(Event.start_date) == func.current_date())
+            query = query.slice(start, end)
             result = await self.db.execute(query)
             return result.scalars().all()

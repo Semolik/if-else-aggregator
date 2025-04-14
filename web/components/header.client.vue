@@ -32,18 +32,69 @@
                 </div>
             </ul>
         </nav>
-        <div class="bread-crumb-menu">
+        <div class="bread-crumb-menu" @click.stop="toggleSidebar">
             <Icon name="ci:hamburger-lg" />
+        </div>
+
+        <div
+            class="overlay"
+            :class="{ active: isSidebarOpen }"
+            @click="closeSidebar"
+        ></div>
+
+        <div class="sidebar" :class="{ active: isSidebarOpen }" id="sidebar">
+            <div id="sidebar-content" class="sidebar-content"></div>
+            <div class="default-sidebar-content">
+                <app-button
+                    active
+                    @click="
+                        () => {
+                            isSidebarOpen = false;
+                            appStateStore.openLoginModal();
+                        }
+                    "
+                >
+                    Войти в аккаунт
+                </app-button>
+                <app-button
+                    active
+                    @click="
+                        () => {
+                            isSidebarOpen = false;
+                            appStateStore.openRegisterModal();
+                        }
+                    "
+                >
+                    Зарегистрироваться
+                </app-button>
+            </div>
         </div>
     </header>
 </template>
-<script setup>
-import { routesNames } from "@typed-router";
 
+<script setup>
+import { ref } from "vue";
+import { routesNames } from "@typed-router";
 import { useAppStateStore } from "~/stores/app-state";
 import { useAuthStore } from "~/stores/auth";
+
 const appStateStore = useAppStateStore();
 const authStore = useAuthStore();
+
+const isSidebarOpen = ref(false);
+const isSmScreen = ref(window.innerWidth < 640);
+
+window.addEventListener("resize", () => {
+    isSmScreen.value = window.innerWidth < 640;
+});
+
+const toggleSidebar = () => {
+    isSidebarOpen.value = !isSidebarOpen.value;
+};
+
+const closeSidebar = () => {
+    isSidebarOpen.value = false;
+};
 </script>
 <style lang="scss" scoped>
 header {
@@ -54,6 +105,7 @@ header {
     width: 100%;
     position: fixed;
     top: 0;
+    z-index: 10;
     .bread-crumb-menu {
         display: none;
         position: absolute;
@@ -67,7 +119,7 @@ header {
         color: black;
         left: 0;
 
-        @include sm(true) {
+        @include xl(true) {
             display: block;
             width: 100%;
             height: 60px;
@@ -79,6 +131,10 @@ header {
                 width: 22px;
             }
             @include flex-center;
+        }
+
+        @include sm(true) {
+            display: block;
         }
     }
 
@@ -98,7 +154,7 @@ header {
             color: #0066ff;
             text-decoration: none;
         }
-        @include sm(true) {
+        @include xl(true) {
             width: 100%;
             text-align: center;
             font-size: 14px;
@@ -182,5 +238,63 @@ header {
             }
         }
     }
+}
+.overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 999;
+
+    &.active {
+        display: block;
+    }
+}
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: -280px;
+    width: 280px;
+    height: 100%;
+    background-color: #fff;
+    transition:
+        left 0.3s ease-in-out,
+        transform 0.3s ease-in-out;
+    z-index: 1000;
+
+    @include lg(true) {
+        left: -100vw;
+        width: 100vw;
+    }
+
+    @include lg {
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+    }
+
+    &.active {
+        left: 0;
+    }
+
+    .sidebar-content {
+        display: flex;
+    }
+
+    .default-sidebar-content {
+        display: none;
+    }
+
+    .sidebar-content:empty + .default-sidebar-content {
+        display: flex;
+    }
+}
+
+.default-sidebar-content {
+    padding: 20px;
+    flex-direction: column;
+    gap: 10px;
 }
 </style>

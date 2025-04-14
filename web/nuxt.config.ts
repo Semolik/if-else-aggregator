@@ -12,9 +12,20 @@ export default defineNuxtConfig({
         "@vueuse/nuxt",
         "@nuxt/ui",
         "nuxt-typed-router",
+        "nuxt-viewport",
     ],
     ui: {
         colorMode: false,
+    },
+    viewport: {
+        breakpoints: {
+            xs: 360,
+            sm: 576,
+            md: 768,
+            lg: 992,
+            xl: 1200,
+            xxl: 1400,
+        },
     },
     icon: {
         provider: "server",

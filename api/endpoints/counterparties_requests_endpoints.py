@@ -1,10 +1,10 @@
-from typing import List
+from typing import List, Literal
 from cruds.users_crud import UsersCRUD
 from utilities.files import validate_content_length, save_file
 from models.user_models import User, UserRole
 import uuid
 from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, Form
-from schemas.counterparties import CounterpartyCreate, CounterpartyRequestRead
+from schemas.counterparties import CounterpartyCreate, CounterpartyRequestRead, CounterpartyUpdate
 from core.users_controller import current_admin, current_moderator, current_user
 from db.session import get_async_session
 from cruds.counterparties_crud import CounterpartiesCRUD
@@ -12,6 +12,18 @@ from cruds.counterparties_crud import CounterpartiesCRUD
 
 api_router = APIRouter(
     prefix="/counterparties/requests", tags=["counterparties_requests"])
+
+
+@api_router.get("", response_model=List[CounterpartyRequestRead])
+async def get_all_counterparties_requests(
+    db=Depends(get_async_session),
+    page: int = Query(1, ge=1),
+    status: Literal['accepted', 'rejected', 'pending', 'all'] = Query(...),
+    query: str = Query(...),
+    current_user: User = Depends(current_moderator),
+):
+    counterparties_crud = CounterpartiesCRUD(db)
+    return await counterparties_crud.get_counterparties_requests(page=page, status=status, query_string=query)
 
 
 @api_router.post("", dependencies=[Depends(validate_content_length(mb_size=20))], response_model=CounterpartyRequestRead)
@@ -29,6 +41,7 @@ async def create_accreditation_request(
             status_code=422,
             detail=str(e),
         )
+
     counterparties_crud = CounterpartiesCRUD(db)
     db_counterparty = None
     if counterparty_id:
@@ -59,7 +72,6 @@ async def create_accreditation_request(
             birth_date=counterparty.passport.birth_date,
             passport_series=counterparty.passport.passport_series,
             passport_number=counterparty.passport.passport_number,
-            passport_issued=counterparty.passport.passport_issued,
             passport_date=counterparty.passport.passport_date,
             passport_code=counterparty.passport.passport_code,
             passport_address=counterparty.passport.passport_address,
@@ -87,6 +99,53 @@ async def create_accreditation_request(
     return await counterparties_crud.get_counterparty_request_by_id(
         db_counterparty_request.id
     )
+
+
+@api_router.put('/{id}', response_model=CounterpartyRequestRead)
+async def update_counterparty_request_status(
+    id: uuid.UUID,
+    request_data: CounterpartyUpdate,
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_moderator),
+
+):
+    counterparties_crud = CounterpartiesCRUD(db)
+    db_counterparty_request = await counterparties_crud.get_counterparty_request_by_id(id)
+    if not db_counterparty_request:
+        raise HTTPException(status_code=404, detail="Контрагент не найден")
+    await counterparties_crud.update_counterparty_request(
+        counterparty_request=db_counterparty_request,
+        edit_by_user_id=current_user.id,
+        name=request_data.name,
+        ogrn=request_data.ogrn,
+        inn=request_data.inn,
+        legal_address=request_data.legal_address,
+        actual_address=request_data.actual_address
+    )
+    if request_data.passport:
+        db_passport = await counterparties_crud.get_passport_by_id(passport_id=db_counterparty_request.passport_id)
+        await counterparties_crud.update_passport(
+            passport=db_passport,
+            first_name=request_data.passport.first_name,
+            last_name=request_data.passport.last_name,
+            patronymic=request_data.passport.patronymic,
+            birth_date=request_data.passport.birth_date,
+            passport_series=request_data.passport.passport_series,
+            passport_number=request_data.passport.passport_number,
+            passport_date=request_data.passport.passport_date,
+            passport_code=request_data.passport.passport_code,
+            passport_address=request_data.passport.passport_address,
+            passport_issued_by=request_data.passport.passport_issued_by
+        )
+    if request_data.legal_entity_or_organization:
+        db_legal_entity_or_organization = await counterparties_crud.get_legal_entity_or_organization_by_id(
+            id=db_counterparty_request.legal_entity_or_organization_id
+        )
+        await counterparties_crud.update_legal_entity_or_organization(
+            legal_entity_or_organization=db_legal_entity_or_organization,
+            kpp=request_data.legal_entity_or_organization.kpp
+        )
+    return await counterparties_crud.get_counterparty_request_by_id(id)
 
 
 @api_router.put(
@@ -132,4 +191,16 @@ async def get_counterparties_requests(
     current_user: User = Depends(current_user),
 ):
     counterparties_crud = CounterpartiesCRUD(db)
-    return await counterparties_crud.get_counterparties_requests(page=page, user_id=current_user.id)
+    return await counterparties_crud.get_counterparties_requests(page=page, user_id=current_user.id, status='all')
+
+
+@api_router.get('/{id}', response_model=CounterpartyRequestRead)
+async def get_counterparty_request(
+        id: uuid.UUID,
+        db=Depends(get_async_session),
+):
+    counterparties_crud = CounterpartiesCRUD(db)
+    db_counterparty_request = await counterparties_crud.get_counterparty_request_by_id(id)
+    if not db_counterparty_request:
+        raise HTTPException(status_code=404, detail="Контрагент не найден")
+    return db_counterparty_request

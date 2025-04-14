@@ -3,6 +3,8 @@
 /* tslint:disable */
 /* eslint-disable */
 import type { CounterpartyType } from './CounterpartyType';
+import type { LegalEntityOrOrganization } from './LegalEntityOrOrganization';
+import type { Passport } from './Passport';
 export type CounterpartyFieldsShortAccepted = {
     name: string;
     actual_address: string;
@@ -12,5 +14,7 @@ export type CounterpartyFieldsShortAccepted = {
     counterparty_type: CounterpartyType;
     accepted?: (boolean | null);
     id: string;
+    passport?: (Passport | null);
+    legal_entity_or_organization?: (LegalEntityOrOrganization | null);
 };
 

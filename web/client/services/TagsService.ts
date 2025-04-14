@@ -150,6 +150,26 @@ export class TagsService {
         });
     }
     /**
+     * Get Tag By Id
+     * @param tagId
+     * @returns TagRead Successful Response
+     * @throws ApiError
+     */
+    public static getTagByIdTagsTagIdGet(
+        tagId: string,
+    ): CancelablePromise<TagRead> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/tags/{tag_id}',
+            path: {
+                'tag_id': tagId,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
      * Get Events By Tag
      * @param tagId
      * @param page

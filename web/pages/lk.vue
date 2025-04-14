@@ -1,19 +1,12 @@
 <template>
     <div class="lk-page">
         <client-only>
-            <Teleport to="#asidebar">
+            <Teleport to="#asidebar" v-if="mounted">
                 <app-aside :blocks="blocks">
                     <template #bottom>
-                        <div class="aside-block mt-auto">
-                            <div class="items">
-                                <div
-                                    class="aside-item bg-gray-100 hover:bg-gray-200 cursor-pointer"
-                                    @click="logout"
-                                >
-                                    <Icon name="material-symbols:logout" />
-                                    <span> Выйти </span>
-                                </div>
-                            </div>
+                        <div class="logout" @click="logout">
+                            <Icon name="material-symbols:logout" />
+                            <span> Выйти </span>
                         </div>
                     </template>
                 </app-aside>
@@ -25,9 +18,15 @@
 </template>
 <script setup>
 import { routesNames } from "@typed-router";
+import { UserRole } from "~/client";
 import { useAuthStore } from "~/stores/auth";
+const mounted = ref(false);
+onMounted(() => {
+    mounted.value = true;
+});
 definePageMeta({
     middleware: ["user"],
+    layout: "lk",
 });
 const authStore = useAuthStore();
 const logout = async () => {
@@ -51,6 +50,11 @@ const blocks = computed(() => {
                     path: routesNames.lk.userEvents,
                     icon: "material-symbols:event-note",
                 },
+                {
+                    name: "Друзья",
+                    path: routesNames.lk.userFriends,
+                    icon: "material-symbols:person-add",
+                },
             ],
         },
     ];
@@ -59,14 +63,14 @@ const blocks = computed(() => {
         if (authStore.userData.has_accepted_counterparties) {
             organizer_items.push({
                 name: "Мои мероприятия",
-                path: routesNames.lk.organizerEvents,
+                path: routesNames.lk.organizerEventsSelectOrganization,
                 icon: "material-symbols:event-note",
             });
         }
         organizer_items.push({
-            name: "Заявки аккредитации",
-            path: routesNames.lk.organizerAccreditationRequests,
-            icon: "material-symbols:assignment",
+            name: "Организации",
+            path: routesNames.lk.organizerOrganizations,
+            icon: "material-symbols:work",
         });
         user_blocks.push({
             name: "Кабинет организатора",
@@ -82,6 +86,27 @@ const blocks = computed(() => {
                 },
             ],
         });
+    } else if (authStore.roleEqualOrHigher(UserRole.MODERATOR)) {
+        user_blocks.push({
+            name: "Кабинет администрирования",
+            items: [
+                {
+                    name: "Категории",
+                    icon: "material-symbols:list",
+                    path: routesNames.lk.categories,
+                },
+                {
+                    name: "Аккредитация",
+                    path: routesNames.lk.requests,
+                    icon: "material-symbols:work",
+                },
+                {
+                    name: "Теги",
+                    path: routesNames.lk.tags,
+                    icon: "material-symbols:tag",
+                },
+            ],
+        });
     }
 
     return user_blocks;
@@ -92,14 +117,27 @@ const blocks = computed(() => {
     display: flex;
     flex-direction: row;
     padding: 10px;
-    height: 100%;
+    min-height: 100%;
     width: 100%;
-    overflow: hidden;
-    @include sm(true) {
-        flex-direction: column;
-        padding: 0;
-        height: 100vh;
-        width: 100vw;
+
+    &:has(.full-height) {
+        height: 100%;
+    }
+}
+.logout {
+    margin-top: auto;
+    display: flex;
+    padding: 10px;
+    text-decoration: none;
+    align-items: center;
+    gap: 10px;
+    border-radius: 10px;
+    color: $text-color;
+    background-color: rgba(0, 0, 0, 0.05);
+    cursor: pointer;
+
+    &:hover {
+        background-color: rgba(0, 0, 0, 0.1);
     }
 }
 </style>

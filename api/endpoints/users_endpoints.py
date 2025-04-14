@@ -3,7 +3,7 @@ from utilities.files import save_image
 from cruds.events_cruds import EventsCRUD
 from schemas.events import EventRead, EventReadShort
 from models.user_models import User, UserRole
-from typing import List, Union
+from typing import List, Literal, Union
 import uuid
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from cruds.users_crud import UsersCRUD
@@ -95,15 +95,43 @@ async def get_user_me(
     return await UsersCRUD(db).get_user_by_id(current_user.id)
 
 
+@api_router.get("/search", response_model=List[UserReadShort])
+async def search_users(
+    query: str = Query(None),
+    page: int = Query(1, ge=1),
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_user)
+):
+    users_crud = UsersCRUD(db)
+    users = await users_crud.search_users(query_string=query, page=page)
+    users_objects = []
+    for user in users:
+        user_obj = UserReadShort.model_validate(user).model_dump()
+        user_obj['status'] = FriendStatusResponse(
+            request_sent=False,
+            request_accepted=False,
+        ).model_dump()
+        if current_user.id != user.id:
+            friend_relation = await users_crud.get_friend_relation(
+                user_id=current_user.id,
+                friend_user_id=user.id
+            )
+            if friend_relation:
+                user_obj['status']['request_sent'] = friend_relation.user_id == current_user.id
+                user_obj['status']['request_accepted'] = friend_relation.accepted
+        users_objects.append(user_obj)
+    return users_objects
+
+
 @api_router.get('/friends', response_model=List[FriendUser])
 async def get_friends(
     db=Depends(get_async_session),
     current_user: User = Depends(current_user),
-    with_invites: bool = Query(False),
+    query: str = Query(None),
     page: int = Query(1, ge=1),
 ):
     users_crud = UsersCRUD(db)
-    friends = await users_crud.get_friends(user_id=current_user.id, page=page, with_invites=with_invites)
+    friends = await users_crud.get_friends(user_id=current_user.id, page=page, query_string=query)
     friends_objects = []
     for friend in friends:
         friend_user = await users_crud.get_friend_relation(
@@ -114,6 +142,33 @@ async def get_friends(
         user_obj['status'] = FriendStatusResponse(
             request_sent=friend_user.user_id == current_user.id,
             request_accepted=friend_user.accepted,
+        ).model_dump()
+        friends_objects.append(user_obj)
+    return friends_objects
+
+
+@api_router.get('/friends/invitations', response_model=List[FriendUser])
+async def get_friends_invitations(
+    db=Depends(get_async_session),
+    query: str = Query(None),
+    invitation_type: Literal["sent", "received"] = Query("received"),
+    current_user: User = Depends(current_user),
+    page: int = Query(1, ge=1),
+):
+    users_crud = UsersCRUD(db)
+    friends = await users_crud.get_friends_invites(
+        user_id=current_user.id,
+        query_string=query,
+        page=page,
+        from_user=invitation_type == "sent",
+    )
+
+    friends_objects = []
+    for friend in friends:
+        user_obj = UserReadShort.model_validate(friend).model_dump()
+        user_obj['status'] = FriendStatusResponse(
+            request_sent=invitation_type == "sent",
+            request_accepted=False,
         ).model_dump()
         friends_objects.append(user_obj)
     return friends_objects

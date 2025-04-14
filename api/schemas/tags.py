@@ -18,6 +18,8 @@ class TagUpdate(BaseModel):
 
 class TagRead(TagBase):
     id: uuid.UUID
+    events_count: int
+    likes_count: int
 
     class Config:
         from_attributes = True

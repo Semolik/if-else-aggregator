@@ -1,12 +1,12 @@
 import uuid
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy import Boolean, Column, DateTime, Enum, String, ForeignKey, func
-from sqlalchemy.orm import relationship
+from sqlalchemy import Boolean, Column, DateTime, Enum, String, ForeignKey, func, select
+from sqlalchemy.orm import column_property
+from sqlalchemy.orm import relationship, aliased
 from models.categories_models import Category
 from db.session import Base
 from geoalchemy2 import Geometry
 from models.counterparty_models import Counterparty
-from models.tags_models import Tag
 from models.files_models import Image
 import enum
 
@@ -23,6 +23,21 @@ class City(Base):
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     name = Column(String, nullable=False)
     coordinates = Column(Geometry('POINT'), nullable=True)
+
+
+class EventTagRelation(Base):
+    __tablename__ = "events_tags_relation"
+
+    event_id = Column(UUID(as_uuid=True), ForeignKey(
+        "events.id",  ondelete="CASCADE"
+    ), primary_key=True)
+    event = relationship(
+        'Event', foreign_keys=[event_id], overlaps="events_tags_relation,tags", cascade="all, delete-orphan", single_parent=True)
+    tag_id = Column(UUID(as_uuid=True), ForeignKey(
+        "tags.id",  ondelete="CASCADE"), primary_key=True)
+    tag = relationship(
+        "Tag", foreign_keys=[tag_id], overlaps="events_tags_relation,tags", cascade="all, delete-orphan", single_parent=True)
+    created_at = Column(DateTime, server_default=func.now(), nullable=False)
 
 
 class Event(Base):
@@ -51,7 +66,7 @@ class Event(Base):
     city = relationship(
         City, foreign_keys=[city_id], overlaps="events")
     tags = relationship(
-        Tag, secondary="events_tags_relation")
+        "Tag", secondary="events_tags_relation")
     preview_image_id = Column(UUID(as_uuid=True), ForeignKey(
         Image.id), nullable=False)
     preview_image = relationship(
@@ -60,21 +75,11 @@ class Event(Base):
         Image.id), nullable=True)
     detail_image = relationship(
         Image, foreign_keys=[detail_image_id])
-
-
-class EventTagRelation(Base):
-    __tablename__ = "events_tags_relation"
-
-    event_id = Column(UUID(as_uuid=True), ForeignKey(
-        "events.id",  ondelete="CASCADE"
-    ), primary_key=True)
-    event = relationship(
-        Event, foreign_keys=[event_id], overlaps="events_tags_relation,tags", cascade="all, delete-orphan", single_parent=True)
-    tag_id = Column(UUID(as_uuid=True), ForeignKey(
-        "tags.id",  ondelete="CASCADE"), primary_key=True)
-    tag = relationship(
-        Tag, foreign_keys=[tag_id], overlaps="events_tags_relation,tags", cascade="all, delete-orphan", single_parent=True)
-    created_at = Column(DateTime, server_default=func.now(), nullable=False)
+    events_count = column_property(
+        select(func.count(EventTagRelation.event_id))
+        .where(EventTagRelation.event_id == id)
+        .scalar_subquery()
+    )
 
 
 class EventUserInterested(Base):

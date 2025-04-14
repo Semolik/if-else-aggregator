@@ -7,6 +7,7 @@ export type CategoryNested = {
     description?: (string | null);
     id: string;
     parent_id?: (string | null);
+    subcategories_count?: number;
     subcategories?: Array<CategoryNested>;
 };
 

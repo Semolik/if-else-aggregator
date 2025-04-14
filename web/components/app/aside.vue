@@ -1,25 +1,35 @@
 <template>
-    <aside>
-        <div class="aside-block" v-for="(block, index) in blocks" :key="index">
-            <div class="block-name" v-if="block.name">{{ block.name }}</div>
-            <div class="items">
-                <nuxt-link
-                    class="aside-item"
-                    v-for="item in block.items"
-                    :key="item.path"
-                    :to="{
-                        name: item.path,
-                    }"
-                >
-                    <Icon :name="item.icon" />
-                    <span>
-                        {{ item.name }}
-                    </span>
-                </nuxt-link>
+    <teleport
+        v-if="mounted"
+        to="#sidebar-content"
+        :disabled="$viewport.isGreaterThan('lg')"
+    >
+        <aside>
+            <div
+                class="aside-block"
+                v-for="(block, index) in blocks"
+                :key="index"
+            >
+                <div class="block-name" v-if="block.name">{{ block.name }}</div>
+                <div class="items">
+                    <nuxt-link
+                        class="aside-item"
+                        v-for="item in block.items"
+                        :key="item.path"
+                        :to="{
+                            name: item.path,
+                        }"
+                    >
+                        <Icon :name="item.icon" />
+                        <span>
+                            {{ item.name }}
+                        </span>
+                    </nuxt-link>
+                </div>
             </div>
-        </div>
-        <slot name="bottom" />
-    </aside>
+            <slot name="bottom" />
+        </aside>
+    </teleport>
 </template>
 <script setup>
 const { blocks } = defineProps({
@@ -28,8 +38,12 @@ const { blocks } = defineProps({
         default: () => [],
     },
 });
+const mounted = ref(false);
+onMounted(() => {
+    mounted.value = true;
+});
 </script>
-<style lang="scss">
+<style lang="scss" scoped>
 aside {
     display: flex;
     flex-direction: column;
@@ -38,17 +52,10 @@ aside {
     border-right: 1px solid $border-color;
     height: 100%;
     padding: 10px;
-    @include md(true) {
-        width: min-content;
-        padding: 10px;
-
-        .aside-item span {
-            display: none;
-        }
-        .app-name {
-            display: none;
-        }
+    @include sm(true) {
+        width: 100%;
     }
+
     @include sm(true) {
         padding: 5px;
     }
@@ -62,10 +69,6 @@ aside {
         flex-direction: column;
         gap: 10px;
 
-        @include md(true) {
-            padding: 0;
-            padding-top: 10px;
-        }
         .items {
             display: flex;
             flex-direction: column;
@@ -94,9 +97,6 @@ aside {
                     margin-bottom: 10px;
                     word-wrap: break-word;
                     overflow-wrap: anywhere;
-                    @include md(true) {
-                        display: none;
-                    }
                 }
             }
         }

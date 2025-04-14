@@ -4,7 +4,7 @@
             <UAvatar
                 :src="tempImageUrl || imageFile"
                 icon="material-symbols:image"
-                :ui="{ root: 'size-30 text-2xl border-1' }"
+                :ui="{ root: 'size-30 text-2xl avatar' }"
             />
         </div>
         <app-button active for="open-file" as="label">
@@ -22,6 +22,16 @@
         </app-button>
         <app-input label="Отображаемое имя" white v-model="name" />
         <app-input label="Email" white v-model="email" />
+        <div class="flex flex-col gap-1">
+            <span class="text-neutral-500 text-sm">
+                Кто может видеть мероприятия на которые я иду
+            </span>
+        </div>
+        <UTabs
+            :items="eventsTabsItems"
+            v-model="eventsPrivate"
+            color="neutral"
+        />
         <app-button :active="formChangedAndValid" @click="saveChanges">
             Сохранить
         </app-button>
@@ -32,9 +42,19 @@ import { useAuthStore } from "~/stores/auth";
 import { storeToRefs } from "pinia";
 import { ref } from "vue";
 import { UsersService } from "@/client";
-
+const eventsTabsItems = [
+    {
+        label: "Все",
+        value: "all",
+    },
+    {
+        label: "Друзья",
+        value: "friends",
+    },
+];
 const authStore = useAuthStore();
 const { userData } = storeToRefs(authStore);
+const eventsPrivate = ref(userData.value.events_private ? "friends" : "all");
 const name = ref(userData.value.name);
 const email = ref(userData.value.email);
 const tempImageUrl = ref(null);
@@ -62,6 +82,8 @@ const isFormChanged = computed(() => {
     return (
         name.value !== userData.value.name ||
         email.value !== userData.value.email ||
+        eventsPrivate.value !==
+            (userData.value.events_private ? "friends" : "all") ||
         imageChanged.value
     );
 });
@@ -89,6 +111,7 @@ const saveChanges = async () => {
     await authStore.updateProfile({
         name: name.value,
         email: email.value,
+        events_private: eventsPrivate.value === "friends",
     });
     if (imageFile.value) {
         imageFile.value = await UsersService.updateUserImageUsersMeAvatarPut({
@@ -112,5 +135,8 @@ onBeforeUnmount(() => {
 .avatar-container {
     display: flex;
     justify-content: center;
+}
+.avatar {
+    border: 1px solid $border-color;
 }
 </style>

@@ -1,5 +1,10 @@
 <template>
-    <div :class="['app-input', { white }]">
+    <div
+        :class="[
+            'app-input',
+            { white, red, 'validation-error': validationError },
+        ]"
+    >
         <div class="label-container">
             <label class="app-input__label" v-if="label">{{ label }}</label>
             <nuxt-link
@@ -17,13 +22,35 @@
             :placeholder="placeholder"
             v-bind="$attrs"
             rows="7"
+            @blur="validateInput"
+            @input="onInput"
         ></textarea>
+        <input
+            v-else-if="type === 'date'"
+            v-model="modelValue"
+            class="app-input__input"
+            v-bind="$attrs"
+            :placeholder="placeholder"
+            :type="type"
+            @change="
+                (e) => {
+                    onInput(e);
+                    validateInput(
+                        e.target.value
+                            ? new Date(e.target.value).getTime()
+                            : null
+                    );
+                }
+            "
+        />
         <input
             v-model="modelValue"
             class="app-input__input"
             v-bind="$attrs"
             :placeholder="placeholder"
             :type="type"
+            @blur="validateInput"
+            @input="onInput"
             v-else
         />
     </div>
@@ -31,7 +58,7 @@
 <script setup>
 const props = defineProps({
     modelValue: {
-        type: String,
+        type: [Number, String, Date],
         default: "",
     },
     white: {
@@ -50,19 +77,61 @@ const props = defineProps({
         type: Object,
         default: null,
     },
+    red: {
+        type: Boolean,
+        default: false,
+    },
     type: {
         type: String,
     },
     placeholder: {
         type: String,
     },
+    validator: {
+        type: Function,
+        default: null,
+    },
 });
-const emit = defineEmits(["update:modelValue"]);
+
+const emit = defineEmits(["update:modelValue", "validationState"]);
+const validationError = ref(false);
+const setValidationError = (value) => {
+    validationError.value = value;
+};
 const modelValue = computed({
     get: () => props.modelValue,
     set: (value) => emit("update:modelValue", value),
 });
+const validateInput = (value) => {
+    if (props.validator) {
+        if (props.type === "date") {
+            var isValid = props.validator(
+                value ? new Date(value).getTime() : null
+            );
+        } else {
+            var isValid = props.validator(modelValue.value);
+        }
+        validationError.value = !isValid;
+        emit("validationState", isValid);
+    }
+};
+
+const onInput = (e) => {
+    if (props.validator) {
+        if (props.type === "date") {
+            validateInput(
+                e.target.value ? new Date(e.target.value).getTime() : null
+            );
+        } else {
+            validateInput();
+        }
+    }
+};
+defineExpose({
+    setValidationError,
+});
 </script>
+
 <style lang="scss">
 .app-input {
     display: flex;
@@ -93,6 +162,15 @@ const modelValue = computed({
     }
     &.white .app-input__input {
         background-color: white;
+        &:disabled {
+            background-color: $tertiary-bg;
+        }
+    }
+    &.red .app-input__input {
+        border: 1px solid $accent-red;
+    }
+    &.validation-error .app-input__input {
+        border: 1px solid $accent-red;
     }
     &__input {
         border-radius: 8px;
@@ -102,7 +180,7 @@ const modelValue = computed({
         color: $text-color;
         outline: none;
         &:focus {
-            border-color: $accent;
+            border-color: black;
         }
     }
     input {

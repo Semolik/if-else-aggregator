@@ -36,7 +36,7 @@ class CategoriesCRUD(BaseCRUD):
         ))
         return result.scalars().first()
 
-    async def get_categories(self, parent_id: uuid.UUID = None):
+    async def get_categories(self, parent_id: uuid.UUID = None, string_query: str = None):
         query = select(Category)
 
         if parent_id is None:
@@ -44,15 +44,11 @@ class CategoriesCRUD(BaseCRUD):
         else:
             query = query.where(Category.parent_id == parent_id)
 
-        result = await self.db.execute(query)
-        return result.scalars().all()
+        if string_query:
+            query = query.where(
+                func.lower(Category.name).contains(func.lower(string_query))
+            )
 
-    async def search_categories(self, name: str, limit: int = 10):
-
-        query = select(Category).where(
-            Category.name.ilike(f'%{name}%'),
-            Category.parent_id.isnot(None)
-        ).limit(limit)
         result = await self.db.execute(query)
         return result.scalars().all()
 
@@ -64,32 +60,13 @@ class CategoriesCRUD(BaseCRUD):
 
     async def update_category(
             self,
-            category_id: uuid.UUID,
+            category: Category,
             name: str = None,
             description: str = None,
             parent_id: uuid.UUID = None
     ) -> Category:
-        """Обновить категорию"""
-        category = await self.get_category_by_id(category_id)
-        if not category:
-            return None
 
-        if name is not None:
-            category.name = name
-        if description is not None:
-            category.description = description
-        if parent_id is not None and parent_id != category.id:
-            category.parent_id = parent_id
-
-        await self.db.commit()
-        return category
-
-    async def delete_category(self, category_id: uuid.UUID) -> bool:
-        """Удалить категорию"""
-        category = await self.get_category_by_id(category_id)
-        if not category:
-            return False
-
-        await self.db.delete(category)
-        await self.db.commit()
-        return True
+        category.name = name
+        category.description = description
+        category.parent_id = parent_id
+        return await self.update(category)

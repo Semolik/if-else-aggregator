@@ -46,7 +46,7 @@ class EventBase(BaseModel):
 
 
 class EventUpdate(EventBase):
-    tags_ids: List[uuid.UUID]
+    tags: List[str]
     latitude: float | None = Field(None, ge=-90, le=90)
     longitude: float | None = Field(None, ge=-180, le=180)
 

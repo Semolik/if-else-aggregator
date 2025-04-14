@@ -35,38 +35,20 @@ export class CategoriesService {
      * Получить список категорий
      * Если parent_id не указан - возвращаются корневые категории
      * @param parentId
+     * @param query
      * @returns CategoryRead Successful Response
      * @throws ApiError
      */
     public static getCategoriesCategoriesGet(
         parentId?: (string | null),
+        query?: (string | null),
     ): CancelablePromise<Array<CategoryRead>> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/categories',
             query: {
                 'parent_id': parentId,
-            },
-            errors: {
-                422: `Validation Error`,
-            },
-        });
-    }
-    /**
-     * Search Categories
-     * Поиск категорий по имени с уровнем вложенности 1
-     * @param name
-     * @returns CategoryRead Successful Response
-     * @throws ApiError
-     */
-    public static searchCategoriesCategoriesSearchGet(
-        name: string,
-    ): CancelablePromise<Array<CategoryRead>> {
-        return __request(OpenAPI, {
-            method: 'GET',
-            url: '/categories/search',
-            query: {
-                'name': name,
+                'query': query,
             },
             errors: {
                 422: `Validation Error`,
@@ -75,7 +57,6 @@ export class CategoriesService {
     }
     /**
      * Get Category
-     * Получить категорию по ID с ее подкатегориями
      * @param categoryId
      * @returns CategoryNested Successful Response
      * @throws ApiError
