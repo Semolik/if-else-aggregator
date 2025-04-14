@@ -370,7 +370,7 @@ class CounterpartiesCRUD(BaseCRUD):
         result = await self.db.execute(query)
         return result.scalars().first()
 
-    async def get_counterparties(self, user_id: uuid.UUID):
+    async def get_counterparties(self, user_id: uuid.UUID, accepted: bool = None):
         query = select(Counterparty).where(Counterparty.user_id == user_id).options(
             selectinload(Counterparty.user),
             selectinload(Counterparty.contacts),
@@ -384,11 +384,13 @@ class CounterpartiesCRUD(BaseCRUD):
                 selectinload(CounterpartyRequest.passport),
                 selectinload(CounterpartyRequest.legal_entity_or_organization),
             )
-        )
+        ).distinct()
+        if accepted is not None:
+            query = query.where(CounterpartyRequest.accepted == accepted)
         result = await self.db.execute(query)
         return result.scalars().all()
 
-    async def get_counterparty_events(self, counterparty_id: uuid.UUID, page: int = 1, page_size: int = 10):
+    async def get_counterparty_events(self, counterparty_id: uuid.UUID, status: Literal["all", "upcoming", "past", "now"], query_string: str, page: int = 1, page_size: int = 10):
         with self.db.no_autoflush:
             end = page * page_size
             start = end - page_size
@@ -405,6 +407,17 @@ class CounterpartiesCRUD(BaseCRUD):
                 ),
                 selectinload(Event.preview_image),
                 selectinload(Event.detail_image)
-            ).slice(start, end)
+            )
+            if query_string:
+                query = query.where(func.lower(Event.name).like(
+                    f'%{query_string.lower()}%'))
+            if status == "upcoming":
+                query = query.where(Event.start_date > func.now())
+            elif status == "past":
+                query = query.where(Event.end_date < func.now())
+            elif status == "now":
+                query = query.where(
+                    func.date(Event.start_date) == func.current_date())
+            query = query.slice(start, end)
             result = await self.db.execute(query)
             return result.scalars().all()

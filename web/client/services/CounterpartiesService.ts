@@ -25,6 +25,17 @@ export class CounterpartiesService {
         });
     }
     /**
+     * Get My Accepted Counterparties
+     * @returns Counterparty Successful Response
+     * @throws ApiError
+     */
+    public static getMyAcceptedCounterpartiesCounterpartiesMyAcceptedGet(): CancelablePromise<Array<Counterparty>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/counterparties/my/accepted',
+        });
+    }
+    /**
      * Get Favorite Counterparties
      * @param page
      * @returns CounterpartyInfo Successful Response
@@ -181,12 +192,16 @@ export class CounterpartiesService {
      * Get Events
      * @param counterpartyId
      * @param page
+     * @param query
+     * @param status
      * @returns EventRead Successful Response
      * @throws ApiError
      */
     public static getEventsCounterpartiesCounterpartyIdEventsGet(
         counterpartyId: string,
         page: number = 1,
+        query?: string,
+        status: 'all' | 'upcoming' | 'past' | 'now' = 'all',
     ): CancelablePromise<Array<EventRead>> {
         return __request(OpenAPI, {
             method: 'GET',
@@ -196,6 +211,8 @@ export class CounterpartiesService {
             },
             query: {
                 'page': page,
+                'query': query,
+                'status': status,
             },
             errors: {
                 422: `Validation Error`,

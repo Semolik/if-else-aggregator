@@ -30,7 +30,7 @@ async def create_tag(
         raise HTTPException(
             status_code=400, detail="Тег с таким именем уже существует")
     db_tag = await tag_crud.create_tag(name=tag.name)
-    return db_tag
+    return await tag_crud.get_tag_by_id(db_tag.id)
 
 
 @api_router.put("/{tag_id}/favorite-status", response_model=bool)
@@ -110,6 +110,18 @@ async def delete_tag(
     if not db_tag:
         raise HTTPException(status_code=404, detail="Тег не найден")
     await tag_crud.delete(db_tag)
+
+
+@api_router.get("/{tag_id}", response_model=TagRead)
+async def get_tag_by_id(
+    tag_id: uuid.UUID,
+    db=Depends(get_async_session),
+):
+    tag_crud = TagsCRUD(db)
+    db_tag = await tag_crud.get_tag_by_id(tag_id)
+    if not db_tag:
+        raise HTTPException(status_code=404, detail="Тег не найден")
+    return db_tag
 
 
 @api_router.get("/{tag_id}/events", response_model=List[EventRead])

@@ -8,5 +8,7 @@ export type TagRead = {
      */
     name: string;
     id: string;
+    events_count: number;
+    likes_count: number;
 };
 

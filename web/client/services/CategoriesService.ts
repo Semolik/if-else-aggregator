@@ -57,7 +57,6 @@ export class CategoriesService {
     }
     /**
      * Get Category
-     * Получить категорию по ID с ее подкатегориями
      * @param categoryId
      * @returns CategoryNested Successful Response
      * @throws ApiError

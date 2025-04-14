@@ -1,5 +1,6 @@
-from typing import List
+from typing import List, Literal
 from pydantic import BaseModel
+from cruds.tags_crud import TagsCRUD
 from utilities.cities import city_name_to_coordinates, coordinates_to_city_name
 from cruds.cities_crud import CitiesCRUD
 from cruds.events_cruds import EventsCRUD
@@ -24,6 +25,15 @@ async def get_my_counterparties(
 ):
     counterparties_crud = CounterpartiesCRUD(db)
     return await counterparties_crud.get_counterparties(user_id=current_user.id)
+
+
+@api_router.get('/my/accepted', response_model=List[Counterparty])
+async def get_my_accepted_counterparties(
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_user),
+):
+    counterparties_crud = CounterpartiesCRUD(db)
+    return await counterparties_crud.get_counterparties(user_id=current_user.id, accepted=True)
 
 
 @api_router.get('/favorites', response_model=List[CounterpartyInfo])
@@ -192,7 +202,12 @@ async def create_event(
         upload_file=detail_image,
         detail_error_message="Детальное изображение повреждено",
     )).id if detail_image else None
-
+    tags_ids = []
+    for tag in event.tags:
+        db_tag = await TagsCRUD(db).get_tag_by_name(tag)
+        if not db_tag:
+            db_tag = await TagsCRUD(db).create_tag(name=tag)
+        tags_ids.append(db_tag.id)
     event_crud = EventsCRUD(db)
     db_event = await event_crud.create_event(
         name=event.name,
@@ -208,7 +223,7 @@ async def create_event(
         longitude=event.longitude,
         category_id=event.category_id,
         city_id=city_id,
-        tags_ids=event.tags_ids,
+        tags_ids=tags_ids,
     )
     return await event_crud.get_event_by_id(db_event.id, load_relations=True)
 
@@ -217,6 +232,8 @@ async def create_event(
 async def get_events(
     counterparty_id: uuid.UUID,
     page: int = Query(1, ge=1),
+    query: str = Query(None),
+    status: Literal["all", "upcoming", "past", "now"] = Query("all"),
     db=Depends(get_async_session),
     current_user: User = Depends(optional_current_user),
 ):
@@ -227,7 +244,7 @@ async def get_events(
     if not db_counterparty.last_accepted_request:
         raise HTTPException(status_code=403, detail="Контрагент не принят")
     events = await counterparties_crud.get_counterparty_events(
-        counterparty_id=counterparty_id, page=page)
+        counterparty_id=counterparty_id, page=page, query_string=query, status=status)
     events_crud = EventsCRUD(db)
     events_objects = []
     with db.no_autoflush:

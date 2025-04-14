@@ -63,7 +63,7 @@ const blocks = computed(() => {
         if (authStore.userData.has_accepted_counterparties) {
             organizer_items.push({
                 name: "Мои мероприятия",
-                path: routesNames.lk.organizerEvents,
+                path: routesNames.lk.organizerEventsSelectOrganization,
                 icon: "material-symbols:event-note",
             });
         }
@@ -99,6 +99,11 @@ const blocks = computed(() => {
                     name: "Аккредитация",
                     path: routesNames.lk.requests,
                     icon: "material-symbols:work",
+                },
+                {
+                    name: "Теги",
+                    path: routesNames.lk.tags,
+                    icon: "material-symbols:tag",
                 },
             ],
         });

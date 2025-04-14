@@ -95,7 +95,9 @@ const props = defineProps({
 
 const emit = defineEmits(["update:modelValue", "validationState"]);
 const validationError = ref(false);
-
+const setValidationError = (value) => {
+    validationError.value = value;
+};
 const modelValue = computed({
     get: () => props.modelValue,
     set: (value) => emit("update:modelValue", value),
@@ -125,6 +127,9 @@ const onInput = (e) => {
         }
     }
 };
+defineExpose({
+    setValidationError,
+});
 </script>
 
 <style lang="scss">
