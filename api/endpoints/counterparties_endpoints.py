@@ -4,7 +4,7 @@ from cruds.tags_crud import TagsCRUD
 from utilities.cities import city_name_to_coordinates, coordinates_to_city_name
 from cruds.cities_crud import CitiesCRUD
 from cruds.events_cruds import EventsCRUD
-from schemas.events import EventRead, EventCreate, InterestedStatus
+from schemas.events import CityRead, EventRead, EventCreate, InterestedStatus
 from cruds.users_crud import UsersCRUD
 from utilities.files import validate_content_length, save_image
 from models.user_models import User, UserRole
@@ -267,6 +267,24 @@ async def get_events(
             )
             events_objects.append(event_obj)
         return events_objects
+
+
+@api_router.get("/{counterparty_id}/most-popular-city", response_model=CityRead)
+async def get_most_popular_city(
+    counterparty_id: uuid.UUID,
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_organizer),
+):
+    counterparties_crud = CounterpartiesCRUD(db)
+    db_counterparty = await counterparties_crud.get_counterparty_by_id(counterparty_id)
+    if not db_counterparty:
+        raise HTTPException(status_code=404, detail="Контрагент не найден")
+    if db_counterparty.user_id != current_user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
+        raise HTTPException(status_code=403, detail="Нет доступа")
+    most_popular_city = await counterparties_crud.get_most_popular_counterparty_events_city(counterparty_id)
+    if not most_popular_city:
+        raise HTTPException(status_code=404, detail="Город не найден")
+    return most_popular_city
 
 
 @api_router.delete('/{counterparty_id}', status_code=204)

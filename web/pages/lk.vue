@@ -18,6 +18,7 @@
 </template>
 <script setup>
 import { routesNames } from "@typed-router";
+import path from "path";
 import { UserRole } from "~/client";
 import { useAuthStore } from "~/stores/auth";
 const mounted = ref(false);
@@ -49,6 +50,11 @@ const blocks = computed(() => {
                     name: "Мероприятия",
                     path: routesNames.lk.userEvents,
                     icon: "material-symbols:event-note",
+                },
+                {
+                    name: "Приглашения",
+                    path: routesNames.lk.userEventsInvitations,
+                    icon: "material-symbols:mail",
                 },
                 {
                     name: "Друзья",

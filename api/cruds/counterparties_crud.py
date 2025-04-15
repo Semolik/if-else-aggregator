@@ -9,7 +9,7 @@ from models.counterparty_models import CounterpartyRequest, CounterpartyType, \
     CounterpartyFilesRelation, LegalEntityAndOrganization, Passport, Counterparty, \
     CounterpartyFavoritesRelation, CounterpartyContacts
 from schemas.counterparties import CounterpartyInfo as CounterpartyInfoSchema, CounterpartyInfoPublic as CounterpartyInfoPublicSchema
-from models.events_models import Event
+from models.events_models import City, Event
 from typing import Literal
 
 
@@ -416,3 +416,11 @@ class CounterpartiesCRUD(BaseCRUD):
             query = query.slice(start, end)
             result = await self.db.execute(query)
             return result.scalars().all()
+
+    async def get_most_popular_counterparty_events_city(self, counterparty_id: uuid.UUID) -> City:
+        query = select(City).join(
+            Event).where(
+            Event.counterparty_id == counterparty_id
+        ).group_by(City.id).order_by(func.count(Event.id).desc()).limit(1)
+        result = await self.db.execute(query)
+        return result.scalars().first()

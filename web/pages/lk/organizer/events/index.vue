@@ -73,7 +73,7 @@ const filters = ref([
     { name: "Предстоящие", value: "upcoming" },
 ]);
 const { counterpartyId } = useRoute().query;
-const selectedFilter = ref(filters.value[1].value);
+const selectedFilter = ref(filters.value[0].value);
 
 const page = ref(1);
 const mounted = ref(false);
@@ -186,16 +186,16 @@ watch(
             width: 100%;
         }
         .results {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            display: flex;
+            flex-direction: column;
             gap: 10px;
             padding-bottom: 20px;
             height: 100%;
             .empty-results {
-                grid-column: 1 / -1;
                 display: flex;
                 justify-content: center;
                 align-items: center;
+                height: 100%;
             }
         }
     }

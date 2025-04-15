@@ -78,7 +78,7 @@ const defaultBeforeUpload = (rawFile) => {
     position: relative;
     width: 100%;
     height: 100%;
-    border: 2px dashed $quinary-bg;
+    border: 2px dashed $accent-light;
     border-radius: v-bind(borderRadius);
     cursor: pointer;
     overflow: hidden;

@@ -3,6 +3,7 @@ from typing import List, Optional
 import uuid
 from geoalchemy2 import WKBElement, WKTElement
 from pydantic import BaseModel, Field, model_validator
+from schemas.geo import Coordinates
 from schemas.categories import CategoryRead
 from schemas.counterparties import CounterpartyInfo
 from schemas.files import ImageLink
@@ -64,11 +65,6 @@ class EventUpdate(EventBase):
 
 class EventCreate(EventUpdate):
     ...
-
-
-class Coordinates(BaseModel):
-    latitude: float
-    longitude: float
 
 
 class CityRead(BaseModel):

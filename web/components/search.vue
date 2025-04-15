@@ -116,7 +116,7 @@
     </div>
 </template>
 <script setup>
-import { TagsService, CitiesService } from "@/client";
+import { TagsService, GeoService } from "@/client";
 const filtersOpen = ref(false);
 const searchFocused = ref(false);
 watch(filtersOpen, (newVal) => {
@@ -142,7 +142,7 @@ const formats = ref([
     },
 ]);
 const selectedFormat = ref(formats.value[0].value);
-const cities = ref(await CitiesService.getCitiesCitiesGet());
+const cities = ref(await GeoService.getCitiesGeoCitiesGet());
 const selectedCity = ref(null);
 </script>
 <style lang="scss" scoped>

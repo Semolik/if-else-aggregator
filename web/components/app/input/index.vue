@@ -187,6 +187,7 @@ defineExpose({
         height: v-bind(height);
     }
     textarea {
+        padding-top: 5px;
         resize: none;
     }
 }

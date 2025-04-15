@@ -1,13 +1,12 @@
 <template>
-    <div class="file-upload">
+    <div :class="['file-upload', { min }, { white }]">
         <div
             class="upload-area"
-            :class="{ 'has-files': modelValue.length > 0 }"
+            :class="[{ 'has-files': modelValue.length > 0 }, { isDragging }]"
             @dragover.prevent="isDragging = true"
             @dragleave.prevent="isDragging = false"
             @drop.prevent="onDrop"
             @click="triggerFileInput"
-            :style="{ borderColor: isDragging ? '#000000' : '#555555' }"
         >
             <input
                 type="file"
@@ -18,8 +17,18 @@
             />
 
             <div v-if="modelValue.length === 0" class="upload-placeholder">
-                <Icon size="24px" name="material-symbols:upload" />
-                <p>Перетащите файлы сюда или нажмите, чтобы выбрать</p>
+                <Icon size="24px" name="material-symbols:upload" v-if="!min" />
+                <p>
+                    {{
+                        !min
+                            ? multiple
+                                ? "Перетащите файлы сюда или нажмите, чтобы выбрать"
+                                : "Перетащите файл сюда или нажмите, чтобы выбрать"
+                            : multiple
+                              ? "Выберите файлы"
+                              : "Выберите файл"
+                    }}
+                </p>
             </div>
 
             <div v-else class="file-list">
@@ -53,6 +62,18 @@ const props = defineProps({
     modelValue: {
         type: Array,
         default: () => [],
+    },
+    multiple: {
+        type: Boolean,
+        default: true,
+    },
+    min: {
+        type: Boolean,
+        default: false,
+    },
+    white: {
+        type: Boolean,
+        default: false,
     },
 });
 
@@ -102,21 +123,32 @@ const removeFile = (index) => {
 <style lang="scss" scoped>
 .file-upload {
     width: 100%;
+    &.white .upload-area {
+        background-color: white;
 
+        &:hover {
+            background-color: white;
+        }
+    }
+    &.min {
+        width: 100%;
+        .upload-area {
+            .upload-placeholder p {
+                margin-top: 0;
+            }
+        }
+    }
     .upload-area {
         position: relative;
-        border: 2px dashed $border-color;
+        border: 2px dashed $accent-light;
         border-radius: 8px;
         padding: 24px;
         text-align: center;
         cursor: pointer;
         background-color: $secondary-bg;
-        transition:
-            border-color 0.3s ease,
-            background-color 0.3s ease;
 
         &:hover {
-            border-color: $accent-light;
+            border-color: black;
             background-color: $tertiary-bg;
         }
 

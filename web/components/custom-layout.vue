@@ -1,21 +1,22 @@
 <template>
-    <NuxtLoadingIndicator />
-    <login-modal />
-    <div
-        class="default-layout"
-        :class="[
-            { 'use-max-width': useMaxWidth },
-            { 'use-max-height': useMaxHeight },
-        ]"
-    >
-        <Header />
-        <slot name="for-teleports" />
-        <div id="asidebar"></div>
-        <div id="teleports"></div>
-        <div class="default-layout__content">
-            <slot />
-        </div>
-    </div>
+    <UApp>
+        <NuxtLoadingIndicator />
+        <login-modal />
+        <div
+            class="default-layout"
+            :class="[
+                { 'use-max-width': useMaxWidth },
+                { 'use-max-height': useMaxHeight },
+            ]"
+        >
+            <Header />
+            <slot name="for-teleports" />
+            <div id="asidebar"></div>
+            <div id="teleports"></div>
+            <div class="default-layout__content">
+                <slot />
+            </div></div
+    ></UApp>
 </template>
 <script setup>
 defineProps({
