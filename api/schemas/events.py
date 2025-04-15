@@ -79,7 +79,7 @@ class CityRead(BaseModel):
     @model_validator(mode='before')
     def validate_and_transform(cls, data):
         if hasattr(data, "__dict__") and hasattr(data, "__table__"):
-            if hasattr(data, "coordinates") and data.coordinates:
+            if hasattr(data, "coordinates") and data.coordinates and (isinstance(data.coordinates, WKBElement) or isinstance(data.coordinates, WKTElement)):
                 point = to_shape(data.coordinates)
                 data.coordinates = Coordinates(
                     latitude=point.y,

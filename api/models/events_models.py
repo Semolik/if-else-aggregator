@@ -55,7 +55,7 @@ class Event(Base):
     category_id = Column(UUID(as_uuid=True), ForeignKey(
         Category.id, onupdate="CASCADE", ondelete="CASCADE"), nullable=False)
     category = relationship(
-        Category, foreign_keys=[category_id], overlaps="events")
+        Category, foreign_keys=[category_id])
     start_date = Column(DateTime, nullable=False)
     end_date = Column(DateTime, nullable=False)
     online = Column(Boolean, nullable=False)

@@ -2,6 +2,7 @@ from datetime import datetime
 import uuid
 from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload
+from cruds.events_cruds import EventsCRUD
 from models.files_models import File
 from cruds.base_crud import BaseCRUD
 from models.counterparty_models import CounterpartyRequest, CounterpartyType, \
@@ -400,13 +401,7 @@ class CounterpartiesCRUD(BaseCRUD):
             ).where(
                 Event.counterparty_id == counterparty_id
             ).order_by(Event.start_date.desc()).options(
-                selectinload(Event.tags),
-                selectinload(Event.city),
-                selectinload(Event.counterparty).options(
-                    selectinload(Counterparty.last_accepted_request)
-                ),
-                selectinload(Event.preview_image),
-                selectinload(Event.detail_image)
+                *EventsCRUD.get_load_event_relations()
             )
             if query_string:
                 query = query.where(func.lower(Event.name).like(

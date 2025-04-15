@@ -101,7 +101,8 @@ class EventsCRUD(BaseCRUD):
 
         return await self.update(event)
 
-    def get_load_event_relations(self):
+    @staticmethod
+    def get_load_event_relations():
         return [
             selectinload(Event.tags),
             selectinload(Event.counterparty),
@@ -110,14 +111,16 @@ class EventsCRUD(BaseCRUD):
             selectinload(Event.category),
             selectinload(Event.city),
             selectinload(Event.counterparty).options(
-                selectinload(Counterparty.last_accepted_request)
+                selectinload(Counterparty.last_accepted_request),
+                selectinload(Counterparty.contacts),
             )
         ]
 
-    async def get_event_by_id(self, event_id: uuid.UUID,  load_relations: bool = False) -> Optional[Event]:
+    async def get_event_by_id(self, event_id: uuid.UUID, load_relations: bool = False) -> Optional[Event]:
         with self.db.no_autoflush:
             query = select(Event).where(Event.id == event_id)
             if load_relations:
+                print('load relations')
                 query = query.options(
                     *self.get_load_event_relations()
                 )

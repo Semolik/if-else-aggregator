@@ -66,30 +66,62 @@
                         />
                     </div>
 
-                    <template v-if="selectedFormat === 'online'">
-                        <div class="flex flex-col gap-1 w-full">
-                            <div class="event-form-label">
-                                Выберите город проведения мероприятия
-                            </div>
-                            <USelectMenu
-                                v-model="city_id"
-                                :items="cities"
-                                class="w-full h-[40px]"
-                                color="neutral"
-                                v-model:search-term="citiesSearchTerm"
-                                :search-input="{
-                                    placeholder: 'Поиск города',
-                                }"
-                            />
+                    <div class="flex flex-col gap-1 w-full">
+                        <div class="event-form-label">
+                            Выберите категорию мероприятия
                         </div>
-                    </template>
+                        <USelectMenu
+                            v-model="category_id"
+                            :items="categories"
+                            class="w-full h-[40px]"
+                            color="neutral"
+                            v-model:search-term="categoriesSearchTerm"
+                            :search-input="{
+                                placeholder: 'Поиск категории',
+                            }"
+                        />
+                    </div>
                 </div>
+                <div
+                    class="flex flex-col gap-1 w-full"
+                    v-if="selectedFormat === 'online'"
+                >
+                    <div class="event-form-label">
+                        Выберите город проведения мероприятия
+                    </div>
+                    <USelectMenu
+                        v-model="city_id"
+                        :items="cities"
+                        class="w-full h-[40px]"
+                        color="neutral"
+                        v-model:search-term="citiesSearchTerm"
+                        :search-input="{
+                            placeholder: 'Поиск города',
+                        }"
+                    />
+                </div>
+                <LMap
+                    v-else
+                    ref="map"
+                    class="leaflet-wrapper"
+                    :zoom="13"
+                    :center="[53.347397, 83.778433]"
+                    :use-global-leaflet="true"
+                    @ready="onMapReady"
+                >
+                    <LTileLayer
+                        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                        attribution='&amp;copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors'
+                        layer-type="base"
+                        name="OpenStreetMap"
+                    />
+                </LMap>
             </div>
         </div>
     </app-form>
 </template>
 <script setup>
-import { CitiesService, TagsService } from "~/client";
+import { CitiesService, TagsService, CategoriesService } from "~/client";
 const { counterpartyId } = defineProps({
     counterpartyId: {
         type: String,
@@ -167,6 +199,23 @@ watch(
                 },
             ];
         }
+    },
+    {
+        immediate: true,
+    }
+);
+const categories = ref([]);
+const categoriesSearchTerm = ref("");
+const category_id = ref(null);
+watch(
+    categoriesSearchTerm,
+    async (value) => {
+        categories.value = (
+            await CategoriesService.getCategoriesCategoriesGet(null, value)
+        ).map((category) => ({
+            label: category.name,
+            value: category.id,
+        }));
     },
     {
         immediate: true,
