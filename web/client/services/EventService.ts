@@ -4,6 +4,7 @@
 /* eslint-disable */
 import type { Body_update_event_image_events__event_id__image_post } from '../models/Body_update_event_image_events__event_id__image_post';
 import type { EventRead } from '../models/EventRead';
+import type { EventReadFull } from '../models/EventReadFull';
 import type { EventUpdate } from '../models/EventUpdate';
 import type { ImageInfo } from '../models/ImageInfo';
 import type { InterestedStatus } from '../models/InterestedStatus';
@@ -116,6 +117,46 @@ export class EventService {
         return __request(OpenAPI, {
             method: 'DELETE',
             url: '/events/{event_id}',
+            path: {
+                'event_id': eventId,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Get Event Full
+     * @param eventId
+     * @returns EventReadFull Successful Response
+     * @throws ApiError
+     */
+    public static getEventFullEventsEventIdFullGet(
+        eventId: string,
+    ): CancelablePromise<EventReadFull> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/events/{event_id}/full',
+            path: {
+                'event_id': eventId,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Read New Users
+     * @param eventId
+     * @returns void
+     * @throws ApiError
+     */
+    public static readNewUsersEventsEventIdReadNewUsersGet(
+        eventId: string,
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/events/{event_id}/read-new-users',
             path: {
                 'event_id': eventId,
             },

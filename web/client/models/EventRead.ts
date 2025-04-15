@@ -26,6 +26,5 @@ export type EventRead = {
     category: CategoryRead;
     counterparty: CounterpartyInfo;
     detail_image?: (string | null);
-    users_count: number;
 };
 

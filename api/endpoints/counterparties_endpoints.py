@@ -4,7 +4,7 @@ from cruds.tags_crud import TagsCRUD
 from utilities.cities import city_name_to_coordinates, coordinates_to_city_name
 from cruds.cities_crud import CitiesCRUD
 from cruds.events_cruds import EventsCRUD
-from schemas.events import CityRead, EventRead, EventCreate, InterestedStatus
+from schemas.events import CityRead, EventRead, EventCreate, EventReadFull, InterestedStatus
 from cruds.users_crud import UsersCRUD
 from utilities.files import save_image
 from utilities.events import set_event_interested_status
@@ -229,7 +229,7 @@ async def create_event(
     return await event_crud.get_event_by_id(db_event.id, load_relations=True)
 
 
-@api_router.get("/{counterparty_id}/events", response_model=List[EventRead])
+@api_router.get("/{counterparty_id}/events", response_model=List[EventRead | EventReadFull])
 async def get_events(
     counterparty_id: uuid.UUID,
     page: int = Query(1, ge=1),
@@ -246,12 +246,13 @@ async def get_events(
         raise HTTPException(status_code=403, detail="Контрагент не принят")
     events = await counterparties_crud.get_counterparty_events(
         counterparty_id=counterparty_id, page=page, query_string=query, status=status)
+    is_organizer = db_counterparty.user_id == current_user.id if current_user else None
     return [
         await set_event_interested_status(
             db_event=event,
             session=db,
             current_user=current_user,
-            schema=EventRead
+            schema=EventReadFull if is_organizer else EventRead
         )
         for event in events]
 

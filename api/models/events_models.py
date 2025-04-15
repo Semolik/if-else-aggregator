@@ -53,6 +53,7 @@ class EventUserInterested(Base):
         'Event', foreign_keys=[event_id], overlaps="events_users_interested")
     user = relationship(
         "User", foreign_keys=[user_id], overlaps="events_users_interested")
+    viewed = Column(Boolean, default=False, nullable=False)
 
 
 class Event(Base):
@@ -93,6 +94,10 @@ class Event(Base):
     users_count = column_property(
         select(func.count(EventUserInterested.user_id)).where(
             EventUserInterested.event_id == id).correlate_except(EventUserInterested).label("users_count")
+    )
+    new_users_count = column_property(
+        select(func.count(EventUserInterested.user_id)).where(
+            EventUserInterested.event_id == id, EventUserInterested.viewed == False).correlate_except(EventUserInterested).label("new_users_count")
     )
 
 

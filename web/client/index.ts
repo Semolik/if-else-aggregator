@@ -32,6 +32,7 @@ export type { ErrorModel } from './models/ErrorModel';
 export type { EventInvitationRead } from './models/EventInvitationRead';
 export { EventInviteStatus } from './models/EventInviteStatus';
 export type { EventRead } from './models/EventRead';
+export type { EventReadFull } from './models/EventReadFull';
 export type { EventReadShort } from './models/EventReadShort';
 export type { EventUpdate } from './models/EventUpdate';
 export type { File } from './models/File';

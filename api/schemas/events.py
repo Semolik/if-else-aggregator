@@ -123,7 +123,14 @@ class EventReadShort(EventBase):
 class EventRead(EventReadShort):
     counterparty: CounterpartyInfo
     detail_image: ImageLink | None = None
+
+    class Config:
+        from_attributes = True
+
+
+class EventReadFull(EventRead):
     users_count: int
+    new_users_count: int
 
     class Config:
         from_attributes = True

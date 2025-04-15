@@ -17,7 +17,19 @@
                     }}
                 </div>
 
-                <div class="added-users" v-if="isOrganizer">+2 участника</div>
+                <div
+                    class="added-users"
+                    v-if="isOrganizer && event.new_users_count"
+                >
+                    +{{ event.new_users_count }}
+                    {{
+                        usePluralize(event.new_users_count, [
+                            "новый участник",
+                            "новых участника",
+                            "новых участников",
+                        ])
+                    }}
+                </div>
             </div>
         </div>
         <div class="event-info">
@@ -47,7 +59,7 @@ const { event, isOrganizer } = defineProps({
         default: false,
     },
     to: {
-        type: String,
+        type: [Object, String],
         default: null,
     },
 });
@@ -117,8 +129,8 @@ const tagsString = computed(() => {
                 top: 38px;
                 right: 8px;
                 font-size: 14px;
-                background-color: #36f;
-                color: #fff;
+                background-color: hsl(33, 100%, 50%);
+                color: $text-color;
                 padding: 2px 8px;
                 border-radius: 8px;
             }
@@ -165,12 +177,13 @@ const tagsString = computed(() => {
                 font-weight: 400;
                 color: $text-color-tertiary;
                 text-overflow: ellipsis;
-                overflow: hidden;
-                white-space: nowrap;
             }
             .tags {
                 color: $text-color-secondary;
                 font-weight: 600;
+                text-overflow: ellipsis;
+                overflow: hidden;
+                white-space: nowrap;
             }
         }
     }

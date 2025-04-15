@@ -10,6 +10,7 @@ import type { CounterpartyContactsFields } from '../models/CounterpartyContactsF
 import type { CounterpartyInfo } from '../models/CounterpartyInfo';
 import type { CounterpartyRequestRead } from '../models/CounterpartyRequestRead';
 import type { EventRead } from '../models/EventRead';
+import type { EventReadFull } from '../models/EventReadFull';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import { OpenAPI } from '../core/OpenAPI';
 import { request as __request } from '../core/request';
@@ -195,7 +196,7 @@ export class CounterpartiesService {
      * @param page
      * @param query
      * @param status
-     * @returns EventRead Successful Response
+     * @returns any Successful Response
      * @throws ApiError
      */
     public static getEventsCounterpartiesCounterpartyIdEventsGet(
@@ -203,7 +204,7 @@ export class CounterpartiesService {
         page: number = 1,
         query?: string,
         status: 'all' | 'upcoming' | 'past' | 'now' = 'all',
-    ): CancelablePromise<Array<EventRead>> {
+    ): CancelablePromise<Array<(EventRead | EventReadFull)>> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/counterparties/{counterparty_id}/events',

@@ -195,16 +195,20 @@ watch(
         .results {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            grid-template-rows: min-content;
+            &:not(:has(.empty-results)) {
+                grid-template-rows: min-content;
+            }
             column-gap: 10px;
             row-gap: 20px;
             padding-bottom: 20px;
             height: 100%;
             .empty-results {
+                grid-column: 1 / -1;
+                grid-row: 1 / -1;
+                height: 100%;
                 display: flex;
                 justify-content: center;
                 align-items: center;
-                height: 100%;
             }
         }
     }

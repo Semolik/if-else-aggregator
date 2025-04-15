@@ -257,6 +257,7 @@ class EventsCRUD(BaseCRUD):
             await self.db.execute(
                 delete(Image).where(Image.id == tmp_id)
             )
+        return await self.update(event)
 
     async def update_preview_image(
         self,
@@ -269,6 +270,7 @@ class EventsCRUD(BaseCRUD):
             await self.db.execute(
                 delete(Image).where(Image.id == tmp_id)
             )
+        return await self.update(event)
 
     async def delete_detail_image(
         self,
@@ -486,3 +488,12 @@ class EventsCRUD(BaseCRUD):
             )
             result = await self.db.execute(query)
             return result.scalars().all()
+
+    async def read_new_users(self, event_id: uuid.UUID):
+        await self.db.execute(
+            update(EventUserInterested).where(
+                EventUserInterested.event_id == event_id,
+                EventUserInterested.viewed == False
+            ).values(viewed=True)
+        )
+        await self.db.commit()

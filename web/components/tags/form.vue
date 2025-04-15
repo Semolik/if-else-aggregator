@@ -46,7 +46,7 @@
                         необратимо.
                     </div>
                     <div class="grid gap-4 grid-cols-2">
-                        <app-button red active @click="deleteCategory">
+                        <app-button red active @click="deleteTag">
                             Да
                         </app-button>
                         <app-button active @click="deleteTagModalOpen = false">
@@ -115,7 +115,7 @@ const save = async () => {
         });
     }
 };
-const deleteCategory = async () => {
+const deleteTag = async () => {
     await TagsService.deleteTagTagsTagIdDelete(tagId);
     const router = useRouter();
     router.push({

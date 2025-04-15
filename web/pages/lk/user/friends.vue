@@ -210,7 +210,9 @@ watch(
             gap: 10px;
             padding-bottom: 20px;
             height: 100%;
-
+            &:not(:has(.empty-results)) {
+                grid-template-rows: min-content;
+            }
             .empty-results {
                 grid-column: 1 / -1;
                 display: flex;

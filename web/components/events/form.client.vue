@@ -86,6 +86,15 @@
                     >
                         {{ eventId ? "Сохранить" : "Создать" }} мероприятие
                     </app-button>
+                    <app-button
+                        v-if="eventId"
+                        red
+                        active
+                        light
+                        @click="deleteEventModalOpen = true"
+                    >
+                        Удалить мероприятие
+                    </app-button>
                 </teleport>
             </div>
             <div class="right">
@@ -238,6 +247,33 @@
                 </LMap>
             </div>
             <div ref="teleportButton" id="teleport-button"></div>
+            <UModal
+                v-model:open="deleteEventModalOpen"
+                title="Удалить мероприятие"
+                :ui="{
+                    body: 'flex-1 overflow-y-auto p-4 sm:p-4',
+                    overlay: 'fixed inset-0 bg-black/35',
+                }"
+                ><template #body>
+                    <div class="flex flex-col gap-4">
+                        <div>
+                            Вы уверены, что хотите удалить мероприятие? Это
+                            действие необратимо.
+                        </div>
+                        <div class="grid gap-4 grid-cols-2">
+                            <app-button red active @click="deleteEvent">
+                                Да
+                            </app-button>
+                            <app-button
+                                active
+                                @click="deleteEventModalOpen = false"
+                            >
+                                Нет
+                            </app-button>
+                        </div>
+                    </div>
+                </template>
+            </UModal>
         </div>
     </app-form>
 </template>
@@ -263,7 +299,7 @@ const props = defineProps({
 });
 const teleportButton = ref(null);
 const event = ref(null);
-
+const deleteEventModalOpen = ref(false);
 const map = ref(null);
 const files = ref([]);
 const formats = ref([
@@ -710,6 +746,16 @@ const save = async () => {
         });
     }
 };
+const deleteEvent = async () => {
+    await EventService.deleteEventEventsEventIdDelete(event.value.id);
+    const router = useRouter();
+    router.push({
+        name: routesNames.lk.events,
+        query: {
+            counterpartyId,
+        },
+    });
+};
 </script>
 <style>
 .format-selector .bg-\(--ui-bg-elevated\) {
@@ -728,7 +774,7 @@ const save = async () => {
     --ui-border-accented: transparent;
     #teleport-button {
         display: flex;
-
+        gap: 10px;
         flex-direction: column;
         &:empty {
             display: none;
