@@ -1,5 +1,6 @@
 from datetime import datetime
 from typing import List
+from cruds.tags_crud import TagsCRUD
 from utilities.cities import city_name_to_coordinates, coordinates_to_city_name
 from cruds.cities_crud import CitiesCRUD
 from utilities.events import set_event_interested_status
@@ -107,8 +108,14 @@ async def update_event(
                         longitude=info[0].longitude
                     )
                     event.city_id = city.id
+    tags_ids = []
+    for tag in event.tags:
+        db_tag = await TagsCRUD(db).get_tag_by_name(tag)
+        if not db_tag:
+            db_tag = await TagsCRUD(db).create_tag(name=tag)
+        tags_ids.append(db_tag.id)
     await events_crud.update_event(
-        tags_ids=event.tags_ids,
+        tags_ids=tags_ids,
         event=db_event,
         category_id=event.category_id,
         name=event.name,

@@ -40,6 +40,21 @@ class EventTagRelation(Base):
     created_at = Column(DateTime, server_default=func.now(), nullable=False)
 
 
+class EventUserInterested(Base):
+    __tablename__ = "events_users_interested"
+    user_id = Column(UUID(as_uuid=True), ForeignKey(
+        "users.id", ondelete="CASCADE"
+    ), primary_key=True)
+    event_id = Column(UUID(as_uuid=True), ForeignKey(
+        "events.id", ondelete="CASCADE"), primary_key=True)
+    created_at = Column(DateTime, server_default=func.now(), nullable=False)
+    visited = Column(Boolean, default=False, nullable=False)
+    event = relationship(
+        'Event', foreign_keys=[event_id], overlaps="events_users_interested")
+    user = relationship(
+        "User", foreign_keys=[user_id], overlaps="events_users_interested")
+
+
 class Event(Base):
     __tablename__ = "events"
     current_user_id = None
@@ -75,26 +90,10 @@ class Event(Base):
         Image.id), nullable=True)
     detail_image = relationship(
         Image, foreign_keys=[detail_image_id])
-    events_count = column_property(
-        select(func.count(EventTagRelation.event_id))
-        .where(EventTagRelation.event_id == id)
-        .scalar_subquery()
+    users_count = column_property(
+        select(func.count(EventUserInterested.user_id)).where(
+            EventUserInterested.event_id == id).correlate_except(EventUserInterested).label("users_count")
     )
-
-
-class EventUserInterested(Base):
-    __tablename__ = "events_users_interested"
-    user_id = Column(UUID(as_uuid=True), ForeignKey(
-        "users.id", ondelete="CASCADE"
-    ), primary_key=True)
-    event_id = Column(UUID(as_uuid=True), ForeignKey(
-        "events.id", ondelete="CASCADE"), primary_key=True)
-    created_at = Column(DateTime, server_default=func.now(), nullable=False)
-    visited = Column(Boolean, default=False, nullable=False)
-    event = relationship(
-        Event, foreign_keys=[event_id], overlaps="events_users_interested")
-    user = relationship(
-        "User", foreign_keys=[user_id], overlaps="events_users_interested")
 
 
 class EventInvitation(Base):

@@ -3,6 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 import type { Body_create_event_counterparties__counterparty_id__events_post } from '../models/Body_create_event_counterparties__counterparty_id__events_post';
+import type { CityRead } from '../models/CityRead';
 import type { Counterparty } from '../models/Counterparty';
 import type { CounterpartyContactRead } from '../models/CounterpartyContactRead';
 import type { CounterpartyContactsFields } from '../models/CounterpartyContactsFields';
@@ -213,6 +214,26 @@ export class CounterpartiesService {
                 'page': page,
                 'query': query,
                 'status': status,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Get Most Popular City
+     * @param counterpartyId
+     * @returns CityRead Successful Response
+     * @throws ApiError
+     */
+    public static getMostPopularCityCounterpartiesCounterpartyIdMostPopularCityGet(
+        counterpartyId: string,
+    ): CancelablePromise<CityRead> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/counterparties/{counterparty_id}/most-popular-city',
+            path: {
+                'counterparty_id': counterpartyId,
             },
             errors: {
                 422: `Validation Error`,

@@ -400,20 +400,27 @@ class CounterpartiesCRUD(BaseCRUD):
                 Event.counterparty
             ).where(
                 Event.counterparty_id == counterparty_id
-            ).order_by(Event.start_date.desc()).options(
+            ).options(
                 *EventsCRUD.get_load_event_relations()
             )
+
+            # Фильтрация по строке запроса
             if query_string:
                 query = query.where(func.lower(Event.name).like(
                     f'%{query_string.lower()}%'))
+
+            # Фильтрация по статусу
             if status == "upcoming":
                 query = query.where(Event.start_date > func.now())
             elif status == "past":
                 query = query.where(Event.end_date < func.now())
             elif status == "now":
-                query = query.where(
-                    func.date(Event.start_date) == func.current_date())
-            query = query.slice(start, end)
+                query = query.where(func.date(Event.start_date)
+                                    == func.current_date())
+
+            # Сортировка по дате начала по убыванию
+            query = query.order_by(Event.start_date.desc()).slice(start, end)
+
             result = await self.db.execute(query)
             return result.scalars().all()
 

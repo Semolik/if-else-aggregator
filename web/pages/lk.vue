@@ -69,28 +69,18 @@ const blocks = computed(() => {
         if (authStore.userData.has_accepted_counterparties) {
             organizer_items.push({
                 name: "Мои мероприятия",
-                path: routesNames.lk.organizerEventsSelectOrganization,
+                path: routesNames.lk.eventsSelectOrganization,
                 icon: "material-symbols:event-note",
             });
         }
         organizer_items.push({
             name: "Организации",
-            path: routesNames.lk.organizerOrganizations,
+            path: routesNames.lk.organizations,
             icon: "material-symbols:work",
         });
         user_blocks.push({
             name: "Кабинет организатора",
             items: organizer_items,
-        });
-    } else if (authStore.isUser) {
-        user_blocks.push({
-            name: null,
-            items: [
-                {
-                    name: "Стать организатором",
-                    icon: "material-symbols:person-add",
-                },
-            ],
         });
     } else if (authStore.roleEqualOrHigher(UserRole.MODERATOR)) {
         user_blocks.push({

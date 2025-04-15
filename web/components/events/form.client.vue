@@ -16,7 +16,10 @@
                     </div>
                 </div>
                 <div class="flex gap-2">
-                    <div class="flex flex-col gap-1 w-full">
+                    <div
+                        class="flex flex-col gap-1 w-full"
+                        v-if="!eventId || (event && !event.detail_image)"
+                    >
                         <div class="event-form-label">
                             Детальное изображение мероприятия
                         </div>
@@ -25,8 +28,24 @@
                             white
                             min
                             :multiple="false"
+                            v-model="files"
+                            accept="image/*"
                         />
                     </div>
+                    <app-button
+                        v-else
+                        class="w-full"
+                        red
+                        active
+                        @click="
+                            () => {
+                                deleteDetailImage = true;
+                                event.detail_image = null;
+                            }
+                        "
+                    >
+                        Удалить детальное изображение
+                    </app-button>
                 </div>
                 <div class="format-selector">
                     <div class="event-form-label">
@@ -39,11 +58,13 @@
                         v-model="selectedFormat"
                     />
                 </div>
+
                 <app-input
                     v-model="startDate"
                     label="Дата начала мероприятия"
                     type="datetime-local"
                     white
+                    :min="localTime"
                 />
                 <app-input
                     v-model="endDate"
@@ -52,9 +73,20 @@
                     :min="startDate"
                     white
                 />
-                <app-button active class="mt-auto">
-                    Создать мероприятие
-                </app-button>
+
+                <teleport
+                    :to="teleportButton"
+                    v-if="teleportButton"
+                    :disabled="$viewport.isGreaterThan('md')"
+                >
+                    <app-button
+                        :active="buttonActive"
+                        class="mt-auto"
+                        @click="save"
+                    >
+                        {{ eventId ? "Сохранить" : "Создать" }} мероприятие
+                    </app-button>
+                </teleport>
             </div>
             <div class="right">
                 <app-input
@@ -73,9 +105,7 @@
                 />
                 <div class="flex gap-2">
                     <div class="flex flex-col gap-1 w-full">
-                        <div class="event-form-label">
-                            Выберите теги мероприятия
-                        </div>
+                        <div class="event-form-label">Выберите теги</div>
                         <USelectMenu
                             v-model="selectedTags"
                             :items="tags"
@@ -88,7 +118,7 @@
                                 }
                             "
                             :class="[
-                                'w-full h-[40px]',
+                                'w-full h-[40px] max-w-[315px]',
                                 'event-form-select',
                                 { error: !tagsIsValid },
                             ]"
@@ -101,14 +131,12 @@
                     </div>
 
                     <div class="flex flex-col gap-1 w-full">
-                        <div class="event-form-label">
-                            Выберите категорию мероприятия
-                        </div>
+                        <div class="event-form-label">Выберите категорию</div>
                         <USelectMenu
                             v-model="category_id"
                             :items="categories"
                             :class="[
-                                'w-full h-[40px]',
+                                'w-full h-[40px] max-w-[315px]',
                                 'event-form-select',
                                 { error: !categoriesIsValid },
                             ]"
@@ -135,7 +163,7 @@
                         Выберите город проведения мероприятия
                     </div>
                     <USelectMenu
-                        v-model="city_id"
+                        v-model="selectedCity"
                         :items="cities"
                         :class="[
                             'w-full h-[40px]',
@@ -168,7 +196,7 @@
                     <USelectMenu
                         v-model="selectedLocation"
                         :class="[
-                            'w-full h-[40px]',
+                            'w-full h-[40px] max-w-[638px]',
                             'event-form-select',
                             { error: !selectedLocationIsValid },
                         ]"
@@ -190,7 +218,14 @@
                     class="leaflet-wrapper-event-form"
                     style="height: 250px"
                     :zoom="13"
-                    :center="[53.347397, 83.778433]"
+                    :center="
+                        mostPopularCity
+                            ? [
+                                  mostPopularCity.coordinates.latitude,
+                                  mostPopularCity.coordinates.longitude,
+                              ]
+                            : [55.751244, 37.618423]
+                    "
                     :use-global-leaflet="true"
                     @click="onMapClick"
                 >
@@ -202,19 +237,35 @@
                     />
                 </LMap>
             </div>
+            <div ref="teleportButton" id="teleport-button"></div>
         </div>
     </app-form>
 </template>
 <script setup>
-import { GeoService, TagsService, CategoriesService } from "~/client";
+import {
+    GeoService,
+    TagsService,
+    CategoriesService,
+    CounterpartiesService,
+    EventService,
+} from "~/client";
+import { routesNames } from "@typed-router";
 import L from "leaflet";
-const { counterpartyId } = defineProps({
+const props = defineProps({
     counterpartyId: {
         type: String,
-        required: true,
+        required: false,
+    },
+    eventId: {
+        type: String,
+        required: false,
     },
 });
+const teleportButton = ref(null);
+const event = ref(null);
+
 const map = ref(null);
+const files = ref([]);
 const formats = ref([
     {
         label: "Онлайн",
@@ -231,14 +282,32 @@ const nameIsValid = ref(false);
 const description = ref("");
 
 const now = new Date();
-now.setMinutes(0, 0, 0, 0);
-const startDate = ref(now.toISOString().slice(0, 16));
+if (now.getMinutes() !== 0) {
+    now.setHours(now.getHours() + 1, 0, 0, 0);
+}
+const localTime = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 16);
+const startDate = ref(localTime);
 const imageUrl = ref("");
-const blobImage = ref("");
-const end = new Date(now);
-end.setHours(end.getHours() + 1);
-const endDate = ref(end.toISOString().slice(0, 16));
+const blobImage = ref(null);
 
+const start = new Date();
+const endDate = ref(
+    new Date(start.getTime() - start.getTimezoneOffset() * 60000 + 3600000)
+        .toISOString()
+        .slice(0, 16)
+);
+watch(startDate, (value) => {
+    if (new Date(value) > new Date(endDate.value)) {
+        const newEnd = new Date(new Date(value).getTime() + 3600000);
+        endDate.value = new Date(
+            newEnd.getTime() - newEnd.getTimezoneOffset() * 60000
+        )
+            .toISOString()
+            .slice(0, 16);
+    }
+});
 const tags = ref([]);
 const tagsSearchTerm = ref("");
 const selectedTags = ref([]);
@@ -250,7 +319,7 @@ watch(
             .concat(
                 (await TagsService.getTagsTagsGet(value)).map((tag) => ({
                     label: tag.name,
-                    value: tag.id,
+                    value: tag.name,
                 }))
             );
 
@@ -276,7 +345,9 @@ const validateTags = () => {
 };
 watch(selectedTags, validateTags);
 
-const city_id = ref(null);
+const selectedCity = ref(null);
+const mostPopularCity = ref(null);
+
 const cities = ref([]);
 const citiesSearchTerm = ref("");
 watch(
@@ -305,13 +376,13 @@ watch(
 );
 const cityIsValid = ref(true);
 const validateCity = () => {
-    if (city_id.value === null) {
+    if (selectedCity.value === null) {
         cityIsValid.value = false;
     } else {
         cityIsValid.value = true;
     }
 };
-watch(city_id, validateCity);
+watch(selectedCity, validateCity);
 const categories = ref([]);
 const categoriesSearchTerm = ref("");
 const category_id = ref(null);
@@ -319,7 +390,9 @@ watch(
     categoriesSearchTerm,
     async (value) => {
         categories.value = (
-            await CategoriesService.getCategoriesCategoriesGet(null, value)
+            await CategoriesService.getAvailableCategoriesCategoriesAvailableForEventsGet(
+                value
+            )
         ).map((category) => ({
             label: category.name,
             value: category.id,
@@ -393,6 +466,7 @@ const updateSelectedLocation = async (lat, lng) => {
     L.marker([lat, lng], {
         icon: createColoredMarkerIcon("red"),
     }).addTo(map.value.leafletObject);
+    locationsSearchLoading.value = true;
     const address =
         await GeoService.coordinatesToAddressGeoGeocodeCoordinatesToAddressGet(
             lat,
@@ -405,6 +479,7 @@ const updateSelectedLocation = async (lat, lng) => {
             longitude: lng,
         },
     };
+    locationsSearchLoading.value = false;
 };
 function onMapClick(e) {
     const { lat, lng } = e.latlng;
@@ -415,6 +490,225 @@ const onSelectUpdate = (value) => {
     const { latitude, longitude } = value.value;
     updateSelectedLocation(latitude, longitude);
     map.value.leafletObject.setView([latitude, longitude], 13);
+};
+const formIsValid = computed(() => {
+    return !!(
+        nameIsValid.value &&
+        selectedTags.value.length > 0 &&
+        category_id.value &&
+        startDate.value &&
+        endDate.value &&
+        (selectedFormat.value === "online"
+            ? selectedCity.value
+            : selectedLocation.value) &&
+        (event.value ? true : blobImage.value)
+    );
+});
+function areSetsEqual(set1, set2) {
+    if (set1.size !== set2.size) return false;
+
+    for (let item of set1) {
+        if (!set2.has(item)) return false;
+    }
+
+    return true;
+}
+const deleteDetailImage = ref(false);
+const formIsChanged = computed(() => {
+    if (!event.value) {
+        return true;
+    }
+    const set1 = new Set(selectedTags.value.map((tag) => tag.value));
+    const set2 = new Set(event.value.tags.map((tag) => tag.name));
+    return !!(
+        name.value !== event.value.name ||
+        description.value !== event.value.description ||
+        startDate.value !== event.value.start_date ||
+        endDate.value !== event.value.end_date ||
+        selectedFormat.value !== (event.value.online ? "online" : "offline") ||
+        selectedCity.value?.value !== event.value.city?.id ||
+        selectedLocation.value?.value.latitude !==
+            event.value.coordinates?.latitude ||
+        selectedLocation.value?.value.longitude !==
+            event.value.coordinates?.longitude ||
+        !areSetsEqual(set1, set2) ||
+        blobImage.value ||
+        category_id.value.value !== event.value.category_id ||
+        (files.value.length > 0 && !event.value.detail_image) ||
+        deleteDetailImage.value
+    );
+});
+const setEventData = (event) => {
+    name.value = event.name;
+    description.value = event.description;
+    startDate.value = event.start_date;
+    endDate.value = event.end_date;
+    selectedFormat.value = event.online ? "online" : "offline";
+    if (event.city) {
+        selectedCity.value = {
+            label: event.city.name,
+            value: event.city.id,
+        };
+    } else {
+        selectedCity.value = null;
+    }
+    if (event.coordinates) {
+        selectedLocation.value = {
+            label: event.location,
+            value: {
+                latitude: event.coordinates.latitude,
+                longitude: event.coordinates.longitude,
+            },
+        };
+    } else {
+        selectedLocation.value = null;
+    }
+    selectedTags.value = event.tags.map((tag) => {
+        return {
+            label: tag.name,
+            value: tag.name,
+        };
+    });
+    if (event.preview_image) {
+        imageUrl.value = event.preview_image;
+    }
+    category_id.value = {
+        label: event.category.name,
+        value: event.category.id,
+    };
+    nameIsValid.value = true;
+    tagsIsValid.value = true;
+    categoriesIsValid.value = true;
+    selectedLocationIsValid.value = true;
+};
+if (props.eventId) {
+    event.value = await EventService.getEventEventsEventIdGet(props.eventId);
+    setEventData(event.value);
+}
+const counterpartyId = event.value?.counterparty?.id || props.counterpartyId;
+
+try {
+    mostPopularCity.value =
+        await CounterpartiesService.getMostPopularCityCounterpartiesCounterpartyIdMostPopularCityGet(
+            counterpartyId
+        );
+    selectedCity.value = {
+        label: mostPopularCity.value.name,
+        value: mostPopularCity.value.id,
+    };
+} catch (e) {}
+const buttonActive = computed(() => {
+    return formIsValid.value && formIsChanged.value;
+});
+const save = async () => {
+    if (!buttonActive.value) {
+        return;
+    }
+    if (event.value) {
+        if (blobImage.value) {
+            imageUrl.value = (
+                await EventService.updateEventImageEventsEventIdImagePost(
+                    event.value.id,
+                    {
+                        image: blobImage.value,
+                    },
+                    false
+                )
+            ).url;
+            blobImage.value = null;
+        }
+        if (files.value.length > 0) {
+            event.value.detail_image = (
+                await EventService.updateEventImageEventsEventIdImagePost(
+                    event.value.id,
+                    {
+                        image: files.value[0],
+                    },
+                    true
+                )
+            ).url;
+            files.value = [];
+        } else if (deleteDetailImage.value) {
+            await EventService.deleteEventDetailImageEventsEventIdDetailImageDelete(
+                event.value.id
+            );
+            deleteDetailImage.value = false;
+        }
+        if (!formIsChanged.value) {
+            return;
+        }
+    }
+
+    if (
+        selectedCity.value &&
+        typeof selectedCity.value?.value === "string" &&
+        selectedCity.value.value.startsWith("create-")
+    ) {
+        let city = await GeoService.getCityGeoCitiesCityToCoordinatesGet(
+            selectedCity.value.value.split("create-")[1]
+        );
+        selectedCity.value = {
+            label: city.name,
+            value: city.id,
+        };
+    }
+    const eventData = {
+        name: name.value,
+        description: description.value,
+        start_date: startDate.value,
+        end_date: endDate.value,
+        online: selectedFormat.value === "online",
+        location:
+            selectedFormat.value === "online"
+                ? selectedCity.value.label
+                : selectedLocation.value.label,
+
+        latitude:
+            selectedFormat.value === "online"
+                ? null
+                : selectedLocation.value.value.latitude,
+        longitude:
+            selectedFormat.value === "online"
+                ? null
+                : selectedLocation.value.value.longitude,
+        city_id:
+            selectedFormat.value === "online" ? selectedCity.value.value : null,
+        tags: selectedTags.value.map((tag) => {
+            if (tag.value.startsWith("create-")) {
+                return tag.value.split("create-")[1];
+            }
+            return tag.value;
+        }),
+        category_id: category_id.value.value,
+    };
+
+    if (event.value) {
+        event.value = await EventService.updateEventEventsEventIdPut(
+            event.value.id,
+            eventData
+        );
+
+        setEventData(event.value);
+    } else {
+        const requestData = {
+            event: JSON.stringify(eventData),
+            preview_image: blobImage.value,
+        };
+        if (files.value.length > 0) {
+            requestData.detail_image = files.value[0];
+        }
+        await CounterpartiesService.createEventCounterpartiesCounterpartyIdEventsPost(
+            counterpartyId,
+            requestData
+        );
+        const router = useRouter();
+        router.push({
+            name: routesNames.lk.events,
+            query: {
+                counterpartyId: counterpartyId,
+            },
+        });
+    }
 };
 </script>
 <style>
@@ -432,6 +726,17 @@ const onSelectUpdate = (value) => {
     gap: 20px;
     width: 100%;
     --ui-border-accented: transparent;
+    #teleport-button {
+        display: flex;
+
+        flex-direction: column;
+        &:empty {
+            display: none;
+        }
+    }
+    @include md(true) {
+        grid-template-columns: 1fr;
+    }
 
     .event-form-label {
         font-size: 14px;

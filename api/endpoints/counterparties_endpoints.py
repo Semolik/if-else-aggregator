@@ -6,7 +6,8 @@ from cruds.cities_crud import CitiesCRUD
 from cruds.events_cruds import EventsCRUD
 from schemas.events import CityRead, EventRead, EventCreate, InterestedStatus
 from cruds.users_crud import UsersCRUD
-from utilities.files import validate_content_length, save_image
+from utilities.files import save_image
+from utilities.events import set_event_interested_status
 from models.user_models import User, UserRole
 import uuid
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, Form
@@ -245,28 +246,14 @@ async def get_events(
         raise HTTPException(status_code=403, detail="Контрагент не принят")
     events = await counterparties_crud.get_counterparty_events(
         counterparty_id=counterparty_id, page=page, query_string=query, status=status)
-    events_crud = EventsCRUD(db)
-    events_objects = []
-    with db.no_autoflush:
-        for event in events:
-            event_obj = EventRead.model_validate(event)
-            interested = False
-            visited = False
-            if current_user:
-                # Проверяем, есть ли у пользователя интерес к мероприятию
-                relation = await events_crud.get_interested_event_relation(
-                    event_id=event.id,
-                    user_id=current_user.id
-                )
-                if relation:
-                    interested = True
-                    visited = relation.visited
-            event_obj.interested_status = InterestedStatus(
-                interested=interested,
-                visited=visited
-            )
-            events_objects.append(event_obj)
-        return events_objects
+    return [
+        await set_event_interested_status(
+            db_event=event,
+            session=db,
+            current_user=current_user,
+            schema=EventRead
+        )
+        for event in events]
 
 
 @api_router.get("/{counterparty_id}/most-popular-city", response_model=CityRead)

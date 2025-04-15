@@ -44,6 +44,7 @@ defineProps({
     }
     &.full-height {
         height: 100%;
+        min-height: min-content;
     }
 
     .bottom-form {

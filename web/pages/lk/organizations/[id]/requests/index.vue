@@ -11,7 +11,7 @@
             v-for="(request, index) in requests"
             :key="index"
             :request="request"
-        ></organizations-request-card>
+        />
     </div>
 </template>
 <script setup>

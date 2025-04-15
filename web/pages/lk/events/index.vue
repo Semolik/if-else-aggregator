@@ -5,7 +5,7 @@
                 active
                 class="action"
                 :to="{
-                    name: routesNames.lk.organizerEventsNew,
+                    name: routesNames.lk.eventsNew,
                     query: { counterpartyId },
                 }"
             >
@@ -20,9 +20,16 @@
             />
             <div id="mobile-filters" class="mobile-filters"></div>
             <div class="results" v-auto-animate>
-                <div v-for="event in searchResults" :key="event.id">
-                    {{ event }}
-                </div>
+                <events-card
+                    v-for="event in searchResults"
+                    :key="event.id"
+                    :event="event"
+                    :is-organizer="true"
+                    :to="{
+                        name: routesNames.lk.eventsEventId,
+                        params: { event_id: event.id },
+                    }"
+                />
                 <div v-if="!searchResults.length" class="empty-results">
                     <div class="text-2xl text-gray-500">Ничего не найдено</div>
                 </div>
@@ -68,9 +75,9 @@ const searchResults = ref([]);
 const allResults = ref([]);
 const filters = ref([
     { name: "Все", value: "all" },
-    { name: "Прошедшие", value: "past" },
-    { name: "Текущие", value: "current" },
     { name: "Предстоящие", value: "upcoming" },
+    { name: "Текущие", value: "now" },
+    { name: "Прошедшие", value: "past" },
 ]);
 const { counterpartyId } = useRoute().query;
 const selectedFilter = ref(filters.value[0].value);
@@ -186,9 +193,11 @@ watch(
             width: 100%;
         }
         .results {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            grid-template-rows: min-content;
+            column-gap: 10px;
+            row-gap: 20px;
             padding-bottom: 20px;
             height: 100%;
             .empty-results {
