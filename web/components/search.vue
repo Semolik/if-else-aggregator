@@ -1,98 +1,53 @@
 <template>
-    <div
-        :class="['search-container', { active: searchFocused }]"
-        class=""
-        ref="search"
-    >
+    <div :class="['search-container', { active: searchFocused }]" class="" ref="search">
         <div class="search-palette">
             <div class="input-container">
                 <div class="icon-container">
                     <Icon name="ci:search-magnifying-glass" class="icon"></Icon>
                 </div>
-                <input
-                    type="text"
-                    placeholder="Поиск по мероприятиям, тегам и организациям..."
-                    @focus="searchFocused = true"
-                />
+                <input v-model="searchQuery" type="text" placeholder="Поиск по мероприятиям, тегам и организациям..."
+                    @focus="searchFocused = true" />
                 <div class="filterTitle" @click="filtersOpen = !filtersOpen">
                     <span class="large-label"> Включить фильтры </span>
                     <span class="small-label"></span>
-                    <USwitch
-                        color="neutral"
-                        v-model="filtersOpen"
-                        @click.stop="() => {}"
-                    />
+                    <USwitch color="neutral" v-model="filtersOpen" @click.stop="() => { }" />
                 </div>
             </div>
         </div>
-        <div
-            :class="[
-                'dropdown-menu-сontainer',
-                { 'filters-open': filtersOpen },
-            ]"
-        >
+        <div :class="[
+            'dropdown-menu-сontainer',
+            { 'filters-open': filtersOpen },
+        ]">
             <div class="dropdown-menu">
                 <div class="filter-item">
                     <div class="menu-label">Город</div>
-                    <USelectMenu
-                        v-model="selectedCity"
-                        placeholder="Выберите город"
-                        size="lg"
-                        :search-input="{
-                            placeholder: 'Поиск города',
-                            icon: 'material-symbols:search',
-                        }"
-                        :items="cities"
-                        label-key="name"
-                        class="md:w-60"
-                        color="neutral"
-                    />
+                    <USelectMenu v-model="selectedCity" placeholder="Выберите город" size="lg" :search-input="{
+                        placeholder: 'Поиск города',
+                        icon: 'material-symbols:search',
+                    }" :items="cities" label-key="name" class="md:w-60" color="neutral" />
                 </div>
                 <div class="filter-item">
                     <div class="menu-label">Теги</div>
-                    <USelectMenu
-                        v-model="selectedTags"
-                        :search-input="{
-                            placeholder: 'Поиск тегов',
-                            icon: 'material-symbols:search',
-                        }"
-                        placeholder="Выберите теги"
-                        size="lg"
-                        :items="tags"
-                        label-key="name"
-                        class="w-60"
-                        multiple
-                        color="neutral"
-                    />
+                    <USelectMenu v-model="selectedTags" :search-input="{
+                        placeholder: 'Поиск тегов',
+                        icon: 'material-symbols:search',
+                    }" placeholder="Выберите теги" size="lg" :items="tags" label-key="name" class="w-60" multiple
+                        color="neutral" />
                 </div>
                 <div class="filter-item">
                     <div class="menu-label">Категории</div>
-                    <USelectMenu
-                        placeholder="Выберите категории"
-                        size="lg"
-                        :search-input="{
-                            placeholder: 'Поиск категорий',
-                            icon: 'material-symbols:search',
-                        }"
-                        label-key="name"
-                        class="w-60"
-                        multiple
-                        color="neutral"
-                    />
+                    <USelectMenu placeholder="Выберите категории" size="lg" :search-input="{
+                        placeholder: 'Поиск категорий',
+                        icon: 'material-symbols:search',
+                    }" label-key="name" class="w-60" multiple color="neutral" />
                 </div>
                 <div class="filter-item">
                     <div class="menu-label">Формат мероприятия</div>
-                    <UTabs
-                        color="neutral"
-                        :content="false"
-                        :items="formats"
-                        class="w-80"
-                        v-model="selectedFormat"
-                    />
+                    <UTabs color="neutral" :content="false" :items="formats" class="w-80" v-model="selectedFormat" />
                 </div>
                 <div class="filter-item">
                     <div class="menu-label">Дата начала</div>
-                    <UInput type="date" size="xl" color="neutral" />
+                    <UInput v-model="dateStart" type="date" size="xl" color="neutral" />
                 </div>
                 <div class="filter-item">
                     <div class="menu-label">Дата окончания</div>
@@ -104,21 +59,26 @@
             </div>
         </div>
 
-        <div
-            class="global-placeholder"
-            @click="
-                () => {
-                    searchFocused = false;
-                    filtersOpen = false;
-                }
-            "
-        ></div>
+        <div class="global-placeholder" @click="
+            () => {
+                searchFocused = false;
+                filtersOpen = false;
+            }
+        "></div>
     </div>
 </template>
 <script setup>
-import { TagsService, CitiesService } from "@/client";
+import { TagsService, CitiesService, SearchService } from "@/client";
 const filtersOpen = ref(false);
+const listResults = ref([]);
+const searchQuery = ref("");
 const searchFocused = ref(false);
+const now = new Date();
+now.setMinutes(0, 0, 0, 0);
+const startDate = ref(now.toISOString().slice(0, 16));
+const end = new Date(now);
+end.setHours(end.getHours() + 1);
+const endDate = ref(end.toISOString().slice(0, 16));
 watch(filtersOpen, (newVal) => {
     if (newVal) {
         searchFocused.value = true;
@@ -142,20 +102,44 @@ const formats = ref([
     },
 ]);
 const selectedFormat = ref(formats.value[0].value);
+const selectedFormatValue = computed(() => {
+    if (selectedFormat.value == "any") {
+        return null;
+    } else if (selectedFormat.value == "online") {
+        return true;
+    } else {
+        return false;
+    }
+})
 const cities = ref(await CitiesService.getCitiesCitiesGet());
 const selectedCity = ref(null);
+watch(searchQuery, async (query) => {
+    let requestData = [query];
+    if (filtersOpen.value) {
+        requestData.push(selectedFormatValue.value);
+        requestData.push(selectedTags.value.map((tag)=>tag.id));
+        requestData.push(startDate.value);
+        requestData.push(endDate.value);
+        requestData.push(selectedCity.value);
+        // requestData = {...requestData, online: selectedFormatValue.value, tagsIds: selectedTags.value.map((tag) => tag.id), dateFrom: startDate.value, dateTo:endDate.value, cityId:selectedCity.value }
+    }
+    listResults.value = await SearchService.searchEntitiesSearchGet(...requestData);
+})
 </script>
 <style lang="scss" scoped>
 .search-container {
     width: 100%;
     z-index: 3;
     position: relative;
+
     .results-container,
     .search-palette {
         z-index: 4;
     }
+
     &.active {
         z-index: 10;
+
         @include md(true) {
             display: grid;
             align-items: center;
@@ -175,25 +159,31 @@ const selectedCity = ref(null);
                 aspect-ratio: 1;
                 margin-right: 20px;
             }
+
             .input-container .icon-container .icon {
                 background: white;
                 width: 20px !important;
                 height: 20px !important;
             }
+
             .input-container input {
                 padding: 0px 0px !important;
                 margin-left: 0px !important;
                 order: 0;
             }
+
             .input-container .filterTitle {
                 order: 1;
             }
         }
+
         .global-placeholder {
             opacity: 1;
             pointer-events: auto;
         }
+
         .search-palette .input-container {
+
             .filterTitle span,
             input {
                 color: $text-color;
@@ -224,19 +214,25 @@ const selectedCity = ref(null);
                     white-space: nowrap;
                     color: $text-color-tertiary;
                 }
+
                 .small-label {
                     font-size: 12px;
                 }
+
                 @include md(true) {
                     gap: 5px;
                     padding-right: 10px;
+
                     .large-label {
                         display: none;
                     }
+
                     flex-direction: column;
                 }
+
                 @include md {
                     padding-right: 20px;
+
                     .small-label {
                         display: none;
                     }
@@ -265,23 +261,29 @@ const selectedCity = ref(null);
             }
         }
     }
+
     $dropdown-menu-height: 90px;
     --dropdown-menu-height: 90px;
+
     @include md(true) {
         --dropdown-menu-height: 60px;
     }
+
     .dropdown-menu-сontainer {
         position: relative;
         width: 100%;
         z-index: 2;
+
         &.filters-open {
             .dropdown-menu {
                 top: 0;
             }
+
             .results-container.active {
                 top: calc(100% + var(--dropdown-menu-height));
             }
         }
+
         .dropdown-menu {
             position: absolute;
             top: calc(-1 * var(--dropdown-menu-height));
@@ -294,25 +296,22 @@ const selectedCity = ref(null);
             background-color: white;
             display: flex;
             border-bottom: 1px solid $border-color;
-
-            @include md(true) {
-                overflow-x: auto;
-                gap: 10px;
-                &::-webkit-scrollbar {
-                    display: none;
-                }
+            overflow-x: auto;
+            &::-webkit-scrollbar {
+                display: none;
             }
 
             .filter-item {
                 display: flex;
                 flex-direction: column;
                 gap: 5px;
-                
+
 
                 .menu-label {
                     font-size: 14px;
                     color: $text-color;
                     font-weight: 600;
+
                     @include md(true) {
                         display: none;
                     }
@@ -329,6 +328,7 @@ const selectedCity = ref(null);
             background-color: white;
             transition: all 0.15s ease;
             border-bottom: 1px solid $border-color;
+
             &.active {
                 top: 0;
             }

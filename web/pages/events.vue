@@ -88,7 +88,7 @@ const createEvent = async () => {
                 latitude: cityId.value ? null : 40.7128,
                 longitude: cityId.value ? null : -74.006,
                 city_id: cityId.value || null,
-                tags_ids: tags_ids.value.split(",").map((tag) => tag.trim()),
+                tags: tags_ids.value.split(",").map((tag) => tag.trim()),
                 category_id: categoryId.value || null,
             }),
             preview_image: fileInput2.value.files[0],
