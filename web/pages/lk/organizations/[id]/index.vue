@@ -1,5 +1,6 @@
 <template>
     <div class="index-organization">
+        <UBreadcrumb :items="sections" />
         <div class="head-line">
             <div class="name">
                 {{
@@ -36,7 +37,7 @@
             <nuxt-link
                 class="selection-link"
                 :to="{
-                    name: routesNames.lk.id.contacts,
+                    name: routesNames.lk.organizations.id.contacts,
                     params: { id },
                 }"
             >
@@ -45,23 +46,30 @@
             <nuxt-link
                 class="selection-link"
                 :to="{
-                    name: routesNames.lk.id.requests,
+                    name: routesNames.lk.organizations.id.requests,
                     params: { id },
                 }"
             >
                 Заявки на аккредитацию/обновление данных
+            </nuxt-link>
+            <nuxt-link
+                class="selection-link"
+                v-if="actualAcceptedStatus == true"
+                :to="{
+                    name: routesNames.lk.events,
+                    query: { counterpartyId: id },
+                }"
+            >
+                Мероприятия
             </nuxt-link>
         </div>
     </div>
 </template>
 <script setup>
 import { routesNames } from "@typed-router";
-import { CounterpartiesService } from "@/client";
 const { id } = useRoute().params;
-const counterparty =
-    await CounterpartiesService.getCounterpartyFullInfoCounterpartiesIdFullInfoGet(
-        id
-    );
+const counterparty = inject("counterparty");
+const sections = inject("sections");
 const actualAcceptedStatus =
     counterparty.last_accepted_request?.accepted ||
     counterparty.last_request.accepted;
@@ -88,11 +96,10 @@ const actualAcceptedStatus =
 
     .organization-page-selections {
         display: grid;
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
 
         grid-template-rows: min-content;
         gap: 10px;
-        max-width: 800px;
         width: 100%;
         border-radius: 20px;
         @include md(true) {

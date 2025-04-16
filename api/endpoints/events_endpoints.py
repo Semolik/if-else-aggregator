@@ -1,5 +1,6 @@
 from datetime import datetime
 from typing import List
+from schemas.users import EventUser
 from cruds.tags_crud import TagsCRUD
 from utilities.cities import city_name_to_coordinates, coordinates_to_city_name
 from cruds.cities_crud import CitiesCRUD
@@ -7,12 +8,11 @@ from utilities.events import set_event_interested_status
 from schemas.files import ImageInfo
 from cruds.events_cruds import EventsCRUD
 from schemas.events import EventRead, EventReadFull, EventUpdate, InterestedStatus
-from cruds.users_crud import UsersCRUD
-from utilities.files import save_image, validate_content_length, save_file
+from utilities.files import save_image, validate_content_length
 from models.user_models import User, UserRole
 import uuid
-from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, Form
-from core.users_controller import current_admin, current_moderator, current_user, current_organizer, optional_current_user
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
+from core.users_controller import current_user, current_organizer, optional_current_user
 from db.session import get_async_session
 from cruds.counterparties_crud import CounterpartiesCRUD
 from cruds.category_crud import CategoriesCRUD
@@ -165,6 +165,26 @@ async def get_event_full(
         current_user=current_user,
         schema=EventReadFull
     )
+
+
+@api_router.get('/{event_id}/users', response_model=List[EventUser])
+async def get_event_users(
+    event_id: uuid.UUID,
+    page: int = Query(1, ge=1),
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_organizer),
+):
+    events_crud = EventsCRUD(db)
+    db_event = await events_crud.get_event_by_id(event_id, load_relations=True)
+    if not db_event:
+        raise HTTPException(status_code=404, detail="Мероприятие не найдено")
+    if db_event.counterparty.user_id != current_user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
+        raise HTTPException(status_code=403, detail="Нет доступа")
+    users = await events_crud.get_event_users(
+        event_id=event_id,
+        page=page
+    )
+    return users
 
 
 @api_router.get('/{event_id}/read-new-users', status_code=204)

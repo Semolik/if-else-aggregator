@@ -4,7 +4,7 @@
             class="add-button"
             active
             :to="{
-                name: routesNames.lk.organizationsCreate,
+                name: routesNames.lk.organizations.create,
             }"
         >
             Создать организацию
@@ -14,7 +14,7 @@
             :key="index"
             :counterparty="counterparty"
             :to="{
-                name: routesNames.lk.id.index,
+                name: routesNames.lk.organizations.id.index,
                 params: { id: counterparty.id },
             }"
         />

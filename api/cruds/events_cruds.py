@@ -5,6 +5,7 @@ from pydantic import Tag
 from sqlalchemy import delete, select, desc, func, update
 from sqlalchemy.orm import selectinload
 from geoalchemy2.functions import ST_GeomFromText
+from models.user_models import User
 from models.categories_models import Category
 from models.files_models import Image
 from cruds.base_crud import BaseCRUD
@@ -497,3 +498,26 @@ class EventsCRUD(BaseCRUD):
             ).values(viewed=True)
         )
         await self.db.commit()
+
+    async def get_event_users(
+        self,
+        event_id: uuid.UUID,
+        page: int = 1,
+        page_size: int = 10
+    ) -> List[EventUserInterested]:
+        with self.db.no_autoflush:
+            query = select(User).join(
+                EventUserInterested,
+                EventUserInterested.user_id == User.id
+            ).where(
+                EventUserInterested.event_id == event_id
+            ).order_by(desc(EventUserInterested.created_at))
+            query = query.options(
+                selectinload(User.image)
+            )
+
+            end = page * page_size
+            start = end - page_size
+            query = query.slice(start, end)
+            result = await self.db.execute(query)
+            return result.scalars().all()

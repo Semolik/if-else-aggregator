@@ -1,21 +1,26 @@
 <template>
     <div :class="['form-container', { 'full-height': fullHeight }]">
-        <form class="form" v-bind="$attrs">
-            <div class="headline" v-if="headline">
-                <div class="headline-text">
-                    {{ headline }}
+        <div class="form-top">
+            <slot name="top"></slot>
+        </div>
+        <div class="form-wrapper">
+            <form class="form" v-bind="$attrs">
+                <div class="headline" v-if="headline">
+                    <div class="headline-text">
+                        {{ headline }}
+                    </div>
+                    <slot name="headline"></slot>
+                    <div class="headline-md">
+                        <slot name="headline-md"></slot>
+                    </div>
                 </div>
-                <slot name="headline"></slot>
-                <div class="headline-md">
-                    <slot name="headline-md"></slot>
+                <div class="description" v-if="description">
+                    {{ description }}
                 </div>
-            </div>
-            <div class="description" v-if="description">
-                {{ description }}
-            </div>
-            <slot></slot>
-        </form>
-        <div class="bottom-form"><slot name="bottom"></slot></div>
+                <slot></slot>
+            </form>
+            <div class="bottom-form"><slot name="bottom"></slot></div>
+        </div>
     </div>
 </template>
 <script setup>
@@ -31,22 +36,32 @@ defineProps({
 </script>
 <style scoped lang="scss">
 .form-container {
-    @include flex-center;
     flex-direction: column;
     gap: 10px;
-    padding: 20px;
     width: 100%;
-    @include md(true) {
-        padding: 10px;
-    }
-    @include sm(true) {
-        padding: 0;
-    }
+
     &.full-height {
         height: 100%;
         min-height: min-content;
     }
-
+    .form-top,
+    .form-wrapper {
+        padding: 20px;
+        @include md(true) {
+            padding: 10px;
+        }
+    }
+    .form-wrapper {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        width: 100%;
+        height: 100%;
+        @include sm(true) {
+            padding: 0;
+        }
+        @include flex-center;
+    }
     .bottom-form {
         max-width: v-bind(maxWidth);
         width: 100%;

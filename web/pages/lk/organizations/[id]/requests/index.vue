@@ -1,9 +1,10 @@
 <template>
     <div class="organizations-page">
+        <UBreadcrumb :items="sections" />
         <app-button
             class="add-button"
             active
-            :to="{ name: routesNames.lk.id.requestsNew }"
+            :to="{ name: routesNames.lk.organizations.id.requestsNew }"
         >
             Создать запрос
         </app-button>
@@ -29,6 +30,14 @@ const fetchNextPage = async () => {
     requests.value.push(...response);
     showMore.value = !response.length;
 };
+const { id } = useRoute().params;
+const sections = [
+    ...inject("sections"),
+    {
+        label: "Заявки на аккредитацию",
+        to: { name: routesNames.lk.organizations.id.requests, params: { id } },
+    },
+];
 await fetchNextPage();
 </script>
 <style lang="scss" scoped>

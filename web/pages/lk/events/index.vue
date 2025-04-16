@@ -1,6 +1,7 @@
 <template>
     <div class="organizer-events-page">
         <div class="organizer-events-results">
+            <UBreadcrumb :items="sections" />
             <app-button
                 active
                 class="action"
@@ -26,7 +27,7 @@
                     :event="event"
                     :is-organizer="true"
                     :to="{
-                        name: routesNames.lk.eventsEventId,
+                        name: routesNames.lk.eventId.index,
                         params: { event_id: event.id },
                     }"
                 />
@@ -80,6 +81,26 @@ const filters = ref([
     { name: "Прошедшие", value: "past" },
 ]);
 const { counterpartyId } = useRoute().query;
+const counterparty =
+    await CounterpartiesService.getCounterpartyFullInfoCounterpartiesIdFullInfoGet(
+        counterpartyId
+    );
+const sections = [
+    ...inject("sections"),
+    {
+        label: (counterparty.last_accepted_request || counterparty.last_request)
+            .name,
+        to: {
+            name: routesNames.lk.organizations.id.index,
+            params: { id: counterpartyId },
+        },
+    },
+    {
+        label: "Мероприятия",
+        to: { name: routesNames.lk.events, query: { counterpartyId } },
+    },
+];
+provide("sections", sections);
 const selectedFilter = ref(filters.value[0].value);
 
 const page = ref(1);

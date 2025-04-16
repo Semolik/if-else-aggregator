@@ -1,5 +1,8 @@
 <template>
     <app-form full-height max-width="1000px">
+        <template #top>
+            <UBreadcrumb :items="sections" />
+        </template>
         <div class="form-content-container">
             <div class="left">
                 <div class="flex gap-2">
@@ -297,6 +300,18 @@ const props = defineProps({
         required: false,
     },
 });
+const sections = [
+    ...(inject("sections") || []),
+    {
+        label: props.eventId
+            ? "Редактировать мероприятие"
+            : "Создать мероприятие",
+        to: {
+            name: routesNames.lk.eventId.eventIdUsers,
+            params: { event_id: props.eventId },
+        },
+    },
+];
 const teleportButton = ref(null);
 const event = ref(null);
 const deleteEventModalOpen = ref(false);

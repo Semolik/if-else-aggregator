@@ -1,5 +1,6 @@
 <template>
     <div class="event-page">
+        <UBreadcrumb :items="sections" />
         <div class="head-line">
             <div class="name">{{ event.name }}</div>
         </div>
@@ -81,7 +82,7 @@
             <nuxt-link
                 class="selection-link"
                 :to="{
-                    name: routesNames.lk.eventsEventIdEdit,
+                    name: routesNames.lk.eventId.eventIdEdit,
                     params: { event_id },
                 }"
             >
@@ -90,7 +91,7 @@
             <nuxt-link
                 class="selection-link"
                 :to="{
-                    name: routesNames.lk.eventsEventIdUsers,
+                    name: routesNames.lk.eventId.eventIdUsers,
                     params: { event_id },
                 }"
             >
@@ -118,10 +119,10 @@
     </div>
 </template>
 <script setup>
-import { EventService } from "~/client";
 import { routesNames } from "@typed-router";
 const { event_id } = useRoute().params;
-const event = await EventService.getEventFullEventsEventIdFullGet(event_id);
+const event = inject("event");
+const sections = inject("sections");
 const dateStart = computed(() => {
     const date = new Date(event.start_date);
     const now = new Date();

@@ -36,6 +36,7 @@ const logout = async () => {
         authStore.logout();
     });
 };
+provide("sections", []);
 const blocks = computed(() => {
     var user_blocks = [
         {
@@ -75,7 +76,7 @@ const blocks = computed(() => {
         }
         organizer_items.push({
             name: "Организации",
-            path: routesNames.lk.organizations,
+            path: routesNames.lk.organizations.index,
             icon: "material-symbols:work",
         });
         user_blocks.push({
