@@ -6,29 +6,40 @@
                 <div :class="['format-badge', { online: event.online }]">
                     {{ event.online ? "Онлайн" : "Офлайн" }}
                 </div>
-                <div class="users-count" v-if="isOrganizer">
-                    {{ event.users_count }}
-                    {{
-                        usePluralize(event.users_count, [
-                            "участник",
-                            "участника",
-                            "участников",
-                        ])
-                    }}
-                </div>
-
+                <template v-if="isOrganizer">
+                    <div class="users-count">
+                        {{ event.users_count }}
+                        {{
+                            usePluralize(event.users_count, [
+                                "участник",
+                                "участника",
+                                "участников",
+                            ])
+                        }}
+                    </div>
+                    <div class="added-users" v-if="event.new_users_count">
+                        +{{ event.new_users_count }}
+                        {{
+                            usePluralize(event.new_users_count, [
+                                "новый участник",
+                                "новых участника",
+                                "новых участников",
+                            ])
+                        }}
+                    </div>
+                </template>
                 <div
-                    class="added-users"
-                    v-if="isOrganizer && event.new_users_count"
+                    :class="['favorite', { active: is_favorite }]"
+                    @click.stop.prevent="toggleFavorite"
+                    v-else
                 >
-                    +{{ event.new_users_count }}
-                    {{
-                        usePluralize(event.new_users_count, [
-                            "новый участник",
-                            "новых участника",
-                            "новых участников",
-                        ])
-                    }}
+                    <div class="incons-wrapper">
+                        <Icon name="material-symbols:favorite" class="active" />
+                        <Icon
+                            name="material-symbols:favorite-outline"
+                            class="inactive"
+                        />
+                    </div>
                 </div>
             </div>
         </div>
@@ -49,6 +60,11 @@
     </nuxt-link>
 </template>
 <script setup>
+import { EventService } from "~/client";
+import { useAuthStore } from "~/stores/auth";
+import { useAppStateStore } from "~/stores/app-state";
+const authStore = useAuthStore();
+const appStateStore = useAppStateStore();
 const { event, isOrganizer } = defineProps({
     event: {
         type: Object,
@@ -63,6 +79,24 @@ const { event, isOrganizer } = defineProps({
         default: null,
     },
 });
+const is_favorite = ref(event.interested_status.interested);
+const toggleFavorite = async () => {
+    if (!authStore.logined) {
+        appStateStore.openLoginModal();
+        return;
+    }
+    is_favorite.value = !is_favorite.value;
+    try {
+        await EventService.setInterestedStatusEventsEventIdInterestedPut(
+            event.id,
+            is_favorite.value,
+            event.interested_status.visited
+        );
+    } catch (e) {
+        is_favorite.value = !is_favorite.value;
+        console.error(e);
+    }
+};
 const dateString = computed(() => {
     const date = new Date(event.start_date);
     const now = new Date();
@@ -134,6 +168,64 @@ const tagsString = computed(() => {
                 padding: 2px 8px;
                 border-radius: 8px;
             }
+            .favorite {
+                position: absolute;
+                top: 8px;
+                right: 8px;
+                width: 35px;
+                height: 35px;
+                border-radius: 8px;
+                padding: 5px;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                cursor: pointer;
+                background-color: white;
+
+                &.active .incons-wrapper {
+                    .active {
+                        opacity: 1;
+                    }
+                    .inactive {
+                        opacity: 0;
+                    }
+                }
+                &:not(.active) .incons-wrapper {
+                    .active {
+                        opacity: 0;
+                    }
+                    .inactive {
+                        opacity: 1;
+                    }
+                }
+
+                .incons-wrapper {
+                    width: 100%;
+                    height: 100%;
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    position: relative;
+                    .active {
+                        position: absolute;
+                        top: 0;
+                        left: 0;
+                        width: 100%;
+                        height: 100%;
+                        color: red;
+                        opacity: 0;
+                    }
+                    .inactive {
+                        position: absolute;
+                        top: 0;
+                        left: 0;
+                        width: 100%;
+                        height: 100%;
+                        color: black;
+                        opacity: 0;
+                    }
+                }
+            }
         }
         img {
             width: 100%;
@@ -142,11 +234,10 @@ const tagsString = computed(() => {
             object-position: center;
             transition: transform 0.3s ease;
         }
-        &:hover img {
-            transform: scale(1.04);
-        }
     }
-
+    &:hover .cover img {
+        transform: scale(1.04);
+    }
     .event-info {
         display: flex;
         flex-direction: column;

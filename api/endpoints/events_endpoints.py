@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import List
+from typing import List, Literal
 from schemas.users import EventUser
 from cruds.tags_crud import TagsCRUD
 from utilities.cities import city_name_to_coordinates, coordinates_to_city_name
@@ -47,14 +47,18 @@ async def get_events_in_area(
 
 @api_router.get('/interested', response_model=List[EventRead])
 async def get_interested_events(
+    query_string: str = Query(None),
     page: int = Query(1, ge=1),
+    status: Literal["all", "upcoming", "past", "now"] = Query("all"),
     db=Depends(get_async_session),
     current_user: User = Depends(current_user),
 ):
     events_crud = EventsCRUD(db)
     events = await events_crud.get_interested_events(
         user_id=current_user.id,
-        page=page
+        page=page,
+        query_string=query_string,
+        status=status
     )
     return [await set_event_interested_status(
         db_event=event,

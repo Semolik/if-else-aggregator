@@ -10,16 +10,16 @@
             />
             <div id="mobile-filters" class="mobile-filters"></div>
             <div class="results" v-auto-animate>
-                <friend-card
+                <user-card
                     v-for="user in searchResults"
                     :key="user.id"
                     :user="user"
-                    class="friend-card"
+                    class="user-card"
                 >
                     <div class="field-action">Открыть профиль</div>
-                </friend-card>
+                </user-card>
                 <div v-if="!searchResults.length" class="empty-results">
-                    <div class="text-2xl text-gray-500">Ничего не найдено</div>
+                    <div class="text-lg text-gray-500">Ничего не найдено</div>
                 </div>
             </div>
         </div>
@@ -68,7 +68,7 @@ const filters = ref([
     { name: "Поиск новых друзей", value: "search" },
 ]);
 
-const selectedFilter = ref(filters.value[2].value);
+const selectedFilter = ref(filters.value[0].value);
 
 const page = ref(1);
 const mounted = ref(false);
@@ -219,7 +219,7 @@ watch(
                 justify-content: center;
                 align-items: center;
             }
-            .friend-card {
+            .user-card {
                 .field-action {
                     background-color: black;
                     width: 100%;

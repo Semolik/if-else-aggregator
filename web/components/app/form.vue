@@ -95,12 +95,11 @@ defineProps({
             display: flex;
             align-items: center;
             gap: 8px;
-            @include sm(true) {
-                margin-bottom: 20px;
-            }
-
             .headline-text {
                 flex-grow: 1;
+            }
+            @include sm(true) {
+                margin-bottom: 20px;
             }
         }
         .headline-md {

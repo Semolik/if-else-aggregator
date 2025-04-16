@@ -294,24 +294,28 @@ const props = defineProps({
     counterpartyId: {
         type: String,
         required: false,
+        default: null,
     },
     eventId: {
         type: String,
         required: false,
+        default: null,
     },
 });
-const sections = [
-    ...(inject("sections") || []),
-    {
-        label: props.eventId
-            ? "Редактировать мероприятие"
-            : "Создать мероприятие",
-        to: {
-            name: routesNames.lk.eventId.eventIdUsers,
-            params: { event_id: props.eventId },
-        },
-    },
-];
+const sections = props.eventId
+    ? [
+          ...(inject("sections") || []),
+          {
+              label: props.eventId
+                  ? "Редактировать мероприятие"
+                  : "Создать мероприятие",
+              to: {
+                  name: routesNames.lk.eventId.eventIdUsers,
+                  params: { event_id: props.eventId },
+              },
+          },
+      ]
+    : null;
 const teleportButton = ref(null);
 const event = ref(null);
 const deleteEventModalOpen = ref(false);
@@ -633,7 +637,9 @@ const setEventData = (event) => {
     selectedLocationIsValid.value = true;
 };
 if (props.eventId) {
-    event.value = await EventService.getEventEventsEventIdGet(props.eventId);
+    event.value = await EventService.getEventFullEventsEventIdFullGet(
+        props.eventId
+    );
     setEventData(event.value);
 }
 const counterpartyId = event.value?.counterparty?.id || props.counterpartyId;

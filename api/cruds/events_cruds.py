@@ -167,6 +167,8 @@ class EventsCRUD(BaseCRUD):
     async def get_interested_events(
         self,
         user_id: uuid.UUID,
+        status: Literal["all", "upcoming", "past", "now"],
+        query_string: str | None = None,
         page: int = 1,
         page_size: int = 10
     ) -> List[Event]:
@@ -181,7 +183,16 @@ class EventsCRUD(BaseCRUD):
             query = query.options(
                 *self.get_load_event_relations()
             )
-
+            if status == "upcoming":
+                query = query.where(Event.start_date > datetime.now())
+            elif status == "past":
+                query = query.where(Event.start_date < datetime.now())
+            elif status == "now":
+                # В течении сегодня
+                query = query.where(func.date(Event.start_date)
+                                    == func.current_date())
+            if query_string:
+                query = query.where(Event.name.ilike(f'%{query_string}%'))
             end = page * page_size
             start = end - page_size
             query = query.slice(start, end)

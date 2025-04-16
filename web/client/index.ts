@@ -35,6 +35,7 @@ export type { EventRead } from './models/EventRead';
 export type { EventReadFull } from './models/EventReadFull';
 export type { EventReadShort } from './models/EventReadShort';
 export type { EventUpdate } from './models/EventUpdate';
+export type { EventUser } from './models/EventUser';
 export type { File } from './models/File';
 export type { FriendStatusResponse } from './models/FriendStatusResponse';
 export type { FriendUser } from './models/FriendUser';

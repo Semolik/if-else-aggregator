@@ -1,5 +1,5 @@
 <template>
-    <nuxt-link class="friend-card" :to="`/users/${user.id}`">
+    <nuxt-link class="user-card" :to="`/users/${user.id}`">
         <UAvatar
             :src="user.image"
             icon="material-symbols:image"
@@ -7,7 +7,7 @@
                 root: 'size-40 text-2xl avatar lg:size-36 md:size-32 sm:size-28',
             }"
         />
-        <div class="friend-card__name">
+        <div class="field">
             {{ user.name }}
         </div>
         <slot />
@@ -22,7 +22,7 @@ defineProps({
 });
 </script>
 <style scoped lang="scss">
-.friend-card {
+.user-card {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -33,10 +33,9 @@ defineProps({
 
     &:hover {
         border-color: black;
-        color: white;
     }
 
-    .friend-card__name {
+    .field {
         font-size: 16px;
         color: $text-color;
         text-align: center;

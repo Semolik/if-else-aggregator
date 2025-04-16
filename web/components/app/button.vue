@@ -1,6 +1,6 @@
 <template>
-    <component
-        :is="to ? 'router-link' : as"
+    <nuxt-link
+        v-if="to"
         :to="to"
         :type="type"
         :class="[
@@ -22,7 +22,30 @@
         >
             <Icon name="svg-spinners:180-ring-with-bg" />
         </div>
-    </component>
+    </nuxt-link>
+    <div
+        v-else
+        :class="[
+            'app-button',
+            { active: active },
+            { min: min },
+            { light: light },
+            { red },
+        ]"
+        :type="type"
+        v-bind="$attrs"
+    >
+        <div :class="['button-content', { loading: loading }]">
+            <slot />
+        </div>
+
+        <div
+            v-if="withLoader"
+            :class="['loader-container', { active: loading }]"
+        >
+            <Icon name="svg-spinners:180-ring-with-bg" />
+        </div>
+    </div>
 </template>
 <script setup>
 defineProps({
