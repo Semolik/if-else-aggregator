@@ -91,6 +91,20 @@ async def get_event_invitations(
     )
 
 
+@api_router.get("/sent", response_model=List[EventInvitationRead])
+async def get_sent_event_invitations(
+    current_user: User = Depends(current_user),
+    page: int = Query(1, ge=1),
+    session=Depends(get_async_session)
+):
+    events_crud = EventsCRUD(session)
+    event_invitations = await events_crud.get_sent_event_invitations_by_user_id(
+        user_id=current_user.id,
+        page=page
+    )
+    return event_invitations
+
+
 @api_router.get("/{event_id}", response_model=List[EventInvitationRead])
 async def get_event_invitations_users(
     event_id: uuid.UUID,

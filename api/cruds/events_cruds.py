@@ -572,3 +572,28 @@ class EventsCRUD(BaseCRUD):
             )
             result = await self.db.execute(query)
             return result.scalars().all()
+
+    async def get_sent_event_invitations_by_user_id(
+        self,
+        user_id: uuid.UUID,
+        page: int = 1,
+        page_size: int = 10
+    ) -> List[EventInvitation]:
+        with self.db.no_autoflush:
+            query = select(EventInvitation).where(
+                EventInvitation.from_user_id == user_id
+            ).order_by(desc(EventInvitation.created_at))
+            query = query.options(
+                selectinload(EventInvitation.event).options(
+                    *self.get_load_event_relations()
+                ),
+                selectinload(EventInvitation.from_user),
+                selectinload(EventInvitation.to_user)
+            )
+
+            end = page * page_size
+            start = end - page_size
+            query = query.slice(start, end)
+
+            result = await self.db.execute(query)
+            return result.scalars().all()

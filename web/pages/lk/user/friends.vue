@@ -54,8 +54,6 @@
 </template>
 
 <script setup>
-import { ref, watch } from "vue";
-import { useInfiniteScroll } from "@vueuse/core";
 import { UsersService } from "@/client";
 
 const searchQuery = ref("");
@@ -76,7 +74,6 @@ onMounted(() => {
     mounted.value = true;
 });
 
-// Функция для получения данных
 const fetch = async (page, type) => {
     if (type === "friends") {
         return await UsersService.getFriendsUsersFriendsGet(
