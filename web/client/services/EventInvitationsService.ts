@@ -76,6 +76,26 @@ export class EventInvitationsService {
         });
     }
     /**
+     * Get Event Invitations Users
+     * @param eventId
+     * @returns EventInvitationRead Successful Response
+     * @throws ApiError
+     */
+    public static getEventInvitationsUsersEventsInvitationsEventIdGet(
+        eventId: string,
+    ): CancelablePromise<Array<EventInvitationRead>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/events/invitations/{event_id}',
+            path: {
+                'event_id': eventId,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
      * Update Event Invitation Status
      * @param eventInvitationId
      * @param formData

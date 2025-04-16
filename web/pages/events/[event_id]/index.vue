@@ -1,23 +1,369 @@
 <template>
     <div class="event-page">
+        <UModal
+            v-model:open="interestedFriendsModalOpened"
+            title="Друзья идущие на событие"
+        >
+            <template #body>
+                <div class="flex flex-col gap-2">
+                    <div
+                        class="user-item"
+                        v-for="friend in friendsInterested"
+                        :key="friend.id"
+                    >
+                        <UAvatar
+                            :src="friend.image"
+                            :alt="friend.name"
+                            size="lg"
+                        />
+                        <div class="user-item-info">
+                            <div class="name">
+                                {{ friend.name }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </UModal>
+        <UModal
+            v-model:open="inviteFriendModalOpened"
+            title="Пригласить друга"
+            :ui="{ content: contentInviteFriendClass }"
+        >
+            <template #body>
+                <div
+                    :class="[
+                        'flex flex-col gap-2',
+                        { 'h-full': searchFriends.length === 0 },
+                    ]"
+                >
+                    <app-input
+                        v-model="inviteFriendName"
+                        placeholder="Введите имя"
+                    />
+                    <div
+                        :class="[
+                            'flex flex-col gap-2',
+                            { 'h-full': searchFriends.length === 0 },
+                        ]"
+                    >
+                        <div
+                            class="user-item"
+                            v-for="friend in searchFriends"
+                            :key="friend.id"
+                        >
+                            <UAvatar
+                                :src="friend.image"
+                                :alt="friend.name"
+                                size="lg"
+                            />
+                            <div class="user-item-info">
+                                <div class="name">
+                                    {{ friend.name }}
+                                </div>
+                            </div>
+                            <div
+                                v-if="!friend.already_interested"
+                                :class="[
+                                    'invite-button',
+                                    { invited: friend.invited },
+                                ]"
+                                @click="() => toggleInviteFriend(friend)"
+                            >
+                                {{
+                                    friend.invited ? "Приглашен" : "Пригласить"
+                                }}
+                            </div>
+                        </div>
+
+                        <div
+                            class="text-md text-gray-500 text-center h-full flex items-center justify-center"
+                            v-if="searchFriends.length === 0"
+                        >
+                            Ничего не найдено
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </UModal>
         <div class="event-block">
-            <div class="event-image-detail">
+            <div class="event-block-head">
+                <UBreadcrumb :items="sectionsBreadcrumb" class="breadcrumb" />
+                <div
+                    :class="['invite-friend', { disabled: event.is_passed }]"
+                    v-click-logined="inviteFriend"
+                >
+                    Пригласить друга
+                </div>
+            </div>
+            <div class="event-image-detail" v-if="event.detail_image">
                 <img :src="event.detail_image" />
             </div>
             <div class="event-info">
-                <div class="name">
-                    {{ event.name }}
+                <div class="head">
+                    <div class="head-info">
+                        <nuxt-link
+                            class="cartegory"
+                            :to="{
+                                name: routesNames.categoriesCategoryId,
+                                params: { category_id: event.category.id },
+                            }"
+                        >
+                            {{ event.category.name }}
+                        </nuxt-link>
+                        <div class="name">
+                            {{ event.name }}
+                        </div>
+                        <div class="tags">
+                            <div
+                                :class="[
+                                    'tag format',
+                                    { online: event.online },
+                                ]"
+                            >
+                                {{ event.online ? "Онлайн" : "Оффлайн" }}
+                            </div>
+                            <div class="tag format online" v-if="event.online">
+                                Город: {{ event.city.name }}
+                            </div>
+                            <nuxt-link
+                                v-for="tag in event.tags"
+                                :key="tag.id"
+                                class="tag"
+                                :to="{
+                                    name: routesNames.tagsTagId,
+                                    params: { tag_id: tag.id },
+                                }"
+                            >
+                                {{ tag.name }}
+                            </nuxt-link>
+                        </div>
+                    </div>
+                    <div class="head-actions">
+                        <div
+                            :class="['favorite', { active: is_favorite }]"
+                            v-click-logined="toggleFavorite"
+                        >
+                            <div class="incons-wrapper">
+                                <Icon
+                                    name="material-symbols:favorite"
+                                    class="active"
+                                />
+                                <Icon
+                                    name="material-symbols:favorite-outline"
+                                    class="inactive"
+                                />
+                            </div>
+                        </div>
+                        <UAvatarGroup
+                            v-if="friendsInterested"
+                            :max="3"
+                            @click="interestedFriendsModalOpened = true"
+                            class="cursor-pointer mt-auto"
+                        >
+                            <UAvatar
+                                v-for="friend in friendsInterested"
+                                :key="friend.id"
+                                :src="friend.image"
+                                :alt="friend.name"
+                            />
+                        </UAvatarGroup>
+                    </div>
                 </div>
+                <div class="description" v-if="event.description">
+                    {{ event.description }}
+                </div>
+                <div class="location" v-if="!event.online">
+                    <div class="label">Место проведения</div>
+                    <div class="value">
+                        {{ event.location }}
+                    </div>
+                </div>
+                <EventsMap
+                    :coordinates="event.coordinates"
+                    v-if="event.coordinates"
+                    :popupContent="event.location"
+                />
             </div>
         </div>
     </div>
 </template>
 <script setup>
-import { EventService } from "@/client";
+import { EventService, UsersService, EventInvitationsService } from "@/client";
+import { routesNames } from "@typed-router";
+import { useAuthStore } from "~/stores/auth";
+const authStore = useAuthStore();
+const appConfig = useAppConfig();
+const modalUi = appConfig.ui;
 const { event_id } = useRoute().params;
 const event = await EventService.getEventEventsEventIdGet(event_id);
+const { $toast } = useNuxtApp();
+const inviteFriend = () => {
+    if (event.is_passed) {
+        $toast.error("Событие уже прошло");
+        return;
+    }
+    inviteFriendModalOpened.value = true;
+};
+const sectionsBreadcrumb = [
+    {
+        label: event.counterparty.last_accepted_request.name,
+        to: {
+            name: routesNames.organizationsOrganizationId,
+            params: { organization_id: event.counterparty.id },
+        },
+    },
+    {
+        label: event.name,
+        to: {
+            name: routesNames.eventsEventId,
+            params: { event_id: event.id },
+        },
+    },
+];
+const is_favorite = ref(event.interested_status.interested);
+const friendsInterested = ref([]);
+const toggleFavorite = async () => {
+    is_favorite.value = !is_favorite.value;
+    try {
+        await EventService.setInterestedStatusEventsEventIdInterestedPut(
+            event.id,
+            is_favorite.value,
+            event.interested_status.visited
+        );
+    } catch (e) {
+        is_favorite.value = !is_favorite.value;
+    }
+};
+const inviteFriendModalOpened = ref(false);
+const interestedFriendsModalOpened = ref(false);
+const inviteFriendName = ref("");
+watch(inviteFriendModalOpened, (value) => {
+    if (value) {
+        inviteFriendName.value = "";
+    }
+});
+const inviteFriendNameDebounced = useDebounce(inviteFriendName, 100);
+const invitations = ref([]);
+const searchFriends = ref([]);
+const getFilteredFriends = async (value) => {
+    const friends = await UsersService.getFriendsUsersFriendsGet(value, 1);
+    return friends.map((friend) => ({
+        ...friend,
+        already_interested: friendsInterested.value.some(
+            (user) => user.id === friend.id
+        ),
+        invited: invitations.value.some(
+            (user) => user.to_user.id === friend.id
+        ),
+    }));
+};
+watch(
+    () => authStore.logined,
+    async (value) => {
+        if (value) {
+            invitations.value =
+                await EventInvitationsService.getEventInvitationsUsersEventsInvitationsEventIdGet(
+                    event.id
+                );
+            friendsInterested.value =
+                await EventService.getEventFriendsEventsEventIdUsersFriendsGet(
+                    event.id
+                );
+            searchFriends.value = await getFilteredFriends(
+                inviteFriendName.value
+            );
+        }
+    },
+    { immediate: true }
+);
+
+watch(
+    inviteFriendNameDebounced,
+    async (value) => {
+        if (!authStore.logined) return;
+        searchFriends.value = await getFilteredFriends(value);
+    },
+    { immediate: true }
+);
+const contentInviteFriendClass =
+    modalUi.modal.variants.fullscreen.false.content + " h-full !max-h-[500px]";
+const toggleInviteFriend = async (friend) => {
+    if (friend.invited) {
+        let invitation_id = invitations.value.find(
+            (invitation) => invitation.to_user.id === friend.id
+        ).id;
+        await EventInvitationsService.deleteEventInvitationEventsInvitationsEventInvitationIdDelete(
+            invitation_id
+        );
+        invitations.value = invitations.value.filter(
+            (invitation) => invitation.id !== invitation_id
+        );
+    } else {
+        const invitation =
+            await EventInvitationsService.createEventInvitationEventsInvitationsPost(
+                event.id,
+                friend.id
+            );
+        invitations.value.push(invitation);
+    }
+    searchFriends.value = searchFriends.value.map((user) => {
+        if (user.id === friend.id) {
+            return { ...user, invited: !friend.invited };
+        }
+        return user;
+    });
+};
 </script>
 <style scoped lang="scss">
+.user-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid $tertiary-bg;
+
+    cursor: pointer;
+    &:hover {
+        border-color: $text-color;
+    }
+    .user-item-info {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        min-width: 0;
+
+        .name {
+            font-size: 16px;
+            color: $text-color-secondary;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 180px;
+            display: block;
+        }
+    }
+    .invite-button {
+        font-size: 14px;
+        color: white;
+        margin-left: auto;
+        cursor: pointer;
+        padding: 3px 10px;
+        background-color: $text-color;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        &:hover {
+            background-color: $text-color-secondary;
+        }
+
+        &.invited {
+            background-color: transparent;
+            color: $text-color-secondary;
+            border-color: $text-color-secondary;
+        }
+    }
+}
 .event-page {
     padding: 20px;
     display: flex;
@@ -25,13 +371,52 @@ const event = await EventService.getEventEventsEventIdGet(event_id);
     gap: 20px;
     width: 100%;
     align-items: center;
-
+    @include md(true) {
+        padding: 0;
+    }
     .event-block {
         display: flex;
         flex-direction: column;
-        gap: 20px;
+        gap: 10px;
         max-width: 1000px;
         width: 100%;
+        @include md(true) {
+            gap: 0px;
+        }
+        .event-block-head {
+            display: flex;
+            gap: 10px;
+            justify-content: space-between;
+            align-items: center;
+
+            .invite-friend {
+                font-size: 14px;
+                color: white;
+                cursor: pointer;
+                padding: 5px 10px;
+                background-color: $text-color;
+                border-radius: 10px;
+                user-select: none;
+                white-space: nowrap;
+                &:hover {
+                    background-color: $text-color-secondary;
+                }
+                @include md(true) {
+                    margin-right: 10px;
+                }
+
+                &.disabled {
+                    background-color: $accent-light;
+                    color: $text-color-secondary;
+                }
+            }
+        }
+        .breadcrumb {
+            @include md(true) {
+                padding: 20px;
+            }
+        }
+
         .event-image-detail {
             display: flex;
             justify-content: center;
@@ -41,18 +426,202 @@ const event = await EventService.getEventEventsEventIdGet(event_id);
                 object-fit: cover;
                 height: auto;
                 border-radius: 20px;
+                @include md(true) {
+                    border-radius: 0px;
+                    min-height: 300px;
+                }
             }
         }
+        &:has(.event-image-detail) {
+            .event-info {
+                margin-left: 10px;
+                margin-right: 10px;
+            }
+            .description {
+                margin-left: 5px;
+            }
+            .breadcrumb {
+                @include md {
+                    margin-left: 10px;
+                }
+            }
+        }
+
         .event-info {
             display: flex;
             flex-direction: column;
-            gap: 10px;
-            width: 100%;
-            .name {
-                font-size: 24px;
-                font-weight: bold;
-                color: #333;
-                margin-left: 20px;
+            margin-top: 5px;
+            gap: 5px;
+            @include md(true) {
+                padding: 10px;
+                padding-top: 20px;
+            }
+
+            .head {
+                display: flex;
+                justify-content: space-between;
+
+                .head-info {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 5px;
+
+                    .cartegory {
+                        font-size: 14px;
+                        color: $text-color-secondary;
+                        text-decoration: none;
+                        cursor: pointer;
+                        width: fit-content;
+                    }
+                    .name {
+                        font-size: 24px;
+                        font-weight: bold;
+                        color: #333;
+                    }
+                    .tags {
+                        display: flex;
+                        flex-wrap: wrap;
+                        gap: 5px;
+                        .tag {
+                            background-color: $tertiary-bg;
+                            padding: 3px 10px;
+                            border-radius: 15px;
+                            font-size: 14px;
+                            color: #555;
+                            text-decoration: none;
+                            cursor: pointer;
+
+                            &:hover {
+                                background-color: $text-color;
+                                color: white;
+                            }
+                            &.format {
+                                cursor: default;
+                                background-color: hsl(101, 100%, 60%);
+                                color: $text-color;
+
+                                &.online {
+                                    background-color: hsl(0, 100%, 60%);
+                                    color: #fff;
+                                }
+                            }
+                        }
+                    }
+                }
+                .head-actions {
+                    display: flex;
+                    align-items: flex-end;
+                    flex-direction: column;
+
+                    gap: 10px;
+                    .favorite {
+                        width: 35px;
+                        height: 35px;
+                        border-radius: 8px;
+
+                        display: flex;
+                        justify-content: center;
+                        align-items: center;
+                        cursor: pointer;
+
+                        &.active .incons-wrapper {
+                            .active {
+                                opacity: 1;
+                            }
+                            .inactive {
+                                opacity: 0;
+                            }
+                        }
+                        &:not(.active) .incons-wrapper {
+                            .active {
+                                opacity: 0;
+                            }
+                            .inactive {
+                                opacity: 1;
+                            }
+                        }
+
+                        .incons-wrapper {
+                            width: 100%;
+                            height: 100%;
+                            display: flex;
+                            justify-content: center;
+                            align-items: center;
+                            position: relative;
+                            .iconify {
+                                position: absolute;
+                                top: 0;
+                                left: 0;
+                                width: 100%;
+                                height: 100%;
+                                color: black;
+                                opacity: 0;
+                            }
+                            @include md(true) {
+                                display: none;
+                            }
+                        }
+                    }
+                    @include md {
+                        padding-right: 10px;
+                    }
+                }
+                @include md(true) {
+                    flex-direction: column;
+                    align-items: center;
+                    gap: 10px;
+                    align-items: flex-end;
+                    .head-actions {
+                        width: 100%;
+                        .favorite {
+                            height: min-content;
+                            padding: 8px 10px;
+                            &.active::before {
+                                content: "Убрать из избранного";
+                            }
+                            &::before {
+                                white-space: nowrap;
+                                content: "Добавить в избранное";
+                            }
+                            &.active {
+                                background-color: $text-color;
+                                color: white;
+                            }
+                            width: 100% !important;
+                            display: flex;
+                            gap: 10px;
+                            border: 1px solid $text-color;
+                        }
+                    }
+                }
+            }
+
+            .description {
+                font-size: 16px;
+                color: $text-color-secondary;
+
+                margin-top: 10px;
+            }
+
+            .location {
+                display: flex;
+                flex-direction: column;
+                gap: 5px;
+                margin-top: 10px;
+                .label {
+                    font-size: 14px;
+                    font-weight: 500;
+                    font-weight: 600;
+                }
+                .value {
+                    font-size: 14px;
+                    font-weight: 400;
+                }
+            }
+        }
+        @include md {
+            &:not(:has(.event-image-detail)) {
+                gap: 20px;
             }
         }
     }

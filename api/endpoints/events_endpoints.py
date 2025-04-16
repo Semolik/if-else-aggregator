@@ -191,6 +191,23 @@ async def get_event_users(
     return users
 
 
+@api_router.get('/{event_id}/users/friends', response_model=List[EventUser])
+async def get_event_friends(
+    event_id: uuid.UUID,
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_user),
+):
+    events_crud = EventsCRUD(db)
+    db_event = await events_crud.get_event_by_id(event_id, load_relations=True)
+    if not db_event:
+        raise HTTPException(status_code=404, detail="Мероприятие не найдено")
+    users = await events_crud.get_event_friends(
+        event_id=event_id,
+        user_id=current_user.id
+    )
+    return users
+
+
 @api_router.get('/{event_id}/read-new-users', status_code=204)
 async def read_new_users(
     event_id: uuid.UUID,

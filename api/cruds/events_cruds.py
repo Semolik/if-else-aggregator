@@ -121,7 +121,6 @@ class EventsCRUD(BaseCRUD):
         with self.db.no_autoflush:
             query = select(Event).where(Event.id == event_id)
             if load_relations:
-                print('load relations')
                 query = query.options(
                     *self.get_load_event_relations()
                 )
@@ -294,6 +293,7 @@ class EventsCRUD(BaseCRUD):
             await self.db.execute(
                 delete(Image).where(Image.id == tmp_id)
             )
+        return await self.update(event)
 
     async def get_category_events(self, category_id: uuid.UUID, sort_by: Literal['date', 'popularity'] = 'date', page: int = 1, page_size: int = 10):
         end = page * page_size
@@ -530,5 +530,45 @@ class EventsCRUD(BaseCRUD):
             end = page * page_size
             start = end - page_size
             query = query.slice(start, end)
+            result = await self.db.execute(query)
+            return result.scalars().all()
+
+    async def get_event_friends(
+        self,
+        event_id: uuid.UUID,
+        user_id: uuid.UUID,
+    ) -> List[EventUserInterested]:
+        with self.db.no_autoflush:
+            query = select(User).join(
+                EventUserInterested,
+                EventUserInterested.user_id == User.id
+            ).where(
+                EventUserInterested.event_id == event_id,
+                User.id != user_id
+            ).order_by(desc(EventUserInterested.created_at))
+            query = query.options(
+                selectinload(User.image)
+            )
+
+            result = await self.db.execute(query)
+            return result.scalars().all()
+
+    async def get_event_invitations_users_by_event_id(
+        self,
+        event_id: uuid.UUID,
+        user_id: uuid.UUID
+    ) -> List[EventInvitation]:
+        with self.db.no_autoflush:
+            query = select(EventInvitation).where(
+                EventInvitation.event_id == event_id,
+                EventInvitation.from_user_id == user_id
+            ).order_by(desc(EventInvitation.created_at))
+            query = query.options(
+                selectinload(EventInvitation.event).options(
+                    *self.get_load_event_relations()
+                ),
+                selectinload(EventInvitation.from_user),
+                selectinload(EventInvitation.to_user)
+            )
             result = await self.db.execute(query)
             return result.scalars().all()

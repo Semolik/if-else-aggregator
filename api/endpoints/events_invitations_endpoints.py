@@ -1,5 +1,6 @@
 from datetime import datetime
 from typing import List
+from schemas.users import UserReadShort
 from models.events_models import EventInviteStatus
 from schemas.events_invitations import EventInvitationRead
 from cruds.events_cruds import EventsCRUD
@@ -88,6 +89,24 @@ async def get_event_invitations(
         status=status,
         page=page
     )
+
+
+@api_router.get("/{event_id}", response_model=List[EventInvitationRead])
+async def get_event_invitations_users(
+    event_id: uuid.UUID,
+    current_user: User = Depends(current_user),
+    session=Depends(get_async_session)
+):
+    events_crud = EventsCRUD(session)
+    event = await events_crud.get_event_by_id(event_id)
+    if not event:
+        raise HTTPException(status_code=404, detail="Мероприятие не найдено")
+
+    event_invitations = await events_crud.get_event_invitations_users_by_event_id(
+        event_id=event_id,
+        user_id=current_user.id
+    )
+    return event_invitations
 
 
 @api_router.put("/{event_invitation_id}/status", response_model=EventInvitationRead)

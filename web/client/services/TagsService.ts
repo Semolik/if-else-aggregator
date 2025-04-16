@@ -75,26 +75,6 @@ export class TagsService {
         });
     }
     /**
-     * Get Tag By Name
-     * @param name
-     * @returns TagRead Successful Response
-     * @throws ApiError
-     */
-    public static getTagByNameTagsTagByNameGet(
-        name: string,
-    ): CancelablePromise<TagRead> {
-        return __request(OpenAPI, {
-            method: 'GET',
-            url: '/tags/tag-by-name',
-            query: {
-                'name': name,
-            },
-            errors: {
-                422: `Validation Error`,
-            },
-        });
-    }
-    /**
      * Get Favorite Tags
      * @returns TagRead Successful Response
      * @throws ApiError

@@ -97,6 +97,15 @@
             >
                 Участники мероприятия
             </nuxt-link>
+            <nuxt-link
+                class="selection-link"
+                :to="{
+                    name: routesNames.eventsEventId,
+                    params: { event_id },
+                }"
+            >
+                Перейти на страницу мероприятия
+            </nuxt-link>
         </div>
         <div class="event-images">
             <div class="image">
@@ -229,11 +238,11 @@ const isEndsInStartDay = computed(() => {
     }
     .event-page-selections {
         display: grid;
-        grid-template-columns: repeat(2, 1fr);
-
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        width: 100%;
         grid-template-rows: min-content;
         gap: 10px;
-        max-width: 800px;
+
         width: 100%;
         border-radius: 20px;
         @include md(true) {

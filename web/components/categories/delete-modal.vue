@@ -1,11 +1,5 @@
 <template>
-    <UModal
-        v-model:open="value"
-        title="Удалить категорию"
-        :ui="{
-            body: 'flex-1 overflow-y-auto p-4 sm:p-4',
-            overlay: 'fixed inset-0 bg-black/35',
-        }"
+    <UModal v-model:open="value" title="Удалить категорию"
         ><template #body>
             <div class="flex flex-col gap-4">
                 <div>

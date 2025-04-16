@@ -178,6 +178,26 @@ export class EventService {
         });
     }
     /**
+     * Get Event Friends
+     * @param eventId
+     * @returns EventUser Successful Response
+     * @throws ApiError
+     */
+    public static getEventFriendsEventsEventIdUsersFriendsGet(
+        eventId: string,
+    ): CancelablePromise<Array<EventUser>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/events/{event_id}/users/friends',
+            path: {
+                'event_id': eventId,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
      * Read New Users
      * @param eventId
      * @returns void

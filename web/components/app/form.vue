@@ -56,7 +56,7 @@ defineProps({
         flex-direction: column;
         gap: 10px;
         width: 100%;
-        height: 100%;
+
         @include sm(true) {
             padding: 0;
         }

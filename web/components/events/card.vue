@@ -94,7 +94,6 @@ const toggleFavorite = async () => {
         );
     } catch (e) {
         is_favorite.value = !is_favorite.value;
-        console.error(e);
     }
 };
 const dateString = computed(() => {
@@ -130,27 +129,30 @@ const tagsString = computed(() => {
         position: relative;
 
         .overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.2);
             .users-count {
                 position: absolute;
-                top: 8px;
-                right: 8px;
+                top: 10px;
+                right: 10px;
                 margin-left: auto;
                 font-size: 14px;
                 background-color: #36f;
                 height: min-content;
                 color: #fff;
-                padding: 2px 8px;
+                padding: 2px 10px;
                 border-radius: 8px;
             }
 
             .format-badge {
                 position: absolute;
-                top: 8px;
-                left: 8px;
+                top: 10px;
+                left: 10px;
                 font-size: 14px;
                 background-color: hsl(101, 100%, 60%);
                 color: $text-color;
-                padding: 2px 8px;
+                padding: 2px 10px;
                 border-radius: 8px;
 
                 &.online {
@@ -161,26 +163,25 @@ const tagsString = computed(() => {
             .added-users {
                 position: absolute;
                 top: 38px;
-                right: 8px;
+                right: 10px;
                 font-size: 14px;
                 background-color: hsl(33, 100%, 50%);
                 color: $text-color;
-                padding: 2px 8px;
+                padding: 2px 10px;
                 border-radius: 8px;
             }
             .favorite {
                 position: absolute;
-                top: 8px;
-                right: 8px;
-                width: 35px;
-                height: 35px;
+                top: 10px;
+                right: 10px;
+                width: 30px;
+                height: 30px;
                 border-radius: 8px;
-                padding: 5px;
+
                 display: flex;
                 justify-content: center;
                 align-items: center;
                 cursor: pointer;
-                background-color: white;
 
                 &.active .incons-wrapper {
                     .active {
@@ -206,22 +207,14 @@ const tagsString = computed(() => {
                     justify-content: center;
                     align-items: center;
                     position: relative;
+                    .inactive,
                     .active {
                         position: absolute;
                         top: 0;
                         left: 0;
                         width: 100%;
                         height: 100%;
-                        color: red;
-                        opacity: 0;
-                    }
-                    .inactive {
-                        position: absolute;
-                        top: 0;
-                        left: 0;
-                        width: 100%;
-                        height: 100%;
-                        color: black;
+                        color: white;
                         opacity: 0;
                     }
                 }

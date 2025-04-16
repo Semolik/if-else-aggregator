@@ -15,10 +15,6 @@ const { loginModalOpen, loginModalMode } = storeToRefs(appStateStore);
                 : 'Зарегистрироваться'
         "
         class="login-modal"
-        :ui="{
-            body: 'flex-1 overflow-y-auto p-4 sm:p-4',
-            overlay: 'fixed inset-0 bg-black/35',
-        }"
     >
         <template #body>
             <login-form

@@ -32,13 +32,7 @@
         <app-button :active="buttonActive" @click="save">
             Сохранить
         </app-button>
-        <UModal
-            v-model:open="deleteTagModalOpen"
-            title="Удалить тег"
-            :ui="{
-                body: 'flex-1 overflow-y-auto p-4 sm:p-4',
-                overlay: 'fixed inset-0 bg-black/35',
-            }"
+        <UModal v-model:open="deleteTagModalOpen" title="Удалить тег"
             ><template #body>
                 <div class="flex flex-col gap-4">
                     <div>
