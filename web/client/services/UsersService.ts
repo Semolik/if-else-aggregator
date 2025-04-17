@@ -6,7 +6,6 @@ import type { Body_update_user_image_users_me_avatar_put } from '../models/Body_
 import type { EventRead } from '../models/EventRead';
 import type { FriendStatusResponse } from '../models/FriendStatusResponse';
 import type { FriendUser } from '../models/FriendUser';
-import type { FriendUserModerator } from '../models/FriendUserModerator';
 import type { UserRead } from '../models/UserRead';
 import type { UserReadShort } from '../models/UserReadShort';
 import type { UserUpdate } from '../models/UserUpdate';
@@ -71,12 +70,12 @@ export class UsersService {
     /**
      * Get User
      * @param userId
-     * @returns any Successful Response
+     * @returns FriendUser Successful Response
      * @throws ApiError
      */
     public static getUserUsersUserIdGet(
         userId: string,
-    ): CancelablePromise<(FriendUser | FriendUserModerator)> {
+    ): CancelablePromise<FriendUser> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/users/{user_id}',
@@ -142,13 +141,13 @@ export class UsersService {
      * Search Users
      * @param query
      * @param page
-     * @returns UserReadShort Successful Response
+     * @returns FriendUser Successful Response
      * @throws ApiError
      */
     public static searchUsersUsersSearchGet(
         query?: string,
         page: number = 1,
-    ): CancelablePromise<Array<UserReadShort>> {
+    ): CancelablePromise<Array<FriendUser>> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/users/search',
@@ -208,6 +207,17 @@ export class UsersService {
             errors: {
                 422: `Validation Error`,
             },
+        });
+    }
+    /**
+     * Get Moderators
+     * @returns UserReadShort Successful Response
+     * @throws ApiError
+     */
+    public static getModeratorsUsersModeratorsGet(): CancelablePromise<Array<UserReadShort>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/users/moderators',
         });
     }
     /**

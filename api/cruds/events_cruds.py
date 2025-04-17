@@ -1,3 +1,4 @@
+from sqlalchemy import desc, and_, or_
 import uuid
 from datetime import datetime
 from typing import List, Literal, Optional
@@ -5,7 +6,7 @@ from pydantic import Tag
 from sqlalchemy import delete, select, desc, func, update
 from sqlalchemy.orm import selectinload
 from geoalchemy2.functions import ST_GeomFromText
-from models.user_models import User
+from models.user_models import FriendRelation, User
 from models.categories_models import Category
 from models.files_models import Image
 from cruds.base_crud import BaseCRUD
@@ -347,11 +348,7 @@ class EventsCRUD(BaseCRUD):
             query = select(EventInvitation).where(
                 EventInvitation.id == event_invitation_id
             ).options(
-                selectinload(EventInvitation.event).options(
-                    *self.get_load_event_relations()
-                ),
-                selectinload(EventInvitation.from_user),
-                selectinload(EventInvitation.to_user)
+                *self.get_event_invitations_relation_options()
             )
             result = await self.db.execute(query)
             return result.scalars().first()
@@ -384,11 +381,7 @@ class EventsCRUD(BaseCRUD):
             ).order_by(desc(EventInvitation.created_at))
 
             query = query.options(
-                selectinload(EventInvitation.event).options(
-                    *self.get_load_event_relations()
-                ),
-                selectinload(EventInvitation.from_user),
-                selectinload(EventInvitation.to_user)
+                *self.get_event_invitations_relation_options()
             )
 
             end = page * page_size
@@ -521,24 +514,51 @@ class EventsCRUD(BaseCRUD):
             return result.scalars().all()
 
     async def get_event_friends(
-        self,
-        event_id: uuid.UUID,
-        user_id: uuid.UUID,
+            self,
+            event_id: uuid.UUID,
+            user_id: uuid.UUID,
     ) -> List[EventUserInterested]:
         with self.db.no_autoflush:
-            query = select(User).join(
-                EventUserInterested,
-                EventUserInterested.user_id == User.id
-            ).where(
-                EventUserInterested.event_id == event_id,
-                User.id != user_id
-            ).order_by(desc(EventUserInterested.created_at))
-            query = query.options(
-                selectinload(User.image)
+            query = (
+                select(User)
+                .join(
+                    EventUserInterested,
+                    EventUserInterested.user_id == User.id
+                )
+                .join(
+                    FriendRelation,
+                    and_(
+                        or_(
+                            and_(FriendRelation.friend_user_id == User.id,
+                                 FriendRelation.user_id == user_id),
+                            and_(FriendRelation.user_id == User.id,
+                                 FriendRelation.friend_user_id == user_id)
+                        ),
+                        FriendRelation.accepted == True
+                    )
+                )
+                .where(
+                    EventUserInterested.event_id == event_id,
+                    User.id != user_id
+                )
+                .order_by(desc(EventUserInterested.created_at))
             )
-
+            query = query.options(selectinload(User.image))
             result = await self.db.execute(query)
             return result.scalars().all()
+
+    def get_event_invitations_relation_options(self):
+        return [
+            selectinload(EventInvitation.event).options(
+                *self.get_load_event_relations()
+            ),
+            selectinload(EventInvitation.from_user).options(
+                selectinload(User.image)
+            ),
+            selectinload(EventInvitation.to_user).options(
+                selectinload(User.image)
+            ),
+        ]
 
     async def get_event_invitations_users_by_event_id(
         self,
@@ -551,11 +571,7 @@ class EventsCRUD(BaseCRUD):
                 EventInvitation.from_user_id == user_id
             ).order_by(desc(EventInvitation.created_at))
             query = query.options(
-                selectinload(EventInvitation.event).options(
-                    *self.get_load_event_relations()
-                ),
-                selectinload(EventInvitation.from_user),
-                selectinload(EventInvitation.to_user)
+                *self.get_event_invitations_relation_options()
             )
             result = await self.db.execute(query)
             return result.scalars().all()
@@ -571,11 +587,7 @@ class EventsCRUD(BaseCRUD):
                 EventInvitation.from_user_id == user_id
             ).order_by(desc(EventInvitation.created_at))
             query = query.options(
-                selectinload(EventInvitation.event).options(
-                    *self.get_load_event_relations()
-                ),
-                selectinload(EventInvitation.from_user),
-                selectinload(EventInvitation.to_user)
+                *self.get_event_invitations_relation_options()
             )
 
             end = page * page_size

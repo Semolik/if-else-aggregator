@@ -65,6 +65,37 @@ async def get_tags(
     return tags
 
 
+@api_router.get("/popular", response_model=List[TagRead])
+async def get_popular_tags(
+    db=Depends(get_async_session),
+    query: str = Query(None),
+):
+    tag_crud = TagsCRUD(db)
+    tags = await tag_crud.get_tags(query_string=query, limit=8)
+    return [await set_tag_favorite_status(
+        db_tag=tag,
+        session=db,
+        current_user=None,
+        schema=TagRead
+    ) for tag in tags]
+
+
+@api_router.get("/favorites/popular", response_model=List[TagRead])
+async def get_favorite_popular_tags(
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_user),
+):
+    tag_crud = TagsCRUD(db)
+    tags = await tag_crud.get_favorite_tags(
+        user_id=current_user.id, limit=8)
+    return [await set_tag_favorite_status(
+        db_tag=tag,
+        session=db,
+        current_user=current_user,
+        schema=TagRead
+    ) for tag in tags]
+
+
 @api_router.get("/favorites", response_model=List[TagRead])
 async def get_favorite_tags(
     db=Depends(get_async_session),

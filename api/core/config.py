@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     POSTGRES_USER: str
     POSTGRES_PASSWORD: str
     POSTGRES_DB: str
+    MAPS_API_KEY: str
 
     @property
     def POSTGRES_URI(self) -> PostgresDsn:

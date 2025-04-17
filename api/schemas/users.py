@@ -60,6 +60,7 @@ class UserRead(EventUser):
 class FriendStatusResponse(BaseModel):
     request_sent: bool
     request_accepted: bool
+    request_sent_by_me: bool
 
 
 class FriendUser(UserReadShort):

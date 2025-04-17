@@ -1,5 +1,14 @@
 <template>
-    <events-card :event="invitation.event">
+    <events-card
+        :event="invitation.event"
+        :to="{
+            name: routesNames.eventsEventId,
+            params: {
+                event_id: invitation.event.id,
+            },
+        }"
+        coverAsLink
+    >
         <template #top>
             <div class="invitation-info">
                 <UAvatar
@@ -50,6 +59,7 @@
     </events-card>
 </template>
 <script setup>
+import { routesNames } from "@typed-router";
 import { EventInvitationsService } from "~/client";
 const { invitation, incoming } = defineProps({
     invitation: {

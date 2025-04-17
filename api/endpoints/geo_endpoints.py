@@ -1,15 +1,14 @@
-from os import getenv
+
 from typing import List, Optional
-import uuid
 from fastapi import APIRouter, Depends, HTTPException, Query
 import requests
 from schemas.geo import Coordinates, GeoDecoderResult
 from schemas.events import CityRead
 from cruds.cities_crud import CitiesCRUD
 from utilities.cities import city_name_to_coordinates
-from models.user_models import User, UserRole
-from core.users_controller import current_user, current_moderator, current_admin, current_organizer
+from core.users_controller import current_organizer
 from db.session import get_async_session
+from core.config import settings
 
 api_router = APIRouter(prefix="/geo", tags=["geo"])
 
@@ -68,7 +67,7 @@ def geocoder_request(
     name: str,
 ):
     response = requests.get(
-        f"https://geocode-maps.yandex.ru/v1/?apikey={getenv('MAPS_API_KEY')}&geocode={name}&format=json")
+        f"https://geocode-maps.yandex.ru/v1/?apikey={settings.MAPS_API_KEY}&geocode={name}&format=json")
     if response.status_code != 200:
         raise HTTPException(
             status_code=500, detail="Ошибка получения данных с API Яндекс.Карт")
@@ -90,7 +89,7 @@ def coordinates_to_address(
     longitude: float,
 ):
     response = requests.get(
-        f"https://geocode-maps.yandex.ru/v1/?apikey={getenv('MAPS_API_KEY')}&geocode={longitude},{latitude}&format=json")
+        f"https://geocode-maps.yandex.ru/v1/?apikey={settings.MAPS_API_KEY}&geocode={longitude},{latitude}&format=json")
     if response.status_code != 200:
         raise HTTPException(
             status_code=500, detail="Ошибка получения данных с API Яндекс.Карт")

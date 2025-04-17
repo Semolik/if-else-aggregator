@@ -231,6 +231,9 @@ watch([searchQuery, searchMode], (newValue) => {
         .search-line {
             display: flex;
             gap: 10px;
+            @include sm(true) {
+                flex-direction: column;
+            }
         }
         .organization-head {
             display: flex;
@@ -273,6 +276,7 @@ watch([searchQuery, searchMode], (newValue) => {
                         align-items: center;
                         background-color: #ddd;
                         transition: background-color 0.3s ease;
+                        cursor: pointer;
                         .iconify {
                             width: 20px;
                             height: 20px;
@@ -288,12 +292,18 @@ watch([searchQuery, searchMode], (newValue) => {
                             .iconify {
                                 color: white;
                             }
+                            &:hover {
+                                background-color: darken(#4a76a8, 10%);
+                            }
                         }
 
                         &.telegram {
                             background-color: #0088cc;
                             .iconify {
                                 color: white;
+                            }
+                            &:hover {
+                                background-color: darken(#0088cc, 10%);
                             }
                         }
 
@@ -302,12 +312,18 @@ watch([searchQuery, searchMode], (newValue) => {
                             .iconify {
                                 color: white;
                             }
+                            &:hover {
+                                background-color: darken(#f4731c, 10%);
+                            }
                         }
 
                         &.whatsapp {
                             background-color: #25d366;
                             .iconify {
                                 color: white;
+                            }
+                            &:hover {
+                                background-color: darken(#25d366, 10%);
                             }
                         }
                     }

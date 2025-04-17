@@ -6,20 +6,14 @@
                 <search />
             </Teleport>
         </client-only>
-        <app-button class="login-button" @click="appStateStore.openLoginModal">
-            Открыть модальное окно входа
-        </app-button>
-        <app-button
-            class="register-button"
-            @click="appStateStore.openRegisterModal"
-        >
-            Открыть модальное окно регистрации
-        </app-button>
+        <tags-popular />
+        <tags-favorites v-if="authStore.logined" />
     </div>
 </template>
 <script setup>
 import { useAppStateStore } from "~/stores/app-state";
-
+import { useAuthStore } from "~/stores/auth";
+const authStore = useAuthStore();
 const appStateStore = useAppStateStore();
 </script>
 <style lang="scss" scoped>
@@ -27,5 +21,6 @@ const appStateStore = useAppStateStore();
     display: flex;
     flex-direction: column;
     padding: 10px;
+    gap: 10px;
 }
 </style>

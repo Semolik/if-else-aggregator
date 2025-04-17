@@ -74,6 +74,9 @@
                                     friend.invited ? "Приглашен" : "Пригласить"
                                 }}
                             </div>
+                            <div v-else class="invite-button invited">
+                                Уже идет
+                            </div>
                         </div>
 
                         <div

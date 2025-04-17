@@ -1,7 +1,7 @@
 <template>
-    <nuxt-link class="event-card" :to="to">
+    <component class="event-card" :to="to" :is="coverAsLink ? 'div' : NuxtLink">
         <slot name="top" />
-        <div class="cover">
+        <component class="cover" :to="to" :is="coverAsLink ? NuxtLink : 'div'">
             <img :src="event.preview_image" />
             <div class="overlay">
                 <div :class="['format-badge', { online: event.online }]">
@@ -43,7 +43,7 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </component>
         <div class="event-info">
             <div class="name">
                 {{ event.name }}
@@ -59,9 +59,10 @@
             </div>
         </div>
         <slot name="bottom" />
-    </nuxt-link>
+    </component>
 </template>
 <script setup>
+import { NuxtLink } from "#components";
 import { EventService } from "~/client";
 import { useAuthStore } from "~/stores/auth";
 import { useAppStateStore } from "~/stores/app-state";
@@ -79,6 +80,10 @@ const { event, isOrganizer } = defineProps({
     to: {
         type: [Object, String],
         default: null,
+    },
+    coverAsLink: {
+        type: Boolean,
+        default: false,
     },
 });
 const is_favorite = ref(event.interested_status.interested);

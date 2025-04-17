@@ -21,7 +21,7 @@
             <div class="info-block">
                 <div class="info-label">В избранном у пользователей</div>
                 <div class="info-value">
-                    {{ tag.events_count }}
+                    {{ tag.likes_count }}
                 </div>
             </div>
         </div>

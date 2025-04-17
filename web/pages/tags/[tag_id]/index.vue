@@ -1,5 +1,6 @@
 <template>
     <div class="tag-page">
+        <UBreadcrumb :items="sections" />
         <div class="head">
             <div class="name">
                 Мероприятия по тегу:
@@ -39,6 +40,16 @@ import { routesNames } from "@typed-router";
 import { TagsService } from "~/client";
 const { tag_id } = useRoute().params;
 const tag = await TagsService.getTagByIdTagsTagIdGet(tag_id);
+const sections = [
+    { label: "Теги", to: { name: routesNames.tags } },
+    {
+        label: tag.name,
+        to: {
+            name: routesNames.tagsTagId,
+            params: { tag_id },
+        },
+    },
+];
 const page = ref(1);
 const hasMore = ref(true);
 const isLoading = ref(false);

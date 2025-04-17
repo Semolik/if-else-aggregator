@@ -75,6 +75,37 @@ export class TagsService {
         });
     }
     /**
+     * Get Popular Tags
+     * @param query
+     * @returns TagRead Successful Response
+     * @throws ApiError
+     */
+    public static getPopularTagsTagsPopularGet(
+        query?: string,
+    ): CancelablePromise<Array<TagRead>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/tags/popular',
+            query: {
+                'query': query,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Get Favorite Popular Tags
+     * @returns TagRead Successful Response
+     * @throws ApiError
+     */
+    public static getFavoritePopularTagsTagsFavoritesPopularGet(): CancelablePromise<Array<TagRead>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/tags/favorites/popular',
+        });
+    }
+    /**
      * Get Favorite Tags
      * @returns TagRead Successful Response
      * @throws ApiError

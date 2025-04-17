@@ -107,6 +107,11 @@ const blocks = computed(() => {
                     path: routesNames.lk.tags,
                     icon: "material-symbols:tag",
                 },
+                {
+                    name: "Модераторы",
+                    path: routesNames.lk.moderators,
+                    icon: "material-symbols:admin-panel-settings",
+                },
             ],
         });
     }

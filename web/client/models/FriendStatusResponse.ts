@@ -5,5 +5,6 @@
 export type FriendStatusResponse = {
     request_sent: boolean;
     request_accepted: boolean;
+    request_sent_by_me: boolean;
 };
 

@@ -127,51 +127,90 @@ class UsersCRUD(BaseCRUD):
         friend_user_id: uuid.UUID,
         status: bool
     ) -> FriendStatusResponse:
-        # Проверяем наличие входящей заявки от другого пользователя
-        existing_request = await self.get_friend_relation(user_id=friend_user_id, friend_user_id=user_id)
+        # Get any existing friend relation between the users
+        relation = await self.get_friend_relation(user_id=user_id, friend_user_id=friend_user_id)
 
-        # Если есть входящая заявка и мы хотим добавить пользователя
-        if existing_request and status:
-            # Одобряем существующую заявку
-            existing_request.accepted = True
-            await self.db.commit()
-            # Заявка есть и она принята
-            return FriendStatusResponse(request_sent=True, request_accepted=True)
-        # Проверяем наличие исходящей заявки
-        friend_relation = await self.get_friend_relation(user_id=user_id, friend_user_id=friend_user_id)
+        # Determine if this is sent by current user or received from friend
+        if relation:
+            sent_by_me = relation.user_id == user_id
+            print(
+                f"Existing relation found: {relation}, sent by me: {sent_by_me}")
 
-        if friend_relation:
-            # Если статус не изменился, возвращаем текущее состояние
-            if friend_relation.accepted == status:
-                return FriendStatusResponse(request_sent=True, request_accepted=friend_relation.accepted)
+            # Case 1: The relation is already accepted
+            if relation.accepted:
+                # If status is False, we want to remove the friendship
+                if not status:
+                    print(f"Deleting accepted relation: {relation}")
+                    await self.db.delete(relation)
+                    await self.db.commit()
+                    return FriendStatusResponse(
+                        request_sent=False,
+                        request_accepted=False,
+                        request_sent_by_me=False
+                    )
+                # Otherwise keep the existing accepted friendship
+                return FriendStatusResponse(
+                    request_sent=True,
+                    request_accepted=True,
+                    request_sent_by_me=sent_by_me
+                )
 
-            # Удаление из друзей или отмена заявки
-            if not status:
-                await self.db.delete(friend_relation)
-                await self.db.commit()
-                # Заявка больше нет и она не принята
-                return FriendStatusResponse(request_sent=False, request_accepted=False)
+            # Case 2: It's a pending request
+            else:
+                # If we don't want the friendship
+                if not status:
+                    print(f"Deleting pending relation: {relation}")
+                    await self.db.delete(relation)
+                    await self.db.commit()
+                    return FriendStatusResponse(
+                        request_sent=False,
+                        request_accepted=False,
+                        request_sent_by_me=False
+                    )
 
-            # Принятие заявки (маловероятный сценарий, но на всякий случай)
-            friend_relation.accepted = True
-            await self.db.commit()
-            return FriendStatusResponse(request_sent=True, request_accepted=True)
+                # If we want to accept a request that was sent to us
+                if not sent_by_me:
+                    print(f"Accepting relation from friend: {relation}")
+                    relation.accepted = True
+                    await self.db.commit()
+                    return FriendStatusResponse(
+                        request_sent=True,
+                        request_accepted=True,
+                        request_sent_by_me=False
+                    )
 
-        # Если отношения нет и статус False, значит никаких действий не требуется
+                # If it's our own pending request and we still want it
+                return FriendStatusResponse(
+                    request_sent=True,
+                    request_accepted=False,
+                    request_sent_by_me=True
+                )
+
+        # No relation exists
         if not status:
-            return FriendStatusResponse(request_sent=False, request_accepted=False)
+            print("No relation and status is False")
+            return FriendStatusResponse(
+                request_sent=False,
+                request_accepted=False,
+                request_sent_by_me=False
+            )
 
-        # Создаем новую заявку в друзья
+        # Create a new friend request
+        print("Creating new friend request")
         new_relation = FriendRelation(
             user_id=user_id,
             friend_user_id=friend_user_id,
-            accepted=False  # Заявка сначала не принята
+            accepted=False
         )
         self.db.add(new_relation)
         await self.db.commit()
+        print(f"New friend relation created: {new_relation}")
 
-        # Заявка есть, но не принята
-        return FriendStatusResponse(request_sent=True, request_accepted=False)
+        return FriendStatusResponse(
+            request_sent=True,
+            request_accepted=False,
+            request_sent_by_me=True
+        )
 
     async def users_is_friends(
         self,
@@ -253,3 +292,11 @@ class UsersCRUD(BaseCRUD):
 
         result = await self.db.execute(query)
         return result.scalars().all()
+
+    async def get_moderators(self) -> list[User]:
+        query = await self.db.execute(
+            select(User).where(User.role == UserRole.MODERATOR).options(
+                selectinload(User.image)
+            ).order_by(User.created_at.desc())
+        )
+        return query.scalars().all()
