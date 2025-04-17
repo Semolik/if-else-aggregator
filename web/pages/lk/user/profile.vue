@@ -1,5 +1,5 @@
 <template>
-    <app-form>
+    <app-form full-height>
         <div class="avatar-container">
             <UAvatar
                 :src="tempImageUrl || imageFile"

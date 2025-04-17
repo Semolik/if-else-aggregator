@@ -377,14 +377,11 @@ class EventsCRUD(BaseCRUD):
             user_id: uuid.UUID,
             page: int = 1,
             page_size: int = 10,
-            status: Optional[EventInviteStatus] = None
     ) -> List[EventInvitation]:
         with self.db.no_autoflush:
             query = select(EventInvitation).where(
                 EventInvitation.to_user_id == user_id,
             ).order_by(desc(EventInvitation.created_at))
-            if status:
-                query = query.where(EventInvitation.status == status)
 
             query = query.options(
                 selectinload(EventInvitation.event).options(

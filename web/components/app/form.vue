@@ -43,6 +43,14 @@ defineProps({
     &.full-height {
         height: 100%;
         min-height: min-content;
+
+        .form-wrapper {
+            height: 100%;
+            min-height: min-content;
+        }
+    }
+    .form-top:empty {
+        display: none;
     }
     .form-top,
     .form-wrapper {

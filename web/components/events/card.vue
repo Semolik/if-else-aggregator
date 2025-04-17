@@ -1,5 +1,6 @@
 <template>
     <nuxt-link class="event-card" :to="to">
+        <slot name="top" />
         <div class="cover">
             <img :src="event.preview_image" />
             <div class="overlay">
@@ -57,6 +58,7 @@
                 </div>
             </div>
         </div>
+        <slot name="bottom" />
     </nuxt-link>
 </template>
 <script setup>
@@ -227,7 +229,7 @@ const tagsString = computed(() => {
             transition: transform 0.3s ease;
         }
     }
-    &:hover .cover img {
+    .cover:hover img {
         transform: scale(1.04);
     }
     .event-info {

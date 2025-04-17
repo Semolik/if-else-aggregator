@@ -3,7 +3,13 @@
         <div class="events-invitations-page-results">
             <div id="mobile-filters" class="mobile-filters"></div>
             <div class="results" v-auto-animate>
-                {{ results }}
+                <events-invitation-card
+                    v-for="invitation in results"
+                    :key="invitation.id"
+                    :invitation="invitation"
+                    :incoming="selectedFilter === 'received'"
+                />
+
                 <div v-if="!results.length" class="empty-results">
                     <div class="text-lg text-gray-500">Ничего не найдено</div>
                 </div>
@@ -44,14 +50,11 @@ import { EventInvitationsService } from "@/client";
 
 const results = ref([]);
 const filters = ref([
-    { name: "Входящие приглашения", value: "pending" },
+    { name: "Входящие приглашения", value: "received" },
     { name: "Исходящие приглашения", value: "sent" },
-    { name: "Принятые приглашения", value: "accepted" },
-    { name: "Отклоненные приглашения", value: "rejected" },
 ]);
 
-const selectedFilter = ref(filters.value[1].value);
-
+const selectedFilter = ref(filters.value[0].value);
 const page = ref(1);
 const mounted = ref(false);
 onMounted(() => {
@@ -59,9 +62,8 @@ onMounted(() => {
 });
 
 const fetch = async (page, type) => {
-    if (["accepted", "pending", "rejected"].includes(type)) {
+    if (type === "received") {
         return await EventInvitationsService.getEventInvitationsEventsInvitationsGet(
-            type,
             page
         );
     } else {
@@ -165,33 +167,19 @@ onMounted(() => {
 
         .results {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
             gap: 10px;
             padding-bottom: 20px;
             height: 100%;
             &:not(:has(.empty-results)) {
                 grid-template-rows: min-content;
             }
+
             .empty-results {
                 grid-column: 1 / -1;
                 display: flex;
                 justify-content: center;
                 align-items: center;
-            }
-            .user-card {
-                .field-action {
-                    background-color: black;
-                    width: 100%;
-                    font-size: 14px;
-                    padding: 5px 10px;
-                    border-radius: 10px;
-                    color: white;
-                    text-align: center;
-
-                    &:hover {
-                        background-color: hsl(0, 0%, 20%);
-                    }
-                }
             }
         }
     }
