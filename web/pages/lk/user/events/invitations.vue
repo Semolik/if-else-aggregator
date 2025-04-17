@@ -47,7 +47,10 @@
 
 <script setup>
 import { EventInvitationsService } from "@/client";
-
+useSeoMeta({
+    title: "Приглашения",
+    description: "Приглашения на мероприятия",
+});
 const results = ref([]);
 const filters = ref([
     { name: "Входящие приглашения", value: "received" },

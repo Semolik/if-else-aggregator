@@ -43,7 +43,10 @@ import { storeToRefs } from "pinia";
 import { routesNames } from "@typed-router";
 import { ref } from "vue";
 import { UsersService } from "@/client";
-
+useSeoMeta({
+    title: "Профиль",
+    description: "Профиль",
+});
 const eventsTabsItems = [
     {
         label: "Все",

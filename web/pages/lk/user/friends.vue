@@ -55,7 +55,10 @@
 
 <script setup>
 import { UsersService } from "@/client";
-
+useSeoMeta({
+    title: "Друзья",
+    description: "Друзья",
+});
 const searchQuery = ref("");
 const searchResults = ref([]);
 const allResults = ref([]);

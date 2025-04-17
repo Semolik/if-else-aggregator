@@ -20,6 +20,10 @@ provide("sections", [
         to: { name: routesNames.lk.organizations.id.index, params: { id } },
     },
 ]);
+useSeoMeta({
+    title: (counterparty.last_accepted_request || counterparty.last_request)
+        .name,
+});
 </script>
 <style lang="scss" scoped>
 .organization-page {

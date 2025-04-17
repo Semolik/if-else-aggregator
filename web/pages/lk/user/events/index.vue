@@ -1,17 +1,6 @@
 <template>
-    <div class="organizer-events-page">
-        <div class="organizer-events-results">
-            <UBreadcrumb :items="sections" />
-            <app-button
-                active
-                class="action"
-                :to="{
-                    name: routesNames.lk.eventsNew,
-                    query: { counterpartyId },
-                }"
-            >
-                Создать новое мероприятие
-            </app-button>
+    <div class="events-page">
+        <div class="events-results">
             <app-input
                 class="search-input"
                 v-model="searchQuery"
@@ -69,7 +58,10 @@
 import { routesNames } from "@typed-router";
 import { useInfiniteScroll } from "@vueuse/core";
 import { EventService } from "@/client";
-
+useSeoMeta({
+    title: "Мероприятия",
+    description: "Мероприятия, которые вам интересны",
+});
 const searchQuery = ref("");
 const searchResults = ref([]);
 const allResults = ref([]);
@@ -153,7 +145,7 @@ watch(
 </script>
 
 <style lang="scss" scoped>
-.organizer-events-page {
+.events-page {
     display: grid;
     grid-template-columns: 1fr 300px;
     padding: 10px;
@@ -183,7 +175,7 @@ watch(
             }
         }
     }
-    .organizer-events-results {
+    .events-results {
         display: flex;
         flex-direction: column;
         gap: 10px;

@@ -177,7 +177,16 @@ async def update_event_invitation_status(
     if event_invitation.to_user.id != current_user.id:
         raise HTTPException(
             status_code=403, detail="Нет прав на изменение статуса приглашения")
-
+    if event_invitation.status != status and status == EventInviteStatus.ACCEPTED:
+        user_event_intetested = await events_crud.get_interested_event_relation(
+            event_id=event_invitation.event.id,
+            user_id=current_user.id
+        )
+        if not user_event_intetested:
+            await events_crud.create_interested_event_relation(
+                event_id=event_invitation.event.id,
+                user_id=current_user.id
+            )
     invitation = await events_crud.update_event_invitation_status(
         event_invitation=event_invitation,
         status=status

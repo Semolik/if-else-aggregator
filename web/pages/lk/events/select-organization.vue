@@ -23,6 +23,10 @@ import { CounterpartiesService } from "~/client";
 import { routesNames } from "@typed-router";
 const acceptedOrganizations =
     await CounterpartiesService.getMyAcceptedCounterpartiesCounterpartiesMyAcceptedGet();
+useSeoMeta({
+    title: "Выбор организации",
+    description: "Выберите организацию для просмотра мероприятий",
+});
 const router = useRouter();
 if (acceptedOrganizations.length === 1) {
     router.push({
