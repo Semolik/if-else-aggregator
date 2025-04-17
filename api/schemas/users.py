@@ -53,8 +53,6 @@ class EventUser(UserReadShort):
 
 class UserRead(EventUser):
 
-    has_accepted_counterparties: bool
-
     class Config:
         from_attributes = True
 

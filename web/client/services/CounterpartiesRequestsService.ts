@@ -104,6 +104,17 @@ export class CounterpartiesRequestsService {
         });
     }
     /**
+     * Has Accepted Counterparties
+     * @returns boolean Successful Response
+     * @throws ApiError
+     */
+    public static hasAcceptedCounterpartiesCounterpartiesRequestsHasAcceptedCounterpartiesGet(): CancelablePromise<boolean> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/counterparties/requests/has_accepted_counterparties',
+        });
+    }
+    /**
      * Update Counterparty Request Status
      * @param id
      * @param accepted

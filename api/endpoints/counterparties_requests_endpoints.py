@@ -148,6 +148,18 @@ async def update_counterparty_request_status(
     return await counterparties_crud.get_counterparty_request_by_id(id)
 
 
+@api_router.get('/has_accepted_counterparties', response_model=bool)
+async def has_accepted_counterparties(
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_user),
+):
+    counterparties_crud = CounterpartiesCRUD(db)
+    has_accepted_counterparties = bool(
+        await counterparties_crud.get_last_accepted_request(user_id=current_user.id)
+    )
+    return has_accepted_counterparties
+
+
 @api_router.put(
     '/{id}/status', dependencies=[Depends(current_moderator)],
     response_model=CounterpartyRequestRead)

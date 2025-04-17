@@ -418,9 +418,12 @@ const ogrnValidator = (value) => {
     if (type.value === "LegalEntityAndOrganization") {
         return value.length === 13;
     } else {
-        return value.length === 15;
+        return value.length === 12;
     }
 };
+watch(type, () => {
+    ogrnIsValid.value = ogrnValidator(ogrn.value);
+});
 const kppValidator = (value) => {
     if (isNumeric(value) === false) {
         return false;
@@ -630,7 +633,8 @@ const sendRequest = async () => {
                 );
             $toast.success("Запрос успешно отправлен");
             $router.push({
-                name: routesNames.lk.organizations.id.requests,
+                name: routesNames.lk.organizations.index,
+                params: { id: counterpartyId },
             });
         }
     } catch (error) {

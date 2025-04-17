@@ -11,7 +11,6 @@ export type FriendUserModerator = {
     image?: (string | null);
     events_private: boolean;
     email: string;
-    has_accepted_counterparties: boolean;
     status: FriendStatusResponse;
 };
 

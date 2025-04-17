@@ -18,8 +18,11 @@
 </template>
 <script setup>
 import { routesNames } from "@typed-router";
-import path from "path";
-import { UserRole } from "~/client";
+import {
+    CounterpartiesRequestsService,
+    CounterpartiesService,
+    UserRole,
+} from "~/client";
 import { useAuthStore } from "~/stores/auth";
 const mounted = ref(false);
 onMounted(() => {
@@ -37,6 +40,8 @@ const logout = async () => {
     });
 };
 provide("sections", []);
+const has_accepted_counterparties =
+    await CounterpartiesRequestsService.hasAcceptedCounterpartiesCounterpartiesRequestsHasAcceptedCounterpartiesGet();
 const blocks = computed(() => {
     var user_blocks = [
         {
@@ -67,7 +72,7 @@ const blocks = computed(() => {
     ];
     if (authStore.isOrganizer) {
         var organizer_items = [];
-        if (authStore.userData.has_accepted_counterparties) {
+        if (has_accepted_counterparties) {
             organizer_items.push({
                 name: "Мои мероприятия",
                 path: routesNames.lk.eventsSelectOrganization,
