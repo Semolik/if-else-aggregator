@@ -216,21 +216,11 @@ class EventsCRUD(BaseCRUD):
         self,
         event_id: uuid.UUID,
         user_id: uuid.UUID,
-        visited: bool = False
     ) -> EventUserInterested:
         return await self.create(EventUserInterested(
             event_id=event_id,
             user_id=user_id,
-            visited=visited
         ))
-
-    async def update_interested_event_relation(
-        self,
-        event_user_interested: EventUserInterested,
-        visited: bool
-    ) -> EventUserInterested:
-        event_user_interested.visited = visited
-        return await self.update(event_user_interested)
 
     async def get_user_interested_events(
         self,

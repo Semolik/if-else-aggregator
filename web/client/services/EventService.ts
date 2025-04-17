@@ -272,17 +272,14 @@ export class EventService {
      *
      * - Если interested=True: добавить в список желаемых
      * - Если interested=False: удалить из списка желаемых
-     * - Если visited=True: отметить как посещенное (только если дата мероприятия в прошлом)
      * @param eventId
      * @param interested Интерес к мероприятию
-     * @param visited Отметка о посещении
      * @returns InterestedStatus Successful Response
      * @throws ApiError
      */
     public static setInterestedStatusEventsEventIdInterestedPut(
         eventId: string,
         interested: boolean,
-        visited: boolean = false,
     ): CancelablePromise<InterestedStatus> {
         return __request(OpenAPI, {
             method: 'PUT',
@@ -292,7 +289,6 @@ export class EventService {
             },
             query: {
                 'interested': interested,
-                'visited': visited,
             },
             errors: {
                 422: `Validation Error`,

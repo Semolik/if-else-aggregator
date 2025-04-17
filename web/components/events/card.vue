@@ -89,8 +89,7 @@ const toggleFavorite = async () => {
     try {
         await EventService.setInterestedStatusEventsEventIdInterestedPut(
             event.id,
-            is_favorite.value,
-            event.interested_status.visited
+            is_favorite.value
         );
     } catch (e) {
         is_favorite.value = !is_favorite.value;

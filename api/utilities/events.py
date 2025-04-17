@@ -16,7 +16,6 @@ async def set_event_interested_status(
         events_crud = EventsCRUD(session)
         event_obj = schema.model_validate(db_event)
         interested = False
-        visited = False
         if current_user:
             relation = await events_crud.get_interested_event_relation(
                 event_id=db_event.id,
@@ -24,9 +23,7 @@ async def set_event_interested_status(
             )
             if relation:
                 interested = True
-                visited = relation.visited
         event_obj.interested_status = InterestedStatus(
-            interested=interested,
-            visited=visited
+            interested=interested
         )
         return event_obj

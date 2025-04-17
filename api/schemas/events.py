@@ -93,7 +93,6 @@ class CityRead(BaseModel):
 
 class InterestedStatus(BaseModel):
     interested: bool
-    visited: bool
 
 
 class EventReadShort(EventBase):
