@@ -24,7 +24,7 @@ services:
       - .env
     environment:
       - PYTHONPATH=/usr/src
-    command: ""
+    command: "alembic upgrade head"
     depends_on:
       database:
         condition: service_healthy
