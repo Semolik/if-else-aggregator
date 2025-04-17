@@ -57,6 +57,7 @@ class CounterpartyCreateFields(CounterpartyCreateFieldsShort):
 
 
 class CounterpartyContactsFields(BaseModel):
+    description: str
     phone: str
     email: str
     website: str

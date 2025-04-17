@@ -89,6 +89,7 @@ async def update_counterparty_contacts(
         raise HTTPException(status_code=404, detail="Контакты не найдены")
     db_counterparty_contacts = await counterparties_crud.update_counterparty_contacts(
         counterparty_contacts=counterparty_contacts,
+        description=contacts.description,
         phone=contacts.phone,
         email=contacts.email,
         website=contacts.website,

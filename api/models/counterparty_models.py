@@ -101,6 +101,7 @@ class CounterpartyContacts(Base):
     vk = Column(String, nullable=False, default="")
     telegram = Column(String, nullable=False, default="")
     ok = Column(String, nullable=False, default="")
+    description = Column(String, nullable=False, default="")
 
 
 class CounterpartyFavoritesRelation(Base):

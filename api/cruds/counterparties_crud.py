@@ -60,6 +60,7 @@ class CounterpartiesCRUD(BaseCRUD):
             self,
             counterparty_contacts: CounterpartyContacts,
             phone: str,
+            description: str,
             email: str,
             website: str,
             whatsapp: str,
@@ -74,6 +75,7 @@ class CounterpartiesCRUD(BaseCRUD):
         counterparty_contacts.vk = vk
         counterparty_contacts.telegram = telegram
         counterparty_contacts.ok = ok
+        counterparty_contacts.description = description
         return await self.update(counterparty_contacts)
 
     async def get_counterparty_by_id(self, id: uuid.UUID) -> Counterparty:
