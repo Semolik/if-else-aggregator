@@ -1,10 +1,16 @@
 <template>
-    <div class="organization-page">
+    <div class="organization-page" ref="scrollContainer">
         <div class="organization-block">
             <div class="organization-head">
                 <UBadge color="success" class="w-min"> Организация </UBadge>
                 <div class="organization-name">
                     {{ organization.last_accepted_request.name }}
+                </div>
+                <div
+                    class="description"
+                    v-if="organization.contacts.description"
+                >
+                    {{ organization.contacts.description }}
                 </div>
                 <div class="organization-contacts">
                     <div class="socials">
@@ -92,17 +98,24 @@
                     </div>
                 </div>
             </div>
-            <app-input
-                v-model="searchQuery"
-                placeholder="Поиск по мероприятиям"
-                type="text"
-                height="50px"
-            />
+            <div class="search-line">
+                <app-input
+                    v-model="searchQuery"
+                    placeholder="Поиск по мероприятиям"
+                    type="text"
+                />
+                <USelect
+                    v-model="searchMode"
+                    :items="items"
+                    class="min-w-[130px]"
+                />
+            </div>
+
             <div class="organization-events" v-auto-animate>
                 <div v-if="events.length === 0" class="no-events">
                     Нет мероприятий
                 </div>
-                <div class="results">
+                <div class="results" v-auto-animate>
                     <events-card
                         v-for="event in events"
                         :key="event.id"
@@ -133,7 +146,13 @@ const hasMore = ref(true);
 const isLoading = ref(false);
 const page = ref(1);
 const searchQuery = ref("");
-
+const searchMode = ref("all");
+const items = [
+    { label: "Все", value: "all" },
+    { label: "Предстоящие", value: "upcoming" },
+    { label: "Прошедшие", value: "past" },
+];
+const scrollContainer = ref(null);
 const loadMore = async (replace) => {
     if (!hasMore.value || isLoading.value) return;
 
@@ -144,7 +163,7 @@ const loadMore = async (replace) => {
                 organization_id,
                 page.value,
                 searchQuery.value,
-                "all"
+                searchMode.value
             );
 
         if (!data || data.length === 0) {
@@ -167,25 +186,31 @@ const loadMore = async (replace) => {
         isLoading.value = false;
     }
 };
-
+let resetScroll = false;
+const resetedState = ref(false);
 onMounted(() => {
-    useInfiniteScroll(
-        document.querySelector(".default-layout__content"),
-        () => loadMore(),
+    resetScroll = useInfiniteScroll(
+        scrollContainer,
+        (e) => {
+            if (resetedState.value) {
+                resetedState.value = false;
+                loadMore(true);
+            } else {
+                loadMore(false);
+            }
+        },
         {
-            distance: 1080,
+            distance: 1000,
             canLoadMore: () => hasMore.value && !isLoading.value,
         }
-    );
+    ).reset;
 });
-const resetPage = () => {
+
+watch([searchQuery, searchMode], (newValue) => {
     page.value = 1;
     hasMore.value = true;
-    loadMore(true);
-};
-
-watch(searchQuery, (newValue) => {
-    resetPage();
+    resetedState.value = true;
+    resetScroll();
 });
 </script>
 <style scoped lang="scss">
@@ -203,7 +228,10 @@ watch(searchQuery, (newValue) => {
         gap: 10px;
         max-width: 1000px;
         width: 100%;
-
+        .search-line {
+            display: flex;
+            gap: 10px;
+        }
         .organization-head {
             display: flex;
             flex-direction: column;
@@ -213,6 +241,11 @@ watch(searchQuery, (newValue) => {
                 font-size: 24px;
                 font-weight: bold;
                 color: #333;
+            }
+            .description {
+                font-size: 16px;
+                color: #666;
+                margin-bottom: 10px;
             }
 
             .organization-address {

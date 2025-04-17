@@ -386,7 +386,6 @@ if (counterpartyId) {
     setDataFromRequest(counterparty.last_request);
     counterpartyRequest.value =
         counterparty.last_accepted_request ?? counterparty.last_request;
-    console.log();
     headline.value = `Запрос на аккредитацию ${counterpartyRequest.value.name}`;
 }
 if (requestEditId) {

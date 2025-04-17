@@ -62,6 +62,16 @@
             >
                 Мероприятия
             </nuxt-link>
+            <nuxt-link
+                class="selection-link"
+                v-if="actualAcceptedStatus == true"
+                :to="{
+                    name: routesNames.organizationsOrganizationId,
+                    params: { organization_id: id },
+                }"
+            >
+                Страница организации
+            </nuxt-link>
         </div>
     </div>
 </template>
