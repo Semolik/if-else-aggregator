@@ -374,7 +374,7 @@ const setDataFromRequest = (request) => {
         passportDateOfIssueIsValid.value = true;
         passportDepartmentCodeIsValid.value = true;
     } else {
-        kpp.value = request.kpp;
+        kpp.value = request.legal_entity_or_organization.kpp;
         kppIsValid.value = true;
     }
 };
@@ -386,7 +386,8 @@ if (counterpartyId) {
     setDataFromRequest(counterparty.last_request);
     counterpartyRequest.value =
         counterparty.last_accepted_request ?? counterparty.last_request;
-    headline.value = `Запрос на аккредитацию ${counterpartyRequest.name}`;
+    console.log();
+    headline.value = `Запрос на аккредитацию ${counterpartyRequest.value.name}`;
 }
 if (requestEditId) {
     const request =
@@ -571,7 +572,7 @@ const sendRequest = async () => {
     if (!buttonActive.value) {
         return;
     }
-    if (counterpartyRequest.value) {
+    if (counterpartyRequest.value && requestEditId) {
         if (!requestAcceptChanged.value) {
             console.log(
                 acceptValueToStatus(selectedAcceptType.value),
@@ -629,8 +630,7 @@ const sendRequest = async () => {
                 );
             $toast.success("Запрос успешно отправлен");
             $router.push({
-                name: routesNames.lk.id.requests,
-                params: { id: request.counterparty_id },
+                name: routesNames.lk.organizations.id.requests,
             });
         }
     } catch (error) {

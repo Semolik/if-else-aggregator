@@ -266,10 +266,15 @@ const selectedCity = ref(null);
         }
     }
     $dropdown-menu-height: 90px;
-    --dropdown-menu-height: 90px;
-    @include md(true) {
-        --dropdown-menu-height: 60px;
+    & {
+        --dropdown-menu-height: 90px;
     }
+    @include md(true) {
+        & {
+            --dropdown-menu-height: 60px;
+        }
+    }
+
     .dropdown-menu-сontainer {
         position: relative;
         width: 100%;

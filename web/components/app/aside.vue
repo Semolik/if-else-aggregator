@@ -52,13 +52,7 @@ aside {
     border-right: 1px solid $border-color;
     height: 100%;
     padding: 10px;
-    @include sm(true) {
-        width: 100%;
-    }
 
-    @include sm(true) {
-        padding: 5px;
-    }
     .spliter {
         height: 1px;
         background-color: $border-color;
@@ -99,6 +93,12 @@ aside {
                     overflow-wrap: anywhere;
                 }
             }
+        }
+    }
+    @include sm(true) {
+        & {
+            width: 100%;
+            padding: 5px;
         }
     }
 }

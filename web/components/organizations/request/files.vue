@@ -1,6 +1,12 @@
 <template>
     <div class="request-files">
-        <a class="file" v-for="file in files" target="_blank" :href="file.url">
+        <a
+            class="file"
+            v-for="file in files"
+            target="_blank"
+            :href="file.url"
+            download
+        >
             {{ file.file_name }}
         </a>
     </div>
@@ -19,8 +25,11 @@ defineProps({
     .file {
         text-decoration: none;
         gap: 5px;
-        display: flex;
-        align-items: baseline;
+        max-width: 300px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: block;
+        cursor: pointer;
         background-color: $quaternary-bg;
         padding: 5px 15px;
         border-radius: 10px;

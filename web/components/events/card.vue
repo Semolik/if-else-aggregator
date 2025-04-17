@@ -119,7 +119,6 @@ const tagsString = computed(() => {
 .event-card {
     display: flex;
     flex-direction: column;
-
     gap: 8px;
     cursor: pointer;
     .cover {

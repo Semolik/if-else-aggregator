@@ -56,7 +56,9 @@ defineProps({
     .form-wrapper {
         padding: 20px;
         @include md(true) {
-            padding: 10px;
+            & {
+                padding: 10px;
+            }
         }
     }
     .form-wrapper {
@@ -66,9 +68,13 @@ defineProps({
         width: 100%;
 
         @include sm(true) {
-            padding: 0;
+            & {
+                padding: 0;
+            }
         }
-        @include flex-center;
+        & {
+            @include flex-center;
+        }
     }
     .bottom-form {
         max-width: v-bind(maxWidth);
@@ -107,13 +113,17 @@ defineProps({
                 flex-grow: 1;
             }
             @include sm(true) {
-                margin-bottom: 20px;
+                & {
+                    margin-bottom: 20px;
+                }
             }
         }
         .headline-md {
             display: contents;
             @include md(true) {
-                display: none;
+                & {
+                    display: none;
+                }
             }
         }
     }

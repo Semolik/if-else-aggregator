@@ -1,5 +1,5 @@
 <template>
-    <app-form full-height max-width="1000px">
+    <app-form max-width="1000px">
         <template #top>
             <UBreadcrumb :items="sections" />
         </template>

@@ -10,8 +10,11 @@
 
         <app-input v-model="ok" label="Одноклассники" type="text" white />
         <app-input v-model="whatsapp" label="WhatsApp" type="text" white />
+        <app-input v-model="telegram" label="Telegram" type="text" white />
+        <app-input v-model="website" label="Сайт" type="text" white />
         <app-input v-model="phone" label="Телефон" type="text" white />
         <app-input v-model="email" label="Email" type="text" white />
+
         <app-button :active="buttonActive" @click="updateContacts">
             Сохранить
         </app-button>

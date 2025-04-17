@@ -31,7 +31,7 @@ export default defineNuxtConfig({
         provider: "server",
         localApiEndpoint: "/icons-api",
         serverBundle: {
-            collections: ["material-symbols"],
+            collections: ["material-symbols", "mdi"],
         },
     },
     googleFonts: {
