@@ -219,6 +219,11 @@ watch(
             padding-bottom: 20px;
             height: 100%;
             grid-template-rows: min-content;
+
+            @include sm(true) {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+
             .empty-results {
                 grid-column: 1 / -1;
                 display: flex;

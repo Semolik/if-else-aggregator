@@ -1,5 +1,6 @@
 <template>
     <div class="index-page">
+        <city-select />
         <map-block />
         <client-only>
             <Teleport to="#teleports">

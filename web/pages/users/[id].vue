@@ -216,6 +216,11 @@ if (canShowEvents.value) {
         padding: 20px;
         border-radius: 20px;
 
+        @include sm(true) {
+            flex-direction: column;
+            gap: 10px;
+        }
+
         .avatar {
             width: 60px;
             height: 60px;
@@ -269,9 +274,19 @@ if (canShowEvents.value) {
         }
 
         .friends-buttons {
-            margin-left: auto;
             display: flex;
             gap: 10px;
+
+            @include sm {
+                margin-left: auto;
+            }
+            @include sm(true) {
+                width: 100%;
+
+                .friend-button {
+                    flex: 1;
+                }
+            }
         }
     }
     &:has(.events:empty) {

@@ -1,9 +1,10 @@
 
 from typing import List, Optional
+import uuid
 from fastapi import APIRouter, Depends, HTTPException, Query
 import requests
 from schemas.geo import Coordinates, GeoDecoderResult
-from schemas.events import CityRead
+from schemas.events import CityRead, EventRead
 from cruds.cities_crud import CitiesCRUD
 from utilities.cities import city_name_to_coordinates
 from core.users_controller import current_organizer
@@ -48,6 +49,21 @@ async def get_cities(
     """
     cities_crud = CitiesCRUD(db)
     return await cities_crud.get_used_cities()
+
+
+@api_router.get("/cities/{city_id}/events", response_model=List[EventRead])
+async def get_events_by_city(
+    city_id: uuid.UUID,
+    db=Depends(get_async_session),
+):
+    """
+    Получить события по id города
+    """
+    cities_crud = CitiesCRUD(db)
+    db_city = await cities_crud.get_city_by_id(city_id)
+    if db_city is None:
+        raise HTTPException(status_code=404, detail="Город не найден")
+    return await cities_crud.get_events_by_city(city_id)
 
 
 @api_router.get("/cities/all", response_model=List[CityRead])

@@ -191,6 +191,10 @@ watch(
         .results {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+
+            @include md(true) {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
             &:not(:has(.empty-results)) {
                 grid-template-rows: min-content;
             }

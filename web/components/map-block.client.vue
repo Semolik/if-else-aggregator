@@ -1,25 +1,97 @@
+<script setup>
+import { useAppStateStore } from "~/stores/app-state";
+import { GeoService } from "~/client";
+import { ref } from "vue";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
+import "leaflet.markercluster";
+import "leaflet.markercluster/dist/MarkerCluster.css";
+import "leaflet.markercluster/dist/MarkerCluster.Default.css";
+
+const appStateStore = useAppStateStore();
+const { city_id, selectedCity } = storeToRefs(appStateStore);
+
+const map_block = ref(null);
+const showPopup = ref(false);
+const currentEvent = ref(null);
+const { width } = useElementSize(map_block);
+const map = ref(null);
+
+const events = ref([]);
+watch(city_id, async (newCityId) => {
+    if (newCityId) {
+        events.value = await GeoService.getEventsByCityGeoCitiesCityIdEventsGet(
+            city_id.value
+        );
+    }
+});
+
+const onMapReady = async (mapka) => {
+    if (map.value?.leafletObject) {
+        const markerClusterGroup = L.markerClusterGroup();
+        events.value = await GeoService.getEventsByCityGeoCitiesCityIdEventsGet(
+            city_id.value
+        );
+        for (const event of events.value) {
+            const marker = L.marker(
+                [event.coordinates.latitude, event.coordinates.longitude],
+                {
+                    icon: createColoredMarkerIcon("blue"), // Цвет маркера
+                }
+            );
+
+            marker.on("click", () => {
+                showPopup.value = true;
+                currentEvent.value = event;
+            });
+
+            markerClusterGroup.addLayer(marker);
+        }
+
+        map.value.leafletObject.addLayer(markerClusterGroup);
+    } else {
+        console.error("Leaflet map object is not available.");
+    }
+};
+
+function closePopup() {
+    showPopup.value = false;
+    setTimeout(() => {
+        currentEvent.value = null;
+    }, 500); // 0.5 seconds timer
+}
+</script>
+
 <template>
     <div class="main">
         <div class="map_block" ref="map_block">
             <div :class="['popup', { open: showPopup }]">
-                <template v-if="currentPoint">
+                <template v-if="currentEvent">
                     <div class="popup-header">
-                        <h3>{{ currentPoint.name }}</h3>
+                        <h3>{{ currentEvent.name }}</h3>
                     </div>
                     <div class="popup-body">
                         <p>
-                            <strong>Координаты:</strong>
-                            {{ currentPoint.lat.toFixed(5) }},
-                            {{ currentPoint.lng.toFixed(5) }}
+                            <strong>Описание:</strong>
+                            {{ currentEvent.description }}
                         </p>
                         <p>
-                            <strong>Цвет маркера:</strong>
-                            {{ currentPoint.color }}
+                            <strong>Дата начала:</strong>
+                            {{
+                                new Date(
+                                    currentEvent.start_date
+                                ).toLocaleString()
+                            }}
                         </p>
                         <p>
-                            <strong>Описание:</strong> Lorem ipsum dolor sit
-                            amet, consectetur adipiscing elit. Nulla vitae erat
-                            at nisi efficitur malesuada.
+                            <strong>Дата окончания:</strong>
+                            {{
+                                new Date(currentEvent.end_date).toLocaleString()
+                            }}
+                        </p>
+                        <p>
+                            <strong>Локация:</strong>
+                            {{ currentEvent.location }}
                         </p>
                     </div>
                     <button class="close-button" @click="closePopup">
@@ -29,13 +101,17 @@
             </div>
 
             <LMap
-                v-if="width"
+                v-if="width && selectedCity"
                 ref="map"
                 class="leaflet-wrapper"
                 :zoom="13"
-                :center="[53.347397, 83.778433]"
+                :center="[
+                    selectedCity.coordinates.latitude,
+                    selectedCity.coordinates.longitude,
+                ]"
                 :use-global-leaflet="true"
                 @ready="onMapReady"
+                :key="selectedCity.id"
             >
                 <LTileLayer
                     url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -47,64 +123,6 @@
         </div>
     </div>
 </template>
-<script setup>
-import { ref } from "vue";
-import L, { Draggable } from "leaflet";
-import "leaflet/dist/leaflet.css";
-import "leaflet.markercluster";
-import "leaflet.markercluster/dist/MarkerCluster.css";
-import "leaflet.markercluster/dist/MarkerCluster.Default.css";
-
-const map_block = ref(null);
-const showPopup = ref(false);
-
-function closePopup() {
-    showPopup.value = false;
-    setTimeout(() => {
-        currentPoint.value = null;
-    }, 500); // 0.5 seconds timer
-}
-const { width } = useElementSize(map_block);
-const map = ref(null);
-const locations = [
-    { name: "Barnaul", lat: 53.347397, lng: 83.778433, color: "red" },
-    { name: "Barnaus", lat: 53.2053, lng: 83.4642, color: "green" },
-    { name: "Barnaud", lat: 53.2057, lng: 83.4642, color: "red" },
-    { name: "Barnauak", lat: 53.2052, lng: 83.4642, color: "red" },
-];
-
-const currentPoint = ref(null);
-const onMapReady = (mapka) => {
-    console.log("Map is ready:", map.value.leafletObject);
-
-    if (map.value?.leafletObject) {
-        const markerClusterGroup = L.markerClusterGroup();
-
-        locations.forEach((location) => {
-            const marker = L.marker([location.lat, location.lng], {
-                icon: createColoredMarkerIcon(location.color),
-            });
-            marker.on("click", () => {
-                showPopup.value = true;
-                currentPoint.value = location;
-                console.log("click");
-            });
-            markerClusterGroup.addLayer(marker);
-        });
-
-        map.value.leafletObject.addLayer(markerClusterGroup);
-
-        mapka.on("moveend", (event) => {
-            const bounds = mapka.getBounds();
-            const lowerLeft = bounds.getSouthWest();
-            const upperRight = bounds.getNorthEast();
-            console.log("lowerLeft:", lowerLeft, "upperRight", upperRight);
-        });
-    } else {
-        console.error("Leaflet map object is not available.");
-    }
-};
-</script>
 <style lang="scss" scoped>
 .leaflet-wrapper {
     @include md(true) {
