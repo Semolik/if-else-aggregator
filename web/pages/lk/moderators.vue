@@ -23,8 +23,8 @@
             </list>
         </div>
         <UModal
-            :open="!!showedUser"
-            @update:open="(value) => (showedUser = value)"
+            v-model:open="showUserModalOpen"
+            @after:leave="() => (showedUser = null)"
             title="Информация о модераторе"
         >
             <template #body>
@@ -44,6 +44,7 @@
                     <app-button
                         :active="authStore?.userData?.id !== showedUser?.id"
                         @click="toggleDemoteUser"
+                        v-if="showedUser?.role !== UserRole.ADMIN"
                     >
                         {{
                             showedUser?.role === UserRole.MODERATOR
@@ -122,6 +123,8 @@ const searchQuery = ref("");
 const allResults = ref([]);
 const searchUsersQuery = ref("");
 const searchUsersResults = ref([]);
+const { $toast } = useNuxtApp();
+const showUserModalOpen = ref(false);
 watch(
     searchQuery,
     async (value) => {
@@ -149,6 +152,7 @@ const findUserModalOpen = ref(false);
 const showedUser = ref(null);
 const showUser = async (id) => {
     showedUser.value = await UsersService.getUserFullUsersUserIdFullGet(id);
+    showUserModalOpen.value = true;
 };
 const toggleDemoteUser = async () => {
     if (showedUser.value.id === authStore.userData.id) {
