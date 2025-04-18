@@ -162,11 +162,12 @@ async def get_user_me(
 async def search_users(
     query: str = Query(None),
     page: int = Query(1, ge=1),
+    for_friends: bool = Query(False),
     db=Depends(get_async_session),
     current_user: User = Depends(current_user)
 ):
     users_crud = UsersCRUD(db)
-    users = await users_crud.search_users(query_string=query, page=page)
+    users = await users_crud.search_users(query_string=query, page=page, for_friends=for_friends, current_user_id=current_user.id)
     users_objects = []
     return [await build_friend_object(user, current_user, db) for user in users]
 

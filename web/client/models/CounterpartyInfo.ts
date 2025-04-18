@@ -8,5 +8,6 @@ export type CounterpartyInfo = {
     id: string;
     last_accepted_request: CounterpartyInfoPublic;
     contacts: CounterpartyContactsFields;
+    is_favorite?: boolean;
 };
 

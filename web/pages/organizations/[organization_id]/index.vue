@@ -3,8 +3,25 @@
         <div class="organization-block">
             <div class="organization-head">
                 <UBadge color="success" class="w-min"> Организация </UBadge>
-                <div class="organization-name">
-                    {{ organization.last_accepted_request.name }}
+                <div class="line">
+                    <div class="organization-name">
+                        {{ organization.last_accepted_request.name }}
+                    </div>
+                    <div
+                        :class="['favorite', { active: is_favorite }]"
+                        v-click-logined="toggleFavorite"
+                    >
+                        <div class="incons-wrapper">
+                            <Icon
+                                name="material-symbols:favorite"
+                                class="active"
+                            />
+                            <Icon
+                                name="material-symbols:favorite-outline"
+                                class="inactive"
+                            />
+                        </div>
+                    </div>
                 </div>
                 <div
                     class="description"
@@ -141,6 +158,21 @@ const organization =
     await CounterpartiesService.getCounterpartyCounterpartiesIdGet(
         organization_id
     );
+useSeoMeta({
+    title: organization.last_accepted_request.name,
+});
+const is_favorite = ref(organization.is_favorite);
+const toggleFavorite = async () => {
+    try {
+        is_favorite.value =
+            await CounterpartiesService.setFavoriteStatusCounterpartiesCounterpartyIdFavoriteStatusPut(
+                organization_id,
+                !is_favorite.value
+            );
+    } catch (error) {
+        console.error("Ошибка при загрузке данных:", error);
+    }
+};
 const events = ref([]);
 const hasMore = ref(true);
 const isLoading = ref(false);
@@ -240,10 +272,62 @@ watch([searchQuery, searchMode], (newValue) => {
             flex-direction: column;
             gap: 10px;
 
-            .organization-name {
-                font-size: 24px;
-                font-weight: bold;
-                color: #333;
+            .line {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                justify-content: space-between;
+
+                .organization-name {
+                    font-size: 24px;
+                    font-weight: bold;
+                    color: #333;
+                }
+                .favorite {
+                    width: 35px;
+                    height: 35px;
+                    border-radius: 8px;
+
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    cursor: pointer;
+
+                    &.active .incons-wrapper {
+                        .active {
+                            opacity: 1;
+                        }
+                        .inactive {
+                            opacity: 0;
+                        }
+                    }
+                    &:not(.active) .incons-wrapper {
+                        .active {
+                            opacity: 0;
+                        }
+                        .inactive {
+                            opacity: 1;
+                        }
+                    }
+
+                    .incons-wrapper {
+                        width: 100%;
+                        height: 100%;
+                        display: flex;
+                        justify-content: center;
+                        align-items: center;
+                        position: relative;
+                        .iconify {
+                            position: absolute;
+                            top: 0;
+                            left: 0;
+                            width: 100%;
+                            height: 100%;
+                            color: black;
+                            opacity: 0;
+                        }
+                    }
+                }
             }
             .description {
                 font-size: 16px;

@@ -159,6 +159,7 @@ class CounterpartyInfo(BaseModel):
     id: uuid.UUID
     last_accepted_request: CounterpartyInfoPublic
     contacts: CounterpartyContactsFields
+    is_favorite: bool = False
 
     class Config:
         from_attributes = True

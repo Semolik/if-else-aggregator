@@ -58,6 +58,16 @@ const blocks = computed(() => {
                     icon: "material-symbols:event-note",
                 },
                 {
+                    name: "Теги",
+                    path: routesNames.lk.tagsFavorites,
+                    icon: "material-symbols:bookmark",
+                },
+                {
+                    name: "Организаторы",
+                    path: routesNames.lk.organizations.favorites,
+                    icon: "material-symbols:star",
+                },
+                {
                     name: "Приглашения",
                     path: routesNames.lk.userEventsInvitations,
                     icon: "material-symbols:mail",

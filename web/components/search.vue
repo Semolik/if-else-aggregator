@@ -150,6 +150,8 @@ const selectedCity = ref(null);
     width: 100%;
     z-index: 3;
     position: relative;
+    max-width: 100vw;
+
     .results-container,
     .search-palette {
         z-index: 4;
@@ -299,7 +301,10 @@ const selectedCity = ref(null);
             background-color: white;
             display: flex;
             border-bottom: 1px solid $border-color;
-
+            overflow-y: auto;
+            &::-webkit-scrollbar {
+                max-height: 8px;
+            }
             @include md(true) {
                 overflow-x: auto;
                 gap: 10px;

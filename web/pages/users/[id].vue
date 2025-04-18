@@ -98,6 +98,9 @@ const authStore = useAuthStore();
 const { $toast } = useNuxtApp();
 const { id } = useRoute().params;
 const user = ref(await UsersService.getUserUsersUserIdGet(id));
+useSeoMeta({
+    title: `${user.value.name} | Профиль`,
+});
 const toggleFriend = async () => {
     try {
         if (!user.value.status.request_sent) {

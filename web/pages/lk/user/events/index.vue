@@ -1,6 +1,7 @@
 <template>
     <div class="events-page">
         <div class="events-results">
+            <div class="page-head">Мероприятия</div>
             <app-input
                 class="search-input"
                 v-model="searchQuery"
@@ -182,6 +183,10 @@ watch(
         width: 100%;
         .search-input {
             width: 100%;
+        }
+        .page-head {
+            font-size: 25px;
+            font-weight: bold;
         }
         .results {
             display: grid;

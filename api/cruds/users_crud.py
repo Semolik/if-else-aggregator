@@ -19,12 +19,23 @@ class UsersCRUD(BaseCRUD):
         ))
         return query.scalars().first()
 
-    async def search_users(self, query_string: str = None, page: int = 1, page_size: int = settings.user_endpoints_users_count) -> list[User]:
+    async def search_users(self, query_string: str = None, page: int = 1, page_size: int = settings.user_endpoints_users_count, for_friends: bool = False, current_user_id: uuid.UUID = None) -> list[User]:
         end = page * page_size
         start = end - page_size
         query = select(User)
         if query_string:
             query = query.where(User.name.ilike(f"%{query_string}%"))
+        if for_friends:
+            query = query.outerjoin(
+                FriendRelation,
+                or_(
+                    and_(FriendRelation.user_id == current_user_id,
+                         FriendRelation.friend_user_id == User.id),
+                    and_(FriendRelation.friend_user_id == current_user_id,
+                         FriendRelation.user_id == User.id)
+                )
+            ).where(FriendRelation.id == None)
+            query = query.where(User.id != current_user_id)
 
         query = query.options(selectinload(User.image)).order_by(
             User.name).slice(start, end)

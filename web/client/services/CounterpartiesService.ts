@@ -39,17 +39,20 @@ export class CounterpartiesService {
     }
     /**
      * Get Favorite Counterparties
+     * @param query
      * @param page
      * @returns CounterpartyInfo Successful Response
      * @throws ApiError
      */
     public static getFavoriteCounterpartiesCounterpartiesFavoritesGet(
+        query?: string,
         page: number = 1,
     ): CancelablePromise<Array<CounterpartyInfo>> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/counterparties/favorites',
             query: {
+                'query': query,
                 'page': page,
             },
             errors: {

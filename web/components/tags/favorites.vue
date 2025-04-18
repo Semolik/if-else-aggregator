@@ -1,7 +1,7 @@
 <template>
     <HomePageSection
         name="Избранные теги"
-        :to="{ name: routesNames.tagsFavorites }"
+        :to="{ name: routesNames.lk.tagsFavorites }"
     >
         <tags-list
             group

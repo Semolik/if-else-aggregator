@@ -142,12 +142,14 @@ export class UsersService {
      * Search Users
      * @param query
      * @param page
+     * @param forFriends
      * @returns FriendUser Successful Response
      * @throws ApiError
      */
     public static searchUsersUsersSearchGet(
         query?: string,
         page: number = 1,
+        forFriends: boolean = false,
     ): CancelablePromise<Array<FriendUser>> {
         return __request(OpenAPI, {
             method: 'GET',
@@ -155,6 +157,7 @@ export class UsersService {
             query: {
                 'query': query,
                 'page': page,
+                'for_friends': forFriends,
             },
             errors: {
                 422: `Validation Error`,

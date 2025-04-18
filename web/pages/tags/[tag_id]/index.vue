@@ -40,6 +40,9 @@ import { routesNames } from "@typed-router";
 import { TagsService } from "~/client";
 const { tag_id } = useRoute().params;
 const tag = await TagsService.getTagByIdTagsTagIdGet(tag_id);
+useSeoMeta({
+    title: `${tag.name} | Теги`,
+});
 const sections = [
     { label: "Теги", to: { name: routesNames.tags } },
     {
