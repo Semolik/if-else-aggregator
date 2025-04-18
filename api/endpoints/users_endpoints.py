@@ -42,9 +42,10 @@ api_router = APIRouter(prefix="/users", tags=["users"])
 async def build_friend_object(
     user: User,
     current_user: User,
-    db
+    db,
+    userModel=UserReadShort,
 ) -> dict:
-    user_obj = UserReadShort.model_validate(user).model_dump()
+    user_obj = userModel.model_validate(user).model_dump()
     user_obj['status'] = FriendStatusResponse(
         request_sent=False,
         request_accepted=False,
@@ -78,7 +79,8 @@ async def build_friend_object(
 
 async def update_handler(db, user: User, user_data: UserUpdate, current_user: User):
     users_crud = UsersCRUD(db)
-    if not current_user.role == UserRole.ADMIN and current_user.id != user.id:
+    if current_user.id != user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
+
         raise HTTPException(status_code=403, detail="Нет доступа")
     if user_data.role != user.role:
         if current_user.role_equal_or_higher(UserRole.MODERATOR):
@@ -116,7 +118,7 @@ async def update_user(
     db_user = await users_crud.get_user_by_id(user_id)
     if db_user is None:
         raise HTTPException(status_code=404, detail="Пользователь не найден")
-    if current_user.id != db_user.id and current_user.role_equal_or_higher(UserRole.MODERATOR):
+    if current_user.id != db_user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
         raise HTTPException(status_code=403, detail="Нет доступа")
     return await update_handler(db=db, user=db_user, user_data=user, current_user=current_user)
 
@@ -203,10 +205,12 @@ async def get_friends_invitations(
 @api_router.get('/moderators', response_model=List[UserReadShort])
 async def get_moderators(
     db=Depends(get_async_session),
+    query: str = Query(None),
     current_user: User = Depends(current_admin),
 ):
     users_crud = UsersCRUD(db)
     moderators = await users_crud.get_moderators(
+        search_string=query,
     )
     return moderators
 
@@ -222,6 +226,19 @@ async def get_user(
         raise HTTPException(status_code=404, detail="Пользователь не найден")
 
     return await build_friend_object(user, current_user, db)
+
+
+@api_router.get("/{user_id}/full", response_model=FriendUserModerator)
+async def get_user_full(
+    user_id: uuid.UUID,
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_moderator),
+):
+    user = await UsersCRUD(db).get_user_by_id(user_id)
+    if user is None:
+        raise HTTPException(status_code=404, detail="Пользователь не найден")
+
+    return await build_friend_object(user, current_user, db, userModel=UserRead)
 
 
 @api_router.post("/{user_id}/friend-status", response_model=FriendStatusResponse)
@@ -268,7 +285,7 @@ async def delete_user(
     user = await users_crud.get_user_by_id(user_id)
     if user is None:
         raise HTTPException(status_code=404, detail="Пользователь не найден")
-    if current_user.id != user.id and current_user.role_equal_or_higher(UserRole.MODERATOR):
+    if current_user.id != user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
         raise HTTPException(status_code=403, detail="Нет доступа")
     await users_crud.delete(user)
 

@@ -127,20 +127,13 @@ class UsersCRUD(BaseCRUD):
         friend_user_id: uuid.UUID,
         status: bool
     ) -> FriendStatusResponse:
-        # Get any existing friend relation between the users
         relation = await self.get_friend_relation(user_id=user_id, friend_user_id=friend_user_id)
 
-        # Determine if this is sent by current user or received from friend
         if relation:
             sent_by_me = relation.user_id == user_id
-            print(
-                f"Existing relation found: {relation}, sent by me: {sent_by_me}")
 
-            # Case 1: The relation is already accepted
             if relation.accepted:
-                # If status is False, we want to remove the friendship
                 if not status:
-                    print(f"Deleting accepted relation: {relation}")
                     await self.db.delete(relation)
                     await self.db.commit()
                     return FriendStatusResponse(
@@ -148,18 +141,14 @@ class UsersCRUD(BaseCRUD):
                         request_accepted=False,
                         request_sent_by_me=False
                     )
-                # Otherwise keep the existing accepted friendship
                 return FriendStatusResponse(
                     request_sent=True,
                     request_accepted=True,
                     request_sent_by_me=sent_by_me
                 )
 
-            # Case 2: It's a pending request
             else:
-                # If we don't want the friendship
                 if not status:
-                    print(f"Deleting pending relation: {relation}")
                     await self.db.delete(relation)
                     await self.db.commit()
                     return FriendStatusResponse(
@@ -167,10 +156,7 @@ class UsersCRUD(BaseCRUD):
                         request_accepted=False,
                         request_sent_by_me=False
                     )
-
-                # If we want to accept a request that was sent to us
                 if not sent_by_me:
-                    print(f"Accepting relation from friend: {relation}")
                     relation.accepted = True
                     await self.db.commit()
                     return FriendStatusResponse(
@@ -178,25 +164,18 @@ class UsersCRUD(BaseCRUD):
                         request_accepted=True,
                         request_sent_by_me=False
                     )
-
-                # If it's our own pending request and we still want it
                 return FriendStatusResponse(
                     request_sent=True,
                     request_accepted=False,
                     request_sent_by_me=True
                 )
-
-        # No relation exists
         if not status:
-            print("No relation and status is False")
             return FriendStatusResponse(
                 request_sent=False,
                 request_accepted=False,
                 request_sent_by_me=False
             )
 
-        # Create a new friend request
-        print("Creating new friend request")
         new_relation = FriendRelation(
             user_id=user_id,
             friend_user_id=friend_user_id,
@@ -204,7 +183,6 @@ class UsersCRUD(BaseCRUD):
         )
         self.db.add(new_relation)
         await self.db.commit()
-        print(f"New friend relation created: {new_relation}")
 
         return FriendStatusResponse(
             request_sent=True,
@@ -293,10 +271,14 @@ class UsersCRUD(BaseCRUD):
         result = await self.db.execute(query)
         return result.scalars().all()
 
-    async def get_moderators(self) -> list[User]:
+    async def get_moderators(self, search_string) -> list[User]:
+        query = select(User).where(User.role == UserRole.MODERATOR)
+        if search_string:
+            query = query.where(User.name.ilike(f"%{search_string}%"))
+        query = query.options(
+            selectinload(User.image)
+        ).order_by(User.created_at.desc())
         query = await self.db.execute(
-            select(User).where(User.role == UserRole.MODERATOR).options(
-                selectinload(User.image)
-            ).order_by(User.created_at.desc())
+            query
         )
         return query.scalars().all()

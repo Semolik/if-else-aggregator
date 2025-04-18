@@ -93,7 +93,7 @@ const blocks = computed(() => {
             name: "Кабинет администрирования",
             items: [
                 {
-                    name: "Категории",
+                    name: "Сферы",
                     icon: "material-symbols:list",
                     path: routesNames.lk.categories,
                 },

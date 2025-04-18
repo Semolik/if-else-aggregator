@@ -3,6 +3,6 @@
 </template>
 <script setup>
 useSeoMeta({
-    title: "Категории",
+    title: "Сферы",
 });
 </script>

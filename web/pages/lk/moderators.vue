@@ -1,62 +1,89 @@
 <template>
-    <app-form max-width="600px" headline="Модераторы сайта">
-        <!-- Кнопка "Добавить пользователя" -->
-        <app-button active @click="openInviteModal">
-            Добавить пользователя
-        </app-button>
-
-        <!-- Список текущих модераторов -->
-        <div v-if="moderators.length > 0" class="moderator-list">
-            <div
-                class="user-item"
-                v-for="moderator in moderators"
-                :key="moderator.id"
+    <div class="moderators-page">
+        <div
+            :class="['moderators-page-results', { empty: !allResults.length }]"
+        >
+            <app-button active @click="findUserModalOpen = true">
+                Создать нового модератора
+            </app-button>
+            <app-input
+                class="search-input"
+                v-model="searchQuery"
+                placeholder="Поиск по модераторам"
+                type="text"
+                height="50px"
+            />
+            <list
+                :items="allResults"
+                :on-item-click="(item) => showUser(item.id)"
             >
-                <UAvatar
-                    :src="moderator.image"
-                    :alt="moderator.name"
-                    size="lg"
-                />
-                <div class="user-item-info">
-                    <div class="name">{{ moderator.name }}</div>
-                </div>
-                <app-button
-                    :outline="moderator.role === 'moderator'"
-                    active
-                    @click="toggleModerator(moderator)"
-                >
-                    {{
-                        moderator.role === "moderator"
-                            ? "Разжаловать"
-                            : "Назначить администратором"
-                    }}
-                </app-button>
-            </div>
+                <template #prepend="{ item }">
+                    <UAvatar :src="item.image" :alt="item.name" size="lg" />
+                </template>
+            </list>
         </div>
-        <div v-else class="text-center text-gray-500">
-            Список модераторов пуст
-        </div>
-
-        <!-- Модальное окно для поиска пользователей -->
         <UModal
-            v-model:open="inviteFriendModalOpened"
-            title="Поиск пользователей"
-            :ui="{ content: contentInviteFriendClass }"
+            :open="!!showedUser"
+            @update:open="(value) => (showedUser = value)"
+            title="Информация о модераторе"
         >
             <template #body>
-                <div class="flex flex-col gap-2">
+                <div class="flex flex-col gap-4">
                     <app-input
-                        v-model="debouncedSearchQuery"
-                        placeholder="Введите имя пользователя"
+                        :model-value="showedUser?.name || ''"
+                        disabled
+                        label="Имя"
+                        type="text"
                     />
+                    <app-input
+                        :model-value="showedUser?.email || ''"
+                        disabled
+                        label="Email"
+                        type="text"
+                    />
+                    <app-button
+                        :active="authStore?.userData?.id !== showedUser?.id"
+                        @click="toggleDemoteUser"
+                    >
+                        {{
+                            showedUser?.role === UserRole.MODERATOR
+                                ? "Разжаловать модератора"
+                                : "Назначить модератором"
+                        }}
+                    </app-button>
+                </div>
+            </template>
+        </UModal>
+        <UModal
+            v-model:open="findUserModalOpen"
+            title="Создание нового модератора"
+        >
+            <template #body>
+                <div class="flex flex-col gap-4">
+                    <app-input
+                        class="search-input"
+                        v-model="searchUsersQuery"
+                        placeholder="Поиск по пользователям"
+                        type="text"
+                        height="50px"
+                    />
+
                     <div
-                        class="flex flex-col gap-2"
-                        :class="{ 'h-full': searchResults.length === 0 }"
+                        :class="[
+                            'flex flex-col gap-2',
+                            { 'h-full': searchUsersResults.length === 0 },
+                        ]"
                     >
                         <div
                             class="user-item"
-                            v-for="user in searchResults"
+                            v-for="user in searchUsersResults"
                             :key="user.id"
+                            @click="
+                                () => {
+                                    findUserModalOpen = false;
+                                    showUser(user.id);
+                                }
+                            "
                         >
                             <UAvatar
                                 :src="user.image"
@@ -64,24 +91,15 @@
                                 size="lg"
                             />
                             <div class="user-item-info">
-                                <div class="name">{{ user.name }}</div>
+                                <div class="name">
+                                    {{ user.name }}
+                                </div>
                             </div>
-                            <app-button
-                                :disabled="user.role === 'moderator'"
-                                @click="addModerator(user)"
-                                active
-                            >
-                                {{
-                                    user.role === "moderator"
-                                        ? "Уже модератор"
-                                        : "Назначить"
-                                }}
-                            </app-button>
                         </div>
 
                         <div
-                            v-if="searchResults.length === 0"
                             class="text-md text-gray-500 text-center h-full flex items-center justify-center"
+                            v-if="searchUsersResults.length === 0"
                         >
                             Ничего не найдено
                         </div>
@@ -89,85 +107,126 @@
                 </div>
             </template>
         </UModal>
-    </app-form>
+    </div>
 </template>
 
 <script setup>
-import { UsersService } from "~/client";
-
-// Данные
-const users = ref(await UsersService.getModeratorsUsersModeratorsGet());
-const moderators = computed(() =>
-    users.value.filter((u) => u.role === "moderator")
-);
-const inviteFriendModalOpened = ref(false);
-
-// Поиск с дебаунсингом
+import {
+    UsersService,
+    CounterpartiesRequestsService,
+    UserRole,
+} from "@/client";
+import { useAuthStore } from "~/stores/auth";
+const authStore = useAuthStore();
 const searchQuery = ref("");
-const debouncedSearchQuery = refDebounced(searchQuery, 300);
-const searchResults = ref([]);
-
-watch(debouncedSearchQuery, async (query) => {
-    if (query.trim() === "") {
-        searchResults.value = [];
+const allResults = ref([]);
+const searchUsersQuery = ref("");
+const searchUsersResults = ref([]);
+watch(
+    searchQuery,
+    async (value) => {
+        allResults.value = await UsersService.getModeratorsUsersModeratorsGet(
+            searchQuery.value
+        );
+    },
+    {
+        immediate: true,
+    }
+);
+watch(
+    searchUsersQuery,
+    async (value) => {
+        searchUsersResults.value = await UsersService.searchUsersUsersSearchGet(
+            searchUsersQuery.value,
+            1
+        );
+    },
+    {
+        immediate: true,
+    }
+);
+const findUserModalOpen = ref(false);
+const showedUser = ref(null);
+const showUser = async (id) => {
+    showedUser.value = await UsersService.getUserFullUsersUserIdFullGet(id);
+};
+const toggleDemoteUser = async () => {
+    if (showedUser.value.id === authStore.userData.id) {
         return;
     }
-    const results = await UsersService.searchUsers(query);
-    searchResults.value = results.filter((user) => user.role !== "moderator");
-});
-
-// Функции
-const openInviteModal = () => {
-    inviteFriendModalOpened.value = true;
-};
-
-const addModerator = async (user) => {
-    await UsersService.addModerator(user.id);
-    const updatedUsers = await UsersService.getModeratorsUsersModeratorsGet();
-    users.value = updatedUsers.map((u) =>
-        u.id === user.id ? { ...u, role: "moderator" } : u
-    );
-};
-
-const toggleModerator = async (moderator) => {
-    if (moderator.role === "moderator") {
-        // Разжаловать модератора
-        await UsersService.removeModerator(moderator.id);
-        const updatedUsers =
-            await UsersService.getModeratorsUsersModeratorsGet();
-        users.value = updatedUsers.map((u) =>
-            u.id === moderator.id ? { ...u, role: "user" } : u
+    const hasAcceptedRequest =
+        await CounterpartiesRequestsService.hasAcceptedCounterpartiesCounterpartiesRequestsHasAcceptedCounterpartiesGet();
+    const newRole =
+        showedUser.value.role === UserRole.MODERATOR
+            ? hasAcceptedRequest
+                ? UserRole.ORGANIZER
+                : UserRole.USER
+            : UserRole.MODERATOR;
+    try {
+        await UsersService.updateUserUsersUserIdPut(showedUser.value.id, {
+            ...showedUser.value,
+            role: newRole,
+        });
+    } catch (e) {
+        $toast.error(HandleOpenApiError(e).message);
+    }
+    showedUser.value.role = newRole;
+    if (newRole !== UserRole.MODERATOR) {
+        allResults.value = allResults.value.filter(
+            (user) => user.id !== showedUser.value.id
         );
     } else {
-        // Назначить модератором
-        await UsersService.addModerator(moderator.id);
-        const updatedUsers =
-            await UsersService.getModeratorsUsersModeratorsGet();
-        users.value = updatedUsers.map((u) =>
-            u.id === moderator.id ? { ...u, role: "moderator" } : u
-        );
+        allResults.value.push(showedUser.value);
     }
 };
 </script>
+<style lang="scss" scoped>
+.moderators-page {
+    padding: 10px;
+    gap: 20px;
+    width: 100%;
 
-<style scoped lang="scss">
+    .moderators-page-results {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        width: 100%;
+
+        &.empty {
+            height: 100%;
+        }
+
+        .search-input {
+            width: 100%;
+        }
+    }
+}
 .user-item {
     display: flex;
     align-items: center;
-    gap: 16px;
-    padding: 8px;
-    border: 1px solid $text-color;
-    border-radius: 8px;
-    background-color: white;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid $tertiary-bg;
+
+    cursor: pointer;
+    &:hover {
+        border-color: $text-color;
+    }
     .user-item-info {
         display: flex;
-        flex-grow: 1;
+        flex-direction: column;
+        gap: 5px;
+        min-width: 0;
+
         .name {
-            font-weight: bold;
-        }
-        .role {
-            font-size: 0.875rem;
-            color: #6b7280;
+            font-size: 16px;
+            color: $text-color-secondary;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 180px;
+            display: block;
         }
     }
 }

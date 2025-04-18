@@ -3,26 +3,35 @@
         full-height
         :headline="
             categoryId
-                ? `Редактировать категорию ${category.name}`
-                : 'Создать категорию'
+                ? `Редактировать ${parent_id ? `категорию` : `сферу`} ${
+                      category.name
+                  }`
+                : parentId
+                  ? `Создать категорию`
+                  : `Создать сферу`
         "
     >
+        <template #top>
+            <UBreadcrumb :items="sections" />
+        </template>
         <app-input
             v-model="name"
-            label="Название категории"
+            :label="`Название ${parent_id ? `категории` : `сферы`}`"
             white
             :validator="(value) => value.length > 0"
             @validationState="(state) => (nameIsValid = state)"
         />
         <app-input
             v-model="description"
-            label="Описание категории"
+            :label="`Описание ${parent_id ? `категории` : `сферы`}`"
             white
             type="textarea"
             rows="5"
         />
-        <div class="app-form__label">Родительская категория</div>
-        <USelect v-model="parent_id" :items="items" color="neutral" />
+        <template v-if="parent_id">
+            <div class="app-form__label">Родительская сфера</div>
+            <USelect v-model="parent_id" :items="items" color="neutral" />
+        </template>
         <app-button :active="buttonActive" @click="save">
             Сохранить
         </app-button>
@@ -32,12 +41,13 @@
             active
             @click="deleteCategoryModalOpen = true"
         >
-            Удалить категорию
+            Удалить {{ parent_id ? `категорию` : `сферу` }}
         </app-button>
         <CategoriesDeleteModal
             v-model="deleteCategoryModalOpen"
             :category-id="categoryId"
             @deleteCategory="onDelete"
+            :is-sphere="!parent_id"
         />
     </app-form>
 </template>
@@ -81,10 +91,6 @@ const rootCategories = ref(
     )
 );
 const items = [
-    {
-        value: null,
-        label: "Корневая категория",
-    },
     ...rootCategories.value.map((category) => ({
         value: category.id,
         label: category.name,

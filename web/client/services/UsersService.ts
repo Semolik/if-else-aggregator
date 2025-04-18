@@ -6,6 +6,7 @@ import type { Body_update_user_image_users_me_avatar_put } from '../models/Body_
 import type { EventRead } from '../models/EventRead';
 import type { FriendStatusResponse } from '../models/FriendStatusResponse';
 import type { FriendUser } from '../models/FriendUser';
+import type { FriendUserModerator } from '../models/FriendUserModerator';
 import type { UserRead } from '../models/UserRead';
 import type { UserReadShort } from '../models/UserReadShort';
 import type { UserUpdate } from '../models/UserUpdate';
@@ -211,13 +212,42 @@ export class UsersService {
     }
     /**
      * Get Moderators
+     * @param query
      * @returns UserReadShort Successful Response
      * @throws ApiError
      */
-    public static getModeratorsUsersModeratorsGet(): CancelablePromise<Array<UserReadShort>> {
+    public static getModeratorsUsersModeratorsGet(
+        query?: string,
+    ): CancelablePromise<Array<UserReadShort>> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/users/moderators',
+            query: {
+                'query': query,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Get User Full
+     * @param userId
+     * @returns FriendUserModerator Successful Response
+     * @throws ApiError
+     */
+    public static getUserFullUsersUserIdFullGet(
+        userId: string,
+    ): CancelablePromise<FriendUserModerator> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/users/{user_id}/full',
+            path: {
+                'user_id': userId,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
         });
     }
     /**

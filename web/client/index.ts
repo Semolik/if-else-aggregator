@@ -39,6 +39,7 @@ export type { EventUser } from './models/EventUser';
 export type { File } from './models/File';
 export type { FriendStatusResponse } from './models/FriendStatusResponse';
 export type { FriendUser } from './models/FriendUser';
+export type { FriendUserModerator } from './models/FriendUserModerator';
 export type { GeoDecoderResult } from './models/GeoDecoderResult';
 export type { HTTPValidationError } from './models/HTTPValidationError';
 export type { ImageInfo } from './models/ImageInfo';

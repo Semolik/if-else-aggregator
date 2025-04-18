@@ -129,7 +129,7 @@ const toggleFriend = async () => {
             user.value.status.request_accepted = false;
         }
     } catch (error) {
-        $toast.error(HandleAxiosError(error).message);
+        $toast.error(HandleOpenApiError(error).message);
     }
 };
 const acceptFriendRequest = async () => {
