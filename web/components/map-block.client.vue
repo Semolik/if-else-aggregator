@@ -39,7 +39,6 @@
                 :use-global-leaflet="true"
                 @ready="onMapReady"
                 :key="selectedCity ? selectedCity.id : 'default'"
-                @zoomend="onMove"
                 @moveend="onMove"
             >
                 <LTileLayer
