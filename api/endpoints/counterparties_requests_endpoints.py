@@ -1,4 +1,5 @@
 from typing import List, Literal
+from cruds.category_crud import CategoriesCRUD
 from cruds.users_crud import UsersCRUD
 from utilities.files import validate_content_length, save_file
 from models.user_models import User, UserRole
@@ -62,6 +63,10 @@ async def create_accreditation_request(
     if not files:
         raise HTTPException(
             status_code=400, detail="Необходимо загрузить подтверждающие документы")
+    sphere = await CategoriesCRUD(db).get_category_by_id(counterparty.sphere_id)
+    if not sphere:
+        raise HTTPException(
+            status_code=404, detail="Сфера деятельности не найдена")
     db_passport_id = None
     db_legal_entity_id = None
     if counterparty.passport:
@@ -85,6 +90,7 @@ async def create_accreditation_request(
         db_legal_entity_id = db_legal_entity.id
     db_counterparty_request = await counterparties_crud.create_counterparty_request(
         counterparty_id=db_counterparty.id,
+        sphere_id=sphere.id,
         passport_id=db_passport_id,
         legal_entity_or_organization_id=db_legal_entity_id,
         name=counterparty.name,
@@ -113,6 +119,7 @@ async def update_counterparty_request_status(
     db_counterparty_request = await counterparties_crud.get_counterparty_request_by_id(id)
     if not db_counterparty_request:
         raise HTTPException(status_code=404, detail="Контрагент не найден")
+
     await counterparties_crud.update_counterparty_request(
         counterparty_request=db_counterparty_request,
         edit_by_user_id=current_user.id,

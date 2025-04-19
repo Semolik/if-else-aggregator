@@ -5,7 +5,7 @@ from utilities.events import set_event_interested_status
 from cruds.events_cruds import EventsCRUD
 from schemas.events import EventRead
 from models.user_models import User, UserRole
-from core.users_controller import current_user, current_moderator, current_admin
+from core.users_controller import current_user, current_moderator, current_admin, optional_current_user
 from db.session import get_async_session
 from cruds.category_crud import CategoriesCRUD
 from schemas.categories import CategoryCreate, CategoryNested, CategoryRead, CategoryUpdate
@@ -46,7 +46,7 @@ async def get_categories(
 ):
     """
     Получить список категорий
-    Если parent_id не указан - возвращаются корневые категории
+    Если parent_id не указан - возвращаются сферы
     """
     category_crud = CategoriesCRUD(db)
     return await category_crud.get_categories(parent_id=parent_id, string_query=query)
@@ -79,7 +79,7 @@ async def get_category_events(
     category_id: uuid.UUID,
     page: int = Query(1, ge=1),
     db=Depends(get_async_session),
-    current_user: User = Depends(current_user),
+    current_user: User = Depends(optional_current_user),
     sort: Literal["date", "popularity"] = Query("date"),
 ):
     """Получить мероприятия в категории"""
@@ -90,7 +90,7 @@ async def get_category_events(
     events_crud = EventsCRUD(db)
     with db.no_autoflush:
         events = await events_crud.get_category_events(
-            category_id=category_id, page=page, sort=sort)
+            category_id=category_id, page=page, sort_by=sort)
         events_objects = []
 
         for event in events:

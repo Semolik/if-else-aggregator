@@ -17,7 +17,6 @@ class Category(Base):
 
     subcategories = relationship(
         "Category",
-        backref=backref("parent", remote_side=[id]),
         cascade="all, delete-orphan",
         foreign_keys=[parent_id]
     )

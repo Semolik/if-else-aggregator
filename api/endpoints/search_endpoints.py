@@ -43,9 +43,6 @@ async def search_entities(
 
     if date_from and date_to and date_from > date_to:
         raise HTTPException(status_code=400, detail="Invalid date range")
-    if date_from and date_to:
-        if date_from > date.today() or date_to > date.today():
-            raise HTTPException(status_code=400, detail="Invalid date range")
 
     with db.no_autoflush:
         events = await EventsCRUD(db).search_events(

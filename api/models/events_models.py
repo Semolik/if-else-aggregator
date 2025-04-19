@@ -96,6 +96,7 @@ class Event(Base):
         select(func.count(EventUserInterested.user_id)).where(
             EventUserInterested.event_id == id).correlate_except(EventUserInterested).label("users_count")
     )
+
     new_users_count = column_property(
         select(func.count(EventUserInterested.user_id)).where(
             EventUserInterested.event_id == id, EventUserInterested.viewed == False).correlate_except(EventUserInterested).label("new_users_count")

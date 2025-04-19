@@ -49,7 +49,13 @@
             </LMap>
             <div class="list-view" v-if="listView">
                 <div class="list-view-content">
-                    <div
+                    <nuxt-link
+                        :to="{
+                            name: routesNames.eventsEventId,
+                            params: {
+                                event_id: event.id,
+                            },
+                        }"
                         v-for="event in events"
                         :key="event.id"
                         class="event-item"
@@ -91,7 +97,7 @@
                                 {{ event.location }}
                             </div>
                         </div>
-                    </div>
+                    </nuxt-link>
                 </div>
             </div>
         </div>
@@ -200,6 +206,7 @@ const listView = ref(false);
 const events = ref([]);
 watch(city_id, async (newCityId) => {
     if (newCityId) {
+        listView.value = false;
         events.value = await GeoService.getEventsByCityGeoCitiesCityIdEventsGet(
             city_id.value
         );
@@ -207,34 +214,43 @@ watch(city_id, async (newCityId) => {
 });
 const mapHeight = ref(0);
 const mapHeightString = computed(() => `${mapHeight.value}px`);
+const showPoints = (events) => {
+    const markerClusterGroup = L.markerClusterGroup({
+        showCoverageOnHover: false,
+    });
+    for (const event of events) {
+        const marker = L.marker(
+            event.coordinates
+                ? [event.coordinates.latitude, event.coordinates.longitude]
+                : [
+                      event.city.coordinates.latitude,
+                      event.city.coordinates.longitude,
+                  ],
+
+            {
+                icon: event.tags.some((tag) => tag.is_favorite)
+                    ? createColoredMarkerIcon("blue")
+                    : createColoredMarkerIcon("red"),
+            }
+        );
+
+        marker.on("click", () => {
+            showPopup.value = true;
+            currentEvent.value = event;
+        });
+
+        markerClusterGroup.addLayer(marker);
+    }
+
+    map.value.leafletObject.addLayer(markerClusterGroup);
+};
 const onMapReady = async (mapka) => {
     mapHeight.value = mapka._size.y;
     if (map.value?.leafletObject) {
-        const markerClusterGroup = L.markerClusterGroup({
-            showCoverageOnHover: false,
-        });
         events.value = await GeoService.getEventsByCityGeoCitiesCityIdEventsGet(
             city_id.value
         );
-        for (const event of events.value) {
-            const marker = L.marker(
-                [event.coordinates.latitude, event.coordinates.longitude],
-                {
-                    icon: event.tags.some((tag) => tag.is_favorite)
-                        ? createColoredMarkerIcon("blue")
-                        : createColoredMarkerIcon("red"),
-                }
-            );
-
-            marker.on("click", () => {
-                showPopup.value = true;
-                currentEvent.value = event;
-            });
-
-            markerClusterGroup.addLayer(marker);
-        }
-
-        map.value.leafletObject.addLayer(markerClusterGroup);
+        showPoints(events.value);
     } else {
         console.error("Leaflet map object is not available.");
     }

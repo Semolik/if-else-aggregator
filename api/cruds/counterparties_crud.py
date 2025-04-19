@@ -88,16 +88,10 @@ class CounterpartiesCRUD(BaseCRUD):
             selectinload(Counterparty.contacts),
             selectinload(
                 Counterparty.last_accepted_request).options(
-                selectinload(CounterpartyRequest.files),
-                selectinload(CounterpartyRequest.passport),
-                selectinload(
-                    CounterpartyRequest.legal_entity_or_organization
-                ),
+                *CounterpartiesCRUD.get_counterparty_request_options()
             ),
             selectinload(Counterparty.last_request).options(
-                selectinload(CounterpartyRequest.files),
-                selectinload(CounterpartyRequest.passport),
-                selectinload(CounterpartyRequest.legal_entity_or_organization),
+                *CounterpartiesCRUD.get_counterparty_request_options()
             ),]
 
     async def get_counterparty_by_id(self, id: uuid.UUID) -> Counterparty:
@@ -186,6 +180,7 @@ class CounterpartiesCRUD(BaseCRUD):
     async def create_counterparty_request(
             self,
             counterparty_id: uuid.UUID,
+            sphere_id: uuid.UUID,
             name: str,
             counterparty_type: CounterpartyType,
             files: list[File],
@@ -197,6 +192,7 @@ class CounterpartiesCRUD(BaseCRUD):
             legal_entity_or_organization_id: uuid.UUID | None = None,
     ) -> CounterpartyRequest:
         counterparty_request = await self.create(CounterpartyRequest(
+            sphere_id=sphere_id,
             counterparty_id=counterparty_id,
             name=name,
             legal_address=legal_address,
@@ -215,11 +211,18 @@ class CounterpartiesCRUD(BaseCRUD):
                 ))
         return counterparty_request
 
-    async def get_counterparty_request_by_id(self, id: uuid.UUID) -> CounterpartyRequest:
-        query = select(CounterpartyRequest).where(CounterpartyRequest.id == id).options(
+    @staticmethod
+    def get_counterparty_request_options():
+        return [
             selectinload(CounterpartyRequest.files), selectinload(
                 CounterpartyRequest.passport),
             selectinload(CounterpartyRequest.legal_entity_or_organization),
+            selectinload(CounterpartyRequest.sphere)
+        ]
+
+    async def get_counterparty_request_by_id(self, id: uuid.UUID) -> CounterpartyRequest:
+        query = select(CounterpartyRequest).where(CounterpartyRequest.id == id).options(
+            *self.get_counterparty_request_options()
         )
         result = await self.db.execute(query)
         return result.scalars().first()
@@ -354,9 +357,7 @@ class CounterpartiesCRUD(BaseCRUD):
         ).order_by(
             CounterpartyRequest.created_at.desc()
         ).options(
-            selectinload(CounterpartyRequest.files),
-            selectinload(CounterpartyRequest.passport),
-            selectinload(CounterpartyRequest.legal_entity_or_organization),
+            *self.get_counterparty_request_options()
         )
 
         if user_id:
@@ -389,16 +390,15 @@ class CounterpartiesCRUD(BaseCRUD):
         return result.scalars().first()
 
     async def get_counterparties(self, user_id: uuid.UUID, accepted: bool = None):
-        query = select(Counterparty).where(Counterparty.user_id == user_id).options(
+        query = select(Counterparty).join(CounterpartyRequest, Counterparty.id == CounterpartyRequest.counterparty_id).where(Counterparty.user_id == user_id).options(
             *CounterpartiesCRUD.get_counterparty_load_relations(),
             selectinload(Counterparty.last_request).options(
-                selectinload(CounterpartyRequest.files),
-                selectinload(CounterpartyRequest.passport),
-                selectinload(CounterpartyRequest.legal_entity_or_organization),
+                *self.get_counterparty_request_options()
             )
-        ).distinct()
-        if accepted is not None:
-            query = query.where(CounterpartyRequest.accepted == accepted)
+        )
+        if accepted == True:
+            query = query.where(CounterpartyRequest.accepted == True)
+        query = query.distinct(Counterparty.id)
         result = await self.db.execute(query)
         return result.scalars().all()
 

@@ -303,9 +303,11 @@ class EventsCRUD(BaseCRUD):
             query = query.outerjoin(
                 popularity_subquery,
                 Event.id == popularity_subquery.c.event_id
-            ).order_by(popularity_subquery.c.popularity.desc())
+            ).order_by(
+                popularity_subquery.c.popularity.desc().nullslast()
+            )
         else:
-            query = query.order_by(Event.start_date.asc())
+            query = query.order_by(Event.start_date.desc())
         query = query.slice(start, end)
         query = query.options(
             *self.get_load_event_relations()

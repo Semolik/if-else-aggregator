@@ -43,16 +43,37 @@
                 @validationState="(state) => (actualAddressIsValid = state)"
             />
         </div>
+        <app-input
+            white
+            :label="type === 'LegalEntityAndOrganization' ? 'ОГРН' : 'ОГРНИП'"
+            v-model="ogrn"
+            :validator="ogrnValidator"
+            @validationState="(state) => (ogrnIsValid = state)"
+        />
         <div class="input-group">
-            <app-input
-                white
-                :label="
-                    type === 'LegalEntityAndOrganization' ? 'ОГРН' : 'ОГРНИП'
-                "
-                v-model="ogrn"
-                :validator="ogrnValidator"
-                @validationState="(state) => (ogrnIsValid = state)"
-            />
+            <div class="flex flex-col gap-1 w-full">
+                <div class="event-form-label">Выберите сферу</div>
+                <USelectMenu
+                    v-model="selectedSphere"
+                    :items="spheres"
+                    :class="[
+                        'w-full h-[40px]',
+                        'event-form-select',
+                        { error: !sphereIsValid },
+                    ]"
+                    color="neutral"
+                    @update:open="
+                        (isOpen) => {
+                            if (!isOpen) {
+                                validateSpheres();
+                            }
+                        }
+                    "
+                    :search-input="{
+                        placeholder: 'Поиск cферы',
+                    }"
+                />
+            </div>
             <app-input
                 v-if="type === 'LegalEntityAndOrganization'"
                 white
@@ -218,7 +239,11 @@
     </app-form>
 </template>
 <script setup>
-import { CounterpartiesService, CounterpartiesRequestsService } from "@/client";
+import {
+    CounterpartiesService,
+    CounterpartiesRequestsService,
+    CategoriesService,
+} from "@/client";
 import { routesNames } from "@typed-router";
 const { counterpartyId, requestEditId } = defineProps({
     counterpartyId: {
@@ -261,6 +286,13 @@ const types = ref([
 const isNumeric = (value) => {
     return /^[0-9]+$/.test(value);
 };
+const spheres = ref(
+    (await CategoriesService.getCategoriesCategoriesGet()).map((sphere) => ({
+        value: sphere.id,
+        label: sphere.name,
+    }))
+);
+const selectedSphere = ref(null);
 const name = ref("");
 const inn = ref("");
 const legalAddress = ref("");
@@ -287,6 +319,7 @@ const legalAddressIsValid = ref(false);
 const actualAddressIsValid = ref(false);
 const kppIsValid = ref(false);
 const ogrnIsValid = ref(false);
+const sphereIsValid = ref(false);
 
 const passportFirstNameIsValid = ref(false);
 const passportLastNameIsValid = ref(false);
@@ -306,6 +339,7 @@ watch(noPatronymic, (newValue) => {
         passportPatronymicIsValid.value = false;
     }
 });
+
 const getAcceptValue = (status) => {
     var value;
     switch (status) {
@@ -350,7 +384,8 @@ const setDataFromRequest = (request) => {
     legalAddressIsValid.value = true;
     actualAddressIsValid.value = true;
     ogrnIsValid.value = true;
-
+    sphereIsValid.value = true;
+    selectedSphere.value = request.sphere;
     if (request.counterparty_type === "IndividualEntrepreneur") {
         passportFirstName.value = request.passport.first_name;
         passportLastName.value = request.passport.last_name;
@@ -473,7 +508,16 @@ const passportDepartmentCodeValidator = (value) => {
 const passportRegistrationAddressValidator = (value) => {
     return value.length > 0;
 };
-
+const validateSpheres = () => {
+    if (selectedSphere.value) {
+        sphereIsValid.value = true;
+    } else {
+        sphereIsValid.value = false;
+    }
+};
+watch(selectedSphere, () => {
+    validateSpheres();
+});
 const passportIsValid = computed(() => {
     return (
         passportFirstNameIsValid.value &&
@@ -502,6 +546,7 @@ const dataIsEqualLastRequest = computed(() => {
             legalAddress.value === counterpartyRequest.value.legal_address &&
             actualAddress.value === counterpartyRequest.value.actual_address &&
             ogrn.value === counterpartyRequest.value.ogrn &&
+            selectedSphere.value?.id === counterpartyRequest.value.sphere_id &&
             (type.value === "LegalEntityAndOrganization"
                 ? kpp.value === counterpartyRequest.value.kpp
                 : passportFirstName.value ===
@@ -548,7 +593,8 @@ const isValid = computed(() => {
             legalAddressIsValid.value &&
             actualAddressIsValid.value &&
             kppIsValid.value &&
-            ogrnIsValid.value
+            ogrnIsValid.value &&
+            sphereIsValid.value
         );
     } else {
         return (
@@ -557,7 +603,8 @@ const isValid = computed(() => {
             legalAddressIsValid.value &&
             actualAddressIsValid.value &&
             ogrnIsValid.value &&
-            passportIsValid.value
+            passportIsValid.value &&
+            sphereIsValid.value
         );
     }
 });
@@ -597,6 +644,7 @@ const sendRequest = async () => {
         actual_address: actualAddress.value,
         ogrn: ogrn.value,
         counterparty_type: type.value,
+        sphere_id: selectedSphere.value.value,
     };
     if (type.value === "IndividualEntrepreneur") {
         data.passport = {
@@ -663,7 +711,12 @@ const sendRequest = async () => {
         gap: 5px;
     }
 }
-
+.event-form-label {
+    font-size: 14px;
+    color: $text-color;
+    text-decoration: none;
+    margin-left: 3px;
+}
 .warning {
     font-size: 14px;
     font-weight: 500;

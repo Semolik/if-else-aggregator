@@ -2,6 +2,7 @@ from datetime import datetime
 import uuid
 from pydantic import BaseModel, field_validator, model_validator
 
+from schemas.categories import CategoryRead
 from schemas.files import File
 from schemas.helpers import ValidateJsonWithFormBody
 from models.counterparty_models import CounterpartyType
@@ -43,6 +44,8 @@ class CounterpartyCreateFieldsShort(CounterpartyInfoPublic):
     legal_address: str
     ogrn: str
     counterparty_type: CounterpartyType
+    sphere_id: uuid.UUID
+    sphere: CategoryRead
 
     class Config:
         from_attributes = True
@@ -118,12 +121,12 @@ class CounterpartyCreate(CounterpartyCreateFields, ValidateJsonWithFormBody):
 
 class CounterpartyUpdate(CounterpartyCreate):
     class Config:
-        exclude = {'type'}
+        exclude = {'type', 'sphere_id'}
 
 
 class CounterpartyRequestRead(CounterpartyCreateFields):
     id: uuid.UUID
-
+    sphere: CategoryRead
     counterparty_id: uuid.UUID
     created_at: datetime
     accepted: bool | None = None

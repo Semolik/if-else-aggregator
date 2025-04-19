@@ -33,6 +33,7 @@ class CategoriesCRUD(BaseCRUD):
         result = await self.db.execute(query.options(
             selectinload(Category.subcategories).selectinload(
                 Category.subcategories),
+
         ))
         return result.scalars().first()
 

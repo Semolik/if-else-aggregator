@@ -11,6 +11,12 @@
             </div>
         </div>
         <div class="item">
+            <div class="label">Сфера</div>
+            <div class="value">
+                {{ request.sphere.name }}
+            </div>
+        </div>
+        <div class="item">
             <div class="label">Действительный адрес</div>
             <div class="value">
                 {{ request.actual_address }}

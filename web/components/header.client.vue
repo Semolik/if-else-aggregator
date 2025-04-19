@@ -10,7 +10,7 @@
                 @click="appStateStore.selectCityModalOpen = true"
             >
                 {{
-                    appStateStore.city_id
+                    appStateStore.selectedCity
                         ? appStateStore.selectedCity?.name
                         : "Город"
                 }}

@@ -13,7 +13,12 @@
                 }"
                 class="organization-card"
             >
-                {{ organization.last_accepted_request.name }}
+                {{
+                    (
+                        organization.last_accepted_request ||
+                        organization.last_request
+                    ).name
+                }}
             </nuxt-link>
         </div>
     </div>

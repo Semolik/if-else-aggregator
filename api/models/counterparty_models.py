@@ -1,11 +1,10 @@
-from datetime import datetime
 import enum
 import uuid
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy import Column, Date, String, DateTime, func, Enum, Boolean, ForeignKey, select
-from sqlalchemy.orm import column_property, object_session
+from sqlalchemy import Column, Date, String, DateTime, func, Enum, Boolean, ForeignKey
 from sqlalchemy.orm import relationship
 from models.files_models import File
+from models.categories_models import Category
 from db.session import Base
 
 
@@ -18,16 +17,15 @@ class CounterpartyType(enum.Enum):
 
 class CounterpartyRequest(Base):
     __tablename__ = "counterparties_requests"
-    # Контрагенты
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     counterparty_id = Column(UUID(as_uuid=True), ForeignKey(
         'counterparties.id', ondelete="CASCADE"), nullable=True)
     name = Column(String, nullable=False)
-    inn = Column(String, nullable=False)  # ИНН
+    inn = Column(String, nullable=False)
     created_at = Column(DateTime, server_default=func.now(), nullable=False)
     counterparty_type = Column(Enum(CounterpartyType), nullable=False)
-    legal_address = Column(String, nullable=False)  # Юридический адрес
-    actual_address = Column(String, nullable=True)  # Фактический адрес
+    legal_address = Column(String, nullable=False)
+    actual_address = Column(String, nullable=True)
     ogrn = Column(String, nullable=False)  # ОГРН и ОГРНИП
     accepted = Column(Boolean, nullable=True)
     passport_id = Column(UUID(as_uuid=True), ForeignKey(
@@ -44,6 +42,10 @@ class CounterpartyRequest(Base):
         "LegalEntityAndOrganization", foreign_keys=[legal_entity_or_organization_id], cascade="all, delete-orphan", single_parent=True)
     counterparty = relationship(
         "Counterparty", foreign_keys=[counterparty_id], cascade="all, delete-orphan", single_parent=True)
+    sphere_id = Column(UUID(as_uuid=True), ForeignKey(
+        'categories.id', ondelete="CASCADE"), nullable=False)
+    sphere = relationship(
+        Category, foreign_keys=[sphere_id], overlaps="events")
 
 
 class Counterparty(Base):
