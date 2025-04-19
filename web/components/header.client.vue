@@ -1,5 +1,6 @@
 <template>
     <header>
+        <city-select />
         <div class="header-left">
             <nuxt-link class="header_logo" href="/">
                 IF-ELSE-AGGREGATOR
@@ -9,8 +10,8 @@
                 @click="appStateStore.selectCityModalOpen = true"
             >
                 {{
-                    appStateStore.selectedCity
-                        ? appStateStore.selectedCity.name
+                    appStateStore.city_id
+                        ? appStateStore.selectedCity?.name
                         : "Город"
                 }}
             </div>
@@ -352,7 +353,7 @@ header {
     background-color: rgba(0, 0, 0, 0.5);
     z-index: 999;
 
-    @include lg {
+    @include md {
         &.active {
             display: block;
         }
@@ -361,7 +362,7 @@ header {
 
 .sidebar {
     position: fixed;
-    top: 60px;
+    top: 0px;
     left: -280px;
     width: 280px;
     height: 100%;
@@ -371,9 +372,10 @@ header {
         transform 0.3s ease-in-out;
     z-index: 1000;
 
-    @include lg(true) {
+    @include md(true) {
         left: -100vw;
         width: 100vw;
+        top: 60px;
     }
 
     &.active {

@@ -1,4 +1,198 @@
+<template>
+    <div class="main" v-if="selectedCity">
+        <div class="map_block" ref="map_block">
+            <LMap
+                v-if="width"
+                ref="map"
+                class="leaflet-wrapper"
+                :zoom="13"
+                :center="[
+                    selectedCity.coordinates.latitude,
+                    selectedCity.coordinates.longitude,
+                ]"
+                :use-global-leaflet="true"
+                @ready="onMapReady"
+                :key="selectedCity.id"
+            >
+                <LTileLayer
+                    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                    attribution='&amp;copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors'
+                    layer-type="base"
+                    name="OpenStreetMap"
+                />
+            </LMap>
+        </div>
+        <UModal
+            v-model:open="showPopup"
+            title="Информация о мероприятии"
+            :ui="{
+                content:
+                    'top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100vw-2rem)] max-w-lg max-h-[calc(90dvh-2rem)] sm:max-h-[calc(90dvh-4rem)] rounded-lg shadow-lg ring ring-(--ui-border) max-w-[400px]',
+            }"
+        >
+            <template #body>
+                <div class="event-info">
+                    <template v-if="currentEvent">
+                        <img
+                            :src="currentEvent.preview_image"
+                            :alt="currentEvent.name"
+                            class="image"
+                        />
+
+                        <div class="popup-header">
+                            <div class="name">{{ currentEvent.name }}</div>
+                            <div class="tags">
+                                <div
+                                    :class="[
+                                        'tag format',
+                                        { online: currentEvent.online },
+                                    ]"
+                                >
+                                    {{
+                                        currentEvent.online
+                                            ? "Онлайн"
+                                            : "Оффлайн"
+                                    }}
+                                </div>
+                                <div class="tag">
+                                    {{ getDateString(currentEvent) }}
+                                </div>
+                                <nuxt-link
+                                    :to="{
+                                        name: routesNames.tagsTagId,
+                                        params: {
+                                            tag_id: tag.id,
+                                        },
+                                    }"
+                                    :class="[
+                                        'tag',
+                                        {
+                                            is_favorite: tag.is_favorite,
+                                        },
+                                    ]"
+                                    v-for="tag in currentEvent.tags"
+                                    :key="tag.id"
+                                    @click="closePopup"
+                                >
+                                    {{ tag.name }}
+                                </nuxt-link>
+                            </div>
+                        </div>
+                        <div class="popup-body">
+                            <p>
+                                <strong>Локация:</strong>
+                                {{ currentEvent.location }}
+                            </p>
+                        </div>
+                        <app-button
+                            class="event-button"
+                            active
+                            :to="{
+                                name: routesNames.eventsEventId,
+                                params: {
+                                    event_id: currentEvent.id,
+                                },
+                            }"
+                            @click="closePopup"
+                        >
+                            Открыть
+                        </app-button>
+                    </template>
+                </div>
+            </template>
+        </UModal>
+    </div>
+</template>
+<style lang="scss" scoped>
+.leaflet-wrapper {
+    @include md(true) {
+        aspect-ratio: 1;
+    }
+    @include md {
+        min-height: 500px;
+    }
+}
+.main {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    .map_block {
+        border-radius: 25px;
+        overflow: hidden;
+        border: 1px solid black;
+        position: relative;
+        isolation: isolate;
+        width: 100%;
+        min-height: 200px;
+        .leaflet-wrapper {
+            z-index: 1;
+        }
+    }
+}
+.event-info {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    .image {
+        aspect-ratio: 16/9;
+        width: 100%;
+        border-radius: 10px;
+        object-fit: cover;
+    }
+    .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        .tag {
+            background-color: $tertiary-bg;
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-size: 14px;
+            color: #555;
+            text-decoration: none;
+            cursor: pointer;
+
+            &.is_favorite {
+                background-color: $accent-red-light;
+                color: $text-color;
+            }
+
+            &:hover {
+                background-color: $text-color;
+                color: white;
+            }
+            &.format {
+                cursor: default;
+                background-color: hsl(101, 100%, 60%);
+                color: $text-color;
+
+                &.online {
+                    background-color: hsl(0, 100%, 60%);
+                    color: #fff;
+                }
+            }
+        }
+    }
+    .popup-header {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        .name {
+            font-size: 20px;
+            font-weight: bold;
+        }
+    }
+    .popup-body {
+        p {
+            margin-bottom: 10px;
+        }
+    }
+}
+</style>
+
 <script setup>
+import { routesNames } from "@typed-router";
 import { useAppStateStore } from "~/stores/app-state";
 import { GeoService } from "~/client";
 import { ref } from "vue";
@@ -36,7 +230,9 @@ const onMapReady = async (mapka) => {
             const marker = L.marker(
                 [event.coordinates.latitude, event.coordinates.longitude],
                 {
-                    icon: createColoredMarkerIcon("blue"), // Цвет маркера
+                    icon: event.tags.some((tag) => tag.is_favorite)
+                        ? createColoredMarkerIcon("blue")
+                        : createColoredMarkerIcon("red"),
                 }
             );
 
@@ -60,147 +256,43 @@ function closePopup() {
         currentEvent.value = null;
     }, 500); // 0.5 seconds timer
 }
+const getDateString = (event) => {
+    const startDate = new Date(event.start_date);
+    const endDate = new Date(event.end_date);
+    const useShort =
+        startDate.getDate() === endDate.getDate() &&
+        startDate.getMonth() === endDate.getMonth() &&
+        startDate.getFullYear() === endDate.getFullYear();
+
+    const now = new Date();
+    const options = {
+        day: "2-digit",
+        month: "long",
+        hour: "2-digit",
+        minute: "2-digit",
+    };
+    if (startDate.getFullYear() !== now.getFullYear()) {
+        options.year = "numeric";
+    }
+    const startString = startDate
+        .toLocaleDateString("ru-RU", options)
+        .replace(" г.", "");
+    if (useShort) {
+        return (
+            startString +
+            " - " +
+            endDate.toLocaleTimeString("ru-RU", {
+                hour: "2-digit",
+                minute: "2-digit",
+            })
+        );
+    }
+    if (endDate.getFullYear() !== now.getFullYear()) {
+        options.year = "numeric";
+    }
+    const endString = endDate
+        .toLocaleDateString("ru-RU", options)
+        .replace(" г.", "");
+    return startString + " - " + endString;
+};
 </script>
-
-<template>
-    <div class="main">
-        <div class="map_block" ref="map_block">
-            <div :class="['popup', { open: showPopup }]">
-                <template v-if="currentEvent">
-                    <div class="popup-header">
-                        <h3>{{ currentEvent.name }}</h3>
-                    </div>
-                    <div class="popup-body">
-                        <p>
-                            <strong>Описание:</strong>
-                            {{ currentEvent.description }}
-                        </p>
-                        <p>
-                            <strong>Дата начала:</strong>
-                            {{
-                                new Date(
-                                    currentEvent.start_date
-                                ).toLocaleString()
-                            }}
-                        </p>
-                        <p>
-                            <strong>Дата окончания:</strong>
-                            {{
-                                new Date(currentEvent.end_date).toLocaleString()
-                            }}
-                        </p>
-                        <p>
-                            <strong>Локация:</strong>
-                            {{ currentEvent.location }}
-                        </p>
-                    </div>
-                    <button class="close-button" @click="closePopup">
-                        Закрыть
-                    </button>
-                </template>
-            </div>
-
-            <LMap
-                v-if="width && selectedCity"
-                ref="map"
-                class="leaflet-wrapper"
-                :zoom="13"
-                :center="[
-                    selectedCity.coordinates.latitude,
-                    selectedCity.coordinates.longitude,
-                ]"
-                :use-global-leaflet="true"
-                @ready="onMapReady"
-                :key="selectedCity.id"
-            >
-                <LTileLayer
-                    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                    attribution='&amp;copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors'
-                    layer-type="base"
-                    name="OpenStreetMap"
-                />
-            </LMap>
-        </div>
-    </div>
-</template>
-<style lang="scss" scoped>
-.leaflet-wrapper {
-    @include md(true) {
-        aspect-ratio: 1;
-    }
-    @include md {
-        min-height: 500px;
-    }
-}
-.main {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    .map_block {
-        border-radius: 25px;
-        overflow: hidden;
-        border: 1px solid black;
-        position: relative;
-        isolation: isolate;
-        width: 100%;
-        min-height: 200px;
-        .leaflet-wrapper {
-            z-index: 1;
-        }
-        .popup {
-            position: absolute;
-            background: white;
-
-            padding: 20px;
-            max-width: 350px;
-            right: -350px;
-
-            width: 100%;
-            transition: right 0.5s ease-in-out;
-            top: 0;
-            bottom: 0;
-            z-index: 2;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            .popup-header h3 {
-                margin: 0;
-                font-size: 1.5rem;
-                color: #333;
-            }
-            .popup-body p {
-                margin: 10px 0;
-                font-size: 1rem;
-                color: #555;
-            }
-
-            .close-button {
-                align-self: flex-end;
-                padding: 10px 20px;
-                background-color: #ff4d4d;
-                color: white;
-                border: none;
-                border-radius: 5px;
-                cursor: pointer;
-                font-size: 1rem;
-                transition: background-color 0.3s ease;
-                &:hover {
-                    background-color: #e60000;
-                }
-            }
-            &.open {
-                right: 0;
-            }
-            @include md(true) {
-                max-width: 100%;
-                right: -100%;
-            }
-            @include md {
-                border-left: 1px solid black;
-            }
-        }
-    }
-}
-</style>

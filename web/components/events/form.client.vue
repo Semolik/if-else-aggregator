@@ -230,6 +230,7 @@
                     class="leaflet-wrapper-event-form"
                     style="height: 250px"
                     :zoom="13"
+                    @ready="onMapReady"
                     :center="
                         mostPopularCity
                             ? [
@@ -649,7 +650,26 @@ if (props.eventId) {
     setEventData(event.value);
 }
 const counterpartyId = event.value?.counterparty?.id || props.counterpartyId;
-
+const onMapReady = () => {
+    if (event.value && event.value.coordinates) {
+        L.marker(
+            [
+                event.value.coordinates.latitude,
+                event.value.coordinates.longitude,
+            ],
+            {
+                icon: createColoredMarkerIcon("red"),
+            }
+        ).addTo(map.value.leafletObject);
+        map.value.leafletObject.setView(
+            [
+                event.value.coordinates.latitude,
+                event.value.coordinates.longitude,
+            ],
+            13
+        );
+    }
+};
 try {
     mostPopularCity.value =
         await CounterpartiesService.getMostPopularCityCounterpartiesCounterpartyIdMostPopularCityGet(

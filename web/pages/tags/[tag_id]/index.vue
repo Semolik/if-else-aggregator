@@ -37,16 +37,19 @@
 </template>
 <script setup>
 import { routesNames } from "@typed-router";
+import { useAuthStore } from "~/stores/auth";
+const authStore = useAuthStore();
 import { TagsService } from "~/client";
 const { tag_id } = useRoute().params;
-const tag = await TagsService.getTagByIdTagsTagIdGet(tag_id);
+const tag = ref(await TagsService.getTagByIdTagsTagIdGet(tag_id));
 useSeoMeta({
-    title: `${tag.name} | Теги`,
+    title: `${tag.value.name} | Теги`,
 });
 const sections = [
+    { label: "Главная", to: { name: routesNames.index } },
     { label: "Теги", to: { name: routesNames.tags } },
     {
-        label: tag.name,
+        label: tag.value.name,
         to: {
             name: routesNames.tagsTagId,
             params: { tag_id },
@@ -90,7 +93,14 @@ onMounted(() => {
         }
     );
 });
-const is_favorite = ref(tag.is_favorite);
+const is_favorite = ref(tag.value.is_favorite);
+watch(
+    () => authStore.logined,
+    async (value) => {
+        tag.value = await TagsService.getTagByIdTagsTagIdGet(tag_id);
+        is_favorite.value = tag.value.is_favorite;
+    }
+);
 const toggleFavorite = async () => {
     try {
         is_favorite.value =
@@ -178,14 +188,10 @@ const toggleFavorite = async () => {
     }
     .results {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
         width: 100%;
         grid-template-rows: min-content;
         gap: 10px;
-
-        @include md(true) {
-            grid-template-columns: 1fr;
-        }
     }
 }
 </style>

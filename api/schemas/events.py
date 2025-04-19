@@ -123,6 +123,7 @@ class EventRead(EventReadShort):
     counterparty: CounterpartyInfo
     detail_image: ImageLink | None = None
     is_passed: bool
+    users_count: int
 
     class Config:
         from_attributes = True

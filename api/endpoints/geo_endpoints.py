@@ -3,11 +3,13 @@ from typing import List, Optional
 import uuid
 from fastapi import APIRouter, Depends, HTTPException, Query
 import requests
+from utilities.events import set_event_interested_status
 from schemas.geo import Coordinates, GeoDecoderResult
 from schemas.events import CityRead, EventRead
 from cruds.cities_crud import CitiesCRUD
 from utilities.cities import city_name_to_coordinates
-from core.users_controller import current_organizer
+from core.users_controller import current_organizer, optional_current_user
+from models.user_models import User
 from db.session import get_async_session
 from core.config import settings
 
@@ -55,6 +57,7 @@ async def get_cities(
 async def get_events_by_city(
     city_id: uuid.UUID,
     db=Depends(get_async_session),
+    current_user: User = Depends(optional_current_user),
 ):
     """
     Получить события по id города
@@ -63,7 +66,14 @@ async def get_events_by_city(
     db_city = await cities_crud.get_city_by_id(city_id)
     if db_city is None:
         raise HTTPException(status_code=404, detail="Город не найден")
-    return await cities_crud.get_events_by_city(city_id)
+    events = await cities_crud.get_events_by_city(city_id)
+    return [
+        await set_event_interested_status(
+            db_event=event,
+            session=db,
+            current_user=current_user
+        ) for event in events
+    ]
 
 
 @api_router.get("/cities/all", response_model=List[CityRead])

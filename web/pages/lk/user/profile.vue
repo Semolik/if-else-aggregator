@@ -63,6 +63,7 @@ const imageFile = ref(userData.value.image);
 const removeAvatarState = ref(false);
 
 const isFormChanged = computed(() => {
+    if (!userData.value) return false;
     return (
         blobImage.value !== null ||
         name.value !== userData.value.name ||

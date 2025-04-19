@@ -151,17 +151,21 @@
 <script setup>
 import { CounterpartiesService, EventService } from "@/client";
 import { routesNames } from "@typed-router";
-
+import { useAuthStore } from "~/stores/auth";
 const { organization_id } = useRoute().params;
+const authStore = useAuthStore();
 
-const organization =
+const organization = ref(
     await CounterpartiesService.getCounterpartyCounterpartiesIdGet(
         organization_id
-    );
+    )
+);
+
 useSeoMeta({
-    title: organization.last_accepted_request.name,
+    title: organization.value.last_accepted_request.name,
 });
-const is_favorite = ref(organization.is_favorite);
+const is_favorite = ref(organization.value.is_favorite);
+
 const toggleFavorite = async () => {
     try {
         is_favorite.value =
@@ -244,6 +248,16 @@ watch([searchQuery, searchMode], (newValue) => {
     resetedState.value = true;
     resetScroll();
 });
+watch(
+    () => authStore.logined,
+    async (newValue) => {
+        organization.value =
+            await CounterpartiesService.getCounterpartyCounterpartiesIdGet(
+                organization_id
+            );
+        is_favorite.value = organization.value.is_favorite;
+    }
+);
 </script>
 <style scoped lang="scss">
 .organization-page {

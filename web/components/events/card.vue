@@ -29,19 +29,33 @@
                         }}
                     </div>
                 </template>
-                <div
-                    :class="['favorite', { active: is_favorite }]"
-                    @click.stop.prevent="toggleFavorite"
-                    v-else
-                >
-                    <div class="incons-wrapper">
-                        <Icon name="material-symbols:favorite" class="active" />
-                        <Icon
-                            name="material-symbols:favorite-outline"
-                            class="inactive"
-                        />
+                <template v-else>
+                    <div
+                        :class="['favorite', { active: is_favorite }]"
+                        @click.stop.prevent="toggleFavorite"
+                    >
+                        <div class="incons-wrapper">
+                            <Icon
+                                name="material-symbols:favorite"
+                                class="active"
+                            />
+                            <Icon
+                                name="material-symbols:favorite-outline"
+                                class="inactive"
+                            />
+                        </div>
                     </div>
-                </div>
+                    <div class="user-count" v-if="event.users_count">
+                        {{ event.users_count }}
+                        {{
+                            usePluralize(event.users_count, [
+                                "участник",
+                                "участника",
+                                "участников",
+                            ])
+                        }}
+                    </div>
+                </template>
             </div>
         </component>
         <div class="event-info">
@@ -223,6 +237,14 @@ const tagsString = computed(() => {
                         opacity: 0;
                     }
                 }
+            }
+            .user-count {
+                position: absolute;
+                bottom: 10px;
+                left: 10px;
+                font-size: 12px;
+                height: min-content;
+                color: #fff;
             }
         }
         img {

@@ -13,18 +13,14 @@ export const useAppStateStore = defineStore("app-state", {
         city_id_: null as string | null,
         cities: [] as CityRead[],
         selectCityModalOpen: false,
+        selectedCity: null as CityRead | null,
     }),
     getters: {
         city_id(): string | null {
-            if (import.meta.client && !this.city_id_) {
+            if (import.meta.client) {
                 this.city_id_ = localStorage.getItem("city_id") || null;
             }
             return this.city_id_;
-        },
-        selectedCity(): CityRead | null {
-            return (
-                this.cities.find((city) => city.id === this.city_id_) || null
-            );
         },
     },
     actions: {
@@ -32,12 +28,15 @@ export const useAppStateStore = defineStore("app-state", {
             if (this.cities.length === 0) {
                 this.cities = await GeoService.getCitiesGeoCitiesGet();
             }
+            this.selectedCity =
+                this.cities.find((city) => city.id === this.city_id_) || null;
             return this.cities;
         },
 
         setCity(city: CityRead) {
             this.city_id_ = city.id;
             localStorage.setItem("city_id", city.id);
+            this.selectedCity = city;
         },
         openLoginModal() {
             this.loginModalOpen = true;

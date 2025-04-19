@@ -28,9 +28,7 @@ import { storeToRefs } from "pinia";
 const appStateStore = useAppStateStore();
 const { selectCityModalOpen } = storeToRefs(appStateStore);
 const cities = await appStateStore.getCities();
-if (!appStateStore.city_id) {
-    selectCityModalOpen.value = true;
-}
+
 const search = ref("");
 const filteredCities = computed(() => {
     return cities.filter((city) => {
