@@ -11,7 +11,7 @@ export type EventUpdate = {
     location: string;
     city_id?: (string | null);
     category_id: string;
-    tags_ids: Array<string>;
+    tags: Array<string>;
     latitude?: (number | null);
     longitude?: (number | null);
 };

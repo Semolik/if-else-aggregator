@@ -2,13 +2,14 @@ from datetime import datetime
 import uuid
 from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload
+from cruds.events_cruds import EventsCRUD
 from models.files_models import File
 from cruds.base_crud import BaseCRUD
 from models.counterparty_models import CounterpartyRequest, CounterpartyType, \
     CounterpartyFilesRelation, LegalEntityAndOrganization, Passport, Counterparty, \
     CounterpartyFavoritesRelation, CounterpartyContacts
 from schemas.counterparties import CounterpartyInfo as CounterpartyInfoSchema, CounterpartyInfoPublic as CounterpartyInfoPublicSchema
-from models.events_models import Event
+from models.events_models import City, Event
 from typing import Literal
 
 
@@ -399,25 +400,34 @@ class CounterpartiesCRUD(BaseCRUD):
                 Event.counterparty
             ).where(
                 Event.counterparty_id == counterparty_id
-            ).order_by(Event.start_date.desc()).options(
-                selectinload(Event.tags),
-                selectinload(Event.city),
-                selectinload(Event.counterparty).options(
-                    selectinload(Counterparty.last_accepted_request)
-                ),
-                selectinload(Event.preview_image),
-                selectinload(Event.detail_image)
+            ).options(
+                *EventsCRUD.get_load_event_relations()
             )
+
+            # Фильтрация по строке запроса
             if query_string:
                 query = query.where(func.lower(Event.name).like(
                     f'%{query_string.lower()}%'))
+
+            # Фильтрация по статусу
             if status == "upcoming":
                 query = query.where(Event.start_date > func.now())
             elif status == "past":
                 query = query.where(Event.end_date < func.now())
             elif status == "now":
-                query = query.where(
-                    func.date(Event.start_date) == func.current_date())
-            query = query.slice(start, end)
+                query = query.where(func.date(Event.start_date)
+                                    == func.current_date())
+
+            # Сортировка по дате начала по убыванию
+            query = query.order_by(Event.start_date.desc()).slice(start, end)
+
             result = await self.db.execute(query)
             return result.scalars().all()
+
+    async def get_most_popular_counterparty_events_city(self, counterparty_id: uuid.UUID) -> City:
+        query = select(City).join(
+            Event).where(
+            Event.counterparty_id == counterparty_id
+        ).group_by(City.id).order_by(func.count(Event.id).desc()).limit(1)
+        result = await self.db.execute(query)
+        return result.scalars().first()

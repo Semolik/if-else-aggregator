@@ -5,6 +5,7 @@ from pydantic import Tag
 from sqlalchemy import delete, select, desc, func, update
 from sqlalchemy.orm import selectinload
 from geoalchemy2.functions import ST_GeomFromText
+from models.user_models import User
 from models.categories_models import Category
 from models.files_models import Image
 from cruds.base_crud import BaseCRUD
@@ -101,7 +102,8 @@ class EventsCRUD(BaseCRUD):
 
         return await self.update(event)
 
-    def get_load_event_relations(self):
+    @staticmethod
+    def get_load_event_relations():
         return [
             selectinload(Event.tags),
             selectinload(Event.counterparty),
@@ -110,14 +112,16 @@ class EventsCRUD(BaseCRUD):
             selectinload(Event.category),
             selectinload(Event.city),
             selectinload(Event.counterparty).options(
-                selectinload(Counterparty.last_accepted_request)
+                selectinload(Counterparty.last_accepted_request),
+                selectinload(Counterparty.contacts),
             )
         ]
 
-    async def get_event_by_id(self, event_id: uuid.UUID,  load_relations: bool = False) -> Optional[Event]:
+    async def get_event_by_id(self, event_id: uuid.UUID, load_relations: bool = False) -> Optional[Event]:
         with self.db.no_autoflush:
             query = select(Event).where(Event.id == event_id)
             if load_relations:
+                print('load relations')
                 query = query.options(
                     *self.get_load_event_relations()
                 )
@@ -163,6 +167,8 @@ class EventsCRUD(BaseCRUD):
     async def get_interested_events(
         self,
         user_id: uuid.UUID,
+        status: Literal["all", "upcoming", "past", "now"],
+        query_string: str | None = None,
         page: int = 1,
         page_size: int = 10
     ) -> List[Event]:
@@ -177,7 +183,16 @@ class EventsCRUD(BaseCRUD):
             query = query.options(
                 *self.get_load_event_relations()
             )
-
+            if status == "upcoming":
+                query = query.where(Event.start_date > datetime.now())
+            elif status == "past":
+                query = query.where(Event.start_date < datetime.now())
+            elif status == "now":
+                # В течении сегодня
+                query = query.where(func.date(Event.start_date)
+                                    == func.current_date())
+            if query_string:
+                query = query.where(Event.name.ilike(f'%{query_string}%'))
             end = page * page_size
             start = end - page_size
             query = query.slice(start, end)
@@ -254,6 +269,7 @@ class EventsCRUD(BaseCRUD):
             await self.db.execute(
                 delete(Image).where(Image.id == tmp_id)
             )
+        return await self.update(event)
 
     async def update_preview_image(
         self,
@@ -266,6 +282,7 @@ class EventsCRUD(BaseCRUD):
             await self.db.execute(
                 delete(Image).where(Image.id == tmp_id)
             )
+        return await self.update(event)
 
     async def delete_detail_image(
         self,
@@ -481,5 +498,37 @@ class EventsCRUD(BaseCRUD):
             query = query.options(
                 *self.get_load_event_relations()
             )
+            result = await self.db.execute(query)
+            return result.scalars().all()
+
+    async def read_new_users(self, event_id: uuid.UUID):
+        await self.db.execute(
+            update(EventUserInterested).where(
+                EventUserInterested.event_id == event_id,
+                EventUserInterested.viewed == False
+            ).values(viewed=True)
+        )
+        await self.db.commit()
+
+    async def get_event_users(
+        self,
+        event_id: uuid.UUID,
+        page: int = 1,
+        page_size: int = 10
+    ) -> List[EventUserInterested]:
+        with self.db.no_autoflush:
+            query = select(User).join(
+                EventUserInterested,
+                EventUserInterested.user_id == User.id
+            ).where(
+                EventUserInterested.event_id == event_id
+            ).order_by(desc(EventUserInterested.created_at))
+            query = query.options(
+                selectinload(User.image)
+            )
+
+            end = page * page_size
+            start = end - page_size
+            query = query.slice(start, end)
             result = await self.db.execute(query)
             return result.scalars().all()

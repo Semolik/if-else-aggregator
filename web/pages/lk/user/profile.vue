@@ -40,8 +40,10 @@
 <script setup>
 import { useAuthStore } from "~/stores/auth";
 import { storeToRefs } from "pinia";
+import { routesNames } from "@typed-router";
 import { ref } from "vue";
 import { UsersService } from "@/client";
+
 const eventsTabsItems = [
     {
         label: "Все",

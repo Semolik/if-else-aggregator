@@ -18,7 +18,7 @@
                 />
 
                 <div v-if="!searchResults.length" class="empty-results">
-                    <div class="text-2xl text-gray-500">Ничего не найдено</div>
+                    <div class="text-lg text-gray-500">Ничего не найдено</div>
                 </div>
             </div>
         </div>

@@ -3,6 +3,7 @@ from typing import List, Optional
 import uuid
 from geoalchemy2 import WKBElement, WKTElement
 from pydantic import BaseModel, Field, model_validator
+from schemas.geo import Coordinates
 from schemas.categories import CategoryRead
 from schemas.counterparties import CounterpartyInfo
 from schemas.files import ImageLink
@@ -66,11 +67,6 @@ class EventCreate(EventUpdate):
     ...
 
 
-class Coordinates(BaseModel):
-    latitude: float
-    longitude: float
-
-
 class CityRead(BaseModel):
     id: uuid.UUID
     name: str
@@ -79,7 +75,7 @@ class CityRead(BaseModel):
     @model_validator(mode='before')
     def validate_and_transform(cls, data):
         if hasattr(data, "__dict__") and hasattr(data, "__table__"):
-            if hasattr(data, "coordinates") and data.coordinates:
+            if hasattr(data, "coordinates") and data.coordinates and (isinstance(data.coordinates, WKBElement) or isinstance(data.coordinates, WKTElement)):
                 point = to_shape(data.coordinates)
                 data.coordinates = Coordinates(
                     latitude=point.y,
@@ -127,6 +123,14 @@ class EventReadShort(EventBase):
 class EventRead(EventReadShort):
     counterparty: CounterpartyInfo
     detail_image: ImageLink | None = None
+
+    class Config:
+        from_attributes = True
+
+
+class EventReadFull(EventRead):
+    users_count: int
+    new_users_count: int
 
     class Config:
         from_attributes = True

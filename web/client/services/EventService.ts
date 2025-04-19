@@ -4,7 +4,9 @@
 /* eslint-disable */
 import type { Body_update_event_image_events__event_id__image_post } from '../models/Body_update_event_image_events__event_id__image_post';
 import type { EventRead } from '../models/EventRead';
+import type { EventReadFull } from '../models/EventReadFull';
 import type { EventUpdate } from '../models/EventUpdate';
+import type { EventUser } from '../models/EventUser';
 import type { ImageInfo } from '../models/ImageInfo';
 import type { InterestedStatus } from '../models/InterestedStatus';
 import type { CancelablePromise } from '../core/CancelablePromise';
@@ -42,18 +44,24 @@ export class EventService {
     }
     /**
      * Get Interested Events
+     * @param queryString
      * @param page
+     * @param status
      * @returns EventRead Successful Response
      * @throws ApiError
      */
     public static getInterestedEventsEventsInterestedGet(
+        queryString?: string,
         page: number = 1,
+        status: 'all' | 'upcoming' | 'past' | 'now' = 'all',
     ): CancelablePromise<Array<EventRead>> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/events/interested',
             query: {
+                'query_string': queryString,
                 'page': page,
+                'status': status,
             },
             errors: {
                 422: `Validation Error`,
@@ -116,6 +124,71 @@ export class EventService {
         return __request(OpenAPI, {
             method: 'DELETE',
             url: '/events/{event_id}',
+            path: {
+                'event_id': eventId,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Get Event Full
+     * @param eventId
+     * @returns EventReadFull Successful Response
+     * @throws ApiError
+     */
+    public static getEventFullEventsEventIdFullGet(
+        eventId: string,
+    ): CancelablePromise<EventReadFull> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/events/{event_id}/full',
+            path: {
+                'event_id': eventId,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Get Event Users
+     * @param eventId
+     * @param page
+     * @returns EventUser Successful Response
+     * @throws ApiError
+     */
+    public static getEventUsersEventsEventIdUsersGet(
+        eventId: string,
+        page: number = 1,
+    ): CancelablePromise<Array<EventUser>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/events/{event_id}/users',
+            path: {
+                'event_id': eventId,
+            },
+            query: {
+                'page': page,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Read New Users
+     * @param eventId
+     * @returns void
+     * @throws ApiError
+     */
+    public static readNewUsersEventsEventIdReadNewUsersGet(
+        eventId: string,
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/events/{event_id}/read-new-users',
             path: {
                 'event_id': eventId,
             },

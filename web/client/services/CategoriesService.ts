@@ -56,6 +56,27 @@ export class CategoriesService {
         });
     }
     /**
+     * Get Available Categories
+     * Получить доступные категории для создания мероприятия
+     * @param query
+     * @returns CategoryRead Successful Response
+     * @throws ApiError
+     */
+    public static getAvailableCategoriesCategoriesAvailableForEventsGet(
+        query?: (string | null),
+    ): CancelablePromise<Array<CategoryRead>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/categories/available-for-events',
+            query: {
+                'query': query,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
      * Get Category
      * @param categoryId
      * @returns CategoryNested Successful Response

@@ -1,0 +1,282 @@
+<template>
+    <nuxt-link class="event-card" :to="to">
+        <div class="cover">
+            <img :src="event.preview_image" />
+            <div class="overlay">
+                <div :class="['format-badge', { online: event.online }]">
+                    {{ event.online ? "Онлайн" : "Офлайн" }}
+                </div>
+                <template v-if="isOrganizer">
+                    <div class="users-count">
+                        {{ event.users_count }}
+                        {{
+                            usePluralize(event.users_count, [
+                                "участник",
+                                "участника",
+                                "участников",
+                            ])
+                        }}
+                    </div>
+                    <div class="added-users" v-if="event.new_users_count">
+                        +{{ event.new_users_count }}
+                        {{
+                            usePluralize(event.new_users_count, [
+                                "новый участник",
+                                "новых участника",
+                                "новых участников",
+                            ])
+                        }}
+                    </div>
+                </template>
+                <div
+                    :class="['favorite', { active: is_favorite }]"
+                    @click.stop.prevent="toggleFavorite"
+                    v-else
+                >
+                    <div class="incons-wrapper">
+                        <Icon name="material-symbols:favorite" class="active" />
+                        <Icon
+                            name="material-symbols:favorite-outline"
+                            class="inactive"
+                        />
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="event-info">
+            <div class="name">
+                {{ event.name }}
+            </div>
+            <div class="line">
+                <div class="date">
+                    {{ dateString }}
+                </div>
+
+                <div class="tags">
+                    {{ tagsString }}
+                </div>
+            </div>
+        </div>
+    </nuxt-link>
+</template>
+<script setup>
+import { EventService } from "~/client";
+import { useAuthStore } from "~/stores/auth";
+import { useAppStateStore } from "~/stores/app-state";
+const authStore = useAuthStore();
+const appStateStore = useAppStateStore();
+const { event, isOrganizer } = defineProps({
+    event: {
+        type: Object,
+        required: true,
+    },
+    isOrganizer: {
+        type: Boolean,
+        default: false,
+    },
+    to: {
+        type: [Object, String],
+        default: null,
+    },
+});
+const is_favorite = ref(event.interested_status.interested);
+const toggleFavorite = async () => {
+    if (!authStore.logined) {
+        appStateStore.openLoginModal();
+        return;
+    }
+    is_favorite.value = !is_favorite.value;
+    try {
+        await EventService.setInterestedStatusEventsEventIdInterestedPut(
+            event.id,
+            is_favorite.value,
+            event.interested_status.visited
+        );
+    } catch (e) {
+        is_favorite.value = !is_favorite.value;
+        console.error(e);
+    }
+};
+const dateString = computed(() => {
+    const date = new Date(event.start_date);
+    const now = new Date();
+    const options = {
+        day: "2-digit",
+        month: "long",
+        hour: "2-digit",
+        minute: "2-digit",
+    };
+    if (date.getFullYear() !== now.getFullYear()) {
+        options.year = "numeric";
+    }
+    return date.toLocaleDateString("ru-RU", options).replace(" г.", "");
+});
+const tagsString = computed(() => {
+    return event.tags.map((tag) => tag.name).join(", ");
+});
+</script>
+<style scoped lang="scss">
+.event-card {
+    display: flex;
+    flex-direction: column;
+
+    gap: 8px;
+    cursor: pointer;
+    .cover {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
+        border-radius: 16px;
+        position: relative;
+
+        .overlay {
+            .users-count {
+                position: absolute;
+                top: 8px;
+                right: 8px;
+                margin-left: auto;
+                font-size: 14px;
+                background-color: #36f;
+                height: min-content;
+                color: #fff;
+                padding: 2px 8px;
+                border-radius: 8px;
+            }
+
+            .format-badge {
+                position: absolute;
+                top: 8px;
+                left: 8px;
+                font-size: 14px;
+                background-color: hsl(101, 100%, 60%);
+                color: $text-color;
+                padding: 2px 8px;
+                border-radius: 8px;
+
+                &.online {
+                    background-color: hsl(0, 100%, 60%);
+                    color: #fff;
+                }
+            }
+            .added-users {
+                position: absolute;
+                top: 38px;
+                right: 8px;
+                font-size: 14px;
+                background-color: hsl(33, 100%, 50%);
+                color: $text-color;
+                padding: 2px 8px;
+                border-radius: 8px;
+            }
+            .favorite {
+                position: absolute;
+                top: 8px;
+                right: 8px;
+                width: 35px;
+                height: 35px;
+                border-radius: 8px;
+                padding: 5px;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                cursor: pointer;
+                background-color: white;
+
+                &.active .incons-wrapper {
+                    .active {
+                        opacity: 1;
+                    }
+                    .inactive {
+                        opacity: 0;
+                    }
+                }
+                &:not(.active) .incons-wrapper {
+                    .active {
+                        opacity: 0;
+                    }
+                    .inactive {
+                        opacity: 1;
+                    }
+                }
+
+                .incons-wrapper {
+                    width: 100%;
+                    height: 100%;
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    position: relative;
+                    .active {
+                        position: absolute;
+                        top: 0;
+                        left: 0;
+                        width: 100%;
+                        height: 100%;
+                        color: red;
+                        opacity: 0;
+                    }
+                    .inactive {
+                        position: absolute;
+                        top: 0;
+                        left: 0;
+                        width: 100%;
+                        height: 100%;
+                        color: black;
+                        opacity: 0;
+                    }
+                }
+            }
+        }
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            transition: transform 0.3s ease;
+        }
+    }
+    &:hover .cover img {
+        transform: scale(1.04);
+    }
+    .event-info {
+        display: flex;
+        flex-direction: column;
+        padding-left: 8px;
+
+        .name {
+            font-size: 16px;
+            font-weight: 600;
+            color: $text-color;
+            text-overflow: ellipsis;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .line {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            font-size: 14px;
+            font-weight: 400;
+            color: $text-color-tertiary;
+            text-overflow: ellipsis;
+            overflow: hidden;
+            white-space: nowrap;
+
+            .date {
+                font-size: 14px;
+                font-weight: 400;
+                color: $text-color-tertiary;
+                text-overflow: ellipsis;
+            }
+            .tags {
+                color: $text-color-secondary;
+                font-weight: 600;
+                text-overflow: ellipsis;
+                overflow: hidden;
+                white-space: nowrap;
+            }
+        }
+    }
+}
+</style>

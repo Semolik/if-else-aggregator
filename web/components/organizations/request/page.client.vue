@@ -1,7 +1,5 @@
 <template>
     <app-form maxWidth="800px" :headline="headline">
-        {{ isValid }} {{ dataIsEqualLastRequest }}
-        {{ dataIsEqualLastRequest }} button{{ buttonActive }}
         <div
             :class="['warning', { hide: !dataIsEqualLastRequest }]"
             v-if="!requestEditId"
@@ -248,7 +246,7 @@ const AcceptTypes = [
 ];
 const selectedAcceptType = ref(AcceptTypes[1]);
 
-const headline = ref([]);
+const headline = ref("Запрос на аккредитацию");
 const files = ref([]);
 const types = ref([
     {

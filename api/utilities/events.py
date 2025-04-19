@@ -12,20 +12,21 @@ async def set_event_interested_status(
     current_user: User = None,
     schema=EventRead,
 ):
-    events_crud = EventsCRUD(session)
-    event_obj = schema.model_validate(db_event)
-    interested = False
-    visited = False
-    if current_user:
-        relation = await events_crud.get_interested_event_relation(
-            event_id=db_event.id,
-            user_id=current_user.id
+    with session.no_autoflush:
+        events_crud = EventsCRUD(session)
+        event_obj = schema.model_validate(db_event)
+        interested = False
+        visited = False
+        if current_user:
+            relation = await events_crud.get_interested_event_relation(
+                event_id=db_event.id,
+                user_id=current_user.id
+            )
+            if relation:
+                interested = True
+                visited = relation.visited
+        event_obj.interested_status = InterestedStatus(
+            interested=interested,
+            visited=visited
         )
-        if relation:
-            interested = True
-            visited = relation.visited
-    event_obj.interested_status = InterestedStatus(
-        interested=interested,
-        visited=visited
-    )
-    return event_obj
+        return event_obj

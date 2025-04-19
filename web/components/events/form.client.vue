@@ -1,0 +1,837 @@
+<template>
+    <app-form full-height max-width="1000px">
+        <template #top>
+            <UBreadcrumb :items="sections" />
+        </template>
+        <div class="form-content-container">
+            <div class="left">
+                <div class="flex gap-2">
+                    <div class="flex flex-col gap-1 w-full">
+                        <div class="event-form-label">
+                            Изображение мероприятия
+                        </div>
+                        <appInputImage
+                            :aspect-ratio="16 / 9"
+                            :image-url="imageUrl"
+                            @file="(file) => (blobImage = file)"
+                            borderRadius="10px"
+                        />
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <div
+                        class="flex flex-col gap-1 w-full"
+                        v-if="!eventId || (event && !event.detail_image)"
+                    >
+                        <div class="event-form-label">
+                            Детальное изображение мероприятия
+                        </div>
+                        <app-input-files
+                            type="file"
+                            white
+                            min
+                            :multiple="false"
+                            v-model="files"
+                            accept="image/*"
+                        />
+                    </div>
+                    <app-button
+                        v-else
+                        class="w-full"
+                        red
+                        active
+                        @click="
+                            () => {
+                                deleteDetailImage = true;
+                                event.detail_image = null;
+                            }
+                        "
+                    >
+                        Удалить детальное изображение
+                    </app-button>
+                </div>
+                <div class="format-selector">
+                    <div class="event-form-label">
+                        Выберите формат мероприятия
+                    </div>
+                    <UTabs
+                        color="neutral"
+                        :content="false"
+                        :items="formats"
+                        v-model="selectedFormat"
+                    />
+                </div>
+
+                <app-input
+                    v-model="startDate"
+                    label="Дата начала мероприятия"
+                    type="datetime-local"
+                    white
+                    :min="localTime"
+                />
+                <app-input
+                    v-model="endDate"
+                    label="Дата окончания мероприятия"
+                    type="datetime-local"
+                    :min="startDate"
+                    white
+                />
+
+                <teleport
+                    :to="teleportButton"
+                    v-if="teleportButton"
+                    :disabled="$viewport.isGreaterThan('md')"
+                >
+                    <app-button
+                        :active="buttonActive"
+                        class="mt-auto"
+                        @click="save"
+                    >
+                        {{ eventId ? "Сохранить" : "Создать" }} мероприятие
+                    </app-button>
+                    <app-button
+                        v-if="eventId"
+                        red
+                        active
+                        light
+                        @click="deleteEventModalOpen = true"
+                    >
+                        Удалить мероприятие
+                    </app-button>
+                </teleport>
+            </div>
+            <div class="right">
+                <app-input
+                    v-model="name"
+                    label="Название мероприятия"
+                    white
+                    :validator="(value) => value.length > 0"
+                    @validationState="(state) => (nameIsValid = state)"
+                />
+                <app-input
+                    v-model="description"
+                    label="Описание мероприятия"
+                    white
+                    type="textarea"
+                    rows="5"
+                />
+                <div class="flex gap-2">
+                    <div class="flex flex-col gap-1 w-full">
+                        <div class="event-form-label">Выберите теги</div>
+                        <USelectMenu
+                            v-model="selectedTags"
+                            :items="tags"
+                            v-model:search-term="tagsSearchTerm"
+                            @update:open="
+                                (isOpen) => {
+                                    if (!isOpen) {
+                                        validateTags();
+                                    }
+                                }
+                            "
+                            :class="[
+                                'w-full h-[40px] max-w-[315px]',
+                                'event-form-select',
+                                { error: !tagsIsValid },
+                            ]"
+                            :search-input="{
+                                placeholder: 'Поиск тегов',
+                            }"
+                            color="neutral"
+                            multiple
+                        />
+                    </div>
+
+                    <div class="flex flex-col gap-1 w-full">
+                        <div class="event-form-label">Выберите категорию</div>
+                        <USelectMenu
+                            v-model="category_id"
+                            :items="categories"
+                            :class="[
+                                'w-full h-[40px] max-w-[315px]',
+                                'event-form-select',
+                                { error: !categoriesIsValid },
+                            ]"
+                            color="neutral"
+                            v-model:search-term="categoriesSearchTerm"
+                            @update:open="
+                                (isOpen) => {
+                                    if (!isOpen) {
+                                        validateCategories();
+                                    }
+                                }
+                            "
+                            :search-input="{
+                                placeholder: 'Поиск категории',
+                            }"
+                        />
+                    </div>
+                </div>
+                <div
+                    class="flex flex-col gap-1 w-full"
+                    v-if="selectedFormat === 'online'"
+                >
+                    <div class="event-form-label">
+                        Выберите город проведения мероприятия
+                    </div>
+                    <USelectMenu
+                        v-model="selectedCity"
+                        :items="cities"
+                        :class="[
+                            'w-full h-[40px]',
+                            'event-form-select',
+                            { error: !cityIsValid },
+                        ]"
+                        color="neutral"
+                        v-model:search-term="citiesSearchTerm"
+                        :search-input="{
+                            placeholder: 'Поиск города',
+                        }"
+                        @update:open="
+                            (isOpen) => {
+                                if (!isOpen) {
+                                    validateCity();
+                                }
+                            }
+                        "
+                    />
+                </div>
+
+                <div
+                    class="flex flex-col gap-1 w-full"
+                    v-if="selectedFormat === 'offline'"
+                >
+                    <div class="event-form-label">
+                        Адрес проведения мероприятия
+                    </div>
+
+                    <USelectMenu
+                        v-model="selectedLocation"
+                        :class="[
+                            'w-full h-[40px] max-w-[638px]',
+                            'event-form-select',
+                            { error: !selectedLocationIsValid },
+                        ]"
+                        color="neutral"
+                        :items="searchLocations"
+                        v-model:search-term="locationsSearchTerm"
+                        :loading="locationsSearchLoading"
+                        ignore-filter
+                        @update:modelValue="(e) => onSelectUpdate(e)"
+                        :search-input="{
+                            placeholder: 'Поиск адреса',
+                        }"
+                    />
+                </div>
+
+                <LMap
+                    v-if="selectedFormat === 'offline'"
+                    ref="map"
+                    class="leaflet-wrapper-event-form"
+                    style="height: 250px"
+                    :zoom="13"
+                    :center="
+                        mostPopularCity
+                            ? [
+                                  mostPopularCity.coordinates.latitude,
+                                  mostPopularCity.coordinates.longitude,
+                              ]
+                            : [55.751244, 37.618423]
+                    "
+                    :use-global-leaflet="true"
+                    @click="onMapClick"
+                >
+                    <LTileLayer
+                        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                        attribution='&amp;copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors'
+                        layer-type="base"
+                        name="OpenStreetMap"
+                    />
+                </LMap>
+            </div>
+            <div ref="teleportButton" id="teleport-button"></div>
+            <UModal
+                v-model:open="deleteEventModalOpen"
+                title="Удалить мероприятие"
+                :ui="{
+                    body: 'flex-1 overflow-y-auto p-4 sm:p-4',
+                    overlay: 'fixed inset-0 bg-black/35',
+                }"
+                ><template #body>
+                    <div class="flex flex-col gap-4">
+                        <div>
+                            Вы уверены, что хотите удалить мероприятие? Это
+                            действие необратимо.
+                        </div>
+                        <div class="grid gap-4 grid-cols-2">
+                            <app-button red active @click="deleteEvent">
+                                Да
+                            </app-button>
+                            <app-button
+                                active
+                                @click="deleteEventModalOpen = false"
+                            >
+                                Нет
+                            </app-button>
+                        </div>
+                    </div>
+                </template>
+            </UModal>
+        </div>
+    </app-form>
+</template>
+<script setup>
+import {
+    GeoService,
+    TagsService,
+    CategoriesService,
+    CounterpartiesService,
+    EventService,
+} from "~/client";
+import { routesNames } from "@typed-router";
+import L from "leaflet";
+const props = defineProps({
+    counterpartyId: {
+        type: String,
+        required: false,
+        default: null,
+    },
+    eventId: {
+        type: String,
+        required: false,
+        default: null,
+    },
+});
+const sections = props.eventId
+    ? [
+          ...(inject("sections") || []),
+          {
+              label: props.eventId
+                  ? "Редактировать мероприятие"
+                  : "Создать мероприятие",
+              to: {
+                  name: routesNames.lk.eventId.eventIdUsers,
+                  params: { event_id: props.eventId },
+              },
+          },
+      ]
+    : null;
+const teleportButton = ref(null);
+const event = ref(null);
+const deleteEventModalOpen = ref(false);
+const map = ref(null);
+const files = ref([]);
+const formats = ref([
+    {
+        label: "Онлайн",
+        value: "online",
+    },
+    {
+        label: "Оффлайн",
+        value: "offline",
+    },
+]);
+const selectedFormat = ref(formats.value[0].value);
+const name = ref("");
+const nameIsValid = ref(false);
+const description = ref("");
+
+const now = new Date();
+if (now.getMinutes() !== 0) {
+    now.setHours(now.getHours() + 1, 0, 0, 0);
+}
+const localTime = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 16);
+const startDate = ref(localTime);
+const imageUrl = ref("");
+const blobImage = ref(null);
+
+const start = new Date();
+const endDate = ref(
+    new Date(start.getTime() - start.getTimezoneOffset() * 60000 + 3600000)
+        .toISOString()
+        .slice(0, 16)
+);
+watch(startDate, (value) => {
+    if (new Date(value) > new Date(endDate.value)) {
+        const newEnd = new Date(new Date(value).getTime() + 3600000);
+        endDate.value = new Date(
+            newEnd.getTime() - newEnd.getTimezoneOffset() * 60000
+        )
+            .toISOString()
+            .slice(0, 16);
+    }
+});
+const tags = ref([]);
+const tagsSearchTerm = ref("");
+const selectedTags = ref([]);
+watch(
+    tagsSearchTerm,
+    async (value) => {
+        tags.value = selectedTags.value
+            .filter((tag) => tag.isCreate)
+            .concat(
+                (await TagsService.getTagsTagsGet(value)).map((tag) => ({
+                    label: tag.name,
+                    value: tag.name,
+                }))
+            );
+
+        if (value && tags.value.length === 0) {
+            tags.value.push({
+                label: `Создать тег "${value}"`,
+                value: `create-${value}`,
+                isCreate: true,
+            });
+        }
+    },
+    {
+        immediate: true,
+    }
+);
+const tagsIsValid = ref(true);
+const validateTags = () => {
+    if (selectedTags.value.length === 0) {
+        tagsIsValid.value = false;
+    } else {
+        tagsIsValid.value = true;
+    }
+};
+watch(selectedTags, validateTags);
+
+const selectedCity = ref(null);
+const mostPopularCity = ref(null);
+
+const cities = ref([]);
+const citiesSearchTerm = ref("");
+watch(
+    citiesSearchTerm,
+    async (value) => {
+        var filteredCities =
+            await GeoService.getAllCitiesGeoCitiesAllGet(value);
+        if (filteredCities.length > 0) {
+            cities.value = filteredCities.map((city) => ({
+                label: city.name,
+                value: city.id,
+            }));
+        } else if (value) {
+            cities.value = [
+                {
+                    label: `Создать город "${value}"`,
+                    value: `create-${value}`,
+                    isCreate: true,
+                },
+            ];
+        }
+    },
+    {
+        immediate: true,
+    }
+);
+const cityIsValid = ref(true);
+const validateCity = () => {
+    if (selectedCity.value === null) {
+        cityIsValid.value = false;
+    } else {
+        cityIsValid.value = true;
+    }
+};
+watch(selectedCity, validateCity);
+const categories = ref([]);
+const categoriesSearchTerm = ref("");
+const category_id = ref(null);
+watch(
+    categoriesSearchTerm,
+    async (value) => {
+        categories.value = (
+            await CategoriesService.getAvailableCategoriesCategoriesAvailableForEventsGet(
+                value
+            )
+        ).map((category) => ({
+            label: category.name,
+            value: category.id,
+        }));
+    },
+    {
+        immediate: true,
+    }
+);
+const categoriesIsValid = ref(true);
+const validateCategories = () => {
+    if (category_id.value === null) {
+        categoriesIsValid.value = false;
+    } else {
+        categoriesIsValid.value = true;
+    }
+};
+watch(category_id, validateCategories);
+const selectedLocation = ref(null);
+const locationsSearchLoading = ref(false);
+const locationsSearchTerm = ref("");
+const searchLocations = ref([]);
+const locationsSearchTermDebounced = debouncedRef(locationsSearchTerm, 300);
+let request_id = ref(0);
+watch(
+    locationsSearchTermDebounced,
+    async (value) => {
+        if (value) {
+            request_id.value++;
+            const currentRequestId = request_id.value;
+            locationsSearchLoading.value = true;
+            const results =
+                await GeoService.geocoderRequestGeoGeocodeGet(value);
+            if (currentRequestId !== request_id.value) {
+                return;
+            }
+
+            locationsSearchLoading.value = false;
+            searchLocations.value = results.map((item) => ({
+                label: item.name,
+                value: item.coordinates,
+            }));
+        } else {
+            locationsSearchLoading.value = false;
+            searchLocations.value = [];
+        }
+    },
+    {
+        immediate: true,
+    }
+);
+const selectedLocationIsValid = ref(true);
+const validateLocation = () => {
+    if (selectedLocation.value === null) {
+        selectedLocationIsValid.value = false;
+    } else {
+        selectedLocationIsValid.value = true;
+    }
+};
+watch(selectedLocation, validateLocation);
+const clearMarkers = () => {
+    map.value.leafletObject.eachLayer((layer) => {
+        if (layer instanceof L.Marker) {
+            map.value.leafletObject.removeLayer(layer);
+        }
+    });
+};
+const updateSelectedLocation = async (lat, lng) => {
+    if (!map.value) return;
+    clearMarkers();
+    L.marker([lat, lng], {
+        icon: createColoredMarkerIcon("red"),
+    }).addTo(map.value.leafletObject);
+    locationsSearchLoading.value = true;
+    const address =
+        await GeoService.coordinatesToAddressGeoGeocodeCoordinatesToAddressGet(
+            lat,
+            lng
+        );
+    selectedLocation.value = {
+        label: address.name,
+        value: {
+            latitude: lat,
+            longitude: lng,
+        },
+    };
+    locationsSearchLoading.value = false;
+};
+function onMapClick(e) {
+    const { lat, lng } = e.latlng;
+    if (!map.value) return;
+    updateSelectedLocation(lat, lng);
+}
+const onSelectUpdate = (value) => {
+    const { latitude, longitude } = value.value;
+    updateSelectedLocation(latitude, longitude);
+    map.value.leafletObject.setView([latitude, longitude], 13);
+};
+const formIsValid = computed(() => {
+    return !!(
+        nameIsValid.value &&
+        selectedTags.value.length > 0 &&
+        category_id.value &&
+        startDate.value &&
+        endDate.value &&
+        (selectedFormat.value === "online"
+            ? selectedCity.value
+            : selectedLocation.value) &&
+        (event.value ? true : blobImage.value)
+    );
+});
+function areSetsEqual(set1, set2) {
+    if (set1.size !== set2.size) return false;
+
+    for (let item of set1) {
+        if (!set2.has(item)) return false;
+    }
+
+    return true;
+}
+const deleteDetailImage = ref(false);
+const formIsChanged = computed(() => {
+    if (!event.value) {
+        return true;
+    }
+    const set1 = new Set(selectedTags.value.map((tag) => tag.value));
+    const set2 = new Set(event.value.tags.map((tag) => tag.name));
+    return !!(
+        name.value !== event.value.name ||
+        description.value !== event.value.description ||
+        startDate.value !== event.value.start_date ||
+        endDate.value !== event.value.end_date ||
+        selectedFormat.value !== (event.value.online ? "online" : "offline") ||
+        selectedCity.value?.value !== event.value.city?.id ||
+        selectedLocation.value?.value.latitude !==
+            event.value.coordinates?.latitude ||
+        selectedLocation.value?.value.longitude !==
+            event.value.coordinates?.longitude ||
+        !areSetsEqual(set1, set2) ||
+        blobImage.value ||
+        category_id.value.value !== event.value.category_id ||
+        (files.value.length > 0 && !event.value.detail_image) ||
+        deleteDetailImage.value
+    );
+});
+const setEventData = (event) => {
+    name.value = event.name;
+    description.value = event.description;
+    startDate.value = event.start_date;
+    endDate.value = event.end_date;
+    selectedFormat.value = event.online ? "online" : "offline";
+    if (event.city) {
+        selectedCity.value = {
+            label: event.city.name,
+            value: event.city.id,
+        };
+    } else {
+        selectedCity.value = null;
+    }
+    if (event.coordinates) {
+        selectedLocation.value = {
+            label: event.location,
+            value: {
+                latitude: event.coordinates.latitude,
+                longitude: event.coordinates.longitude,
+            },
+        };
+    } else {
+        selectedLocation.value = null;
+    }
+    selectedTags.value = event.tags.map((tag) => {
+        return {
+            label: tag.name,
+            value: tag.name,
+        };
+    });
+    if (event.preview_image) {
+        imageUrl.value = event.preview_image;
+    }
+    category_id.value = {
+        label: event.category.name,
+        value: event.category.id,
+    };
+    nameIsValid.value = true;
+    tagsIsValid.value = true;
+    categoriesIsValid.value = true;
+    selectedLocationIsValid.value = true;
+};
+if (props.eventId) {
+    event.value = await EventService.getEventFullEventsEventIdFullGet(
+        props.eventId
+    );
+    setEventData(event.value);
+}
+const counterpartyId = event.value?.counterparty?.id || props.counterpartyId;
+
+try {
+    mostPopularCity.value =
+        await CounterpartiesService.getMostPopularCityCounterpartiesCounterpartyIdMostPopularCityGet(
+            counterpartyId
+        );
+    selectedCity.value = {
+        label: mostPopularCity.value.name,
+        value: mostPopularCity.value.id,
+    };
+} catch (e) {}
+const buttonActive = computed(() => {
+    return formIsValid.value && formIsChanged.value;
+});
+const save = async () => {
+    if (!buttonActive.value) {
+        return;
+    }
+    if (event.value) {
+        if (blobImage.value) {
+            imageUrl.value = (
+                await EventService.updateEventImageEventsEventIdImagePost(
+                    event.value.id,
+                    {
+                        image: blobImage.value,
+                    },
+                    false
+                )
+            ).url;
+            blobImage.value = null;
+        }
+        if (files.value.length > 0) {
+            event.value.detail_image = (
+                await EventService.updateEventImageEventsEventIdImagePost(
+                    event.value.id,
+                    {
+                        image: files.value[0],
+                    },
+                    true
+                )
+            ).url;
+            files.value = [];
+        } else if (deleteDetailImage.value) {
+            await EventService.deleteEventDetailImageEventsEventIdDetailImageDelete(
+                event.value.id
+            );
+            deleteDetailImage.value = false;
+        }
+        if (!formIsChanged.value) {
+            return;
+        }
+    }
+
+    if (
+        selectedCity.value &&
+        typeof selectedCity.value?.value === "string" &&
+        selectedCity.value.value.startsWith("create-")
+    ) {
+        let city = await GeoService.getCityGeoCitiesCityToCoordinatesGet(
+            selectedCity.value.value.split("create-")[1]
+        );
+        selectedCity.value = {
+            label: city.name,
+            value: city.id,
+        };
+    }
+    const eventData = {
+        name: name.value,
+        description: description.value,
+        start_date: startDate.value,
+        end_date: endDate.value,
+        online: selectedFormat.value === "online",
+        location:
+            selectedFormat.value === "online"
+                ? selectedCity.value.label
+                : selectedLocation.value.label,
+
+        latitude:
+            selectedFormat.value === "online"
+                ? null
+                : selectedLocation.value.value.latitude,
+        longitude:
+            selectedFormat.value === "online"
+                ? null
+                : selectedLocation.value.value.longitude,
+        city_id:
+            selectedFormat.value === "online" ? selectedCity.value.value : null,
+        tags: selectedTags.value.map((tag) => {
+            if (tag.value.startsWith("create-")) {
+                return tag.value.split("create-")[1];
+            }
+            return tag.value;
+        }),
+        category_id: category_id.value.value,
+    };
+
+    if (event.value) {
+        event.value = await EventService.updateEventEventsEventIdPut(
+            event.value.id,
+            eventData
+        );
+
+        setEventData(event.value);
+    } else {
+        const requestData = {
+            event: JSON.stringify(eventData),
+            preview_image: blobImage.value,
+        };
+        if (files.value.length > 0) {
+            requestData.detail_image = files.value[0];
+        }
+        await CounterpartiesService.createEventCounterpartiesCounterpartyIdEventsPost(
+            counterpartyId,
+            requestData
+        );
+        const router = useRouter();
+        router.push({
+            name: routesNames.lk.events,
+            query: {
+                counterpartyId: counterpartyId,
+            },
+        });
+    }
+};
+const deleteEvent = async () => {
+    await EventService.deleteEventEventsEventIdDelete(event.value.id);
+    const router = useRouter();
+    router.push({
+        name: routesNames.lk.events,
+        query: {
+            counterpartyId,
+        },
+    });
+};
+</script>
+<style>
+.format-selector .bg-\(--ui-bg-elevated\) {
+    background-color: white;
+}
+.event-form-select.error {
+    --ui-border-accented: red;
+}
+</style>
+<style scoped lang="scss">
+.form-content-container {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 20px;
+    width: 100%;
+    --ui-border-accented: transparent;
+    #teleport-button {
+        display: flex;
+        gap: 10px;
+        flex-direction: column;
+        &:empty {
+            display: none;
+        }
+    }
+    @include md(true) {
+        grid-template-columns: 1fr;
+    }
+
+    .event-form-label {
+        font-size: 14px;
+        color: $text-color;
+        text-decoration: none;
+        margin-left: 3px;
+    }
+
+    .format-selector {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+    .left {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        width: 100%;
+    }
+    .right {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        width: 100%;
+    }
+    .leaflet-wrapper-event-form {
+        grid-column: 1 / -1;
+        border-radius: 10px;
+    }
+}
+</style>

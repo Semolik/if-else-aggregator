@@ -30,10 +30,11 @@ async def search_entities(
     only_events = any(map(lambda el: el is not None, [
                       online, tags_ids, date_from, date_to, city_id]))
     if not only_events:
-        return await SearchCRUD(db).search(
-            query=query,
+        with db.no_autoflush:
+            return await SearchCRUD(db).search(
+                query=query,
 
-        )
+            )
     if tags_ids:
         for tag_id in tags_ids:
             tag = await TagsCRUD(db).get_tag_by_id(tag_id)
@@ -45,16 +46,18 @@ async def search_entities(
     if date_from and date_to:
         if date_from > date.today() or date_to > date.today():
             raise HTTPException(status_code=400, detail="Invalid date range")
-    events = await EventsCRUD(db).search_events(
-        query_string=query,
-        online=online,
-        tags_ids=tags_ids,
-        date_from=date_from,
-        date_to=date_to,
-        city_id=city_id,
-    )
-    events_with_interested = [
-        await set_event_interested_status(
-            db_event=events, session=db, current_user=current_user) for events in events]
-    return [SearchEntity(id=event.id, entity_type='event',
-                         entity_data=event) for event in events_with_interested]
+
+    with db.no_autoflush:
+        events = await EventsCRUD(db).search_events(
+            query_string=query,
+            online=online,
+            tags_ids=tags_ids,
+            date_from=date_from,
+            date_to=date_to,
+            city_id=city_id,
+        )
+        events_with_interested = [
+            await set_event_interested_status(
+                db_event=events, session=db, current_user=current_user) for events in events]
+        return [SearchEntity(id=event.id, entity_type='event',
+                             entity_data=event) for event in events_with_interested]

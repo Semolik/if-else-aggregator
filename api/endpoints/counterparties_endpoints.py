@@ -4,9 +4,10 @@ from cruds.tags_crud import TagsCRUD
 from utilities.cities import city_name_to_coordinates, coordinates_to_city_name
 from cruds.cities_crud import CitiesCRUD
 from cruds.events_cruds import EventsCRUD
-from schemas.events import EventRead, EventCreate, InterestedStatus
+from schemas.events import CityRead, EventRead, EventCreate, EventReadFull, InterestedStatus
 from cruds.users_crud import UsersCRUD
-from utilities.files import validate_content_length, save_image
+from utilities.files import save_image
+from utilities.events import set_event_interested_status
 from models.user_models import User, UserRole
 import uuid
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, Form
@@ -228,7 +229,7 @@ async def create_event(
     return await event_crud.get_event_by_id(db_event.id, load_relations=True)
 
 
-@api_router.get("/{counterparty_id}/events", response_model=List[EventRead])
+@api_router.get("/{counterparty_id}/events", response_model=List[EventRead | EventReadFull])
 async def get_events(
     counterparty_id: uuid.UUID,
     page: int = Query(1, ge=1),
@@ -245,28 +246,33 @@ async def get_events(
         raise HTTPException(status_code=403, detail="Контрагент не принят")
     events = await counterparties_crud.get_counterparty_events(
         counterparty_id=counterparty_id, page=page, query_string=query, status=status)
-    events_crud = EventsCRUD(db)
-    events_objects = []
-    with db.no_autoflush:
-        for event in events:
-            event_obj = EventRead.model_validate(event)
-            interested = False
-            visited = False
-            if current_user:
-                # Проверяем, есть ли у пользователя интерес к мероприятию
-                relation = await events_crud.get_interested_event_relation(
-                    event_id=event.id,
-                    user_id=current_user.id
-                )
-                if relation:
-                    interested = True
-                    visited = relation.visited
-            event_obj.interested_status = InterestedStatus(
-                interested=interested,
-                visited=visited
-            )
-            events_objects.append(event_obj)
-        return events_objects
+    is_organizer = db_counterparty.user_id == current_user.id if current_user else None
+    return [
+        await set_event_interested_status(
+            db_event=event,
+            session=db,
+            current_user=current_user,
+            schema=EventReadFull if is_organizer else EventRead
+        )
+        for event in events]
+
+
+@api_router.get("/{counterparty_id}/most-popular-city", response_model=CityRead)
+async def get_most_popular_city(
+    counterparty_id: uuid.UUID,
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_organizer),
+):
+    counterparties_crud = CounterpartiesCRUD(db)
+    db_counterparty = await counterparties_crud.get_counterparty_by_id(counterparty_id)
+    if not db_counterparty:
+        raise HTTPException(status_code=404, detail="Контрагент не найден")
+    if db_counterparty.user_id != current_user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
+        raise HTTPException(status_code=403, detail="Нет доступа")
+    most_popular_city = await counterparties_crud.get_most_popular_counterparty_events_city(counterparty_id)
+    if not most_popular_city:
+        raise HTTPException(status_code=404, detail="Город не найден")
+    return most_popular_city
 
 
 @api_router.delete('/{counterparty_id}', status_code=204)

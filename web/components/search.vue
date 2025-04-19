@@ -68,7 +68,7 @@
     </div>
 </template>
 <script setup>
-import { TagsService, CitiesService, SearchService } from "@/client";
+import { TagsService, GeoService } from "@/client";
 const filtersOpen = ref(false);
 const listResults = ref([]);
 const searchQuery = ref("");
@@ -102,16 +102,7 @@ const formats = ref([
     },
 ]);
 const selectedFormat = ref(formats.value[0].value);
-const selectedFormatValue = computed(() => {
-    if (selectedFormat.value == "any") {
-        return null;
-    } else if (selectedFormat.value == "online") {
-        return true;
-    } else {
-        return false;
-    }
-})
-const cities = ref(await CitiesService.getCitiesCitiesGet());
+const cities = ref(await GeoService.getCitiesGeoCitiesGet());
 const selectedCity = ref(null);
 watch(searchQuery, async (query) => {
     let requestData = [query];

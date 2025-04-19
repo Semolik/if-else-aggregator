@@ -41,5 +41,14 @@ class CitiesCRUD(BaseCRUD):
         return query.scalars().first()
 
     async def get_used_cities(self) -> List[City]:
-        query = await self.db.execute(select(City).join(Event, Event.city_id == City.id))
+        query = await self.db.execute(select(City).join(Event, Event.city_id == City.id).distinct())
+        return query.scalars().all()
+
+    async def get_cities(self, query_string: Optional[str] = None) -> List[City]:
+        query = select(City).order_by(City.name)
+        if query_string:
+            query = query.where(func.lower(
+                City.name).contains(func.lower(query_string)))
+        query = query.limit(20)
+        query = await self.db.execute(query)
         return query.scalars().all()

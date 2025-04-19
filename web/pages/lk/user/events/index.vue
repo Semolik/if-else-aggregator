@@ -1,11 +1,12 @@
 <template>
     <div class="organizer-events-page">
         <div class="organizer-events-results">
+            <UBreadcrumb :items="sections" />
             <app-button
                 active
                 class="action"
                 :to="{
-                    name: routesNames.lk.organizerEventsNew,
+                    name: routesNames.lk.eventsNew,
                     query: { counterpartyId },
                 }"
             >
@@ -20,11 +21,17 @@
             />
             <div id="mobile-filters" class="mobile-filters"></div>
             <div class="results" v-auto-animate>
-                <div v-for="event in searchResults" :key="event.id">
-                    {{ event }}
-                </div>
+                <events-card
+                    v-for="event in searchResults"
+                    :key="event.id"
+                    :event="event"
+                    :to="{
+                        name: routesNames.eventsEventId,
+                        params: { event_id: event.id },
+                    }"
+                />
                 <div v-if="!searchResults.length" class="empty-results">
-                    <div class="text-2xl text-gray-500">Ничего не найдено</div>
+                    <div class="text-lg text-gray-500">Ничего не найдено</div>
                 </div>
             </div>
         </div>
@@ -61,19 +68,19 @@
 <script setup>
 import { routesNames } from "@typed-router";
 import { useInfiniteScroll } from "@vueuse/core";
-import { CounterpartiesService } from "@/client";
+import { EventService } from "@/client";
 
 const searchQuery = ref("");
 const searchResults = ref([]);
 const allResults = ref([]);
 const filters = ref([
     { name: "Все", value: "all" },
-    { name: "Прошедшие", value: "past" },
-    { name: "Текущие", value: "current" },
     { name: "Предстоящие", value: "upcoming" },
+    { name: "Текущие", value: "now" },
+    { name: "Прошедшие", value: "past" },
 ]);
-const { counterpartyId } = useRoute().query;
-const selectedFilter = ref(filters.value[1].value);
+
+const selectedFilter = ref(filters.value[0].value);
 
 const page = ref(1);
 const mounted = ref(false);
@@ -86,10 +93,9 @@ const hasMore = ref(true);
 const isLoading = ref(false);
 
 const fetchEvents = async (page, type) => {
-    return await CounterpartiesService.getEventsCounterpartiesCounterpartyIdEventsGet(
-        counterpartyId,
-        page,
+    return await EventService.getInterestedEventsEventsInterestedGet(
         searchQuery.value,
+        page,
         type
     );
 };
@@ -187,12 +193,18 @@ watch(
         }
         .results {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-            gap: 10px;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            &:not(:has(.empty-results)) {
+                grid-template-rows: min-content;
+            }
+            column-gap: 10px;
+            row-gap: 20px;
             padding-bottom: 20px;
             height: 100%;
             .empty-results {
                 grid-column: 1 / -1;
+                grid-row: 1 / -1;
+                height: 100%;
                 display: flex;
                 justify-content: center;
                 align-items: center;

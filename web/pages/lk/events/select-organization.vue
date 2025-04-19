@@ -6,7 +6,7 @@
                 v-for="organization in acceptedOrganizations"
                 :key="organization.id"
                 :to="{
-                    name: routesNames.lk.organizerEvents,
+                    name: routesNames.lk.events,
                     query: {
                         counterpartyId: organization.id,
                     },
@@ -26,7 +26,7 @@ const acceptedOrganizations =
 const router = useRouter();
 if (acceptedOrganizations.length === 1) {
     router.push({
-        name: routesNames.lk.organizerEvents,
+        name: routesNames.lk.events,
         query: {
             counterpartyId: acceptedOrganizations[0].id,
         },

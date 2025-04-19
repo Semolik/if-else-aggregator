@@ -1,5 +1,8 @@
 <template>
     <app-form full-height headline="Контакты организации">
+        <template #top>
+            <UBreadcrumb :items="sections" />
+        </template>
         <div class="text-center text-md text-gray-500">
             {{ name }}
         </div>
@@ -17,7 +20,16 @@
 <script setup>
 import { routesNames } from "@typed-router";
 import { CounterpartiesService } from "@/client";
+import { UBreadcrumb } from "#components";
 const { id } = useRoute().params;
+const sections = [
+    ...inject("sections"),
+    {
+        label: "Контакты",
+        to: { name: routesNames.lk.organizations.id.contacts, params: { id } },
+    },
+];
+
 const counterparty = ref(
     await CounterpartiesService.getCounterpartyFullInfoCounterpartiesIdFullInfoGet(
         id

@@ -6,7 +6,7 @@ from endpoints.counterparties_requests_endpoints import api_router as requests_r
 from endpoints.categories_endpoints import api_router as categories_router
 from endpoints.tags_endpoints import api_router as tags_router
 from endpoints.events_endpoints import api_router as events_router
-from endpoints.cities_endpoints import api_router as cities_router
+from endpoints.geo_endpoints import api_router as cities_router
 from endpoints.search_endpoints import api_router as search_router
 from endpoints.events_invitations_endpoints import api_router as events_invitations_router
 from endpoints.mock_data_endpoints import api_router as mock_data_router

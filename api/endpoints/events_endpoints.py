@@ -1,17 +1,18 @@
 from datetime import datetime
-from typing import List
+from typing import List, Literal
+from schemas.users import EventUser
+from cruds.tags_crud import TagsCRUD
 from utilities.cities import city_name_to_coordinates, coordinates_to_city_name
 from cruds.cities_crud import CitiesCRUD
 from utilities.events import set_event_interested_status
 from schemas.files import ImageInfo
 from cruds.events_cruds import EventsCRUD
-from schemas.events import EventRead, EventUpdate, InterestedStatus
-from cruds.users_crud import UsersCRUD
-from utilities.files import save_image, validate_content_length, save_file
+from schemas.events import EventRead, EventReadFull, EventUpdate, InterestedStatus
+from utilities.files import save_image, validate_content_length
 from models.user_models import User, UserRole
 import uuid
-from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, Form
-from core.users_controller import current_admin, current_moderator, current_user, current_organizer, optional_current_user
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
+from core.users_controller import current_user, current_organizer, optional_current_user
 from db.session import get_async_session
 from cruds.counterparties_crud import CounterpartiesCRUD
 from cruds.category_crud import CategoriesCRUD
@@ -46,14 +47,18 @@ async def get_events_in_area(
 
 @api_router.get('/interested', response_model=List[EventRead])
 async def get_interested_events(
+    query_string: str = Query(None),
     page: int = Query(1, ge=1),
+    status: Literal["all", "upcoming", "past", "now"] = Query("all"),
     db=Depends(get_async_session),
     current_user: User = Depends(current_user),
 ):
     events_crud = EventsCRUD(db)
     events = await events_crud.get_interested_events(
         user_id=current_user.id,
-        page=page
+        page=page,
+        query_string=query_string,
+        status=status
     )
     return [await set_event_interested_status(
         db_event=event,
@@ -107,8 +112,14 @@ async def update_event(
                         longitude=info[0].longitude
                     )
                     event.city_id = city.id
+    tags_ids = []
+    for tag in event.tags:
+        db_tag = await TagsCRUD(db).get_tag_by_name(tag)
+        if not db_tag:
+            db_tag = await TagsCRUD(db).create_tag(name=tag)
+        tags_ids.append(db_tag.id)
     await events_crud.update_event(
-        tags_ids=event.tags_ids,
+        tags_ids=tags_ids,
         event=db_event,
         category_id=event.category_id,
         name=event.name,
@@ -140,6 +151,59 @@ async def get_event(
         current_user=current_user,
         schema=EventRead
     )
+
+
+@api_router.get('/{event_id}/full', response_model=EventReadFull)
+async def get_event_full(
+    event_id: uuid.UUID,
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_organizer),
+):
+    events_crud = EventsCRUD(db)
+    db_event = await events_crud.get_event_by_id(event_id, load_relations=True)
+    if not db_event:
+        raise HTTPException(status_code=404, detail="Мероприятие не найдено")
+    return await set_event_interested_status(
+        db_event=db_event,
+        session=db,
+        current_user=current_user,
+        schema=EventReadFull
+    )
+
+
+@api_router.get('/{event_id}/users', response_model=List[EventUser])
+async def get_event_users(
+    event_id: uuid.UUID,
+    page: int = Query(1, ge=1),
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_organizer),
+):
+    events_crud = EventsCRUD(db)
+    db_event = await events_crud.get_event_by_id(event_id, load_relations=True)
+    if not db_event:
+        raise HTTPException(status_code=404, detail="Мероприятие не найдено")
+    if db_event.counterparty.user_id != current_user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
+        raise HTTPException(status_code=403, detail="Нет доступа")
+    users = await events_crud.get_event_users(
+        event_id=event_id,
+        page=page
+    )
+    return users
+
+
+@api_router.get('/{event_id}/read-new-users', status_code=204)
+async def read_new_users(
+    event_id: uuid.UUID,
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_organizer),
+):
+    events_crud = EventsCRUD(db)
+    db_event = await events_crud.get_event_by_id(event_id, load_relations=True)
+    if not db_event:
+        raise HTTPException(status_code=404, detail="Мероприятие не найдено")
+    if db_event.counterparty.user_id != current_user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
+        raise HTTPException(status_code=403, detail="Нет доступа")
+    await events_crud.read_new_users(event_id=event_id)
 
 
 @api_router.post('/{event_id}/image', response_model=ImageInfo, dependencies=[Depends(validate_content_length(mb_size=10))])

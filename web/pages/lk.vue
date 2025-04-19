@@ -18,6 +18,7 @@
 </template>
 <script setup>
 import { routesNames } from "@typed-router";
+import path from "path";
 import { UserRole } from "~/client";
 import { useAuthStore } from "~/stores/auth";
 const mounted = ref(false);
@@ -35,6 +36,7 @@ const logout = async () => {
         authStore.logout();
     });
 };
+provide("sections", []);
 const blocks = computed(() => {
     var user_blocks = [
         {
@@ -51,6 +53,11 @@ const blocks = computed(() => {
                     icon: "material-symbols:event-note",
                 },
                 {
+                    name: "Приглашения",
+                    path: routesNames.lk.userEventsInvitations,
+                    icon: "material-symbols:mail",
+                },
+                {
                     name: "Друзья",
                     path: routesNames.lk.userFriends,
                     icon: "material-symbols:person-add",
@@ -63,28 +70,18 @@ const blocks = computed(() => {
         if (authStore.userData.has_accepted_counterparties) {
             organizer_items.push({
                 name: "Мои мероприятия",
-                path: routesNames.lk.organizerEventsSelectOrganization,
+                path: routesNames.lk.eventsSelectOrganization,
                 icon: "material-symbols:event-note",
             });
         }
         organizer_items.push({
             name: "Организации",
-            path: routesNames.lk.organizerOrganizations,
+            path: routesNames.lk.organizations.index,
             icon: "material-symbols:work",
         });
         user_blocks.push({
             name: "Кабинет организатора",
             items: organizer_items,
-        });
-    } else if (authStore.isUser) {
-        user_blocks.push({
-            name: null,
-            items: [
-                {
-                    name: "Стать организатором",
-                    icon: "material-symbols:person-add",
-                },
-            ],
         });
     } else if (authStore.roleEqualOrHigher(UserRole.MODERATOR)) {
         user_blocks.push({

@@ -3,12 +3,14 @@
 /* tslint:disable */
 /* eslint-disable */
 import type { Body_create_event_counterparties__counterparty_id__events_post } from '../models/Body_create_event_counterparties__counterparty_id__events_post';
+import type { CityRead } from '../models/CityRead';
 import type { Counterparty } from '../models/Counterparty';
 import type { CounterpartyContactRead } from '../models/CounterpartyContactRead';
 import type { CounterpartyContactsFields } from '../models/CounterpartyContactsFields';
 import type { CounterpartyInfo } from '../models/CounterpartyInfo';
 import type { CounterpartyRequestRead } from '../models/CounterpartyRequestRead';
 import type { EventRead } from '../models/EventRead';
+import type { EventReadFull } from '../models/EventReadFull';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import { OpenAPI } from '../core/OpenAPI';
 import { request as __request } from '../core/request';
@@ -194,7 +196,7 @@ export class CounterpartiesService {
      * @param page
      * @param query
      * @param status
-     * @returns EventRead Successful Response
+     * @returns any Successful Response
      * @throws ApiError
      */
     public static getEventsCounterpartiesCounterpartyIdEventsGet(
@@ -202,7 +204,7 @@ export class CounterpartiesService {
         page: number = 1,
         query?: string,
         status: 'all' | 'upcoming' | 'past' | 'now' = 'all',
-    ): CancelablePromise<Array<EventRead>> {
+    ): CancelablePromise<Array<(EventRead | EventReadFull)>> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/counterparties/{counterparty_id}/events',
@@ -213,6 +215,26 @@ export class CounterpartiesService {
                 'page': page,
                 'query': query,
                 'status': status,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Get Most Popular City
+     * @param counterpartyId
+     * @returns CityRead Successful Response
+     * @throws ApiError
+     */
+    public static getMostPopularCityCounterpartiesCounterpartyIdMostPopularCityGet(
+        counterpartyId: string,
+    ): CancelablePromise<CityRead> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/counterparties/{counterparty_id}/most-popular-city',
+            path: {
+                'counterparty_id': counterpartyId,
             },
             errors: {
                 422: `Validation Error`,

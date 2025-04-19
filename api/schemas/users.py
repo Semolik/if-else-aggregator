@@ -44,13 +44,19 @@ class UserReadShort(BaseUserFields):
         from_attributes = True
 
 
-class UserRead(UserReadShort):
+class EventUser(UserReadShort):
     email: EmailStr
+
+    class Config:
+        from_attributes = True
+
+
+class UserRead(EventUser):
+
     has_accepted_counterparties: bool
 
     class Config:
         from_attributes = True
-        exclude = {'password'}
 
 
 class FriendStatusResponse(BaseModel):
