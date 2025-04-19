@@ -34,7 +34,13 @@
             </ul>
             <ul v-else>
                 <div class="logined">
-                    <NuxtLink :to="{ name: routesNames.lk.userProfile }">
+                    <NuxtLink
+                        class="flex items-center"
+                        :to="{ name: routesNames.lk.userProfile }"
+                    >
+                        <span class="userName">
+                            {{ authStore.userData?.name }}
+                        </span>
                         <UAvatar
                             icon="material-symbols:image"
                             size="xl"
@@ -295,7 +301,26 @@ header {
                 display: flex;
                 align-items: center;
                 justify-content: center;
+                gap: 10px;
+                .userName {
+                    padding-right: 10px;
+                    font-size: 14px;
+                    display: block;
+                    max-width: 250px;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+
+                    @include md(true) {
+                        max-width: 150px;
+                    }
+
+                    @include sm(true) {
+                        display: none;
+                    }
+                }
             }
+
             li {
                 list-style: none;
                 font-size: 100%;
