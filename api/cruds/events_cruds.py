@@ -113,7 +113,9 @@ class EventsCRUD(BaseCRUD):
             selectinload(Event.category),
             selectinload(Event.city),
             selectinload(Event.counterparty).options(
-                selectinload(Counterparty.last_accepted_request),
+                selectinload(Counterparty.last_accepted_request).options(
+                    selectinload(CounterpartyRequest.sphere),
+                ),
                 selectinload(Counterparty.contacts),
             )
         ]

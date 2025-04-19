@@ -52,16 +52,6 @@ async def get_categories(
     return await category_crud.get_categories(parent_id=parent_id, string_query=query)
 
 
-@api_router.get("/available-for-events", response_model=List[CategoryRead])
-async def get_available_categories(
-    query: Optional[str] = Query(None),
-    db=Depends(get_async_session),
-):
-    """Получить доступные категории для создания мероприятия"""
-    category_crud = CategoriesCRUD(db)
-    return await category_crud.get_available_categories(string_query=query)
-
-
 @api_router.get("/{category_id}", response_model=CategoryNested)
 async def get_category(
     category_id: uuid.UUID,

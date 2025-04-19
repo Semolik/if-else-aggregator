@@ -2,7 +2,24 @@
     <div class="organization-page" ref="scrollContainer">
         <div class="organization-block">
             <div class="organization-head">
-                <UBadge color="success" class="w-min"> Организация </UBadge>
+                <div class="flex gap-2">
+                    <UBadge color="success" class="w-min"> Организация </UBadge>
+                    <nuxt-link
+                        class="flex"
+                        :to="{
+                            name: routesNames.spheresSphereId,
+                            params: {
+                                sphere_id:
+                                    organization.last_accepted_request.sphere
+                                        .id,
+                            },
+                        }"
+                    >
+                        <UBadge color="neutral" class="w-min">
+                            {{ organization.last_accepted_request.sphere.name }}
+                        </UBadge>
+                    </nuxt-link>
+                </div>
                 <div class="line">
                     <div class="organization-name">
                         {{ organization.last_accepted_request.name }}

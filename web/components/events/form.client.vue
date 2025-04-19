@@ -448,22 +448,7 @@ watch(selectedCity, validateCity);
 const categories = ref([]);
 const categoriesSearchTerm = ref("");
 const category_id = ref(null);
-watch(
-    categoriesSearchTerm,
-    async (value) => {
-        categories.value = (
-            await CategoriesService.getAvailableCategoriesCategoriesAvailableForEventsGet(
-                value
-            )
-        ).map((category) => ({
-            label: category.name,
-            value: category.id,
-        }));
-    },
-    {
-        immediate: true,
-    }
-);
+
 const categoriesIsValid = ref(true);
 const validateCategories = () => {
     if (category_id.value === null) {
@@ -514,7 +499,7 @@ const validateLocation = () => {
         selectedLocationIsValid.value = true;
     }
 };
-watch(selectedLocation, validateLocation);
+
 const clearMarkers = () => {
     map.value.leafletObject.eachLayer((layer) => {
         if (layer instanceof L.Marker) {
@@ -522,12 +507,15 @@ const clearMarkers = () => {
         }
     });
 };
-const updateSelectedLocation = async (lat, lng) => {
-    if (!map.value) return;
-    clearMarkers();
+const addLocationToMap = (lat, lng) => {
     L.marker([lat, lng], {
         icon: createColoredMarkerIcon("red"),
     }).addTo(map.value.leafletObject);
+};
+const updateSelectedLocation = async (lat, lng) => {
+    if (!map.value) return;
+    clearMarkers();
+    addLocationToMap(lat, lng);
     locationsSearchLoading.value = true;
     const address =
         await GeoService.coordinatesToAddressGeoGeocodeCoordinatesToAddressGet(
@@ -548,6 +536,13 @@ function onMapClick(e) {
     if (!map.value) return;
     updateSelectedLocation(lat, lng);
 }
+watch(selectedLocation, (val) => {
+    validateLocation();
+    if (val) {
+        clearMarkers();
+        addLocationToMap(val.value.latitude, val.value.longitude);
+    }
+});
 const onSelectUpdate = (value) => {
     const { latitude, longitude } = value.value;
     updateSelectedLocation(latitude, longitude);
@@ -650,6 +645,27 @@ if (props.eventId) {
     setEventData(event.value);
 }
 const counterpartyId = event.value?.counterparty?.id || props.counterpartyId;
+const counterparty =
+    await CounterpartiesService.getCounterpartyCounterpartiesIdGet(
+        counterpartyId
+    );
+watch(
+    categoriesSearchTerm,
+    async (value) => {
+        categories.value = (
+            await CategoriesService.getCategoriesCategoriesGet(
+                counterparty.last_accepted_request.sphere.id,
+                value
+            )
+        ).map((category) => ({
+            label: category.name,
+            value: category.id,
+        }));
+    },
+    {
+        immediate: true,
+    }
+);
 const onMapReady = () => {
     if (event.value && event.value.coordinates) {
         L.marker(

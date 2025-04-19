@@ -34,6 +34,7 @@ class Passport(BaseModel):
 class CounterpartyInfoPublic(BaseModel):
     name: str
     actual_address: str
+    sphere: CategoryRead
 
     class Config:
         from_attributes = True
@@ -45,7 +46,6 @@ class CounterpartyCreateFieldsShort(CounterpartyInfoPublic):
     ogrn: str
     counterparty_type: CounterpartyType
     sphere_id: uuid.UUID
-    sphere: CategoryRead
 
     class Config:
         from_attributes = True

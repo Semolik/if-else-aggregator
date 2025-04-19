@@ -16,7 +16,7 @@
             <div class="list-view-label">
                 <span>Мероприятия в городе </span>{{ selectedCity?.name }}
             </div>
-            <div class="view-toggle-container">
+            <div class="view-toggle-container" v-if="selectedCity">
                 <USwitch
                     color="neutral"
                     label="Показать списком"

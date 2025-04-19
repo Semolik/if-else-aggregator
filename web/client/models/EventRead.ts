@@ -27,5 +27,6 @@ export type EventRead = {
     counterparty: CounterpartyInfo;
     detail_image?: (string | null);
     is_passed: boolean;
+    users_count: number;
 };
 

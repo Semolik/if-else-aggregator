@@ -53,18 +53,6 @@ class CategoriesCRUD(BaseCRUD):
         result = await self.db.execute(query)
         return result.scalars().all()
 
-    async def get_available_categories(self, string_query: str = None):
-        """Получить доступные категории для создания мероприятия"""
-        query = select(Category).where(Category.parent_id.is_not(None))
-
-        if string_query:
-            query = query.where(
-                func.lower(Category.name).contains(func.lower(string_query))
-            )
-
-        result = await self.db.execute(query)
-        return result.scalars().all()
-
     async def get_subcategories(self, parent_id: uuid.UUID):
         """Получить подкатегории для указанной родительской категории"""
         query = select(Category).where(Category.parent_id == parent_id)

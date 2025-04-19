@@ -33,7 +33,7 @@ export class CategoriesService {
     /**
      * Get Categories
      * Получить список категорий
-     * Если parent_id не указан - возвращаются корневые категории
+     * Если parent_id не указан - возвращаются сферы
      * @param parentId
      * @param query
      * @returns CategoryRead Successful Response
@@ -48,27 +48,6 @@ export class CategoriesService {
             url: '/categories',
             query: {
                 'parent_id': parentId,
-                'query': query,
-            },
-            errors: {
-                422: `Validation Error`,
-            },
-        });
-    }
-    /**
-     * Get Available Categories
-     * Получить доступные категории для создания мероприятия
-     * @param query
-     * @returns CategoryRead Successful Response
-     * @throws ApiError
-     */
-    public static getAvailableCategoriesCategoriesAvailableForEventsGet(
-        query?: (string | null),
-    ): CancelablePromise<Array<CategoryRead>> {
-        return __request(OpenAPI, {
-            method: 'GET',
-            url: '/categories/available-for-events',
-            query: {
                 'query': query,
             },
             errors: {
