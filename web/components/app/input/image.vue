@@ -33,6 +33,10 @@ const props = defineProps({
         type: [Number, String],
         default: 1,
     },
+    size: {
+        type: [Number, String],
+        default: "100%",
+    },
     icon: {
         type: String,
         default: "material-symbols:image",
@@ -76,8 +80,8 @@ const defaultBeforeUpload = (rawFile) => {
 <style lang="scss">
 .avatar-uploader {
     position: relative;
-    width: 100%;
-    height: 100%;
+    width: v-bind(size);
+    height: v-bind(size);
     border: 2px dashed $accent-light;
     border-radius: v-bind(borderRadius);
     cursor: pointer;

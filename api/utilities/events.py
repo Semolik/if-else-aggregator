@@ -1,3 +1,4 @@
+from cruds.tags_crud import TagsCRUD
 from schemas.events import EventRead
 from models.events_models import Event
 from models.user_models import User
@@ -16,7 +17,6 @@ async def set_event_interested_status(
         events_crud = EventsCRUD(session)
         event_obj = schema.model_validate(db_event)
         interested = False
-        visited = False
         if current_user:
             relation = await events_crud.get_interested_event_relation(
                 event_id=db_event.id,
@@ -24,9 +24,13 @@ async def set_event_interested_status(
             )
             if relation:
                 interested = True
-                visited = relation.visited
+
+            for index, tag in enumerate(event_obj.tags):
+                event_obj.tags[index].is_favorite = bool(await TagsCRUD(session).get_favorite_tag_relation(
+                    tag_id=tag.id,
+                    user_id=current_user.id
+                ))
         event_obj.interested_status = InterestedStatus(
-            interested=interested,
-            visited=visited
+            interested=interested
         )
         return event_obj

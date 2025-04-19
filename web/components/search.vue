@@ -122,6 +122,7 @@ watch(searchQuery, async (query) => {
     width: 100%;
     z-index: 3;
     position: relative;
+    max-width: 100vw;
 
     .results-container,
     .search-palette {
@@ -254,10 +255,13 @@ watch(searchQuery, async (query) => {
     }
 
     $dropdown-menu-height: 90px;
-    --dropdown-menu-height: 90px;
-
+    & {
+        --dropdown-menu-height: 90px;
+    }
     @include md(true) {
-        --dropdown-menu-height: 60px;
+        & {
+            --dropdown-menu-height: 60px;
+        }
     }
 
     .dropdown-menu-сontainer {
@@ -287,9 +291,16 @@ watch(searchQuery, async (query) => {
             background-color: white;
             display: flex;
             border-bottom: 1px solid $border-color;
-            overflow-x: auto;
+            overflow-y: auto;
             &::-webkit-scrollbar {
-                display: none;
+                max-height: 8px;
+            }
+            @include md(true) {
+                overflow-x: auto;
+                gap: 10px;
+                &::-webkit-scrollbar {
+                    display: none;
+                }
             }
 
             .filter-item {

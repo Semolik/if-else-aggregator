@@ -75,23 +75,34 @@ export class TagsService {
         });
     }
     /**
-     * Get Tag By Name
-     * @param name
+     * Get Popular Tags
+     * @param query
      * @returns TagRead Successful Response
      * @throws ApiError
      */
-    public static getTagByNameTagsTagByNameGet(
-        name: string,
-    ): CancelablePromise<TagRead> {
+    public static getPopularTagsTagsPopularGet(
+        query?: string,
+    ): CancelablePromise<Array<TagRead>> {
         return __request(OpenAPI, {
             method: 'GET',
-            url: '/tags/tag-by-name',
+            url: '/tags/popular',
             query: {
-                'name': name,
+                'query': query,
             },
             errors: {
                 422: `Validation Error`,
             },
+        });
+    }
+    /**
+     * Get Favorite Popular Tags
+     * @returns TagRead Successful Response
+     * @throws ApiError
+     */
+    public static getFavoritePopularTagsTagsFavoritesPopularGet(): CancelablePromise<Array<TagRead>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/tags/favorites/popular',
         });
     }
     /**

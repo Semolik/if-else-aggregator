@@ -10,5 +10,6 @@ export type TagRead = {
     id: string;
     events_count: number;
     likes_count: number;
+    is_favorite?: (boolean | null);
 };
 

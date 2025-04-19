@@ -1,5 +1,5 @@
 <template>
-    <app-form full-height max-width="1000px">
+    <app-form max-width="1000px">
         <template #top>
             <UBreadcrumb :items="sections" />
         </template>
@@ -115,7 +115,7 @@
                     type="textarea"
                     rows="5"
                 />
-                <div class="flex gap-2">
+                <div class="flex gap-2 flex-col md:flex-row">
                     <div class="flex flex-col gap-1 w-full">
                         <div class="event-form-label">Выберите теги</div>
                         <USelectMenu
@@ -130,7 +130,7 @@
                                 }
                             "
                             :class="[
-                                'w-full h-[40px] max-w-[315px]',
+                                'w-full h-[40px] max-w-[83vw] md:max-w-[315px]',
                                 'event-form-select',
                                 { error: !tagsIsValid },
                             ]"
@@ -148,7 +148,7 @@
                             v-model="category_id"
                             :items="categories"
                             :class="[
-                                'w-full h-[40px] max-w-[315px]',
+                                'w-full h-[40px] max-w-[83vw] md:max-w-[315px]',
                                 'event-form-select',
                                 { error: !categoriesIsValid },
                             ]"
@@ -178,7 +178,7 @@
                         v-model="selectedCity"
                         :items="cities"
                         :class="[
-                            'w-full h-[40px]',
+                            'w-full h-[40px] max-w-[83vw]',
                             'event-form-select',
                             { error: !cityIsValid },
                         ]"
@@ -208,7 +208,7 @@
                     <USelectMenu
                         v-model="selectedLocation"
                         :class="[
-                            'w-full h-[40px] max-w-[638px]',
+                            'w-full h-[40px] max-w-[83vw]',
                             'event-form-select',
                             { error: !selectedLocationIsValid },
                         ]"
@@ -230,6 +230,7 @@
                     class="leaflet-wrapper-event-form"
                     style="height: 250px"
                     :zoom="13"
+                    @ready="onMapReady"
                     :center="
                         mostPopularCity
                             ? [
@@ -253,10 +254,6 @@
             <UModal
                 v-model:open="deleteEventModalOpen"
                 title="Удалить мероприятие"
-                :ui="{
-                    body: 'flex-1 overflow-y-auto p-4 sm:p-4',
-                    overlay: 'fixed inset-0 bg-black/35',
-                }"
                 ><template #body>
                     <div class="flex flex-col gap-4">
                         <div>
@@ -302,6 +299,7 @@ const props = defineProps({
         default: null,
     },
 });
+
 const sections = props.eventId
     ? [
           ...(inject("sections") || []),
@@ -369,16 +367,25 @@ const selectedTags = ref([]);
 watch(
     tagsSearchTerm,
     async (value) => {
-        tags.value = selectedTags.value
-            .filter((tag) => tag.isCreate)
-            .concat(
-                (await TagsService.getTagsTagsGet(value)).map((tag) => ({
-                    label: tag.name,
-                    value: tag.name,
-                }))
-            );
+        const existingTags = (await TagsService.getTagsTagsGet(value)).map(
+            (tag) => ({
+                label: tag.name,
+                value: tag.name,
+            })
+        );
 
-        if (value && tags.value.length === 0) {
+        const createdTags = selectedTags.value.filter(
+            (tag) =>
+                tag.isCreate && !existingTags.some((t) => t.value === tag.value)
+        );
+
+        tags.value = createdTags.concat(existingTags);
+
+        if (
+            value &&
+            !existingTags.some((tag) => tag.label === value) &&
+            !tags.value.some((tag) => tag.value === `create-${value}`)
+        ) {
             tags.value.push({
                 label: `Создать тег "${value}"`,
                 value: `create-${value}`,
@@ -643,7 +650,26 @@ if (props.eventId) {
     setEventData(event.value);
 }
 const counterpartyId = event.value?.counterparty?.id || props.counterpartyId;
-
+const onMapReady = () => {
+    if (event.value && event.value.coordinates) {
+        L.marker(
+            [
+                event.value.coordinates.latitude,
+                event.value.coordinates.longitude,
+            ],
+            {
+                icon: createColoredMarkerIcon("red"),
+            }
+        ).addTo(map.value.leafletObject);
+        map.value.leafletObject.setView(
+            [
+                event.value.coordinates.latitude,
+                event.value.coordinates.longitude,
+            ],
+            13
+        );
+    }
+};
 try {
     mostPopularCity.value =
         await CounterpartiesService.getMostPopularCityCounterpartiesCounterpartyIdMostPopularCityGet(

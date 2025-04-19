@@ -9,6 +9,7 @@
             { min: min },
             { light: light },
             { red },
+            { outline: outline },
         ]"
         v-bind="$attrs"
     >
@@ -31,6 +32,7 @@
             { min: min },
             { light: light },
             { red },
+            { outline: outline },
         ]"
         :type="type"
         v-bind="$attrs"
@@ -85,6 +87,10 @@ defineProps({
         type: String,
         default: "button",
     },
+    outline: {
+        type: Boolean,
+        default: false,
+    },
 });
 </script>
 <style lang="scss">
@@ -111,6 +117,19 @@ a.app-button.light.router-link-exact-active {
     overflow: hidden;
     user-select: none;
     text-decoration: none;
+
+    &.outline {
+        background-color: transparent !important;
+        border-color: $accent !important;
+        color: $accent !important;
+        svg {
+            color: $accent !important;
+        }
+        &:hover {
+            border-color: $accent-hover !important;
+        }
+    }
+
     &.red {
         background-color: $accent-red-light;
 

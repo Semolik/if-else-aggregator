@@ -6,6 +6,10 @@ import { routesNames } from "@typed-router";
 import { EventService } from "~/client";
 const { event_id } = useRoute().params;
 const event = await EventService.getEventFullEventsEventIdFullGet(event_id);
+useSeoMeta({
+    title: event.name,
+    description: event.description,
+});
 const sections = [
     ...inject("sections"),
     {

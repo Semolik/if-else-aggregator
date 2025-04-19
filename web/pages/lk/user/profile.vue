@@ -1,23 +1,20 @@
 <template>
-    <app-form>
-        <div class="avatar-container">
-            <UAvatar
-                :src="tempImageUrl || imageFile"
-                icon="material-symbols:image"
-                :ui="{ root: 'size-30 text-2xl avatar' }"
+    <app-form full-height>
+        <div class="flex align-center justify-center">
+            <app-input-image
+                :aspect-ratio="1"
+                :image-url="imageFile"
+                @file="(file) => (blobImage = file)"
+                borderRadius="50%"
+                size="150px"
             />
         </div>
-        <app-button active for="open-file" as="label">
-            Изменить аватар
-        </app-button>
-        <input
-            id="open-file"
-            type="file"
-            class="hidden"
-            accept="image/*"
-            @change="handleImageUpload"
-        />
-        <app-button red @click="removeAvatar" active v-if="imageFile">
+        <app-button
+            red
+            @click="removeAvatarState = true"
+            v-if="imageFile"
+            active
+        >
             Удалить аватар
         </app-button>
         <app-input label="Отображаемое имя" white v-model="name" />
@@ -40,10 +37,12 @@
 <script setup>
 import { useAuthStore } from "~/stores/auth";
 import { storeToRefs } from "pinia";
-import { routesNames } from "@typed-router";
 import { ref } from "vue";
 import { UsersService } from "@/client";
-
+useSeoMeta({
+    title: "Профиль",
+    description: "Профиль",
+});
 const eventsTabsItems = [
     {
         label: "Все",
@@ -59,29 +58,14 @@ const { userData } = storeToRefs(authStore);
 const eventsPrivate = ref(userData.value.events_private ? "friends" : "all");
 const name = ref(userData.value.name);
 const email = ref(userData.value.email);
-const tempImageUrl = ref(null);
+const blobImage = ref(null);
 const imageFile = ref(userData.value.image);
 const removeAvatarState = ref(false);
-function handleImageUpload(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    imageFile.value = file;
-    if (tempImageUrl.value) {
-        URL.revokeObjectURL(tempImageUrl.value);
-    }
-    tempImageUrl.value = URL.createObjectURL(file);
-}
 
-function removeAvatar() {
-    if (tempImageUrl.value) {
-        URL.revokeObjectURL(tempImageUrl.value);
-    }
-    tempImageUrl.value = null;
-    imageFile.value = null;
-    removeAvatarState.value = true;
-}
 const isFormChanged = computed(() => {
+    if (!userData.value) return false;
     return (
+        blobImage.value !== null ||
         name.value !== userData.value.name ||
         email.value !== userData.value.email ||
         eventsPrivate.value !==
@@ -91,12 +75,7 @@ const isFormChanged = computed(() => {
 });
 
 const imageChanged = computed(() => {
-    return (
-        tempImageUrl.value !== null ||
-        (imageFile.value !== userData.value.image &&
-            imageFile.value !== null) ||
-        removeAvatarState.value
-    );
+    return blobImage.value || removeAvatarState.value;
 });
 
 const isFormValid = computed(() => {
@@ -115,23 +94,19 @@ const saveChanges = async () => {
         email: email.value,
         events_private: eventsPrivate.value === "friends",
     });
-    if (imageFile.value) {
+    if (blobImage.value) {
         imageFile.value = await UsersService.updateUserImageUsersMeAvatarPut({
-            userPicture: imageFile.value,
+            userPicture: blobImage.value,
         });
-        tempImageUrl.value = null;
+        blobImage.value = null;
     }
     if (removeAvatarState.value) {
         await UsersService.deleteUserImageUsersMeAvatarDelete();
         removeAvatarState.value = false;
+        imageFile.value = null;
     }
     await authStore.getUserData();
 };
-onBeforeUnmount(() => {
-    if (tempImageUrl.value) {
-        URL.revokeObjectURL(tempImageUrl.value);
-    }
-});
 </script>
 <style lang="scss" scoped>
 .avatar-container {

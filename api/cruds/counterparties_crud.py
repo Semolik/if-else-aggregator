@@ -1,7 +1,8 @@
 from datetime import datetime
 import uuid
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, select
 from sqlalchemy.orm import selectinload
+from models.user_models import User
 from cruds.events_cruds import EventsCRUD
 from models.files_models import File
 from cruds.base_crud import BaseCRUD
@@ -60,6 +61,7 @@ class CounterpartiesCRUD(BaseCRUD):
             self,
             counterparty_contacts: CounterpartyContacts,
             phone: str,
+            description: str,
             email: str,
             website: str,
             whatsapp: str,
@@ -74,24 +76,34 @@ class CounterpartiesCRUD(BaseCRUD):
         counterparty_contacts.vk = vk
         counterparty_contacts.telegram = telegram
         counterparty_contacts.ok = ok
+        counterparty_contacts.description = description
         return await self.update(counterparty_contacts)
 
-    async def get_counterparty_by_id(self, id: uuid.UUID) -> Counterparty:
-        """Получить контрагента по ID"""
-        query = select(Counterparty).where(Counterparty.id == id).options(
-            selectinload(Counterparty.user),  selectinload(Counterparty.contacts), selectinload(
-                Counterparty.last_accepted_request).options
-            (selectinload(CounterpartyRequest.files),
-             selectinload(CounterpartyRequest.passport),
-             selectinload(
-                CounterpartyRequest.legal_entity_or_organization),
-             ),
+    @staticmethod
+    def get_counterparty_load_relations():
+        return [
+            selectinload(Counterparty.user).options(
+                selectinload(User.image),
+            ),
+            selectinload(Counterparty.contacts),
+            selectinload(
+                Counterparty.last_accepted_request).options(
+                selectinload(CounterpartyRequest.files),
+                selectinload(CounterpartyRequest.passport),
+                selectinload(
+                    CounterpartyRequest.legal_entity_or_organization
+                ),
+            ),
             selectinload(Counterparty.last_request).options(
                 selectinload(CounterpartyRequest.files),
                 selectinload(CounterpartyRequest.passport),
                 selectinload(CounterpartyRequest.legal_entity_or_organization),
-            ),
+            ),]
 
+    async def get_counterparty_by_id(self, id: uuid.UUID) -> Counterparty:
+        """Получить контрагента по ID"""
+        query = select(Counterparty).where(Counterparty.id == id).options(
+            *CounterpartiesCRUD.get_counterparty_load_relations()
         )
         result = await self.db.execute(query)
         return result.scalars().first()
@@ -99,26 +111,31 @@ class CounterpartiesCRUD(BaseCRUD):
     async def get_favorite_counterparties(
         self,
         user_id: uuid.UUID,
+        query_string: str = None,
         page: int = 1,
         page_size: int = 10,
     ) -> list[Counterparty]:
         """Получить список любимых контрагентов"""
         end = page * page_size
         start = end - page_size
-
         query = select(Counterparty).join(
             CounterpartyFavoritesRelation,
-            CounterpartyFavoritesRelation.counterparty_id == Counterparty.id
+            CounterpartyFavoritesRelation.counterparty_id == Counterparty.id,
+        ).join(
+            CounterpartyRequest,
+            and_(
+                CounterpartyRequest.counterparty_id == Counterparty.id,
+                CounterpartyRequest.accepted == True,
+            ),
         ).where(
-            CounterpartyFavoritesRelation.user_id == user_id
-        ).options(
-            selectinload(Counterparty.user),
-            selectinload(Counterparty.contacts),
-            selectinload(Counterparty.last_accepted_request).options(
-                selectinload(CounterpartyRequest.files),
-                selectinload(CounterpartyRequest.passport),
-                selectinload(CounterpartyRequest.legal_entity_or_organization),
-            )
+            CounterpartyFavoritesRelation.user_id == user_id,
+        ).distinct()
+
+        if query_string:
+            query = query.where(func.lower(CounterpartyRequest.name).like(
+                f'%{query_string.lower()}%'))
+        query = query.options(
+            *CounterpartiesCRUD.get_counterparty_load_relations()
         ).slice(start, end)
         result = await self.db.execute(query)
         counterparty_list = result.scalars().all()
@@ -373,13 +390,7 @@ class CounterpartiesCRUD(BaseCRUD):
 
     async def get_counterparties(self, user_id: uuid.UUID, accepted: bool = None):
         query = select(Counterparty).where(Counterparty.user_id == user_id).options(
-            selectinload(Counterparty.user),
-            selectinload(Counterparty.contacts),
-            selectinload(Counterparty.last_accepted_request).options(
-                selectinload(CounterpartyRequest.files),
-                selectinload(CounterpartyRequest.passport),
-                selectinload(CounterpartyRequest.legal_entity_or_organization),
-            ),
+            *CounterpartiesCRUD.get_counterparty_load_relations(),
             selectinload(Counterparty.last_request).options(
                 selectinload(CounterpartyRequest.files),
                 selectinload(CounterpartyRequest.passport),

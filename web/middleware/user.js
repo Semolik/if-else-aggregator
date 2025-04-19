@@ -5,7 +5,9 @@ import { routesNames } from "@typed-router";
 export default defineNuxtRouteMiddleware(async (context) => {
     const authStore = useAuthStore();
     const { logined } = storeToRefs(authStore);
-    await authStore.getUserData();
+    try {
+        await authStore.getUserData();
+    } catch {}
     if (!logined.value || !authStore.roleEqualOrHigher(UserRole.USER)) {
         return navigateTo({ name: routesNames.login });
     }

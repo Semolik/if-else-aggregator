@@ -1,5 +1,6 @@
 from typing import List, Literal
 from pydantic import BaseModel
+from utilities.counterparties import set_counterparty_favorite_status
 from cruds.tags_crud import TagsCRUD
 from utilities.cities import city_name_to_coordinates, coordinates_to_city_name
 from cruds.cities_crud import CitiesCRUD
@@ -39,13 +40,21 @@ async def get_my_accepted_counterparties(
 
 @api_router.get('/favorites', response_model=List[CounterpartyInfo])
 async def get_favorite_counterparties(
+    query: str = Query(None),
     page: int = Query(1, ge=1),
     db=Depends(get_async_session),
     current_user: User = Depends(current_user),
 ):
     counterparties_crud = CounterpartiesCRUD(db)
-    return await counterparties_crud.get_favorite_counterparties(
-        user_id=current_user.id, page=page)
+    counterparties = await counterparties_crud.get_favorite_counterparties(
+        user_id=current_user.id, page=page, query_string=query)
+    return [
+        await set_counterparty_favorite_status(
+            db_counterparty=counterparty,
+            session=db,
+            current_user=current_user,
+        )
+        for counterparty in counterparties]
 
 
 @api_router.put("/{counterparty_id}/favorite-status", response_model=bool)
@@ -89,6 +98,7 @@ async def update_counterparty_contacts(
         raise HTTPException(status_code=404, detail="Контакты не найдены")
     db_counterparty_contacts = await counterparties_crud.update_counterparty_contacts(
         counterparty_contacts=counterparty_contacts,
+        description=contacts.description,
         phone=contacts.phone,
         email=contacts.email,
         website=contacts.website,
@@ -114,6 +124,7 @@ async def get_counterparties(
 async def get_counterparty(
     id: uuid.UUID,
     db=Depends(get_async_session),
+    current_user: User = Depends(optional_current_user),
 ):
     counterparties_crud = CounterpartiesCRUD(db)
     db_counterparty = await counterparties_crud.get_counterparty_by_id(id)
@@ -121,7 +132,11 @@ async def get_counterparty(
         raise HTTPException(status_code=404, detail="Контрагент не найден")
     if not db_counterparty.last_accepted_request:
         raise HTTPException(status_code=403, detail="Контрагент не принят")
-    return db_counterparty
+    return await set_counterparty_favorite_status(
+        db_counterparty=db_counterparty,
+        session=db,
+        current_user=current_user,
+    )
 
 
 @api_router.get("/{id}/full-info", response_model=Counterparty)

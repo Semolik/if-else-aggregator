@@ -1,1 +1,222 @@
-<template></template>
+<template>
+    <div class="events-invitations-page">
+        <div class="events-invitations-page-results">
+            <div id="mobile-filters" class="mobile-filters"></div>
+            <div class="results" v-auto-animate>
+                <events-invitation-card
+                    v-for="invitation in results"
+                    :key="invitation.id"
+                    :invitation="invitation"
+                    :incoming="selectedFilter === 'received'"
+                />
+
+                <div v-if="!results.length" class="empty-results">
+                    <div class="text-lg text-gray-500">Ничего не найдено</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="filters-wrapper">
+            <ClientOnly>
+                <teleport
+                    v-if="mounted"
+                    to="#mobile-filters"
+                    :disabled="$viewport.isGreaterThan('xl')"
+                >
+                    <div class="filters">
+                        <div
+                            :class="[
+                                'filters__item',
+                                { active: selectedFilter === filter.value },
+                            ]"
+                            v-for="filter in filters"
+                            :key="filter.value"
+                            @click="
+                                selectedFilter = filter.value;
+                                resetPage();
+                            "
+                        >
+                            {{ filter.name }}
+                        </div>
+                    </div>
+                </teleport>
+            </ClientOnly>
+        </div>
+    </div>
+</template>
+
+<script setup>
+import { EventInvitationsService } from "@/client";
+useSeoMeta({
+    title: "Приглашения",
+    description: "Приглашения на мероприятия",
+});
+const results = ref([]);
+const filters = ref([
+    { name: "Входящие приглашения", value: "received" },
+    { name: "Исходящие приглашения", value: "sent" },
+]);
+
+const selectedFilter = ref(filters.value[0].value);
+const page = ref(1);
+const mounted = ref(false);
+onMounted(() => {
+    mounted.value = true;
+});
+
+const fetch = async (page, type) => {
+    if (type === "received") {
+        return await EventInvitationsService.getEventInvitationsEventsInvitationsGet(
+            page
+        );
+    } else {
+        return await EventInvitationsService.getSentEventInvitationsEventsInvitationsSentGet(
+            page
+        );
+    }
+};
+
+const hasMore = ref(true);
+const isLoading = ref(false);
+
+const loadMore = async () => {
+    if (!hasMore.value || isLoading.value) return;
+
+    try {
+        isLoading.value = true;
+        const data = await fetch(page.value, selectedFilter.value);
+
+        if (!data || data.length === 0) {
+            if (page.value === 1) {
+                results.value = [];
+            }
+            hasMore.value = false;
+            return;
+        }
+        results.value = [...results.value, ...data];
+        results.value = results.value;
+        page.value++;
+    } catch (error) {
+        console.error("Ошибка при загрузке данных:", error);
+        hasMore.value = false;
+    } finally {
+        isLoading.value = false;
+    }
+};
+
+const resetPage = () => {
+    page.value = 1;
+    results.value = [];
+    hasMore.value = true;
+    loadMore();
+};
+
+onMounted(() => {
+    useInfiniteScroll(
+        document.querySelector(".default-layout__content"),
+        () => loadMore(),
+        {
+            distance: 1080,
+            canLoadMore: () => hasMore.value && !isLoading.value,
+        }
+    );
+});
+</script>
+<style lang="scss" scoped>
+.events-invitations-page {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    padding: 10px;
+    gap: 20px;
+    width: 100%;
+    @include sm(true) {
+        gap: 10px;
+    }
+    @include xxl(true) {
+        grid-template-columns: 1fr;
+        padding: 0;
+    }
+    .mobile-filters {
+        &:empty {
+            display: none;
+        }
+        display: flex;
+        .filters {
+            position: relative;
+            flex-direction: row;
+            flex-wrap: wrap;
+            width: 100%;
+
+            .filters__item {
+                flex-grow: 1;
+                padding: 8px 20px;
+                text-align: center;
+            }
+        }
+    }
+    .events-invitations-page-results {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        width: 100%;
+
+        .search-input {
+            width: 100%;
+
+            @include sm {
+                margin-bottom: 10px;
+            }
+        }
+
+        .results {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            @include md(true) {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+            gap: 10px;
+            padding-bottom: 20px;
+            height: 100%;
+            &:not(:has(.empty-results)) {
+                grid-template-rows: min-content;
+            }
+
+            .empty-results {
+                grid-column: 1 / -1;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+            }
+        }
+    }
+    .filters {
+        position: fixed;
+        padding: 10px;
+        border: 1px solid $border-color;
+        border-radius: 10px;
+        min-width: 300px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        height: min-content;
+        .filters__item {
+            padding: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            user-select: none;
+
+            &.active {
+                background-color: black;
+                color: white;
+            }
+
+            &:not(.active):hover {
+                background-color: rgba(0, 0, 0, 0.05);
+            }
+        }
+    }
+    .filters-wrapper {
+        position: relative;
+    }
+}
+</style>

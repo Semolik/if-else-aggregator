@@ -1,16 +1,20 @@
 <template>
     <UModal
         v-model:open="value"
-        title="Удалить категорию"
-        :ui="{
-            body: 'flex-1 overflow-y-auto p-4 sm:p-4',
-            overlay: 'fixed inset-0 bg-black/35',
-        }"
-        ><template #body>
+        :title="isSphere ? 'Удалить сферу' : 'Удалить категорию'"
+    >
+        <template #body>
             <div class="flex flex-col gap-4">
                 <div>
-                    Вы уверены, что хотите удалить категорию? Это действие
-                    необратимо.
+                    Вы уверены, что хотите удалить
+                    {{ isSphere ? "сферу?" : "категорию?" }}
+                    Это действие необратимо и удалит все связанные с ней
+                    {{
+                        isSphere
+                            ? "данные, в том числе вложенные категории и"
+                            : ""
+                    }}
+                    мероприятия.
                 </div>
                 <div class="grid gap-4 grid-cols-2">
                     <app-button red active @click="deleteCategory">
@@ -28,6 +32,10 @@ const props = defineProps({
     modelValue: {
         type: Boolean,
         required: true,
+    },
+    isSphere: {
+        type: Boolean,
+        default: false,
     },
     categoryId: {
         type: String,

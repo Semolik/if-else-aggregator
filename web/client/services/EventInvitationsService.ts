@@ -4,7 +4,6 @@
 /* eslint-disable */
 import type { Body_update_event_invitation_status_events_invitations__event_invitation_id__status_put } from '../models/Body_update_event_invitation_status_events_invitations__event_invitation_id__status_put';
 import type { EventInvitationRead } from '../models/EventInvitationRead';
-import type { EventInviteStatus } from '../models/EventInviteStatus';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import { OpenAPI } from '../core/OpenAPI';
 import { request as __request } from '../core/request';
@@ -34,20 +33,17 @@ export class EventInvitationsService {
     }
     /**
      * Get Event Invitations
-     * @param status Фильтр по статусу приглашения
      * @param page
      * @returns EventInvitationRead Successful Response
      * @throws ApiError
      */
     public static getEventInvitationsEventsInvitationsGet(
-        status?: EventInviteStatus,
         page: number = 1,
     ): CancelablePromise<Array<EventInvitationRead>> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/events/invitations',
             query: {
-                'status': status,
                 'page': page,
             },
             errors: {
@@ -69,6 +65,46 @@ export class EventInvitationsService {
             url: '/events/invitations/{event_invitation_id}',
             path: {
                 'event_invitation_id': eventInvitationId,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Get Sent Event Invitations
+     * @param page
+     * @returns EventInvitationRead Successful Response
+     * @throws ApiError
+     */
+    public static getSentEventInvitationsEventsInvitationsSentGet(
+        page: number = 1,
+    ): CancelablePromise<Array<EventInvitationRead>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/events/invitations/sent',
+            query: {
+                'page': page,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Get Event Invitations Users
+     * @param eventId
+     * @returns EventInvitationRead Successful Response
+     * @throws ApiError
+     */
+    public static getEventInvitationsUsersEventsInvitationsEventIdGet(
+        eventId: string,
+    ): CancelablePromise<Array<EventInvitationRead>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/events/invitations/{event_id}',
+            path: {
+                'event_id': eventId,
             },
             errors: {
                 422: `Validation Error`,

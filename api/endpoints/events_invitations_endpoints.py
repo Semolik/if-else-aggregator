@@ -1,5 +1,7 @@
 from datetime import datetime
 from typing import List
+from utilities.events import set_event_interested_status
+from schemas.users import UserReadShort
 from models.events_models import EventInviteStatus
 from schemas.events_invitations import EventInvitationRead
 from cruds.events_cruds import EventsCRUD
@@ -11,6 +13,33 @@ from db.session import get_async_session
 from models.user_models import User
 api_router = APIRouter(
     prefix="/events/invitations", tags=["event_invitations"])
+
+
+async def build_event_invitation_object(
+    event_invitation,
+    session,
+    current_user
+):
+    event_invitation_object = EventInvitationRead.model_validate(
+        event_invitation)
+    event_invitation_object.event = await set_event_interested_status(
+        db_event=event_invitation.event,
+        session=session,
+        current_user=current_user
+    )
+    return event_invitation_object
+
+
+async def build_event_invitation_objects(event_invitations, session, current_user):
+    event_invitations_objects = []
+    for event_invitation in event_invitations:
+
+        event_invitations_objects.append(await build_event_invitation_object(
+            event_invitation=event_invitation,
+            session=session,
+            current_user=current_user
+        ))
+    return event_invitations_objects
 
 
 @api_router.post("", response_model=EventInvitationRead)
@@ -55,7 +84,12 @@ async def create_event_invitation(
         event_id=event_id
     )
 
-    return await events_crud.get_event_invitation(event_invitation_id=event_invitation.id)
+    invitation = await events_crud.get_event_invitation(event_invitation_id=event_invitation.id)
+    return await build_event_invitation_object(
+        event_invitation=invitation,
+        session=session,
+        current_user=current_user
+    )
 
 
 @api_router.delete("/{event_invitation_id}", status_code=204)
@@ -78,16 +112,55 @@ async def delete_event_invitation(
 @api_router.get("", response_model=List[EventInvitationRead])
 async def get_event_invitations(
     current_user: User = Depends(current_user),
-    status: EventInviteStatus = Query(
-        None, description="Фильтр по статусу приглашения"),
         page: int = Query(1, ge=1),
     session=Depends(get_async_session)
 ):
-    return await EventsCRUD(session).get_event_invitations_by_user_id(
+    invitations = await EventsCRUD(session).get_event_invitations_by_user_id(
         user_id=current_user.id,
-        status=status,
         page=page
     )
+    return await build_event_invitation_objects(
+        event_invitations=invitations,
+        session=session,
+        current_user=current_user
+    )
+
+
+@api_router.get("/sent", response_model=List[EventInvitationRead])
+async def get_sent_event_invitations(
+    current_user: User = Depends(current_user),
+    page: int = Query(1, ge=1),
+    session=Depends(get_async_session)
+):
+    events_crud = EventsCRUD(session)
+    invitations = await events_crud.get_sent_event_invitations_by_user_id(
+        user_id=current_user.id,
+        page=page
+    )
+    return await build_event_invitation_objects(
+        event_invitations=invitations,
+        session=session,
+        current_user=current_user
+    )
+
+
+@api_router.get("/{event_id}", response_model=List[EventInvitationRead])
+async def get_event_invitations_users(
+    event_id: uuid.UUID,
+    current_user: User = Depends(current_user),
+    session=Depends(get_async_session)
+):
+    events_crud = EventsCRUD(session)
+    event = await events_crud.get_event_by_id(event_id)
+    if not event:
+        raise HTTPException(status_code=404, detail="Мероприятие не найдено")
+
+    event_invitations = await events_crud.get_event_invitations_users_by_event_id(
+        event_id=event_id,
+        user_id=current_user.id
+    )
+
+    return await build_event_invitation_objects(event_invitations, session, current_user)
 
 
 @api_router.put("/{event_invitation_id}/status", response_model=EventInvitationRead)
@@ -104,10 +177,24 @@ async def update_event_invitation_status(
     if event_invitation.to_user.id != current_user.id:
         raise HTTPException(
             status_code=403, detail="Нет прав на изменение статуса приглашения")
-
-    return await events_crud.update_event_invitation_status(
+    if event_invitation.status != status and status == EventInviteStatus.ACCEPTED:
+        user_event_intetested = await events_crud.get_interested_event_relation(
+            event_id=event_invitation.event.id,
+            user_id=current_user.id
+        )
+        if not user_event_intetested:
+            await events_crud.create_interested_event_relation(
+                event_id=event_invitation.event.id,
+                user_id=current_user.id
+            )
+    invitation = await events_crud.update_event_invitation_status(
         event_invitation=event_invitation,
         status=status
+    )
+    return await build_event_invitation_object(
+        event_invitation=invitation,
+        session=session,
+        current_user=current_user
     )
 
 
@@ -125,8 +212,13 @@ async def set_event_invitation_viewed(
         raise HTTPException(
             status_code=403, detail="Нет прав на изменение статуса приглашения")
 
-    return await events_crud.update_event_invitation_viewed(
+    invitation = await events_crud.update_event_invitation_viewed(
         event_invitation=event_invitation, viewed=True
+    )
+    return await build_event_invitation_object(
+        event_invitation=invitation,
+        session=session,
+        current_user=current_user
     )
 
 

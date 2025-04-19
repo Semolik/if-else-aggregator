@@ -1,3 +1,4 @@
+from datetime import datetime
 import uuid
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy import Boolean, Column, DateTime, Enum, String, ForeignKey, func, select
@@ -99,6 +100,14 @@ class Event(Base):
         select(func.count(EventUserInterested.user_id)).where(
             EventUserInterested.event_id == id, EventUserInterested.viewed == False).correlate_except(EventUserInterested).label("new_users_count")
     )
+    users_count = column_property(
+        select(func.count(EventUserInterested.user_id)).where(
+            EventUserInterested.event_id == id).correlate_except(EventUserInterested).label("users_count")
+    )
+
+    @property
+    def is_passed(self):
+        return self.start_date < datetime.now()
 
 
 class EventInvitation(Base):
@@ -108,19 +117,21 @@ class EventInvitation(Base):
     event_id = Column(UUID(as_uuid=True), ForeignKey(
         "events.id", ondelete="CASCADE"), nullable=False)
     from_user_id = Column(UUID(as_uuid=True), ForeignKey(
-        "users.id", ondelete="CASCADE"), nullable=False)
+        "users.id", ondelete="SET NULL"), nullable=True)
     to_user_id = Column(UUID(as_uuid=True), ForeignKey(
-        "users.id", ondelete="CASCADE"), nullable=False)
+        "users.id", ondelete="SET NULL"), nullable=True)
     status = Column(Enum(EventInviteStatus), nullable=False,
                     default=EventInviteStatus.PENDING)
     created_at = Column(DateTime, server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime, server_default=func.now(),
-                        onupdate=func.now(), nullable=False)
+    updated_at = Column(DateTime, server_default=func.now(), nullable=False)
+    viewed = Column(Boolean, default=False, nullable=False)
 
     event = relationship(
-        Event, foreign_keys=[event_id], overlaps="event_invitations", cascade="all, delete-orphan", single_parent=True)
+        Event, foreign_keys=[event_id], single_parent=True
+    )
     from_user = relationship(
-        "User", foreign_keys=[from_user_id], cascade="all, delete-orphan", single_parent=True)
+        "User", foreign_keys=[from_user_id]
+    )
     to_user = relationship(
-        "User", foreign_keys=[to_user_id], cascade="all, delete-orphan", single_parent=True)
-    viewed = Column(Boolean, default=False, nullable=False)
+        "User", foreign_keys=[to_user_id]
+    )

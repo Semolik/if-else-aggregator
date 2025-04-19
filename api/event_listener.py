@@ -22,7 +22,6 @@ async def delete_image_file(target: Image):
 async def delete_file(target: File):
     async with get_async_session_context() as session:
         file_path = get_file_path(file=target)
-        print(file_path)
         path = Path(file_path)
         if path.exists():
             print("Deleting file:", path)

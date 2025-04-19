@@ -1,6 +1,7 @@
 <template>
-    <nuxt-link class="event-card" :to="to">
-        <div class="cover">
+    <component class="event-card" :to="to" :is="coverAsLink ? 'div' : NuxtLink">
+        <slot name="top" />
+        <component class="cover" :to="to" :is="coverAsLink ? NuxtLink : 'div'">
             <img :src="event.preview_image" />
             <div class="overlay">
                 <div :class="['format-badge', { online: event.online }]">
@@ -28,21 +29,35 @@
                         }}
                     </div>
                 </template>
-                <div
-                    :class="['favorite', { active: is_favorite }]"
-                    @click.stop.prevent="toggleFavorite"
-                    v-else
-                >
-                    <div class="incons-wrapper">
-                        <Icon name="material-symbols:favorite" class="active" />
-                        <Icon
-                            name="material-symbols:favorite-outline"
-                            class="inactive"
-                        />
+                <template v-else>
+                    <div
+                        :class="['favorite', { active: is_favorite }]"
+                        @click.stop.prevent="toggleFavorite"
+                    >
+                        <div class="incons-wrapper">
+                            <Icon
+                                name="material-symbols:favorite"
+                                class="active"
+                            />
+                            <Icon
+                                name="material-symbols:favorite-outline"
+                                class="inactive"
+                            />
+                        </div>
                     </div>
-                </div>
+                    <div class="user-count" v-if="event.users_count">
+                        {{ event.users_count }}
+                        {{
+                            usePluralize(event.users_count, [
+                                "участник",
+                                "участника",
+                                "участников",
+                            ])
+                        }}
+                    </div>
+                </template>
             </div>
-        </div>
+        </component>
         <div class="event-info">
             <div class="name">
                 {{ event.name }}
@@ -57,9 +72,11 @@
                 </div>
             </div>
         </div>
-    </nuxt-link>
+        <slot name="bottom" />
+    </component>
 </template>
 <script setup>
+import { NuxtLink } from "#components";
 import { EventService } from "~/client";
 import { useAuthStore } from "~/stores/auth";
 import { useAppStateStore } from "~/stores/app-state";
@@ -78,6 +95,10 @@ const { event, isOrganizer } = defineProps({
         type: [Object, String],
         default: null,
     },
+    coverAsLink: {
+        type: Boolean,
+        default: false,
+    },
 });
 const is_favorite = ref(event.interested_status.interested);
 const toggleFavorite = async () => {
@@ -89,12 +110,10 @@ const toggleFavorite = async () => {
     try {
         await EventService.setInterestedStatusEventsEventIdInterestedPut(
             event.id,
-            is_favorite.value,
-            event.interested_status.visited
+            is_favorite.value
         );
     } catch (e) {
         is_favorite.value = !is_favorite.value;
-        console.error(e);
     }
 };
 const dateString = computed(() => {
@@ -119,7 +138,6 @@ const tagsString = computed(() => {
 .event-card {
     display: flex;
     flex-direction: column;
-
     gap: 8px;
     cursor: pointer;
     .cover {
@@ -130,27 +148,30 @@ const tagsString = computed(() => {
         position: relative;
 
         .overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.2);
             .users-count {
                 position: absolute;
-                top: 8px;
-                right: 8px;
+                top: 10px;
+                right: 10px;
                 margin-left: auto;
                 font-size: 14px;
                 background-color: #36f;
                 height: min-content;
                 color: #fff;
-                padding: 2px 8px;
+                padding: 2px 10px;
                 border-radius: 8px;
             }
 
             .format-badge {
                 position: absolute;
-                top: 8px;
-                left: 8px;
+                top: 10px;
+                left: 10px;
                 font-size: 14px;
                 background-color: hsl(101, 100%, 60%);
                 color: $text-color;
-                padding: 2px 8px;
+                padding: 2px 10px;
                 border-radius: 8px;
 
                 &.online {
@@ -161,26 +182,25 @@ const tagsString = computed(() => {
             .added-users {
                 position: absolute;
                 top: 38px;
-                right: 8px;
+                right: 10px;
                 font-size: 14px;
                 background-color: hsl(33, 100%, 50%);
                 color: $text-color;
-                padding: 2px 8px;
+                padding: 2px 10px;
                 border-radius: 8px;
             }
             .favorite {
                 position: absolute;
-                top: 8px;
-                right: 8px;
-                width: 35px;
-                height: 35px;
+                top: 10px;
+                right: 10px;
+                width: 30px;
+                height: 30px;
                 border-radius: 8px;
-                padding: 5px;
+
                 display: flex;
                 justify-content: center;
                 align-items: center;
                 cursor: pointer;
-                background-color: white;
 
                 &.active .incons-wrapper {
                     .active {
@@ -206,25 +226,25 @@ const tagsString = computed(() => {
                     justify-content: center;
                     align-items: center;
                     position: relative;
+                    .inactive,
                     .active {
                         position: absolute;
                         top: 0;
                         left: 0;
                         width: 100%;
                         height: 100%;
-                        color: red;
-                        opacity: 0;
-                    }
-                    .inactive {
-                        position: absolute;
-                        top: 0;
-                        left: 0;
-                        width: 100%;
-                        height: 100%;
-                        color: black;
+                        color: white;
                         opacity: 0;
                     }
                 }
+            }
+            .user-count {
+                position: absolute;
+                bottom: 10px;
+                left: 10px;
+                font-size: 12px;
+                height: min-content;
+                color: #fff;
             }
         }
         img {
@@ -235,7 +255,7 @@ const tagsString = computed(() => {
             transition: transform 0.3s ease;
         }
     }
-    &:hover .cover img {
+    .cover:hover img {
         transform: scale(1.04);
     }
     .event-info {

@@ -5,7 +5,7 @@
             { white, red, 'validation-error': validationError },
         ]"
     >
-        <div class="label-container">
+        <div class="label-container" v-if="label || labelRight">
             <label class="app-input__label" v-if="label">{{ label }}</label>
             <nuxt-link
                 class="app-input__label label-right"
@@ -147,6 +147,9 @@ defineExpose({
             color: $text-color;
             text-decoration: none;
             margin-left: 3px;
+            &:empty {
+                display: none;
+            }
         }
         a.app-input__label {
             cursor: pointer;

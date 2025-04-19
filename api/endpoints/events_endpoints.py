@@ -191,6 +191,23 @@ async def get_event_users(
     return users
 
 
+@api_router.get('/{event_id}/users/friends', response_model=List[EventUser])
+async def get_event_friends(
+    event_id: uuid.UUID,
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_user),
+):
+    events_crud = EventsCRUD(db)
+    db_event = await events_crud.get_event_by_id(event_id, load_relations=True)
+    if not db_event:
+        raise HTTPException(status_code=404, detail="Мероприятие не найдено")
+    users = await events_crud.get_event_friends(
+        event_id=event_id,
+        user_id=current_user.id
+    )
+    return users
+
+
 @api_router.get('/{event_id}/read-new-users', status_code=204)
 async def read_new_users(
     event_id: uuid.UUID,
@@ -257,7 +274,6 @@ async def delete_event_detail_image(
 async def set_interested_status(
     event_id: uuid.UUID,
     interested: bool = Query(..., description="Интерес к мероприятию"),
-    visited: bool = Query(False, description="Отметка о посещении"),
     db=Depends(get_async_session),
     current_user: User = Depends(current_user),
 ):
@@ -266,7 +282,6 @@ async def set_interested_status(
 
     - Если interested=True: добавить в список желаемых
     - Если interested=False: удалить из списка желаемых
-    - Если visited=True: отметить как посещенное (только если дата мероприятия в прошлом)
     """
     events_crud = EventsCRUD(db)
 
@@ -278,14 +293,6 @@ async def set_interested_status(
     # Получаем текущее время для проверок
     now = datetime.now()
 
-    # Проверка: если пользователь отмечает, что посетил мероприятие,
-    # которое еще не состоялось
-    if visited and event.start_date > now:
-        raise HTTPException(
-            status_code=400,
-            detail="Нельзя отметить как посещенное мероприятие, которое еще не началось"
-        )
-
     # Получаем существующую связь (если есть)
     relation = await events_crud.get_interested_event_relation(
         event_id=event_id,
@@ -294,27 +301,19 @@ async def set_interested_status(
 
     # Обработка логики добавления/удаления из списка желаемого
     if interested:
-        if relation:
-            # Если связь уже есть, обновляем статус посещения
-            relation = await events_crud.update_interested_event_relation(
-                event_user_interested=relation,
-                visited=visited
-            )
-        else:
-            # Создаем новую связь
+        if not relation:
             relation = await events_crud.create_interested_event_relation(
                 event_id=event_id,
-                user_id=current_user.id,
-                visited=visited
+                user_id=current_user.id
             )
 
-        return InterestedStatus(interested=True, visited=relation.visited)
+        return InterestedStatus(interested=True)
     else:
         # Если пользователь больше не заинтересован, удаляем связь
         if relation:
             await events_crud.delete(relation)
 
-        return InterestedStatus(interested=False, visited=False)
+        return InterestedStatus(interested=False)
 
 
 @api_router.delete('/{event_id}', status_code=204)

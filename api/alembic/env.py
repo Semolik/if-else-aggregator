@@ -13,6 +13,8 @@ from models.tags_models import *
 from models.counterparty_models import *
 from models.events_models import *
 from models.counterparty_models import *
+from models.categories_models import *
+from models.files_models import *
 
 from db.session import Base
 # this is the Alembic Config object, which provides
@@ -61,7 +63,8 @@ def run_migrations_offline() -> None:
         include_object=alembic_helpers.include_object,
         process_revision_directives=alembic_helpers.writer,
         render_item=alembic_helpers.render_item,
-        include_name=include_name
+        include_name=include_name,
+        include_schemas=True
     )
 
     with context.begin_transaction():
@@ -76,7 +79,8 @@ def do_run_migrations(connection: Connection) -> None:
         include_object=alembic_helpers.include_object,
         process_revision_directives=alembic_helpers.writer,
         render_item=alembic_helpers.render_item,
-        include_name=include_name)
+        include_name=include_name,
+        include_schemas=True)
 
     with context.begin_transaction():
         context.run_migrations()
@@ -100,8 +104,18 @@ async def run_async_migrations() -> None:
 
 def run_migrations_online() -> None:
     """Run migrations in 'online' mode."""
+    try:
+        loop = asyncio.get_running_loop()
+    except RuntimeError:
+        loop = None
 
-    asyncio.run(run_async_migrations())
+    if loop and loop.is_running():
+        # If there's a running event loop, create a task and run it
+        task = loop.create_task(run_async_migrations())
+        # Optionally, wait for the task to complete if needed
+        # loop.run_until_complete(task)
+    else:
+        asyncio.run(run_async_migrations())
 
 
 if context.is_offline_mode():

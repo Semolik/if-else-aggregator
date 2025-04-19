@@ -3,6 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 export type CounterpartyContactRead = {
+    description: string;
     phone: string;
     email: string;
     website: string;

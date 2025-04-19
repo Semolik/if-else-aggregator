@@ -15,8 +15,7 @@ class TagsCRUD(BaseCRUD):
         query = await self.db.execute(select(Tag).where(Tag.id == tag_id))
         return query.scalars().first()
 
-    async def get_tags(self, query_string: str = None) -> list[Tag]:
-        # Use a subquery to count event associations for each tag
+    async def get_tags(self, query_string: str = None, limit: int | None = None) -> list[Tag]:
         event_count_subquery = (
             select(EventTagRelation.tag_id, func.count(
                 EventTagRelation.event_id).label("event_count"))
@@ -24,7 +23,6 @@ class TagsCRUD(BaseCRUD):
             .subquery()
         )
 
-        # Main query with left join to include tags with no events
         query = (
             select(Tag)
             .outerjoin(event_count_subquery, Tag.id == event_count_subquery.c.tag_id)
@@ -34,17 +32,20 @@ class TagsCRUD(BaseCRUD):
         if query_string:
             query = query.where(func.lower(Tag.name).like(
                 f'%{query_string.lower()}%'))
-
+        if limit:
+            query = query.limit(limit)
         result = await self.db.execute(query)
         return result.scalars().all()
 
-    async def get_favorite_tags(self, user_id: uuid.UUID) -> list[Tag]:
+    async def get_favorite_tags(self, user_id: uuid.UUID, limit: int | None = None) -> list[Tag]:
         query = select(Tag).join(
             FavoriteTagRelation,
             FavoriteTagRelation.tag_id == Tag.id
         ).where(
             FavoriteTagRelation.user_id == user_id
         ).order_by(FavoriteTagRelation.created_at.desc())
+        if limit:
+            query = query.limit(limit)
         result = await self.db.execute(query)
         return result.scalars().all()
 

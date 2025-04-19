@@ -1,6 +1,7 @@
 <template>
     <div class="friends-page">
         <div class="friends-page-results">
+            <div class="page-head">Друзья</div>
             <app-input
                 class="search-input"
                 v-model="searchQuery"
@@ -54,10 +55,13 @@
 </template>
 
 <script setup>
-import { ref, watch } from "vue";
-import { useInfiniteScroll } from "@vueuse/core";
 import { UsersService } from "@/client";
-
+import { useAuthStore } from "~/stores/auth";
+const authStore = useAuthStore();
+useSeoMeta({
+    title: "Друзья",
+    description: "Друзья",
+});
 const searchQuery = ref("");
 const searchResults = ref([]);
 const allResults = ref([]);
@@ -68,7 +72,7 @@ const filters = ref([
     { name: "Поиск новых друзей", value: "search" },
 ]);
 
-const selectedFilter = ref(filters.value[0].value);
+const selectedFilter = ref(filters.value[3].value);
 
 const page = ref(1);
 const mounted = ref(false);
@@ -76,7 +80,6 @@ onMounted(() => {
     mounted.value = true;
 });
 
-// Функция для получения данных
 const fetch = async (page, type) => {
     if (type === "friends") {
         return await UsersService.getFriendsUsersFriendsGet(
@@ -98,7 +101,8 @@ const fetch = async (page, type) => {
     } else if (type === "search") {
         return await UsersService.searchUsersUsersSearchGet(
             searchQuery.value,
-            page
+            page,
+            true
         );
     }
 };
@@ -172,6 +176,10 @@ watch(
         grid-template-columns: 1fr;
         padding: 0;
     }
+    .page-head {
+        font-size: 25px;
+        font-weight: bold;
+    }
     .mobile-filters {
         &:empty {
             display: none;
@@ -210,9 +218,12 @@ watch(
             gap: 10px;
             padding-bottom: 20px;
             height: 100%;
-            &:not(:has(.empty-results)) {
-                grid-template-rows: min-content;
+            grid-template-rows: min-content;
+
+            @include sm(true) {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
             }
+
             .empty-results {
                 grid-column: 1 / -1;
                 display: flex;

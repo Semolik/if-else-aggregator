@@ -1,3 +1,4 @@
+from typing import Optional
 import uuid
 from pydantic import BaseModel, Field
 
@@ -20,6 +21,7 @@ class TagRead(TagBase):
     id: uuid.UUID
     events_count: int
     likes_count: int
+    is_favorite: Optional[bool] = None
 
     class Config:
         from_attributes = True

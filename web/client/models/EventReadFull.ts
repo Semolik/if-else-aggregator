@@ -26,6 +26,7 @@ export type EventReadFull = {
     category: CategoryRead;
     counterparty: CounterpartyInfo;
     detail_image?: (string | null);
+    is_passed: boolean;
     users_count: number;
     new_users_count: number;
 };

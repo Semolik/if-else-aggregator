@@ -85,6 +85,11 @@ const counterparty =
     await CounterpartiesService.getCounterpartyFullInfoCounterpartiesIdFullInfoGet(
         counterpartyId
     );
+useSeoMeta({
+    title: `Мероприятия ${
+        (counterparty.last_accepted_request || counterparty.last_request).name
+    } `,
+});
 const sections = [
     ...inject("sections"),
     {

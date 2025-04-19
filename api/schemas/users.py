@@ -53,8 +53,6 @@ class EventUser(UserReadShort):
 
 class UserRead(EventUser):
 
-    has_accepted_counterparties: bool
-
     class Config:
         from_attributes = True
 
@@ -62,6 +60,7 @@ class UserRead(EventUser):
 class FriendStatusResponse(BaseModel):
     request_sent: bool
     request_accepted: bool
+    request_sent_by_me: bool
 
 
 class FriendUser(UserReadShort):

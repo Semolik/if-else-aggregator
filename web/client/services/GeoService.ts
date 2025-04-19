@@ -3,6 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 import type { CityRead } from '../models/CityRead';
+import type { EventRead } from '../models/EventRead';
 import type { GeoDecoderResult } from '../models/GeoDecoderResult';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import { OpenAPI } from '../core/OpenAPI';
@@ -38,6 +39,27 @@ export class GeoService {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/geo/cities',
+        });
+    }
+    /**
+     * Get Events By City
+     * Получить события по id города
+     * @param cityId
+     * @returns EventRead Successful Response
+     * @throws ApiError
+     */
+    public static getEventsByCityGeoCitiesCityIdEventsGet(
+        cityId: string,
+    ): CancelablePromise<Array<EventRead>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/geo/cities/{city_id}/events',
+            path: {
+                'city_id': cityId,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
         });
     }
     /**

@@ -4,7 +4,7 @@
             :class="['categories-page-results', { empty: !allResults.length }]"
         >
             <CategoriesDeleteModal
-                v-model="deleteCategoryModalOpen"
+                v-model="deleteSphereModalOpen"
                 :category-id="parentId"
                 v-if="parentId"
                 @deleteCategory="onDelete"
@@ -26,7 +26,7 @@
                             params: { id: parent.id },
                         }"
                     >
-                        Изменить текущую категорию
+                        Изменить текущую сферу
                     </app-button>
                     <app-button
                         active
@@ -38,15 +38,15 @@
                         }"
                     >
                         Добавить новую
-                        {{ parent ? "подкатегорию" : "категорию" }}
+                        {{ parent ? "категорию" : "сферу" }}
                     </app-button>
                     <app-button
                         active
                         class="action"
                         v-if="parent"
-                        @click="deleteCategoryModalOpen = true"
+                        @click="deleteSphereModalOpen = true"
                     >
-                        Удалить категорию
+                        Удалить cферу
                     </app-button>
                 </div>
             </div>
@@ -57,43 +57,34 @@
                 type="text"
                 height="50px"
             />
-            <div class="results" v-auto-animate>
-                <nuxt-link
-                    v-for="category in allResults"
-                    :key="category.id"
-                    :to="{
+
+            <list
+                :link-builder="
+                    (category) => ({
                         name: category.parent_id
                             ? routesNames.lk.categoriesIdEdit
                             : routesNames.lk.categoriesId,
                         params: { id: category.id },
-                    }"
-                    :class="[
-                        'category-card',
-                        { 'no-subcategories': !category.subcategories_count },
-                    ]"
-                >
-                    <div class="name">
-                        {{ category.name }}
-                    </div>
+                    })
+                "
+                :items="allResults"
+            >
+                <template #item="{ item }">
                     <div
                         class="subcategories_count"
-                        v-if="category.subcategories_count"
+                        v-if="item.subcategories_count"
                     >
-                        {{ category.subcategories_count }}
+                        {{ item.subcategories_count }}
                         {{
-                            usePluralize(category.subcategories_count, [
-                                "подкатегория",
-                                "подкатегории",
-                                "подкатегорий",
+                            usePluralize(item.subcategories_count, [
+                                "категория",
+                                "категории",
+                                "категорий",
                             ])
                         }}
                     </div>
-                </nuxt-link>
-
-                <div v-if="!allResults.length" class="empty-results">
-                    <div class="text-lg text-gray-500">Ничего не найдено</div>
-                </div>
-            </div>
+                </template>
+            </list>
         </div>
     </div>
 </template>
@@ -126,13 +117,13 @@ watch(
         immediate: true,
     }
 );
-const deleteCategoryModalOpen = ref(false);
+const deleteSphereModalOpen = ref(false);
 const onDelete = () => {
     const router = useRouter();
     router.push({
         name: routesNames.lk.categories,
     });
-    deleteCategoryModalOpen.value = false;
+    deleteSphereModalOpen.value = false;
 };
 </script>
 <style lang="scss" scoped>

@@ -18,8 +18,11 @@
 </template>
 <script setup>
 import { routesNames } from "@typed-router";
-import path from "path";
-import { UserRole } from "~/client";
+import {
+    CounterpartiesRequestsService,
+    CounterpartiesService,
+    UserRole,
+} from "~/client";
 import { useAuthStore } from "~/stores/auth";
 const mounted = ref(false);
 onMounted(() => {
@@ -37,6 +40,8 @@ const logout = async () => {
     });
 };
 provide("sections", []);
+const has_accepted_counterparties =
+    await CounterpartiesRequestsService.hasAcceptedCounterpartiesCounterpartiesRequestsHasAcceptedCounterpartiesGet();
 const blocks = computed(() => {
     var user_blocks = [
         {
@@ -53,6 +58,16 @@ const blocks = computed(() => {
                     icon: "material-symbols:event-note",
                 },
                 {
+                    name: "Теги",
+                    path: routesNames.lk.tagsFavorites,
+                    icon: "material-symbols:bookmark",
+                },
+                {
+                    name: "Организаторы",
+                    path: routesNames.lk.organizations.favorites,
+                    icon: "material-symbols:star",
+                },
+                {
                     name: "Приглашения",
                     path: routesNames.lk.userEventsInvitations,
                     icon: "material-symbols:mail",
@@ -67,7 +82,7 @@ const blocks = computed(() => {
     ];
     if (authStore.isOrganizer) {
         var organizer_items = [];
-        if (authStore.userData.has_accepted_counterparties) {
+        if (has_accepted_counterparties) {
             organizer_items.push({
                 name: "Мои мероприятия",
                 path: routesNames.lk.eventsSelectOrganization,
@@ -88,7 +103,7 @@ const blocks = computed(() => {
             name: "Кабинет администрирования",
             items: [
                 {
-                    name: "Категории",
+                    name: "Сферы",
                     icon: "material-symbols:list",
                     path: routesNames.lk.categories,
                 },
@@ -101,6 +116,11 @@ const blocks = computed(() => {
                     name: "Теги",
                     path: routesNames.lk.tags,
                     icon: "material-symbols:tag",
+                },
+                {
+                    name: "Модераторы",
+                    path: routesNames.lk.moderators,
+                    icon: "material-symbols:admin-panel-settings",
                 },
             ],
         });

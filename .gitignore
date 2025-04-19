@@ -3,3 +3,5 @@ content
 api/cache
 .DS_Store
 .env
+__pycache__
+*.pyc

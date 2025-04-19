@@ -1,17 +1,33 @@
 <template>
-    <app-form full-height headline="Контакты организации">
+    <app-form full-height headline="Контакты организации" max-width="600px">
         <template #top>
             <UBreadcrumb :items="sections" />
         </template>
         <div class="text-center text-md text-gray-500">
             {{ name }}
         </div>
-        <app-input v-model="vk" label="ВКонтакте" type="text" white />
+        <app-input
+            v-model="description"
+            label="Описание"
+            type="textarea"
+            white
+            rows="3"
+        />
+        <div class="flex gap-2 flex-col md:flex-row">
+            <app-input v-model="vk" label="ВКонтакте" type="text" white />
+            <app-input v-model="ok" label="Одноклассники" type="text" white />
+        </div>
 
-        <app-input v-model="ok" label="Одноклассники" type="text" white />
-        <app-input v-model="whatsapp" label="WhatsApp" type="text" white />
-        <app-input v-model="phone" label="Телефон" type="text" white />
+        <div class="flex gap-2 flex-col md:flex-row">
+            <app-input v-model="whatsapp" label="WhatsApp" type="text" white />
+            <app-input v-model="telegram" label="Telegram" type="text" white />
+        </div>
+        <div class="flex gap-2 flex-col md:flex-row">
+            <app-input v-model="website" label="Сайт" type="text" white />
+            <app-input v-model="phone" label="Телефон" type="text" white />
+        </div>
         <app-input v-model="email" label="Email" type="text" white />
+
         <app-button :active="buttonActive" @click="updateContacts">
             Сохранить
         </app-button>
@@ -45,6 +61,7 @@ const ok = ref(counterparty.value.contacts.ok);
 const website = ref(counterparty.value.contacts.website);
 const whatsapp = ref(counterparty.value.contacts.whatsapp);
 const phone = ref(counterparty.value.contacts.phone);
+const description = ref(counterparty.value.contacts.description);
 const buttonActive = computed(() => {
     return (
         vk.value !== counterparty.value.contacts.vk ||
@@ -53,7 +70,8 @@ const buttonActive = computed(() => {
         ok.value !== counterparty.value.contacts.ok ||
         website.value !== counterparty.value.contacts.website ||
         whatsapp.value !== counterparty.value.contacts.whatsapp ||
-        phone.value !== counterparty.value.contacts.phone
+        phone.value !== counterparty.value.contacts.phone ||
+        description.value !== counterparty.value.contacts.description
     );
 });
 const updateContacts = async () => {
@@ -71,6 +89,7 @@ const updateContacts = async () => {
                 website: website.value,
                 whatsapp: whatsapp.value,
                 phone: phone.value,
+                description: description.value,
             }
         );
 };

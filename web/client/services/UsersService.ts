@@ -71,12 +71,12 @@ export class UsersService {
     /**
      * Get User
      * @param userId
-     * @returns any Successful Response
+     * @returns FriendUser Successful Response
      * @throws ApiError
      */
     public static getUserUsersUserIdGet(
         userId: string,
-    ): CancelablePromise<(FriendUser | FriendUserModerator)> {
+    ): CancelablePromise<FriendUser> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/users/{user_id}',
@@ -142,19 +142,22 @@ export class UsersService {
      * Search Users
      * @param query
      * @param page
-     * @returns UserReadShort Successful Response
+     * @param forFriends
+     * @returns FriendUser Successful Response
      * @throws ApiError
      */
     public static searchUsersUsersSearchGet(
         query?: string,
         page: number = 1,
-    ): CancelablePromise<Array<UserReadShort>> {
+        forFriends: boolean = false,
+    ): CancelablePromise<Array<FriendUser>> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/users/search',
             query: {
                 'query': query,
                 'page': page,
+                'for_friends': forFriends,
             },
             errors: {
                 422: `Validation Error`,
@@ -204,6 +207,46 @@ export class UsersService {
                 'query': query,
                 'invitation_type': invitationType,
                 'page': page,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Get Moderators
+     * @param query
+     * @returns UserReadShort Successful Response
+     * @throws ApiError
+     */
+    public static getModeratorsUsersModeratorsGet(
+        query?: string,
+    ): CancelablePromise<Array<UserReadShort>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/users/moderators',
+            query: {
+                'query': query,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Get User Full
+     * @param userId
+     * @returns FriendUserModerator Successful Response
+     * @throws ApiError
+     */
+    public static getUserFullUsersUserIdFullGet(
+        userId: string,
+    ): CancelablePromise<FriendUserModerator> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/users/{user_id}/full',
+            path: {
+                'user_id': userId,
             },
             errors: {
                 422: `Validation Error`,

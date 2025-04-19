@@ -53,22 +53,9 @@ class User(SQLAlchemyBaseUserTableUUID, Base):
         foreign_keys=[image_id],
         cascade="all,delete",
     )
-    has_accepted_counterparties = column_property(
-        select(
-            exists().where(
-                and_(
-                    Counterparty.user_id == id,  # Проверяем контрагентов текущего пользователя
-                    CounterpartyRequest.counterparty_id == Counterparty.id,  # Связываем с запросами
-                    CounterpartyRequest.accepted == True  # Проверяем, что запрос принят
-                )
-            )
-        ).scalar_subquery()
-    )
 
     def role_equal_or_higher(self, required_role: UserRole) -> bool:
         return is_role_compatible(self.role, required_role)
-
-        # Models for user relationships (favorites and friends)
 
 
 class FriendRelation(Base):

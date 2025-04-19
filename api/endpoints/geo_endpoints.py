@@ -1,15 +1,17 @@
-from os import getenv
+
 from typing import List, Optional
 import uuid
 from fastapi import APIRouter, Depends, HTTPException, Query
 import requests
+from utilities.events import set_event_interested_status
 from schemas.geo import Coordinates, GeoDecoderResult
-from schemas.events import CityRead
+from schemas.events import CityRead, EventRead
 from cruds.cities_crud import CitiesCRUD
 from utilities.cities import city_name_to_coordinates
-from models.user_models import User, UserRole
-from core.users_controller import current_user, current_moderator, current_admin, current_organizer
+from core.users_controller import current_organizer, optional_current_user
+from models.user_models import User
 from db.session import get_async_session
+from core.config import settings
 
 api_router = APIRouter(prefix="/geo", tags=["geo"])
 
@@ -51,6 +53,29 @@ async def get_cities(
     return await cities_crud.get_used_cities()
 
 
+@api_router.get("/cities/{city_id}/events", response_model=List[EventRead])
+async def get_events_by_city(
+    city_id: uuid.UUID,
+    db=Depends(get_async_session),
+    current_user: User = Depends(optional_current_user),
+):
+    """
+    Получить события по id города
+    """
+    cities_crud = CitiesCRUD(db)
+    db_city = await cities_crud.get_city_by_id(city_id)
+    if db_city is None:
+        raise HTTPException(status_code=404, detail="Город не найден")
+    events = await cities_crud.get_events_by_city(city_id)
+    return [
+        await set_event_interested_status(
+            db_event=event,
+            session=db,
+            current_user=current_user
+        ) for event in events
+    ]
+
+
 @api_router.get("/cities/all", response_model=List[CityRead])
 async def get_all_cities(
     query_string: Optional[str] = Query(None),
@@ -68,7 +93,7 @@ def geocoder_request(
     name: str,
 ):
     response = requests.get(
-        f"https://geocode-maps.yandex.ru/v1/?apikey={getenv('MAPS_API_KEY')}&geocode={name}&format=json")
+        f"https://geocode-maps.yandex.ru/v1/?apikey={settings.MAPS_API_KEY}&geocode={name}&format=json")
     if response.status_code != 200:
         raise HTTPException(
             status_code=500, detail="Ошибка получения данных с API Яндекс.Карт")
@@ -90,7 +115,7 @@ def coordinates_to_address(
     longitude: float,
 ):
     response = requests.get(
-        f"https://geocode-maps.yandex.ru/v1/?apikey={getenv('MAPS_API_KEY')}&geocode={longitude},{latitude}&format=json")
+        f"https://geocode-maps.yandex.ru/v1/?apikey={settings.MAPS_API_KEY}&geocode={longitude},{latitude}&format=json")
     if response.status_code != 200:
         raise HTTPException(
             status_code=500, detail="Ошибка получения данных с API Яндекс.Карт")

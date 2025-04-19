@@ -3,6 +3,7 @@ from typing import List
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 
+from utilities.tags import set_tag_favorite_status
 from utilities.events import set_event_interested_status
 from cruds.events_cruds import EventsCRUD
 from schemas.events import EventRead, EventReadShort
@@ -54,18 +55,6 @@ async def set_favorite_status(
     return status
 
 
-@api_router.get('/tag-by-name', response_model=TagRead)
-async def get_tag_by_name(
-    name: str,
-    db=Depends(get_async_session),
-):
-    tag_crud = TagsCRUD(db)
-    db_tag = await tag_crud.get_tag_by_name(name=name)
-    if not db_tag:
-        raise HTTPException(status_code=404, detail="Тег не найден")
-    return db_tag
-
-
 @api_router.get("", response_model=List[TagRead])
 async def get_tags(
     db=Depends(get_async_session),
@@ -76,6 +65,37 @@ async def get_tags(
     return tags
 
 
+@api_router.get("/popular", response_model=List[TagRead])
+async def get_popular_tags(
+    db=Depends(get_async_session),
+    query: str = Query(None),
+):
+    tag_crud = TagsCRUD(db)
+    tags = await tag_crud.get_tags(query_string=query, limit=8)
+    return [await set_tag_favorite_status(
+        db_tag=tag,
+        session=db,
+        current_user=None,
+        schema=TagRead
+    ) for tag in tags]
+
+
+@api_router.get("/favorites/popular", response_model=List[TagRead])
+async def get_favorite_popular_tags(
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_user),
+):
+    tag_crud = TagsCRUD(db)
+    tags = await tag_crud.get_favorite_tags(
+        user_id=current_user.id, limit=8)
+    return [await set_tag_favorite_status(
+        db_tag=tag,
+        session=db,
+        current_user=current_user,
+        schema=TagRead
+    ) for tag in tags]
+
+
 @api_router.get("/favorites", response_model=List[TagRead])
 async def get_favorite_tags(
     db=Depends(get_async_session),
@@ -83,7 +103,12 @@ async def get_favorite_tags(
 ):
     tag_crud = TagsCRUD(db)
     tags = await tag_crud.get_favorite_tags(user_id=current_user.id)
-    return tags
+    return [await set_tag_favorite_status(
+        db_tag=tag,
+        session=db,
+        current_user=current_user,
+        schema=TagRead
+    ) for tag in tags]
 
 
 @api_router.put("/{tag_id}", response_model=TagRead, dependencies=[Depends(current_moderator)])
@@ -116,12 +141,18 @@ async def delete_tag(
 async def get_tag_by_id(
     tag_id: uuid.UUID,
     db=Depends(get_async_session),
+    current_user: User = Depends(optional_current_user),
 ):
     tag_crud = TagsCRUD(db)
     db_tag = await tag_crud.get_tag_by_id(tag_id)
     if not db_tag:
         raise HTTPException(status_code=404, detail="Тег не найден")
-    return db_tag
+    return await set_tag_favorite_status(
+        db_tag=db_tag,
+        session=db,
+        current_user=current_user,
+        schema=TagRead
+    )
 
 
 @api_router.get("/{tag_id}/events", response_model=List[EventRead])

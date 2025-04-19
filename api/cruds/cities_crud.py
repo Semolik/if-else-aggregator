@@ -5,6 +5,7 @@ from typing import List, Optional
 from sqlalchemy import select, desc, func
 from sqlalchemy.orm import selectinload
 from geoalchemy2.functions import ST_GeomFromText
+from cruds.events_cruds import EventsCRUD
 from cruds.base_crud import BaseCRUD
 from models.events_models import City, Event, EventTagRelation, EventUserInterested
 from models.counterparty_models import Counterparty, CounterpartyRequest
@@ -51,4 +52,12 @@ class CitiesCRUD(BaseCRUD):
                 City.name).contains(func.lower(query_string)))
         query = query.limit(20)
         query = await self.db.execute(query)
+        return query.scalars().all()
+
+    async def get_events_by_city(self, city_id: uuid.UUID) -> List[Event]:
+        query = await self.db.execute(
+            select(Event).where(Event.city_id == city_id, func.date(Event.start_date) >= func.current_date()).options(
+                *EventsCRUD.get_load_event_relations(),
+            ).order_by(desc(Event.start_date))
+        )
         return query.scalars().all()

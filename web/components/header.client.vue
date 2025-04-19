@@ -1,6 +1,21 @@
 <template>
     <header>
-        <nuxt-link class="header_logo" href="/"> IF-ELSE-AGGREGATOR </nuxt-link>
+        <city-select />
+        <div class="header-left">
+            <nuxt-link class="header_logo" href="/">
+                IF-ELSE-AGGREGATOR
+            </nuxt-link>
+            <div
+                class="city-selector"
+                @click="appStateStore.selectCityModalOpen = true"
+            >
+                {{
+                    appStateStore.city_id
+                        ? appStateStore.selectedCity?.name
+                        : "Город"
+                }}
+            </div>
+        </div>
         <nav>
             <ul v-if="!authStore.logined">
                 <li class="hide-logged">
@@ -50,23 +65,69 @@
                     @click="
                         () => {
                             isSidebarOpen = false;
-                            appStateStore.openLoginModal();
+                            selectCityModalOpen = true;
                         }
                     "
                 >
-                    Войти в аккаунт
+                    {{
+                        appStateStore.selectedCity
+                            ? appStateStore.selectedCity.name
+                            : "Выбрать город"
+                    }}
+                    <span class="city-selector">
+                        <Icon name="ci:chevron-right" />
+                    </span>
                 </app-button>
-                <app-button
-                    active
-                    @click="
-                        () => {
-                            isSidebarOpen = false;
-                            appStateStore.openRegisterModal();
-                        }
-                    "
-                >
-                    Зарегистрироваться
-                </app-button>
+                <template v-if="!authStore.logined">
+                    <app-button
+                        active
+                        @click="
+                            () => {
+                                isSidebarOpen = false;
+                                appStateStore.openLoginModal();
+                            }
+                        "
+                    >
+                        Войти в аккаунт
+                    </app-button>
+                    <app-button
+                        active
+                        @click="
+                            () => {
+                                isSidebarOpen = false;
+                                appStateStore.openRegisterModal();
+                            }
+                        "
+                    >
+                        Зарегистрироваться
+                    </app-button>
+                </template>
+                <template v-else>
+                    <app-button
+                        active
+                        :to="{ name: routesNames.lk.userProfile }"
+                    >
+                        Профиль
+                    </app-button>
+                    <app-button
+                        active
+                        :to="{ name: routesNames.lk.userEvents }"
+                    >
+                        Избранные мероприятия
+                    </app-button>
+                    <app-button
+                        active
+                        :to="{ name: routesNames.lk.tagsFavorites }"
+                    >
+                        Избранные теги
+                    </app-button>
+                    <app-button
+                        active
+                        :to="{ name: routesNames.lk.userFriends }"
+                    >
+                        Друзья
+                    </app-button>
+                </template>
             </div>
         </div>
     </header>
@@ -80,7 +141,7 @@ import { useAuthStore } from "~/stores/auth";
 
 const appStateStore = useAppStateStore();
 const authStore = useAuthStore();
-
+const { selectCityModalOpen } = storeToRefs(appStateStore);
 const isSidebarOpen = ref(false);
 const isSmScreen = ref(window.innerWidth < 640);
 
@@ -95,6 +156,13 @@ const toggleSidebar = () => {
 const closeSidebar = () => {
     isSidebarOpen.value = false;
 };
+// watch page location change and close sidebar
+const { $router } = useNuxtApp();
+$router.afterEach(() => {
+    if (isSidebarOpen.value) {
+        isSidebarOpen.value = false;
+    }
+});
 </script>
 <style lang="scss" scoped>
 header {
@@ -135,6 +203,42 @@ header {
 
         @include sm(true) {
             display: block;
+        }
+    }
+    .city-selector {
+        background: $text-color;
+        height: min-content;
+        color: white;
+        line-height: 20px;
+        font-size: 14px;
+        padding: 2px 10px;
+        border-radius: 20px;
+        cursor: pointer;
+        @include xl(true) {
+            display: none;
+        }
+
+        &:hover {
+            background: $text-color-secondary;
+        }
+    }
+    .header-left {
+        display: flex;
+        align-items: center;
+        height: 100%;
+        position: absolute;
+        left: 0;
+        top: 0;
+        line-height: 60px;
+        font-size: 16px;
+        font-weight: 600;
+
+        @include xl(true) {
+            width: 100%;
+            justify-content: center;
+            font-size: 14px;
+            padding-left: 0;
+            padding-right: 0;
         }
     }
 
@@ -242,21 +346,23 @@ header {
 .overlay {
     display: none;
     position: fixed;
-    top: 0;
+    top: 60;
     left: 0;
     width: 100%;
     height: 100%;
     background-color: rgba(0, 0, 0, 0.5);
     z-index: 999;
 
-    &.active {
-        display: block;
+    @include md {
+        &.active {
+            display: block;
+        }
     }
 }
 
 .sidebar {
     position: fixed;
-    top: 0;
+    top: 0px;
     left: -280px;
     width: 280px;
     height: 100%;
@@ -266,13 +372,10 @@ header {
         transform 0.3s ease-in-out;
     z-index: 1000;
 
-    @include lg(true) {
+    @include md(true) {
         left: -100vw;
         width: 100vw;
-    }
-
-    @include lg {
-        box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+        top: 60px;
     }
 
     &.active {

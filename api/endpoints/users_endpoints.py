@@ -1,23 +1,86 @@
+from pydantic import BaseModel
+
 from schemas.files import ImageLink
 from utilities.files import save_image
 from cruds.events_cruds import EventsCRUD
-from schemas.events import EventRead, EventReadShort
+from schemas.events import EventRead, EventReadShort, InterestedStatus
 from models.user_models import User, UserRole
 from typing import List, Literal, Union
 import uuid
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from cruds.users_crud import UsersCRUD
 from schemas.users import FriendStatusResponse, FriendUser, FriendUserModerator, UserUpdate, UserRead, UserReadShort
-from core.users_controller import current_admin, current_moderator, current_user
+from core.users_controller import current_admin, current_moderator, current_user, optional_current_user
 from db.session import get_async_session
 
+
+async def set_event_interested_status(
+    db_event,
+    session,
+    current_user: User = None,
+    schema=EventRead,
+):
+    with session.no_autoflush:
+        events_crud = EventsCRUD(session)
+        event_obj = schema.model_validate(db_event)
+        interested = False
+        if current_user:
+            relation = await events_crud.get_interested_event_relation(
+                event_id=db_event.id,
+                user_id=current_user.id
+            )
+            if relation:
+                interested = True
+        event_obj.interested_status = InterestedStatus(
+            interested=interested
+        )
+        return event_obj
 
 api_router = APIRouter(prefix="/users", tags=["users"])
 
 
+async def build_friend_object(
+    user: User,
+    current_user: User,
+    db,
+    userModel=UserReadShort,
+) -> dict:
+    user_obj = userModel.model_validate(user).model_dump()
+    user_obj['status'] = FriendStatusResponse(
+        request_sent=False,
+        request_accepted=False,
+        request_sent_by_me=False
+    ).model_dump()
+
+    if current_user and current_user.id != user.id:
+        friend_relation = await UsersCRUD(db).get_friend_relation(
+            user_id=current_user.id,
+            friend_user_id=user.id
+        )
+        if friend_relation:
+            user_obj['status']['request_sent_by_me'] = (
+                friend_relation.user_id == current_user.id)
+            user_obj['status']['request_sent'] = True
+            user_obj['status']['request_accepted'] = friend_relation.accepted
+
+        else:
+            incoming_friend_relation = await UsersCRUD(db).get_friend_relation(
+                user_id=user.id,
+                friend_user_id=current_user.id
+            )
+
+            if incoming_friend_relation:
+                user_obj['status']['request_sent'] = True
+                user_obj['status']['request_sent_by_me'] = False
+                user_obj['status']['request_accepted'] = incoming_friend_relation.accepted
+
+    return user_obj
+
+
 async def update_handler(db, user: User, user_data: UserUpdate, current_user: User):
     users_crud = UsersCRUD(db)
-    if not current_user.role == UserRole.ADMIN and current_user.id != user.id:
+    if current_user.id != user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
+
         raise HTTPException(status_code=403, detail="Нет доступа")
     if user_data.role != user.role:
         if current_user.role_equal_or_higher(UserRole.MODERATOR):
@@ -55,7 +118,7 @@ async def update_user(
     db_user = await users_crud.get_user_by_id(user_id)
     if db_user is None:
         raise HTTPException(status_code=404, detail="Пользователь не найден")
-    if current_user.id != db_user.id and current_user.role_equal_or_higher(UserRole.MODERATOR):
+    if current_user.id != db_user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
         raise HTTPException(status_code=403, detail="Нет доступа")
     return await update_handler(db=db, user=db_user, user_data=user, current_user=current_user)
 
@@ -95,32 +158,18 @@ async def get_user_me(
     return await UsersCRUD(db).get_user_by_id(current_user.id)
 
 
-@api_router.get("/search", response_model=List[UserReadShort])
+@api_router.get("/search", response_model=List[FriendUser])
 async def search_users(
     query: str = Query(None),
     page: int = Query(1, ge=1),
+    for_friends: bool = Query(False),
     db=Depends(get_async_session),
     current_user: User = Depends(current_user)
 ):
     users_crud = UsersCRUD(db)
-    users = await users_crud.search_users(query_string=query, page=page)
+    users = await users_crud.search_users(query_string=query, page=page, for_friends=for_friends, current_user_id=current_user.id)
     users_objects = []
-    for user in users:
-        user_obj = UserReadShort.model_validate(user).model_dump()
-        user_obj['status'] = FriendStatusResponse(
-            request_sent=False,
-            request_accepted=False,
-        ).model_dump()
-        if current_user.id != user.id:
-            friend_relation = await users_crud.get_friend_relation(
-                user_id=current_user.id,
-                friend_user_id=user.id
-            )
-            if friend_relation:
-                user_obj['status']['request_sent'] = friend_relation.user_id == current_user.id
-                user_obj['status']['request_accepted'] = friend_relation.accepted
-        users_objects.append(user_obj)
-    return users_objects
+    return [await build_friend_object(user, current_user, db) for user in users]
 
 
 @api_router.get('/friends', response_model=List[FriendUser])
@@ -132,19 +181,7 @@ async def get_friends(
 ):
     users_crud = UsersCRUD(db)
     friends = await users_crud.get_friends(user_id=current_user.id, page=page, query_string=query)
-    friends_objects = []
-    for friend in friends:
-        friend_user = await users_crud.get_friend_relation(
-            user_id=current_user.id,
-            friend_user_id=friend.id
-        )
-        user_obj = UserReadShort.model_validate(friend).model_dump()
-        user_obj['status'] = FriendStatusResponse(
-            request_sent=friend_user.user_id == current_user.id,
-            request_accepted=friend_user.accepted,
-        ).model_dump()
-        friends_objects.append(user_obj)
-    return friends_objects
+    return [await build_friend_object(friend, current_user, db) for friend in friends]
 
 
 @api_router.get('/friends/invitations', response_model=List[FriendUser])
@@ -163,43 +200,46 @@ async def get_friends_invitations(
         from_user=invitation_type == "sent",
     )
 
-    friends_objects = []
-    for friend in friends:
-        user_obj = UserReadShort.model_validate(friend).model_dump()
-        user_obj['status'] = FriendStatusResponse(
-            request_sent=invitation_type == "sent",
-            request_accepted=False,
-        ).model_dump()
-        friends_objects.append(user_obj)
-    return friends_objects
+    return [await build_friend_object(friend, current_user, db) for friend in friends]
 
 
-@api_router.get("/{user_id}", response_model=Union[FriendUser, FriendUserModerator])
+@api_router.get('/moderators', response_model=List[UserReadShort])
+async def get_moderators(
+    db=Depends(get_async_session),
+    query: str = Query(None),
+    current_user: User = Depends(current_admin),
+):
+    users_crud = UsersCRUD(db)
+    moderators = await users_crud.get_moderators(
+        search_string=query,
+    )
+    return moderators
+
+
+@api_router.get("/{user_id}", response_model=FriendUser)
 async def get_user(
     user_id: uuid.UUID,
     db=Depends(get_async_session),
-    current_user: User = Depends(current_user)
+    current_user: User = Depends(optional_current_user),
 ):
     user = await UsersCRUD(db).get_user_by_id(user_id)
     if user is None:
         raise HTTPException(status_code=404, detail="Пользователь не найден")
-    if current_user.role_equal_or_higher(UserRole.MODERATOR):
-        return UserRead.model_validate(user)
-    user_obj = UserRead.model_validate(user).model_dump()
-    user_obj['status'] = FriendStatusResponse(
-        request_sent=False,
-        request_accepted=False,
-    ).model_dump()
-    if current_user.id != user.id:
-        friend_relation = await UsersCRUD(db).get_friend_relation(
-            user_id=current_user.id,
-            friend_user_id=user_id
-        )
-        if friend_relation:
-            user_obj['status'].request_sent = friend_relation.user_id == current_user.id
-            user_obj['status'].request_accepted = friend_relation.accepted
-    return user_obj
-    # return UserReadShort.model_validate(user)
+
+    return await build_friend_object(user, current_user, db)
+
+
+@api_router.get("/{user_id}/full", response_model=FriendUserModerator)
+async def get_user_full(
+    user_id: uuid.UUID,
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_moderator),
+):
+    user = await UsersCRUD(db).get_user_by_id(user_id)
+    if user is None:
+        raise HTTPException(status_code=404, detail="Пользователь не найден")
+
+    return await build_friend_object(user, current_user, db, userModel=UserRead)
 
 
 @api_router.post("/{user_id}/friend-status", response_model=FriendStatusResponse)
@@ -246,7 +286,7 @@ async def delete_user(
     user = await users_crud.get_user_by_id(user_id)
     if user is None:
         raise HTTPException(status_code=404, detail="Пользователь не найден")
-    if current_user.id != user.id and current_user.role_equal_or_higher(UserRole.MODERATOR):
+    if current_user.id != user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
         raise HTTPException(status_code=403, detail="Нет доступа")
     await users_crud.delete(user)
 
@@ -271,7 +311,12 @@ async def get_user_interested_events(
         raise HTTPException(
             status_code=403, detail="Нет доступа к мероприятиям пользователя")
     events_crud = EventsCRUD(db)
-    return await events_crud.get_user_interested_events(
+    events = await events_crud.get_user_interested_events(
         user_id=user_id,
         page=page
     )
+    return [await set_event_interested_status(
+        db_event=event,
+        session=db,
+        current_user=current_user,
+    ) for event in events]

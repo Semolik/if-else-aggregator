@@ -178,6 +178,26 @@ export class EventService {
         });
     }
     /**
+     * Get Event Friends
+     * @param eventId
+     * @returns EventUser Successful Response
+     * @throws ApiError
+     */
+    public static getEventFriendsEventsEventIdUsersFriendsGet(
+        eventId: string,
+    ): CancelablePromise<Array<EventUser>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/events/{event_id}/users/friends',
+            path: {
+                'event_id': eventId,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
      * Read New Users
      * @param eventId
      * @returns void
@@ -252,17 +272,14 @@ export class EventService {
      *
      * - Если interested=True: добавить в список желаемых
      * - Если interested=False: удалить из списка желаемых
-     * - Если visited=True: отметить как посещенное (только если дата мероприятия в прошлом)
      * @param eventId
      * @param interested Интерес к мероприятию
-     * @param visited Отметка о посещении
      * @returns InterestedStatus Successful Response
      * @throws ApiError
      */
     public static setInterestedStatusEventsEventIdInterestedPut(
         eventId: string,
         interested: boolean,
-        visited: boolean = false,
     ): CancelablePromise<InterestedStatus> {
         return __request(OpenAPI, {
             method: 'PUT',
@@ -272,7 +289,6 @@ export class EventService {
             },
             query: {
                 'interested': interested,
-                'visited': visited,
             },
             errors: {
                 422: `Validation Error`,

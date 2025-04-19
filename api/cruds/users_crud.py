@@ -19,12 +19,23 @@ class UsersCRUD(BaseCRUD):
         ))
         return query.scalars().first()
 
-    async def search_users(self, query_string: str = None, page: int = 1, page_size: int = settings.user_endpoints_users_count) -> list[User]:
+    async def search_users(self, query_string: str = None, page: int = 1, page_size: int = settings.user_endpoints_users_count, for_friends: bool = False, current_user_id: uuid.UUID = None) -> list[User]:
         end = page * page_size
         start = end - page_size
         query = select(User)
         if query_string:
             query = query.where(User.name.ilike(f"%{query_string}%"))
+        if for_friends:
+            query = query.outerjoin(
+                FriendRelation,
+                or_(
+                    and_(FriendRelation.user_id == current_user_id,
+                         FriendRelation.friend_user_id == User.id),
+                    and_(FriendRelation.friend_user_id == current_user_id,
+                         FriendRelation.user_id == User.id)
+                )
+            ).where(FriendRelation.id == None)
+            query = query.where(User.id != current_user_id)
 
         query = query.options(selectinload(User.image)).order_by(
             User.name).slice(start, end)
@@ -127,51 +138,68 @@ class UsersCRUD(BaseCRUD):
         friend_user_id: uuid.UUID,
         status: bool
     ) -> FriendStatusResponse:
-        # Проверяем наличие входящей заявки от другого пользователя
-        existing_request = await self.get_friend_relation(user_id=friend_user_id, friend_user_id=user_id)
+        relation = await self.get_friend_relation(user_id=user_id, friend_user_id=friend_user_id)
 
-        # Если есть входящая заявка и мы хотим добавить пользователя
-        if existing_request and status:
-            # Одобряем существующую заявку
-            existing_request.accepted = True
-            await self.db.commit()
-            # Заявка есть и она принята
-            return FriendStatusResponse(request_sent=True, request_accepted=True)
-        # Проверяем наличие исходящей заявки
-        friend_relation = await self.get_friend_relation(user_id=user_id, friend_user_id=friend_user_id)
+        if relation:
+            sent_by_me = relation.user_id == user_id
 
-        if friend_relation:
-            # Если статус не изменился, возвращаем текущее состояние
-            if friend_relation.accepted == status:
-                return FriendStatusResponse(request_sent=True, request_accepted=friend_relation.accepted)
+            if relation.accepted:
+                if not status:
+                    await self.db.delete(relation)
+                    await self.db.commit()
+                    return FriendStatusResponse(
+                        request_sent=False,
+                        request_accepted=False,
+                        request_sent_by_me=False
+                    )
+                return FriendStatusResponse(
+                    request_sent=True,
+                    request_accepted=True,
+                    request_sent_by_me=sent_by_me
+                )
 
-            # Удаление из друзей или отмена заявки
-            if not status:
-                await self.db.delete(friend_relation)
-                await self.db.commit()
-                # Заявка больше нет и она не принята
-                return FriendStatusResponse(request_sent=False, request_accepted=False)
-
-            # Принятие заявки (маловероятный сценарий, но на всякий случай)
-            friend_relation.accepted = True
-            await self.db.commit()
-            return FriendStatusResponse(request_sent=True, request_accepted=True)
-
-        # Если отношения нет и статус False, значит никаких действий не требуется
+            else:
+                if not status:
+                    await self.db.delete(relation)
+                    await self.db.commit()
+                    return FriendStatusResponse(
+                        request_sent=False,
+                        request_accepted=False,
+                        request_sent_by_me=False
+                    )
+                if not sent_by_me:
+                    relation.accepted = True
+                    await self.db.commit()
+                    return FriendStatusResponse(
+                        request_sent=True,
+                        request_accepted=True,
+                        request_sent_by_me=False
+                    )
+                return FriendStatusResponse(
+                    request_sent=True,
+                    request_accepted=False,
+                    request_sent_by_me=True
+                )
         if not status:
-            return FriendStatusResponse(request_sent=False, request_accepted=False)
+            return FriendStatusResponse(
+                request_sent=False,
+                request_accepted=False,
+                request_sent_by_me=False
+            )
 
-        # Создаем новую заявку в друзья
         new_relation = FriendRelation(
             user_id=user_id,
             friend_user_id=friend_user_id,
-            accepted=False  # Заявка сначала не принята
+            accepted=False
         )
         self.db.add(new_relation)
         await self.db.commit()
 
-        # Заявка есть, но не принята
-        return FriendStatusResponse(request_sent=True, request_accepted=False)
+        return FriendStatusResponse(
+            request_sent=True,
+            request_accepted=False,
+            request_sent_by_me=True
+        )
 
     async def users_is_friends(
         self,
@@ -253,3 +281,15 @@ class UsersCRUD(BaseCRUD):
 
         result = await self.db.execute(query)
         return result.scalars().all()
+
+    async def get_moderators(self, search_string) -> list[User]:
+        query = select(User).where(User.role == UserRole.MODERATOR)
+        if search_string:
+            query = query.where(User.name.ilike(f"%{search_string}%"))
+        query = query.options(
+            selectinload(User.image)
+        ).order_by(User.created_at.desc())
+        query = await self.db.execute(
+            query
+        )
+        return query.scalars().all()
