@@ -39,6 +39,8 @@
                 :use-global-leaflet="true"
                 @ready="onMapReady"
                 :key="selectedCity ? selectedCity.id : 'default'"
+                @zoomend="onMove"
+                @moveend="onMove"
             >
                 <LTileLayer
                     url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -186,13 +188,16 @@
 <script setup>
 import { routesNames } from "@typed-router";
 import { useAppStateStore } from "~/stores/app-state";
-import { GeoService } from "~/client";
+import { EventService, GeoService } from "~/client";
+import { useAuthStore } from "~/stores/auth";
 import { ref } from "vue";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import "leaflet.markercluster";
 import "leaflet.markercluster/dist/MarkerCluster.css";
 import "leaflet.markercluster/dist/MarkerCluster.Default.css";
+
+const authStore = useAuthStore();
 
 const appStateStore = useAppStateStore();
 const { city_id, selectedCity } = storeToRefs(appStateStore);
@@ -204,14 +209,7 @@ const { width } = useElementSize(map_block);
 const map = ref(null);
 const listView = ref(false);
 const events = ref([]);
-watch(city_id, async (newCityId) => {
-    if (newCityId) {
-        listView.value = false;
-        events.value = await GeoService.getEventsByCityGeoCitiesCityIdEventsGet(
-            city_id.value
-        );
-    }
-});
+
 const mapHeight = ref(0);
 const mapHeightString = computed(() => `${mapHeight.value}px`);
 const showPoints = (events) => {
@@ -244,7 +242,82 @@ const showPoints = (events) => {
 
     map.value.leafletObject.addLayer(markerClusterGroup);
 };
+const initCoordinates = reactive({
+    leftBottom: { latitude: 0, longitude: 0 },
+    rightTop: { latitude: 0, longitude: 0 },
+});
+const onMove = async (event) => {
+    // проверяем вышли ли мы за изначально загруженные границы и если да продгружаем новые данные
+    const { lat: leftBottomLat, lng: leftBottomLng } = event.target
+        .getBounds()
+        .getSouthWest();
+    const { lat: rightTopLat, lng: rightTopLng } = event.target
+        .getBounds()
+        .getNorthEast();
+    if (
+        leftBottomLat < initCoordinates.leftBottom.latitude ||
+        leftBottomLng < initCoordinates.leftBottom.longitude ||
+        rightTopLat > initCoordinates.rightTop.latitude ||
+        rightTopLng > initCoordinates.rightTop.longitude
+    ) {
+        events.value = await EventService.getEventsInAreaEventsGet(
+            leftBottomLat,
+            leftBottomLng,
+            rightTopLat,
+            rightTopLng
+        );
+
+        const markerClusterGroup = L.markerClusterGroup({
+            showCoverageOnHover: false,
+        });
+
+        for (const event of events.value) {
+            const marker = L.marker(
+                event.coordinates
+                    ? [event.coordinates.latitude, event.coordinates.longitude]
+                    : [
+                          event.city.coordinates.latitude,
+                          event.city.coordinates.longitude,
+                      ],
+                {
+                    icon: event.tags.some((tag) => tag.is_favorite)
+                        ? createColoredMarkerIcon("blue")
+                        : createColoredMarkerIcon("red"),
+                }
+            );
+
+            marker.on("click", () => {
+                showPopup.value = true;
+                currentEvent.value = event;
+            });
+
+            markerClusterGroup.addLayer(marker);
+        }
+
+        map.value.leafletObject.eachLayer((layer) => {
+            if (
+                layer instanceof L.Marker ||
+                layer instanceof L.MarkerClusterGroup
+            ) {
+                map.value.leafletObject.removeLayer(layer);
+            }
+        });
+
+        map.value.leafletObject.addLayer(markerClusterGroup);
+    }
+};
 const onMapReady = async (mapka) => {
+    const { lat: leftBottomLat, lng: leftBottomLng } = mapka
+        .getBounds()
+        .getSouthWest();
+    const { lat: rightTopLat, lng: rightTopLng } = mapka
+        .getBounds()
+        .getNorthEast();
+    initCoordinates.leftBottom.latitude = leftBottomLat;
+    initCoordinates.leftBottom.longitude = leftBottomLng;
+    initCoordinates.rightTop.latitude = rightTopLat;
+    initCoordinates.rightTop.longitude = rightTopLng;
+
     mapHeight.value = mapka._size.y;
     if (map.value?.leafletObject) {
         events.value = await GeoService.getEventsByCityGeoCitiesCityIdEventsGet(
@@ -255,7 +328,20 @@ const onMapReady = async (mapka) => {
         console.error("Leaflet map object is not available.");
     }
 };
-
+watch([city_id, () => authStore.logined], async (newCityId) => {
+    if (newCityId) {
+        listView.value = false;
+        events.value = await GeoService.getEventsByCityGeoCitiesCityIdEventsGet(
+            city_id.value
+        );
+        map.value.leafletObject.eachLayer((layer) => {
+            if (layer instanceof L.Marker) {
+                map.value.leafletObject.removeLayer(layer);
+            }
+        });
+        showPoints(events.value);
+    }
+});
 function closePopup() {
     showPopup.value = false;
     setTimeout(() => {

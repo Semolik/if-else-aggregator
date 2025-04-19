@@ -127,6 +127,18 @@
                     >
                         Друзья
                     </app-button>
+                    <app-button
+                        active
+                        class="mt-auto"
+                        @click="
+                            () => {
+                                isSidebarOpen = false;
+                                authStore.logout();
+                            }
+                        "
+                    >
+                        Выйти из аккаунта
+                    </app-button>
                 </template>
             </div>
         </div>
@@ -376,6 +388,10 @@ header {
         left: -100vw;
         width: 100vw;
         top: 60px;
+
+        .default-sidebar-content {
+            height: calc(100% - 60px);
+        }
     }
 
     &.active {

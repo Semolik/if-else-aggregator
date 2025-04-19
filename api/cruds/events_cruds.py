@@ -1,4 +1,4 @@
-from sqlalchemy import desc, and_, or_
+from sqlalchemy import case, desc, and_, or_
 import uuid
 from datetime import datetime
 from typing import List, Literal, Optional
@@ -10,7 +10,7 @@ from models.user_models import FriendRelation, User
 from models.categories_models import Category
 from models.files_models import Image
 from cruds.base_crud import BaseCRUD
-from models.events_models import Event, EventInvitation, EventInviteStatus, EventTagRelation, EventUserInterested
+from models.events_models import City, Event, EventInvitation, EventInviteStatus, EventTagRelation, EventUserInterested
 from models.counterparty_models import Counterparty, CounterpartyRequest
 
 
@@ -142,27 +142,24 @@ class EventsCRUD(BaseCRUD):
             query = select(Event).join(
                 Counterparty,
                 Event.counterparty_id == Counterparty.id
-            ).where(
-                # Проверяем, что контрагент имеет принятую заявку
+            ).outerjoin(City, Event.city_id == City.id).where(
                 Counterparty.id.in_(accepted_counterparty_subquery),
-
-                # Проверяем, что событие находится в заданной области
                 func.ST_Contains(
                     func.ST_MakeEnvelope(
                         lower_left_longitude, lower_left_latitude,
                         upper_right_longitude, upper_right_latitude,
                         4326
                     ),
-                    Event.coordinates
+                    case(
+                        (Event.coordinates != None, Event.coordinates),
+                        (Event.coordinates == None, City.coordinates)
+                    )
                 )
             ).order_by(desc(Event.start_date))
 
-            # Загружаем связанные данные
             query = query.options(
                 *self.get_load_event_relations()
             )
-
-            # Выполняем запрос
             result = await self.db.execute(query)
             return result.scalars().all()
 
