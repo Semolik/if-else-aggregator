@@ -35,27 +35,38 @@
                         color="neutral" />
                 </div>
                 <div class="filter-item">
-                    <div class="menu-label">Категории</div>
-                    <USelectMenu placeholder="Выберите категории" size="lg" :search-input="{
-                        placeholder: 'Поиск категорий',
-                        icon: 'material-symbols:search',
-                    }" label-key="name" class="w-60" multiple color="neutral" />
-                </div>
-                <div class="filter-item">
                     <div class="menu-label">Формат мероприятия</div>
-                    <UTabs color="neutral" :content="false" :items="formats" class="w-80" v-model="selectedFormat" />
+                    <UTabs color="neutral" :content="false" :items="formats" class="w-80"
+                        v-model="selectedFormatValue" />
                 </div>
                 <div class="filter-item">
                     <div class="menu-label">Дата начала</div>
-                    <UInput v-model="dateStart" type="date" size="xl" color="neutral" />
+                    <UInput v-model="startDate" type="date" size="xl" color="neutral" />
                 </div>
                 <div class="filter-item">
                     <div class="menu-label">Дата окончания</div>
-                    <UInput type="date" size="xl" color="neutral" />
+                    <UInput type="date" size="xl" color="neutral" v-model="endDate" :min="startDate" />
                 </div>
             </div>
             <div :class="['results-container', { active: searchFocused }]">
-                контент поиска
+                <div class="markers">
+                    <div class="marker-item event">
+                        Мероприятие
+                    </div>
+                    <div class="marker-item tag">
+                        Тег
+                    </div>
+                    <div class="marker-item organization">
+                        Организация
+                    </div>
+                </div>
+                <div v-if="listResults.length > 0" class="results-list">
+                    <nuxt-link :to="getLink(item)" v-for="item in listResults" :key="item.id"
+                        :class="['result-item', item.entity_type]">
+                        {{ item.entity_data.name || item.entity_data.last_accepted_request.name }}
+                    </nuxt-link>
+                </div>
+
             </div>
         </div>
 
@@ -68,54 +79,99 @@
     </div>
 </template>
 <script setup>
-import { TagsService, GeoService } from "@/client";
+import { TagsService, GeoService, SearchService } from "@/client";
+import { routesNames } from "@typed-router";
+import { useAppStateStore } from "~/stores/app-state";
+const appStateStore = useAppStateStore();
+const cities = await appStateStore.getCities();
+// Управление фильтрами и фокусом
 const filtersOpen = ref(false);
-const listResults = ref([]);
-const searchQuery = ref("");
 const searchFocused = ref(false);
+const getLink = (item) => {
+    if (item.entity_type === "event") {
+        return { name: routesNames.eventsEventId, params: { event_id: item.id } };
+    } else if (item.entity_type === "organization") {
+        return { name: routesNames.organizationsOrganizationId, params: { organization_id: item.id } };
+    } else if (item.entity_type === "tag") {
+        return { name: routesNames.tagsTagId, params: { tag_id: item.id } };
+    }
+};
+// Результаты поиска
+const listResults = ref([]);
+
+// Поисковый запрос
+const searchQuery = ref("");
+
+// Дата и время
 const now = new Date();
 now.setMinutes(0, 0, 0, 0);
-const startDate = ref(now.toISOString().slice(0, 16));
-const end = new Date(now);
-end.setHours(end.getHours() + 1);
-const endDate = ref(end.toISOString().slice(0, 16));
-watch(filtersOpen, (newVal) => {
-    if (newVal) {
-        searchFocused.value = true;
-    }
-});
+
+const startDate = ref("");
+const endDate = ref("");
+
+// Форматы (онлайн/оффлайн)
+const formats = ref([
+    { label: "Не важно", value: "any" },
+    { label: "Онлайн", value: "online" },
+    { label: "Оффлайн", value: "offline" },
+]);
+const selectedFormatValue = ref(formats.value[0].value);
+
+// Теги и города
 const tags = ref(await TagsService.getTagsTagsGet());
 const selectedTags = ref([]);
 
-const formats = ref([
-    {
-        label: "Не важно",
-        value: "any",
-    },
-    {
-        label: "Онлайн",
-        value: "online",
-    },
-    {
-        label: "Оффлайн",
-        value: "offline",
-    },
-]);
-const selectedFormat = ref(formats.value[0].value);
-const cities = ref(await GeoService.getCitiesGeoCitiesGet());
 const selectedCity = ref(null);
-watch(searchQuery, async (query) => {
-    let requestData = [query];
-    if (filtersOpen.value) {
-        requestData.push(selectedFormatValue.value);
-        requestData.push(selectedTags.value.map((tag)=>tag.id));
-        requestData.push(startDate.value);
-        requestData.push(endDate.value);
-        requestData.push(selectedCity.value);
-        // requestData = {...requestData, online: selectedFormatValue.value, tagsIds: selectedTags.value.map((tag) => tag.id), dateFrom: startDate.value, dateTo:endDate.value, cityId:selectedCity.value }
+
+
+// Открытие фильтров активирует фокус на поиске
+watch(filtersOpen, (newVal) => {
+    if (newVal) {
+        searchFocused.value = true;
+        if (appStateStore.selectedCity) {
+            selectedCity.value = appStateStore.selectedCity;
+        }
     }
-    listResults.value = await SearchService.searchEntitiesSearchGet(...requestData);
-})
+});
+watch(startDate, (value) => {
+    if (new Date(value) > new Date(endDate.value)) {
+        const newEnd = new Date(new Date(value).getTime() + 24 * 60 * 60 * 1000);
+        endDate.value = new Date(
+            newEnd.getTime() - newEnd.getTimezoneOffset() * 60000
+        )
+            .toISOString().split("T")[0];
+    }
+});
+// Основной обработчик поиска
+watch([searchQuery, selectedTags, selectedCity, selectedFormatValue, startDate, endDate], async () => {
+    const query = searchQuery.value.trim();
+    if (!query) {
+        listResults.value = [];
+        return;
+    }
+    const params = {
+        query: query,
+        online: selectedFormatValue.value === "online" ? true : selectedFormatValue.value === "offline" ? false : null,
+        tags_ids: selectedTags.value.length ? selectedTags.value.map((tag) => tag.id) : null,
+        date_from: startDate.value ? new Date(startDate.value).toISOString() : null,
+        date_to: endDate.value ? new Date(endDate.value).toISOString() : null,
+        city_id: selectedCity.value ? selectedCity.value.id : null,
+    };
+
+    try {
+        listResults.value = await SearchService.searchEntitiesSearchGet(
+            params.query,
+            params.online,
+            params.tags_ids,
+            params.date_from, params.date_to,
+            params.city_id);
+
+        console.log("Search results:", listResults.value);
+    } catch (error) {
+        console.error("Search error:", error);
+        listResults.value = [];
+    }
+});
 </script>
 <style lang="scss" scoped>
 .search-container {
@@ -255,9 +311,11 @@ watch(searchQuery, async (query) => {
     }
 
     $dropdown-menu-height: 90px;
+
     & {
         --dropdown-menu-height: 90px;
     }
+
     @include md(true) {
         & {
             --dropdown-menu-height: 60px;
@@ -292,12 +350,21 @@ watch(searchQuery, async (query) => {
             display: flex;
             border-bottom: 1px solid $border-color;
             overflow-y: auto;
+
             &::-webkit-scrollbar {
                 max-height: 8px;
             }
-            @include md(true) {
+
+            @include md {
                 overflow-x: auto;
                 gap: 10px;
+
+                &::-webkit-scrollbar {
+                    display: none;
+                }
+            }
+
+            @include md(true) {
                 &::-webkit-scrollbar {
                     display: none;
                 }
@@ -322,17 +389,105 @@ watch(searchQuery, async (query) => {
         }
 
         .results-container {
-            padding: 10px;
+            padding: 20px;
             position: absolute;
             top: -60px;
             left: 0;
+            gap: 10px;
+            display: flex;
+            flex-direction: column;
             width: 100%;
             background-color: white;
             transition: all 0.15s ease;
             border-bottom: 1px solid $border-color;
 
+            .markers {
+                display: flex;
+                gap: 20px;
+
+                .marker-item {
+                    &::before {
+                        content: "";
+                        display: inline-block;
+                        width: 10px;
+                        height: 10px;
+                        border-radius: 50%;
+                        margin-right: 5px;
+                    }
+
+                    &.event::before {
+                        background-color: hsl(160, 100%, 60%);
+                    }
+
+                    &.tag::before {
+                        background-color: hsl(281, 100%, 60%);
+                    }
+
+                    &.organization::before {
+                        background-color: hsl(204, 100%, 60%);
+                    }
+                }
+            }
+
             &.active {
                 top: 0;
+
+                .results-list {
+                    display: flex;
+                }
+            }
+
+            .results-list {
+                display: none;
+                flex-direction: row;
+                gap: 10px;
+                max-height: 200px;
+                overflow-y: auto;
+
+                &::-webkit-scrollbar {
+                    max-height: 8px;
+                }
+
+                @include md(true) {
+                    &::-webkit-scrollbar {
+                        display: none;
+                    }
+                }
+
+                .result-item {
+                    padding: 10px 20px;
+                    border-radius: 10px;
+                    background-color: $secondary-bg;
+                    color: $text-color;
+                    font-size: 16px;
+                    text-decoration: none;
+
+                    &::before {
+                        content: "";
+                        display: inline-block;
+                        width: 10px;
+                        height: 10px;
+                        border-radius: 50%;
+                        margin-right: 5px;
+                    }
+
+                    &.event::before {
+                        background-color: hsl(160, 100%, 60%);
+                    }
+
+                    &.tag::before {
+                        background-color: hsl(281, 100%, 60%);
+                    }
+
+                    &.counterparty::before {
+                        background-color: hsl(204, 100%, 60%);
+                    }
+
+                    &:hover {
+                        background-color: $primary-bg;
+                        color: $text-color-secondary;
+                    }
+                }
             }
         }
     }

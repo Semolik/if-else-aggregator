@@ -5,10 +5,7 @@
             <nuxt-link class="header_logo" href="/">
                 IF-ELSE-AGGREGATOR
             </nuxt-link>
-            <div
-                class="city-selector"
-                @click="appStateStore.selectCityModalOpen = true"
-            >
+            <div class="city-selector" @click="appStateStore.selectCityModalOpen = true">
                 {{
                     appStateStore.city_id
                         ? appStateStore.selectedCity?.name
@@ -24,25 +21,20 @@
                     </div>
                 </li>
                 <li class="hide-logged">
-                    <div
-                        class="blue link"
-                        @click="appStateStore.openRegisterModal"
-                    >
+                    <div class="blue link" @click="appStateStore.openRegisterModal">
                         Зарегистрироваться
                     </div>
                 </li>
             </ul>
             <ul v-else>
                 <div class="logined">
-                    <NuxtLink :to="{ name: routesNames.lk.userProfile }">
-                        <UAvatar
-                            icon="material-symbols:image"
-                            size="xl"
-                            :src="authStore.userData?.image"
-                            :ui="{
-                                root: 'cursor-pointer inline-flex items-center justify-center shrink-0 select-none overflow-hidden rounded-full align-middle bg-(--ui-bg-elevated)',
-                            }"
-                        />
+                    <NuxtLink class="flex items-center" :to="{ name: routesNames.lk.userProfile }">
+                        <span class="userName">
+                            {{ authStore.userData?.name }}
+                        </span>
+                        <UAvatar icon="material-symbols:image" size="xl" :src="authStore.userData?.image" :ui="{
+                            root: 'cursor-pointer inline-flex items-center justify-center shrink-0 select-none overflow-hidden rounded-full align-middle bg-(--ui-bg-elevated)',
+                        }" />
                     </NuxtLink>
                 </div>
             </ul>
@@ -51,24 +43,17 @@
             <Icon name="ci:hamburger-lg" />
         </div>
 
-        <div
-            class="overlay"
-            :class="{ active: isSidebarOpen }"
-            @click="closeSidebar"
-        ></div>
+        <div class="overlay" :class="{ active: isSidebarOpen }" @click="closeSidebar"></div>
 
         <div class="sidebar" :class="{ active: isSidebarOpen }" id="sidebar">
             <div id="sidebar-content" class="sidebar-content"></div>
             <div class="default-sidebar-content">
-                <app-button
-                    active
-                    @click="
-                        () => {
-                            isSidebarOpen = false;
-                            selectCityModalOpen = true;
-                        }
-                    "
-                >
+                <app-button active @click="
+                    () => {
+                        isSidebarOpen = false;
+                        selectCityModalOpen = true;
+                    }
+                ">
                     {{
                         appStateStore.selectedCity
                             ? appStateStore.selectedCity.name
@@ -79,52 +64,34 @@
                     </span>
                 </app-button>
                 <template v-if="!authStore.logined">
-                    <app-button
-                        active
-                        @click="
-                            () => {
-                                isSidebarOpen = false;
-                                appStateStore.openLoginModal();
-                            }
-                        "
-                    >
+                    <app-button active @click="
+                        () => {
+                            isSidebarOpen = false;
+                            appStateStore.openLoginModal();
+                        }
+                    ">
                         Войти в аккаунт
                     </app-button>
-                    <app-button
-                        active
-                        @click="
-                            () => {
-                                isSidebarOpen = false;
-                                appStateStore.openRegisterModal();
-                            }
-                        "
-                    >
+                    <app-button active @click="
+                        () => {
+                            isSidebarOpen = false;
+                            appStateStore.openRegisterModal();
+                        }
+                    ">
                         Зарегистрироваться
                     </app-button>
                 </template>
                 <template v-else>
-                    <app-button
-                        active
-                        :to="{ name: routesNames.lk.userProfile }"
-                    >
+                    <app-button active :to="{ name: routesNames.lk.userProfile }">
                         Профиль
                     </app-button>
-                    <app-button
-                        active
-                        :to="{ name: routesNames.lk.userEvents }"
-                    >
+                    <app-button active :to="{ name: routesNames.lk.userEvents }">
                         Избранные мероприятия
                     </app-button>
-                    <app-button
-                        active
-                        :to="{ name: routesNames.lk.tagsFavorites }"
-                    >
+                    <app-button active :to="{ name: routesNames.lk.tagsFavorites }">
                         Избранные теги
                     </app-button>
-                    <app-button
-                        active
-                        :to="{ name: routesNames.lk.userFriends }"
-                    >
+                    <app-button active :to="{ name: routesNames.lk.userFriends }">
                         Друзья
                     </app-button>
                 </template>
@@ -174,6 +141,7 @@ header {
     position: fixed;
     top: 0;
     z-index: 10;
+
     .bread-crumb-menu {
         display: none;
         position: absolute;
@@ -198,6 +166,7 @@ header {
                 height: 22px;
                 width: 22px;
             }
+
             @include flex-center;
         }
 
@@ -205,6 +174,7 @@ header {
             display: block;
         }
     }
+
     .city-selector {
         background: $text-color;
         height: min-content;
@@ -214,6 +184,7 @@ header {
         padding: 2px 10px;
         border-radius: 20px;
         cursor: pointer;
+
         @include xl(true) {
             display: none;
         }
@@ -222,6 +193,7 @@ header {
             background: $text-color-secondary;
         }
     }
+
     .header-left {
         display: flex;
         align-items: center;
@@ -258,6 +230,7 @@ header {
             color: #0066ff;
             text-decoration: none;
         }
+
         @include xl(true) {
             width: 100%;
             text-align: center;
@@ -279,16 +252,39 @@ header {
             display: inline-flex;
             height: 100%;
             margin: 0;
+
             .logined {
                 display: flex;
                 align-items: center;
                 justify-content: center;
+
+                .userName {
+                    padding-right: 10px;
+                    font-size: 14px;
+                    display: block;
+                    max-width: 250px;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+
+                    @include md(true) {
+                        max-width: 150px;
+                    }
+
+                    @include sm(true) {
+                        display: none;
+                    }
+                }
+
             }
+
+
             li {
                 list-style: none;
                 font-size: 100%;
                 height: 100%;
                 position: relative;
+
                 .divider {
                     background: $border-color;
                     display: block;
@@ -299,6 +295,7 @@ header {
                     position: relative;
                     top: 20%;
                 }
+
                 .link {
                     align-items: center;
                     text-decoration: none;
@@ -336,6 +333,7 @@ header {
                         }
                     }
                 }
+
                 @include sm(true) {
                     display: none;
                 }
@@ -343,6 +341,7 @@ header {
         }
     }
 }
+
 .overlay {
     display: none;
     position: fixed;
@@ -390,7 +389,7 @@ header {
         display: none;
     }
 
-    .sidebar-content:empty + .default-sidebar-content {
+    .sidebar-content:empty+.default-sidebar-content {
         display: flex;
     }
 }
