@@ -4,6 +4,6 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
     if (!authStore.logined) {
         try {
             await authStore.getUserData();
-        } catch {}
+        } catch (e) {}
     }
 });

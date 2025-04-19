@@ -54,13 +54,13 @@ export default defineNuxtConfig({
         },
     },
     css: ["@/styles/global.scss", "@/styles/main.css"],
-    nitro: {
-        devProxy: {
-            "/api": {
-                target: "http://localhost:8000",
-                changeOrigin: true,
-                prependPath: true,
-                cookieDomainRewrite: false,
+    routeRules: {
+        "/api/**": {
+            proxy: {
+                to:
+                    process.env.NODE_ENV === "development"
+                        ? "http://localhost:8000/**"
+                        : "http://api:8000/**",
             },
         },
     },

@@ -7,7 +7,7 @@ export default defineNuxtRouteMiddleware(async (context) => {
     const { logined, userData } = storeToRefs(authStore);
     try {
         await authStore.getUserData();
-    } catch {}
+    } catch (e) {}
     if (!logined.value || !authStore.roleEqualOrHigher(UserRole.ADMIN)) {
         return navigateTo({ name: routesNames.login });
     }
