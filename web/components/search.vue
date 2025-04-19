@@ -10,6 +10,7 @@
                     <Icon name="ci:search-magnifying-glass" class="icon"></Icon>
                 </div>
                 <input
+                    v-model="searchQuery"
                     type="text"
                     placeholder="Поиск по мероприятиям, тегам и организациям..."
                     @focus="searchFocused = true"
@@ -66,41 +67,69 @@
                     />
                 </div>
                 <div class="filter-item">
-                    <div class="menu-label">Категории</div>
-                    <USelectMenu
-                        placeholder="Выберите категории"
-                        size="lg"
-                        :search-input="{
-                            placeholder: 'Поиск категорий',
-                            icon: 'material-symbols:search',
-                        }"
-                        label-key="name"
-                        class="w-60"
-                        multiple
-                        color="neutral"
-                    />
-                </div>
-                <div class="filter-item">
                     <div class="menu-label">Формат мероприятия</div>
                     <UTabs
                         color="neutral"
                         :content="false"
                         :items="formats"
                         class="w-80"
-                        v-model="selectedFormat"
+                        v-model="selectedFormatValue"
                     />
                 </div>
                 <div class="filter-item">
                     <div class="menu-label">Дата начала</div>
-                    <UInput type="date" size="xl" color="neutral" />
+                    <UInput
+                        v-model="startDate"
+                        type="date"
+                        size="xl"
+                        color="neutral"
+                    />
                 </div>
                 <div class="filter-item">
                     <div class="menu-label">Дата окончания</div>
-                    <UInput type="date" size="xl" color="neutral" />
+                    <UInput
+                        type="date"
+                        size="xl"
+                        color="neutral"
+                        v-model="endDate"
+                        :min="startDate"
+                    />
                 </div>
+                <app-button
+                    class="text-center pb-3 h-[40px] mb-[5px] whitespace-nowrap min-w-60 mt-auto ml-auto"
+                    color="neutral"
+                    variant="primary"
+                    :active="filtersOpen"
+                    @click="resetFilters"
+                >
+                    Сбросить фильтры
+                </app-button>
             </div>
-            <div :class="['results-container', { active: searchFocused }]">
-                контент поиска
+            <div
+                :class="['results-container', { active: searchFocused }]"
+                v-if="searchQuery || listResults.length"
+            >
+                <div class="markers">
+                    <div
+                        :class="['marker-item', markerKey]"
+                        v-for="(marketValue, markerKey) in entityMarkers"
+                    >
+                        {{ marketValue }}
+                    </div>
+                </div>
+                <div class="results-list">
+                    <nuxt-link
+                        :to="getLink(item)"
+                        v-for="item in listResults"
+                        :key="item.id"
+                        :class="['result-item marker-item', item.entity_type]"
+                    >
+                        {{
+                            item.entity_data.name ||
+                            item.entity_data.last_accepted_request.name
+                        }}
+                    </nuxt-link>
+                </div>
             </div>
         </div>
 
@@ -116,34 +145,160 @@
     </div>
 </template>
 <script setup>
-import { TagsService, GeoService } from "@/client";
+import { TagsService, GeoService, SearchService } from "@/client";
+import { routesNames } from "@typed-router";
+import { useAppStateStore } from "~/stores/app-state";
+const appStateStore = useAppStateStore();
+const cities = await appStateStore.getCities();
+
 const filtersOpen = ref(false);
 const searchFocused = ref(false);
-watch(filtersOpen, (newVal) => {
-    if (newVal) {
-        searchFocused.value = true;
+const getLink = (item) => {
+    if (item.entity_type === "event") {
+        return {
+            name: routesNames.eventsEventId,
+            params: { event_id: item.id },
+        };
+    } else if (item.entity_type === "organization") {
+        return {
+            name: routesNames.organizationsOrganizationId,
+            params: { organization_id: item.id },
+        };
+    } else if (item.entity_type === "tag") {
+        return { name: routesNames.tagsTagId, params: { tag_id: item.id } };
     }
-});
+};
+const listResults = ref([]);
+
+const searchQuery = ref("");
+const now = new Date();
+now.setMinutes(0, 0, 0, 0);
+
+const startDate = ref("");
+const endDate = ref("");
+
+const formats = ref([
+    { label: "Не важно", value: "any" },
+    { label: "Онлайн", value: "online" },
+    { label: "Оффлайн", value: "offline" },
+]);
+const selectedFormatValue = ref(formats.value[0].value);
+
 const tags = ref(await TagsService.getTagsTagsGet());
 const selectedTags = ref([]);
 
-const formats = ref([
-    {
-        label: "Не важно",
-        value: "any",
-    },
-    {
-        label: "Онлайн",
-        value: "online",
-    },
-    {
-        label: "Оффлайн",
-        value: "offline",
-    },
-]);
-const selectedFormat = ref(formats.value[0].value);
-const cities = ref(await GeoService.getCitiesGeoCitiesGet());
 const selectedCity = ref(null);
+watch(filtersOpen, (newVal) => {
+    if (newVal) {
+        searchFocused.value = true;
+        if (appStateStore.selectedCity) {
+            selectedCity.value = appStateStore.selectedCity;
+        }
+    }
+});
+watch(startDate, (value) => {
+    if (new Date(value) > new Date(endDate.value)) {
+        const newEnd = new Date(
+            new Date(value).getTime() + 24 * 60 * 60 * 1000
+        );
+        endDate.value = new Date(
+            newEnd.getTime() - newEnd.getTimezoneOffset() * 60000
+        )
+            .toISOString()
+            .split("T")[0];
+    }
+});
+const entityLabels = {
+    organization: "Организация",
+    event: "Мероприятие",
+    tag: "Тег",
+};
+const entityMarkers = computed(() => {
+    if (filtersOpen.value) {
+        return {
+            event: "Мероприятие (при выборе фильтрации показываются только мероприятия)",
+        };
+    }
+    if (!searchQuery.value.length && !listResults.value.length) {
+        return entityLabels;
+    }
+    const allTypes = listResults.value.map((result) => result.entity_type);
+    let labels = {};
+    for (let label in entityLabels) {
+        if (allTypes.includes(label)) {
+            labels[label] = entityLabels[label];
+        }
+    }
+    return labels;
+});
+const resetFilters = () => {
+    selectedTags.value = [];
+    startDate.value = "";
+    endDate.value = "";
+    selectedFormatValue.value = formats.value[0].value;
+    filtersOpen.value = false;
+};
+
+watch(
+    [
+        searchQuery,
+        selectedTags,
+        selectedCity,
+        selectedFormatValue,
+        startDate,
+        endDate,
+        filtersOpen,
+    ],
+    async () => {
+        const query = searchQuery.value.trim();
+        if (!query && !filtersOpen.value) {
+            listResults.value = [];
+            return;
+        }
+        const params = {
+            query: query,
+            online:
+                selectedFormatValue.value === "online"
+                    ? true
+                    : selectedFormatValue.value === "offline"
+                      ? false
+                      : null,
+            tags_ids: selectedTags.value.length
+                ? selectedTags.value.map((tag) => tag.id)
+                : null,
+            date_from: startDate.value
+                ? new Date(startDate.value).toISOString()
+                : null,
+            date_to: endDate.value
+                ? new Date(endDate.value).toISOString()
+                : null,
+            city_id: selectedCity.value ? selectedCity.value.id : null,
+        };
+
+        try {
+            listResults.value = await SearchService.searchEntitiesSearchGet(
+                params.query,
+                params.online,
+                params.tags_ids,
+                params.date_from,
+                params.date_to,
+                params.city_id
+            );
+
+            listResults.value = listResults.value.map((item) => {
+                if (item.entity_type === "event") {
+                    item.entity_data.name = `${item.entity_data.name} (${item.entity_data.start_date.split("T")[0].split("-").reverse().join(".")}) - ${item.entity_data.tags
+                        .map((tag) => tag.name)
+                        .join(", ")}`;
+                }
+                return item;
+            });
+        } catch (error) {
+            console.error("Search error:", error);
+            listResults.value = [];
+        }
+    }
+);
 </script>
 <style lang="scss" scoped>
 .search-container {
@@ -156,8 +311,10 @@ const selectedCity = ref(null);
     .search-palette {
         z-index: 4;
     }
+
     &.active {
         z-index: 10;
+
         @include md(true) {
             display: grid;
             align-items: center;
@@ -177,24 +334,29 @@ const selectedCity = ref(null);
                 aspect-ratio: 1;
                 margin-right: 20px;
             }
+
             .input-container .icon-container .icon {
                 background: white;
                 width: 20px !important;
                 height: 20px !important;
             }
+
             .input-container input {
                 padding: 0px 0px !important;
                 margin-left: 0px !important;
                 order: 0;
             }
+
             .input-container .filterTitle {
                 order: 1;
             }
         }
+
         .global-placeholder {
             opacity: 1;
             pointer-events: auto;
         }
+
         .search-palette .input-container {
             .filterTitle span,
             input {
@@ -226,19 +388,25 @@ const selectedCity = ref(null);
                     white-space: nowrap;
                     color: $text-color-tertiary;
                 }
+
                 .small-label {
                     font-size: 12px;
                 }
+
                 @include md(true) {
                     gap: 5px;
                     padding-right: 10px;
+
                     .large-label {
                         display: none;
                     }
+
                     flex-direction: column;
                 }
+
                 @include md {
                     padding-right: 20px;
+
                     .small-label {
                         display: none;
                     }
@@ -267,10 +435,13 @@ const selectedCity = ref(null);
             }
         }
     }
+
     $dropdown-menu-height: 90px;
+
     & {
         --dropdown-menu-height: 90px;
     }
+
     @include md(true) {
         & {
             --dropdown-menu-height: 60px;
@@ -281,14 +452,17 @@ const selectedCity = ref(null);
         position: relative;
         width: 100%;
         z-index: 2;
+
         &.filters-open {
             .dropdown-menu {
                 top: 0;
             }
+
             .results-container.active {
                 top: calc(100% + var(--dropdown-menu-height));
             }
         }
+
         .dropdown-menu {
             position: absolute;
             top: calc(-1 * var(--dropdown-menu-height));
@@ -302,12 +476,21 @@ const selectedCity = ref(null);
             display: flex;
             border-bottom: 1px solid $border-color;
             overflow-y: auto;
+
             &::-webkit-scrollbar {
                 max-height: 8px;
             }
-            @include md(true) {
+
+            @include md {
                 overflow-x: auto;
                 gap: 10px;
+
+                &::-webkit-scrollbar {
+                    display: none;
+                }
+            }
+
+            @include md(true) {
                 &::-webkit-scrollbar {
                     display: none;
                 }
@@ -322,6 +505,7 @@ const selectedCity = ref(null);
                     font-size: 14px;
                     color: $text-color;
                     font-weight: 600;
+
                     @include md(true) {
                         display: none;
                     }
@@ -330,23 +514,87 @@ const selectedCity = ref(null);
         }
 
         .results-container {
-            padding: 10px;
+            padding: 20px;
             position: absolute;
             top: -60px;
             left: 0;
+            gap: 20px;
+            display: flex;
+            flex-direction: column;
             width: 100%;
             background-color: white;
             transition: all 0.15s ease;
+            overflow: hidden;
+            height: 60px;
             border-bottom: 1px solid $border-color;
+            .marker-item {
+                &::before {
+                    content: "";
+                    display: inline-block;
+                    width: 10px;
+                    height: 10px;
+                    border-radius: 50%;
+                    margin-right: 5px;
+                }
+
+                &.event::before {
+                    background-color: hsl(160, 100%, 60%);
+                }
+
+                &.tag::before {
+                    background-color: hsl(281, 100%, 60%);
+                }
+
+                &.organization::before {
+                    background-color: hsl(204, 100%, 60%);
+                }
+            }
+            .markers {
+                display: flex;
+                gap: 20px;
+
+                .marker-item {
+                    font-size: 14px;
+                }
+            }
+
             &.active {
                 top: 0;
+                height: min-content;
+            }
+
+            .results-list {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 10px;
+                overflow-y: auto;
+
+                &::-webkit-scrollbar {
+                    max-height: 8px;
+                }
+
+                @include md(true) {
+                    flex-direction: column;
+                    &::-webkit-scrollbar {
+                        display: none;
+                    }
+                }
+
+                .result-item {
+                    padding: 10px 20px;
+                    border: 1px solid $text-color-tertiary;
+                    border-radius: 10px;
+                    &:hover {
+                        background-color: $text-color;
+                        color: white;
+                    }
+                }
             }
         }
     }
 
     .global-placeholder {
         position: fixed;
-
         background-color: rgba(0, 0, 0, 0.5);
         opacity: 0;
         pointer-events: none;
