@@ -120,6 +120,7 @@ async def update_event(
         tags_ids.append(db_tag.id)
     await events_crud.update_event(
         tags_ids=tags_ids,
+        link=event.link,
         event=db_event,
         category_id=event.category_id,
         name=event.name,

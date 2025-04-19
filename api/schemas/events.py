@@ -13,6 +13,7 @@ from geoalchemy2.shape import to_shape
 
 
 class EventBase(BaseModel):
+    link: str
     name: str
     description: str
     start_date: datetime = Field(default_factory=datetime.now)

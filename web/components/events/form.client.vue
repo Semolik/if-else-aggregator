@@ -109,6 +109,13 @@
                     @validationState="(state) => (nameIsValid = state)"
                 />
                 <app-input
+                    v-model="link"
+                    label="Ссылка на внешний ресурс"
+                    white
+                    :validator="linkValidator"
+                    @validationState="(state) => (LinkIsValid = state)"
+                />
+                <app-input
                     v-model="description"
                     label="Описание мероприятия"
                     white
@@ -331,6 +338,7 @@ const formats = ref([
 ]);
 const selectedFormat = ref(formats.value[0].value);
 const name = ref("");
+const link = ref("");
 const nameIsValid = ref(false);
 const description = ref("");
 
@@ -507,6 +515,14 @@ const clearMarkers = () => {
         }
     });
 };
+const LinkIsValid = ref(false);
+const linkValidator = () => {
+    if (!link.value) return true;
+    const expression =
+        /https?:\/\/(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\+.~#?&//=]*)/;
+    const regex = new RegExp(expression);
+    return link.value.match(regex);
+};
 const addLocationToMap = (lat, lng) => {
     L.marker([lat, lng], {
         icon: createColoredMarkerIcon("red"),
@@ -555,6 +571,7 @@ const formIsValid = computed(() => {
         category_id.value &&
         startDate.value &&
         endDate.value &&
+        LinkIsValid.value &&
         (selectedFormat.value === "online"
             ? selectedCity.value
             : selectedLocation.value) &&
@@ -579,6 +596,7 @@ const formIsChanged = computed(() => {
     const set2 = new Set(event.value.tags.map((tag) => tag.name));
     return !!(
         name.value !== event.value.name ||
+        link.value !== event.value.link ||
         description.value !== event.value.description ||
         startDate.value !== event.value.start_date ||
         endDate.value !== event.value.end_date ||
@@ -601,6 +619,8 @@ const setEventData = (event) => {
     startDate.value = event.start_date;
     endDate.value = event.end_date;
     selectedFormat.value = event.online ? "online" : "offline";
+    link.value = event.link;
+
     if (event.city) {
         selectedCity.value = {
             label: event.city.name,
@@ -637,6 +657,7 @@ const setEventData = (event) => {
     tagsIsValid.value = true;
     categoriesIsValid.value = true;
     selectedLocationIsValid.value = true;
+    LinkIsValid.value = true;
 };
 if (props.eventId) {
     event.value = await EventService.getEventFullEventsEventIdFullGet(
@@ -757,6 +778,7 @@ const save = async () => {
         start_date: startDate.value,
         end_date: endDate.value,
         online: selectedFormat.value === "online",
+        link: link.value,
         location:
             selectedFormat.value === "online"
                 ? selectedCity.value.label

@@ -37,6 +37,7 @@ defineProps({
 <style scoped lang="scss">
 .events-count {
     font-size: 14px;
+    white-space: nowrap;
     color: $text-color;
 
     @include md(true) {

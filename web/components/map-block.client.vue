@@ -347,55 +347,8 @@ function closePopup() {
         currentEvent.value = null;
     }, 500); // 0.5 seconds timer
 }
-const getDateString = (event) => {
-    const startDate = new Date(event.start_date);
-    const endDate = new Date(event.end_date);
-    const useShort =
-        startDate.getDate() === endDate.getDate() &&
-        startDate.getMonth() === endDate.getMonth() &&
-        startDate.getFullYear() === endDate.getFullYear();
-
-    const now = new Date();
-    const options = {
-        day: "2-digit",
-        month: "long",
-        hour: "2-digit",
-        minute: "2-digit",
-    };
-    if (startDate.getFullYear() !== now.getFullYear()) {
-        options.year = "numeric";
-    }
-    const startString = startDate
-        .toLocaleDateString("ru-RU", options)
-        .replace(" г.", "");
-    if (useShort) {
-        return (
-            startString +
-            " - " +
-            endDate.toLocaleTimeString("ru-RU", {
-                hour: "2-digit",
-                minute: "2-digit",
-            })
-        );
-    }
-    if (endDate.getFullYear() !== now.getFullYear()) {
-        options.year = "numeric";
-    }
-    const endString = endDate
-        .toLocaleDateString("ru-RU", options)
-        .replace(" г.", "");
-    return startString + " - " + endString;
-};
 </script>
 <style lang="scss" scoped>
-.leaflet-wrapper {
-    @include md(true) {
-        aspect-ratio: 1;
-    }
-    @include md {
-        min-height: 500px;
-    }
-}
 .main {
     display: flex;
     flex-direction: column;
@@ -410,8 +363,23 @@ const getDateString = (event) => {
         isolation: isolate;
         width: 100%;
         min-height: 200px;
+        .leaflet-wrapper {
+            @include md(true) {
+                aspect-ratio: 1;
+            }
+            @include md {
+                min-height: 500px;
+            }
+        }
         &.listView {
             height: v-bind(mapHeightString);
+            @include sm(true) {
+                height: 70vh;
+                .leaflet-wrapper {
+                    aspect-ratio: none;
+                }
+            }
+
             .list-view-label {
                 display: block;
             }

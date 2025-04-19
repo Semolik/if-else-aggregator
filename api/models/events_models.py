@@ -76,6 +76,7 @@ class Event(Base):
     start_date = Column(DateTime, nullable=False)
     end_date = Column(DateTime, nullable=False)
     online = Column(Boolean, nullable=False)
+    link = Column(String, nullable=False, default="")
     coordinates = Column(Geometry('POINT'), nullable=True)
     location = Column(String, nullable=True)
     city_id = Column(UUID(as_uuid=True), ForeignKey(

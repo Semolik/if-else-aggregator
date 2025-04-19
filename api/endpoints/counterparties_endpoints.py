@@ -227,6 +227,7 @@ async def create_event(
     event_crud = EventsCRUD(db)
     db_event = await event_crud.create_event(
         name=event.name,
+        link=event.link,
         detail_image_id=detail_image_id,
         preview_image_id=preview_image_id,
         description=event.description,

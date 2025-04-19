@@ -23,6 +23,7 @@ class EventsCRUD(BaseCRUD):
         counterparty_id: uuid.UUID,
         start_date: datetime,
         end_date: datetime,
+        link: str,
         online: bool,
         location: Optional[str],
         latitude: Optional[float],
@@ -36,6 +37,7 @@ class EventsCRUD(BaseCRUD):
 
         event = await self.create(Event(
             name=name,
+            link=link,
             description=description,
             counterparty_id=counterparty_id,
             start_date=start_date,
@@ -66,6 +68,7 @@ class EventsCRUD(BaseCRUD):
         start_date: datetime,
         end_date: datetime,
         online: bool,
+        link: str,
         location: str,
         category_id: uuid.UUID,
         latitude: Optional[float],
@@ -77,6 +80,7 @@ class EventsCRUD(BaseCRUD):
         event.description = description
         event.start_date = start_date
         event.end_date = end_date
+        event.link = link
         event.online = online
         event.location = location
         event.coordinates = ST_GeomFromText(
@@ -143,7 +147,7 @@ class EventsCRUD(BaseCRUD):
                 Counterparty,
                 Event.counterparty_id == Counterparty.id
             ).outerjoin(City, Event.city_id == City.id).where(
-                Counterparty.id.in_(accepted_counterparty_subquery),
+                Counterparty.id.in_(select(accepted_counterparty_subquery)),
                 func.ST_Contains(
                     func.ST_MakeEnvelope(
                         lower_left_longitude, lower_left_latitude,

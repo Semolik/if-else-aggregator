@@ -129,6 +129,9 @@
                             <div class="tag format online" v-if="event.online">
                                 Город: {{ event.city.name }}
                             </div>
+                            <div class="tag date">
+                                {{ getDateString(event) }}
+                            </div>
                             <nuxt-link
                                 v-for="tag in event.tags"
                                 :key="tag.id"
@@ -158,6 +161,16 @@
                                 />
                             </div>
                         </div>
+                        <a
+                            class="url"
+                            v-if="event.link"
+                            :href="event.link"
+                            target="_blank"
+                        >
+                            <div class="incons-wrapper">
+                                <Icon name="material-symbols:globe" />
+                            </div>
+                        </a>
                         <UAvatarGroup
                             v-if="friendsInterested"
                             :max="3"
@@ -492,7 +505,7 @@ const toggleInviteFriend = async (friend) => {
                             color: #555;
                             text-decoration: none;
                             cursor: pointer;
-
+                            &.date,
                             &:hover {
                                 background-color: $text-color;
                                 color: white;
@@ -516,6 +529,10 @@ const toggleInviteFriend = async (friend) => {
                     flex-direction: column;
 
                     gap: 10px;
+                    .url .incons-wrapper .iconify {
+                        opacity: 1 !important;
+                    }
+                    .url,
                     .favorite {
                         width: 35px;
                         height: 35px;
@@ -570,11 +587,12 @@ const toggleInviteFriend = async (friend) => {
                 }
                 @include md(true) {
                     flex-direction: column;
-                    align-items: center;
+
                     gap: 10px;
-                    align-items: flex-end;
+
                     .head-actions {
                         width: 100%;
+                        .url,
                         .favorite {
                             height: min-content;
                             padding: 8px 10px;
@@ -593,6 +611,11 @@ const toggleInviteFriend = async (friend) => {
                             display: flex;
                             gap: 10px;
                             border: 1px solid $text-color;
+                        }
+                        .url {
+                            &::before {
+                                content: "Внешний ресурс";
+                            }
                         }
                     }
                 }

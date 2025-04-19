@@ -36,6 +36,7 @@ defineProps({
         align-items: center;
         gap: 10px;
         flex-grow: 1;
+        justify-content: center;
     }
 
     &:hover {
