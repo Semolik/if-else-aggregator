@@ -47,12 +47,14 @@ export class EventService {
      * Get Popular Events By City
      * Получить популярные события по id города
      * @param cityId
+     * @param queryString
      * @param page
      * @returns EventRead Successful Response
      * @throws ApiError
      */
     public static getPopularEventsByCityEventsPopularGet(
         cityId?: string,
+        queryString?: string,
         page: number = 1,
     ): CancelablePromise<Array<EventRead>> {
         return __request(OpenAPI, {
@@ -60,6 +62,7 @@ export class EventService {
             url: '/events/popular',
             query: {
                 'city_id': cityId,
+                'query_string': queryString,
                 'page': page,
             },
             errors: {

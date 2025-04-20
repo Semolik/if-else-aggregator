@@ -32,6 +32,7 @@ watch(
         popularEvents.value = (
             await EventService.getPopularEventsByCityEventsPopularGet(
                 appStateStore.city_id,
+                null,
                 1
             )
         ).slice(0, 8);

@@ -1,11 +1,8 @@
 <template>
     <div class="page" ref="scrollContainer">
         <div class="block">
-            <div class="head">
-                <div class="line">
-                    <div class="name">События от избранных организаторов</div>
-                </div>
-            </div>
+            <div class="name">События от избранных организаторов</div>
+
             <div class="search-line">
                 <app-input
                     v-model="searchQuery"
@@ -35,18 +32,14 @@
 </template>
 
 <script setup>
-import { EventService } from "@/client";
+import { CounterpartiesService } from "@/client";
 import { routesNames } from "@typed-router";
-import { useAppStateStore } from "~/stores/app-state";
-
-const appStateStore = useAppStateStore();
 
 const events = ref([]);
 const hasMore = ref(true);
 const isLoading = ref(false);
 const page = ref(1);
 const searchQuery = ref("");
-const searchMode = ref("all");
 
 const scrollContainer = ref(null);
 const loadMore = async (replace) => {
@@ -54,10 +47,12 @@ const loadMore = async (replace) => {
 
     try {
         isLoading.value = true;
-        const data = await EventService.getPopularEventsByCityEventsPopularGet(
-            appStateStore.city_id,
-            searchQuery.value
-        );
+        const data =
+            await CounterpartiesService.getFavoriteCounterpartiesEventsCounterpartiesFavoritesEventsGet(
+                searchQuery.value,
+                page.value,
+                "all"
+            );
 
         if (!data || data.length === 0) {
             if (page.value === 1) {
@@ -99,12 +94,12 @@ onMounted(() => {
     ).reset;
 });
 
-// watch([searchQuery, searchMode], (newValue) => {
-//     page.value = 1;
-//     hasMore.value = true;
-//     resetedState.value = true;
-//     resetScroll();
-// });
+watch(searchQuery, (newValue) => {
+    page.value = 1;
+    hasMore.value = true;
+    resetedState.value = true;
+    resetScroll();
+});
 </script>
 <style scoped lang="scss">
 .page {
@@ -127,6 +122,11 @@ onMounted(() => {
             @include sm(true) {
                 flex-direction: column;
             }
+        }
+        .name {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 10px;
         }
 
         .events {

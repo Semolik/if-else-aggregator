@@ -51,7 +51,7 @@ def generate_event_name_and_description(system_message, human_message):
 
 
 def get_random_image_from_web(tag):
-    # Выполняем запрос к поисковику Bing
+
     search_url = f"https://www.bing.com/images/search?q={tag}"
     headers = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
@@ -59,16 +59,13 @@ def get_random_image_from_web(tag):
     response = requests.get(search_url, headers=headers)
     soup = BeautifulSoup(response.text, 'html.parser')
 
-    # Находим все ссылки на изображения
     image_elements = soup.find_all("a", class_="iusc")
     if not image_elements:
         raise Exception(f"No images found for tag: {tag}")
 
-    # Выбираем случайное изображение
     image_data = json.loads(image_elements[0].get("m"))
     image_url = image_data["turl"]
 
-    # Скачиваем изображение
     img_response = requests.get(image_url)
     if img_response.status_code != 200:
         raise Exception(f"Failed to download image from {image_url}")
@@ -88,15 +85,15 @@ cities = [
         'longitude': 30.3162
     },
     {
-        'name': 'Кострома',
-        'latitude': 57.7661,
-        'longitude': 40.9261
+        'name': 'Рязань',
+        'latitude': 54.6092,
+        'longitude': 39.7373
     },
 
     {
-        'name': 'Казань',
-        'latitude': 55.7887,
-        'longitude': 49.1221
+        'name': 'Калуга',
+        'latitude': 54.5146,
+        'longitude': 36.2626
     },
 ]
 
@@ -227,11 +224,11 @@ async def generate_mock_data(
                             os.makedirs(image_dir)
 
                         if os.path.exists(tag_image_path):
-                            # Use existing image
+
                             with open(tag_image_path, 'rb') as f:
                                 image_content = f.read()
                         else:
-                            # Fetch and save new image
+
                             image_content = get_random_image_from_web(
                                 search_tag)
                             with open(tag_image_path, 'wb') as f:
@@ -240,7 +237,6 @@ async def generate_mock_data(
                         print(f"Error handling image: {e}")
                         continue
 
-                    # Create event images
                     original_file_name = "event_image.jpg"
                     buf = io.BytesIO(image_content)
                     buf.name = original_file_name

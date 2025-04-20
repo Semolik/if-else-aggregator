@@ -65,6 +65,7 @@ class CitiesCRUD(BaseCRUD):
     async def get_popular_events_by_city(
         self,
         city_id: uuid.UUID = None,
+        query_string: Optional[str] = None,
         page: int = 1,
         page_size: int = 10,
     ) -> List[Event]:
@@ -92,8 +93,12 @@ class CitiesCRUD(BaseCRUD):
             )
 
         )
+
         if city_id:
             query = query.where(Event.city_id == city_id)
+        if query_string:
+            query = query.where(func.lower(
+                Event.name).contains(func.lower(query_string)))
         query = query.order_by(
             popularity_subquery.c.popularity.desc().nullslast(),
             Event.start_date

@@ -49,6 +49,7 @@ async def get_events_in_area(
 @api_router.get("/popular", response_model=List[EventRead])
 async def get_popular_events_by_city(
     city_id: uuid.UUID = Query(None),
+    query_string: str = Query(None),
     db=Depends(get_async_session),
     page: int = Query(1, ge=1),
     current_user: User = Depends(optional_current_user),
@@ -63,6 +64,7 @@ async def get_popular_events_by_city(
             raise HTTPException(status_code=404, detail="Город не найден")
     events = await cities_crud.get_popular_events_by_city(
         city_id=city_id,
+        query_string=query_string,
         page=page
     )
     return [await set_event_interested_status(
