@@ -10,10 +10,14 @@ class FavoriteTagRelation(Base):
     __tablename__ = "favorite_tags_relation"
 
     user_id = Column(UUID(as_uuid=True), ForeignKey(
-        "users.id"), primary_key=True)
+        "users.id", ondelete="CASCADE"), primary_key=True)
     tag_id = Column(UUID(as_uuid=True), ForeignKey(
-        "tags.id"), primary_key=True)
+        "tags.id", ondelete="CASCADE"), primary_key=True)
     created_at = Column(DateTime, server_default=func.now(), nullable=False)
+    tag = relationship("Tag",
+                       foreign_keys=[tag_id], cascade="all, delete-orphan", single_parent=True)
+    user = relationship("User",
+                        foreign_keys=[user_id], cascade="all, delete-orphan", single_parent=True)
 
 
 class Tag(Base):

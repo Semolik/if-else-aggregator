@@ -239,7 +239,7 @@ async def get_friends_invitations(
 async def get_moderators(
     db=Depends(get_async_session),
     query: str = Query(None),
-    current_user: User = Depends(current_admin),
+    current_user: User = Depends(current_moderator),
 ):
     users_crud = UsersCRUD(db)
     moderators = await users_crud.get_moderators(

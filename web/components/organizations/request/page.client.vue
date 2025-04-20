@@ -455,7 +455,7 @@ const ogrnValidator = (value) => {
     if (type.value === "LegalEntityAndOrganization") {
         return value.length === 13;
     } else {
-        return value.length === 12;
+        return value.length === 15;
     }
 };
 watch(type, () => {

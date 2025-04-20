@@ -102,11 +102,15 @@ const save = async () => {
             name: name.value,
         });
     } else {
-        await TagsService.createTagTagsPost({ name: name.value });
-        const router = useRouter();
-        router.push({
-            name: routesNames.lk.tags,
-        });
+        try {
+            await TagsService.createTagTagsPost({ name: name.value });
+            const router = useRouter();
+            router.push({
+                name: routesNames.lk.tags,
+            });
+        } catch (e) {
+            $toast.warning(HandleOpenApiError(e).message);
+        }
     }
 };
 const deleteTag = async () => {

@@ -3,7 +3,11 @@
         <div
             :class="['moderators-page-results', { empty: !allResults.length }]"
         >
-            <app-button active @click="findUserModalOpen = true">
+            <app-button
+                active
+                @click="findUserModalOpen = true"
+                v-if="authStore.isAdmin"
+            >
                 Создать нового модератора
             </app-button>
             <app-input
@@ -44,7 +48,10 @@
                     <app-button
                         :active="authStore?.userData?.id !== showedUser?.id"
                         @click="toggleDemoteUser"
-                        v-if="showedUser?.role !== UserRole.ADMIN"
+                        v-if="
+                            showedUser?.role !== UserRole.ADMIN &&
+                            authStore.isAdmin
+                        "
                     >
                         {{
                             showedUser?.role === UserRole.MODERATOR
