@@ -6,8 +6,8 @@
     >
         <div class="search-palette">
             <div class="input-container">
-                <div class="icon-container">
-                    <Icon name="ci:search-magnifying-glass" class="icon"></Icon>
+                <div class="icon-container" @click="() => searchFocused = false">
+                    <Icon :name="searchFocused?'material-symbols:close-rounded':'ci:search-magnifying-glass'" class="icon"></Icon>
                 </div>
                 <input
                     v-model="searchQuery"
@@ -188,6 +188,7 @@ const tags = ref(await TagsService.getTagsTagsGet());
 const selectedTags = ref([]);
 
 const selectedCity = ref(null);
+
 watch(filtersOpen, (newVal) => {
     if (newVal) {
         searchFocused.value = true;
@@ -565,6 +566,7 @@ watch(
 
             .results-list {
                 display: flex;
+                flex-direction: column;
                 flex-wrap: wrap;
                 gap: 10px;
                 overflow-y: auto;
