@@ -30,7 +30,9 @@ export const useAppStateStore = defineStore("app-state", {
             }
             this.selectedCity =
                 this.cities.find((city) => city.id === this.city_id) || null;
-
+            if (this.selectedCity == null) {
+                localStorage.removeItem("city_id");
+            }
             return this.cities;
         },
 

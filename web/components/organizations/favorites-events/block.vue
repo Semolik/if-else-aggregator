@@ -2,6 +2,9 @@
     <HomePageSection
         name="Мероприятия от избранных организаторов"
         v-if="events.length"
+        :to="{
+            name: routesNames.eventsFavoritesOrganizers,
+        }"
     >
         <div class="results" v-auto-animate>
             <events-card

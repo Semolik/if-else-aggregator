@@ -168,12 +168,9 @@ async def generate_mock_data(
                         kpp=counterparty['legal_entity_or_organization']['kpp']
                     )).id
                 else:
-                    names_parts = fake.name().split()
-                    if len(names_parts) == 3:
-                        first_name, last_name, patronymic = names_parts
-                    else:
-                        first_name, last_name = names_parts
-                        patronymic = None
+                    first_name = fake.name()
+                    last_name = fake.last_name()
+                    patronymic = fake.middle_name()
 
                     passport_id = (await CounterpartiesCRUD(db).create_passport(
                         first_name=first_name,
@@ -275,6 +272,12 @@ async def generate_mock_data(
                         'latitude'] + random.uniform(-0.1, 0.1) if not is_online else None
                     longitude = city_[
                         'longitude'] + random.uniform(-0.1, 0.1) if not is_online else None
+                    location = coordinates_to_address(
+                        latitude=latitude, longitude=longitude) if not is_online else None
+                    location_backup_name = None
+                    if not location:
+                        location_backup_name = generate_event_name_and_description(
+                            f"Придумай адресс в указанном городе (Отвечай только на вопрос адресом)", city.name)
                     event = await EventsCRUD(db).create_event(
                         name=event_name,
                         description=event_description,
@@ -284,8 +287,7 @@ async def generate_mock_data(
                         link='http://'+''.join([random.choice(ascii_letters)
                                                 for _ in range(10)])+'.com',
                         online=is_online,
-                        location=coordinates_to_address(
-                            latitude=latitude, longitude=longitude).name if not is_online else None,
+                        location=location.name if location else location_backup_name,
                         latitude=latitude,
                         longitude=longitude,
                         category_id=db_category.id,

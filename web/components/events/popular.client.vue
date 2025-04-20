@@ -1,7 +1,7 @@
 <template>
     <HomePageSection
         :name="
-            appStateStore.city_id
+            appStateStore.selectedCity
                 ? `Популярные события в ${appStateStore.selectedCity?.name}`
                 : 'Популярные события'
         "
@@ -27,7 +27,7 @@ import { routesNames } from "@typed-router";
 const appStateStore = useAppStateStore();
 const popularEvents = ref([]);
 watch(
-    () => appStateStore.city_id,
+    () => appStateStore.city_id_,
     async () => {
         popularEvents.value = (
             await EventService.getPopularEventsByCityEventsPopularGet(
