@@ -452,7 +452,7 @@ class EventsCRUD(BaseCRUD):
             tags_ids: Optional[List[uuid.UUID]] = None,
             date_from: Optional[datetime] = None,
             date_to: Optional[datetime] = None,
-            city_id: Optional[uuid.UUID] = None, limit: int = 30) -> List[Event]:
+            city_id: Optional[uuid.UUID] = None, limit: int = 10) -> List[Event]:
 
         with self.db.no_autoflush:
             # events with accepted counterparty
