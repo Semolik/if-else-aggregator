@@ -20,7 +20,7 @@ from cruds.tags_crud import TagsCRUD
 from cruds.cities_crud import CitiesCRUD
 from fastapi import APIRouter, Depends
 import os
-
+from core.users_controller import current_admin
 from bs4 import BeautifulSoup
 from datetime import datetime, timedelta
 import io
@@ -101,6 +101,7 @@ cities = [
 @api_router.post("/generate")
 async def generate_mock_data(
     db=Depends(get_async_session),
+    current_user: User = Depends(current_admin),
 ):
     data = json.loads(open("mock_data/data.json").read())
     for sphere in data['spheres']:

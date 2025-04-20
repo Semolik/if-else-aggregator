@@ -22,8 +22,6 @@ class SearchCRUD(BaseCRUD):
         page_size: int = 10,
     ) -> list[SearchEntity]:
 
-        # поиск по всем моделям (Tag, Counterparty, Event) отсортированным по популярности в одном запросе
-
         label_entity_type = "entity_type"
         label_id = "id"
         event_entity_type = "event"
