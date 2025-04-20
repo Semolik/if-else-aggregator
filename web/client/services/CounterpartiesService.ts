@@ -61,6 +61,32 @@ export class CounterpartiesService {
         });
     }
     /**
+     * Get Favorite Counterparties Events
+     * @param query
+     * @param page
+     * @param status
+     * @returns EventRead Successful Response
+     * @throws ApiError
+     */
+    public static getFavoriteCounterpartiesEventsCounterpartiesFavoritesEventsGet(
+        query?: string,
+        page: number = 1,
+        status: 'all' | 'upcoming' | 'past' | 'now' = 'all',
+    ): CancelablePromise<Array<EventRead>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/counterparties/favorites/events',
+            query: {
+                'query': query,
+                'page': page,
+                'status': status,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
      * Set Favorite Status
      * @param counterpartyId
      * @param status

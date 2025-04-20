@@ -3,6 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 export type EventUpdate = {
+    link: string;
     name: string;
     description: string;
     start_date?: string;

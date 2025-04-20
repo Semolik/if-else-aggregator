@@ -10,7 +10,6 @@ import type { Passport } from './Passport';
 export type CounterpartyRequestRead = {
     name: string;
     actual_address: string;
-    sphere: CategoryRead;
     inn: string;
     legal_address: string;
     ogrn: string;
@@ -19,6 +18,7 @@ export type CounterpartyRequestRead = {
     passport?: (Passport | null);
     legal_entity_or_organization?: (LegalEntityOrOrganization | null);
     id: string;
+    sphere: CategoryRead;
     counterparty_id: string;
     created_at: string;
     accepted?: (boolean | null);

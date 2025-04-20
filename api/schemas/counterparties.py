@@ -31,16 +31,15 @@ class Passport(BaseModel):
     passport_issued_by: str
 
 
-class CounterpartyInfoPublic(BaseModel):
+class CounterpartyInfoPublicBase(BaseModel):
     name: str
     actual_address: str
-    sphere: CategoryRead
 
     class Config:
         from_attributes = True
 
 
-class CounterpartyCreateFieldsShort(CounterpartyInfoPublic):
+class CounterpartyCreateFieldsShort(CounterpartyInfoPublicBase):
     inn: str
     legal_address: str
     ogrn: str
@@ -49,6 +48,11 @@ class CounterpartyCreateFieldsShort(CounterpartyInfoPublic):
 
     class Config:
         from_attributes = True
+        exclude = {'sphere'}
+
+
+class CounterpartyInfoPublic(CounterpartyInfoPublicBase):
+    sphere: CategoryRead
 
 
 class CounterpartyCreateFields(CounterpartyCreateFieldsShort):
@@ -121,7 +125,7 @@ class CounterpartyCreate(CounterpartyCreateFields, ValidateJsonWithFormBody):
 
 class CounterpartyUpdate(CounterpartyCreate):
     class Config:
-        exclude = {'type', 'sphere_id'}
+        exclude = {'type', 'sphere_id', 'sphere'}
 
 
 class CounterpartyRequestRead(CounterpartyCreateFields):
@@ -142,6 +146,7 @@ class CounterpartyFieldsShortAccepted(CounterpartyCreateFieldsShort):
     id: uuid.UUID
     passport: Passport | None = None
     legal_entity_or_organization: LegalEntityOrOrganization | None = None
+    sphere: CategoryRead
 
     class Config:
         from_attributes = True

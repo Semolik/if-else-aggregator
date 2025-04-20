@@ -10,5 +10,6 @@ export type UserRead = {
     image?: (string | null);
     events_private: boolean;
     email: string;
+    phone: string;
 };
 

@@ -6,10 +6,15 @@
         >
             <template #body>
                 <div class="flex flex-col gap-2">
-                    <div
+                    <nuxt-link
                         class="user-item"
                         v-for="friend in friendsInterested"
                         :key="friend.id"
+                        @click="interestedFriendsModalOpened = false"
+                        :to="{
+                            name: routesNames.usersId,
+                            params: { id: friend.id },
+                        }"
                     >
                         <UAvatar
                             :src="friend.image"
@@ -21,7 +26,7 @@
                                 {{ friend.name }}
                             </div>
                         </div>
-                    </div>
+                    </nuxt-link>
                 </div>
             </template>
         </UModal>
@@ -130,6 +135,16 @@
                                 Город: {{ event.city.name }}
                             </div>
                             <div class="tag date">
+                                {{ event.users_count }}
+                                {{
+                                    usePluralize(event.users_count, [
+                                        "участник",
+                                        "участника",
+                                        "участников",
+                                    ])
+                                }}
+                            </div>
+                            <div class="tag date">
                                 {{ getDateString(event) }}
                             </div>
                             <nuxt-link
@@ -162,7 +177,7 @@
                             </div>
                         </div>
                         <a
-                            class="url"
+                            class="url action"
                             v-if="event.link"
                             :href="event.link"
                             target="_blank"
@@ -171,21 +186,35 @@
                                 <Icon name="material-symbols:globe" />
                             </div>
                         </a>
-                        <UAvatarGroup
-                            v-if="friendsInterested"
-                            :max="3"
-                            @click="interestedFriendsModalOpened = true"
-                            class="cursor-pointer mt-auto"
+                        <nuxt-link
+                            class="edit action"
+                            v-if="authStore.isModeratorOrAdmin"
+                            :to="{
+                                name: routesNames.lk.eventId.index,
+                                params: {
+                                    event_id: event.id,
+                                },
+                            }"
                         >
-                            <UAvatar
-                                v-for="friend in friendsInterested"
-                                :key="friend.id"
-                                :src="friend.image"
-                                :alt="friend.name"
-                            />
-                        </UAvatarGroup>
+                            <div class="incons-wrapper">
+                                <Icon name="material-symbols:edit" />
+                            </div>
+                        </nuxt-link>
                     </div>
                 </div>
+                <UAvatarGroup
+                    v-if="friendsInterested"
+                    :max="3"
+                    @click="interestedFriendsModalOpened = true"
+                    class="cursor-pointer mt-auto"
+                >
+                    <UAvatar
+                        v-for="friend in friendsInterested"
+                        :key="friend.id"
+                        :src="friend.image"
+                        :alt="friend.name"
+                    />
+                </UAvatarGroup>
                 <div class="description" v-if="event.description">
                     {{ event.description }}
                 </div>
@@ -529,10 +558,10 @@ const toggleInviteFriend = async (friend) => {
                     flex-direction: column;
 
                     gap: 10px;
-                    .url .incons-wrapper .iconify {
+                    .action .incons-wrapper .iconify {
                         opacity: 1 !important;
                     }
-                    .url,
+                    .action,
                     .favorite {
                         width: 35px;
                         height: 35px;
@@ -592,7 +621,7 @@ const toggleInviteFriend = async (friend) => {
 
                     .head-actions {
                         width: 100%;
-                        .url,
+                        .action,
                         .favorite {
                             height: min-content;
                             padding: 8px 10px;
@@ -615,6 +644,11 @@ const toggleInviteFriend = async (friend) => {
                         .url {
                             &::before {
                                 content: "Внешний ресурс";
+                            }
+                        }
+                        .edit {
+                            &::before {
+                                content: "Редактировать";
                             }
                         }
                     }

@@ -3,7 +3,7 @@
         <div class="organization-block">
             <div class="organization-head">
                 <div class="flex gap-2">
-                    <UBadge color="success" class="w-min"> Организация </UBadge>
+                    <UBadge color="success" class="w-min"> Организатор </UBadge>
                     <nuxt-link
                         class="flex"
                         :to="{
@@ -24,20 +24,36 @@
                     <div class="organization-name">
                         {{ organization.last_accepted_request.name }}
                     </div>
-                    <div
-                        :class="['favorite', { active: is_favorite }]"
-                        v-click-logined="toggleFavorite"
-                    >
-                        <div class="incons-wrapper">
-                            <Icon
-                                name="material-symbols:favorite"
-                                class="active"
-                            />
-                            <Icon
-                                name="material-symbols:favorite-outline"
-                                class="inactive"
-                            />
+                    <div class="actions">
+                        <div
+                            :class="['favorite', { active: is_favorite }]"
+                            v-click-logined="toggleFavorite"
+                        >
+                            <div class="incons-wrapper">
+                                <Icon
+                                    name="material-symbols:favorite"
+                                    class="active"
+                                />
+                                <Icon
+                                    name="material-symbols:favorite-outline"
+                                    class="inactive"
+                                />
+                            </div>
                         </div>
+                        <nuxt-link
+                            class="action"
+                            v-if="authStore.isModeratorOrAdmin"
+                            :to="{
+                                name: routesNames.lk.organizations.id.index,
+                                params: {
+                                    id: organization.id,
+                                },
+                            }"
+                        >
+                            <div class="incons-wrapper">
+                                <Icon name="material-symbols:edit" />
+                            </div>
+                        </nuxt-link>
                     </div>
                 </div>
                 <div
@@ -144,7 +160,17 @@
                     class="min-w-[130px]"
                 />
             </div>
-
+            <app-button
+                active
+                class="action"
+                :to="{
+                    name: routesNames.lk.eventsNew,
+                    query: { counterpartyId: organization_id },
+                }"
+                v-if="authStore.isModeratorOrAdmin"
+            >
+                Создать новое мероприятие
+            </app-button>
             <div class="organization-events" v-auto-animate>
                 <div v-if="events.length === 0" class="no-events">
                     Нет мероприятий
@@ -314,6 +340,14 @@ watch(
                     font-weight: bold;
                     color: #333;
                 }
+                .actions {
+                    display: flex;
+                    gap: 10px;
+                    .action .incons-wrapper .iconify {
+                        opacity: 1 !important;
+                    }
+                }
+                .action,
                 .favorite {
                     width: 35px;
                     height: 35px;

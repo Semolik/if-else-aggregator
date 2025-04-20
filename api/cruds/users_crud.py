@@ -84,6 +84,7 @@ class UsersCRUD(BaseCRUD):
         user.name = user_data.name
         user.email = user_data.email
         user.events_private = user_data.events_private
+        user.phone = user_data.phone
         if user_data.password:
             async with get_user_manager_context(self.db) as user_manager:
                 user.hashed_password = user_manager.password_helper.hash(

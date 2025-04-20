@@ -14,6 +14,9 @@
                     <div class="field">
                         {{ user.email }}
                     </div>
+                    <div class="field" v-if="user.phone">
+                        {{ user.phone }}
+                    </div>
                 </user-card>
                 <div v-if="!EventUsers.length" class="empty-results">
                     <div class="text-lg text-gray-500">

@@ -10,10 +10,19 @@
             <div class="user-name">
                 {{ user.name }}
             </div>
+
             <div
                 class="friends-buttons"
                 v-if="!(authStore?.userData?.id === user.id)"
             >
+                <app-button
+                    v-if="authStore.isModeratorOrAdmin"
+                    class="friend-button"
+                    active
+                    @click="editUserModalOpened = true"
+                >
+                    Редактировать
+                </app-button>
                 <app-button
                     v-if="user.status?.request_accepted"
                     class="friend-button accepted"
@@ -65,6 +74,21 @@
                     Добавить в друзья
                 </app-button>
             </div>
+            <UModal
+                v-model:open="editUserModalOpened"
+                title="Редактировать пользователя"
+            >
+                <template #body>
+                    <user-edit
+                        :user-id="user.id"
+                        @update-user-data="
+                            (newUserData) => {
+                                user = { ...user, ...newUserData };
+                            }
+                        "
+                    />
+                </template>
+            </UModal>
         </div>
         <div class="page-content">
             <div v-if="!canShowEvents" class="events-private">
@@ -101,6 +125,8 @@ const user = ref(await UsersService.getUserUsersUserIdGet(id));
 useSeoMeta({
     title: `${user.value.name} | Профиль`,
 });
+const editUserModalOpened = ref(false);
+const editUser = () => {};
 const toggleFriend = async () => {
     try {
         if (!user.value.status.request_sent) {

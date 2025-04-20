@@ -1,5 +1,5 @@
 <template>
-    <div class="tag-page">
+    <div :class="['tag-page', { 'full-h': !tagEvents.length }]">
         <UBreadcrumb :items="sections" />
         <div class="head">
             <div class="name">
@@ -32,6 +32,9 @@
                     params: { event_id: event.id },
                 }"
             />
+        </div>
+        <div v-if="!tagEvents.length" class="empty">
+            <div class="text-lg text-gray-500">Ничего не найдено</div>
         </div>
     </div>
 </template>
@@ -120,6 +123,7 @@ const toggleFavorite = async () => {
     flex-direction: column;
     gap: 10px;
     width: 100%;
+    height: 100%;
 
     .head {
         display: flex;
@@ -192,6 +196,14 @@ const toggleFavorite = async () => {
         width: 100%;
         grid-template-rows: min-content;
         gap: 10px;
+    }
+    .empty {
+        height: 100%;
+        grid-column: 1 / -1;
+        grid-row: 1 / -1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
     }
 }
 </style>

@@ -2,6 +2,7 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { Body_update_user_image_users__user_id__avatar_put } from '../models/Body_update_user_image_users__user_id__avatar_put';
 import type { Body_update_user_image_users_me_avatar_put } from '../models/Body_update_user_image_users_me_avatar_put';
 import type { EventRead } from '../models/EventRead';
 import type { FriendStatusResponse } from '../models/FriendStatusResponse';
@@ -136,6 +137,50 @@ export class UsersService {
         return __request(OpenAPI, {
             method: 'DELETE',
             url: '/users/me/avatar',
+        });
+    }
+    /**
+     * Update User Image
+     * @param userId
+     * @param formData
+     * @returns string Successful Response
+     * @throws ApiError
+     */
+    public static updateUserImageUsersUserIdAvatarPut(
+        userId: string,
+        formData: Body_update_user_image_users__user_id__avatar_put,
+    ): CancelablePromise<string> {
+        return __request(OpenAPI, {
+            method: 'PUT',
+            url: '/users/{user_id}/avatar',
+            path: {
+                'user_id': userId,
+            },
+            formData: formData,
+            mediaType: 'multipart/form-data',
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Delete User Image
+     * @param userId
+     * @returns void
+     * @throws ApiError
+     */
+    public static deleteUserImageUsersUserIdAvatarDelete(
+        userId: string,
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/users/{user_id}/avatar',
+            path: {
+                'user_id': userId,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
         });
     }
     /**

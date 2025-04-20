@@ -365,7 +365,7 @@ class CounterpartiesCRUD(BaseCRUD):
         if query_string:
             query = query.where(func.lower(CounterpartyRequest.name).like(
                 f'%{query_string.lower()}%'))
-        # Добавляем фильтрацию по статусу
+
         if status != 'all':
             if status == 'accepted':
                 query = query.where(CounterpartyRequest.accepted == True)
@@ -415,12 +415,10 @@ class CounterpartiesCRUD(BaseCRUD):
                 *EventsCRUD.get_load_event_relations()
             )
 
-            # Фильтрация по строке запроса
             if query_string:
                 query = query.where(func.lower(Event.name).like(
                     f'%{query_string.lower()}%'))
 
-            # Фильтрация по статусу
             if status == "upcoming":
                 query = query.where(Event.start_date > func.now())
             elif status == "past":
@@ -429,7 +427,6 @@ class CounterpartiesCRUD(BaseCRUD):
                 query = query.where(func.date(Event.start_date)
                                     == func.current_date())
 
-            # Сортировка по дате начала по убыванию
             query = query.order_by(Event.start_date.desc()).slice(start, end)
 
             result = await self.db.execute(query)
@@ -442,3 +439,45 @@ class CounterpartiesCRUD(BaseCRUD):
         ).group_by(City.id).order_by(func.count(Event.id).desc()).limit(1)
         result = await self.db.execute(query)
         return result.scalars().first()
+
+    async def get_favorite_counterparties_events(
+            self,
+            user_id: uuid.UUID,
+            status: Literal["all", "upcoming", "past", "now"],
+            query_string: str = None,
+            page: int = 1,
+            page_size: int = 10,
+    ) -> list[Event]:
+        end = page * page_size
+        start = end - page_size
+
+        query = select(Event).join(CounterpartyRequest, Event.counterparty_id == CounterpartyRequest.counterparty_id).join(
+            CounterpartyFavoritesRelation,
+            CounterpartyFavoritesRelation.counterparty_id == Event.counterparty_id,
+        ).join(
+            Event.counterparty
+        ).where(
+            CounterpartyFavoritesRelation.user_id == user_id,
+            CounterpartyRequest.accepted == True
+        ).options(
+            *EventsCRUD.get_load_event_relations()
+        )
+
+        if query_string:
+            query = query.where(func.lower(Event.name).like(
+                f'%{query_string.lower()}%'))
+
+        if status == "upcoming":
+            query = query.where(func.date(Event.start_date)
+                                > func.current_date())
+        elif status == "past":
+            query = query.where(func.date(Event.end_date)
+                                < func.current_date())
+        elif status == "now":
+            query = query.where(func.date(Event.start_date)
+                                == func.current_date())
+
+        query = query.order_by(Event.start_date.desc()).slice(start, end)
+
+        result = await self.db.execute(query)
+        return result.scalars().all()

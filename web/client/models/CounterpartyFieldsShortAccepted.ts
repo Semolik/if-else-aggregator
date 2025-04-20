@@ -9,7 +9,6 @@ import type { Passport } from './Passport';
 export type CounterpartyFieldsShortAccepted = {
     name: string;
     actual_address: string;
-    sphere: CategoryRead;
     inn: string;
     legal_address: string;
     ogrn: string;
@@ -19,5 +18,6 @@ export type CounterpartyFieldsShortAccepted = {
     id: string;
     passport?: (Passport | null);
     legal_entity_or_organization?: (LegalEntityOrOrganization | null);
+    sphere: CategoryRead;
 };
 

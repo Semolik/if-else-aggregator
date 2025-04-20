@@ -53,6 +53,7 @@ class User(SQLAlchemyBaseUserTableUUID, Base):
         foreign_keys=[image_id],
         cascade="all,delete",
     )
+    phone = Column(String, nullable=False, default="")
 
     def role_equal_or_higher(self, required_role: UserRole) -> bool:
         return is_role_compatible(self.role, required_role)

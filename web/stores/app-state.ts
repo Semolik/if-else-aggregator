@@ -29,7 +29,8 @@ export const useAppStateStore = defineStore("app-state", {
                 this.cities = await GeoService.getCitiesGeoCitiesGet();
             }
             this.selectedCity =
-                this.cities.find((city) => city.id === this.city_id_) || null;
+                this.cities.find((city) => city.id === this.city_id) || null;
+
             return this.cities;
         },
 

@@ -6,8 +6,9 @@
                 <search />
             </Teleport>
         </client-only>
+        <organizations-favorites-events-block v-if="authStore.logined" />
         <tags-popular />
-        <tags-favorites v-if="authStore.logined" />
+        <spheres-popular />
     </div>
 </template>
 <script setup>

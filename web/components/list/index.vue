@@ -13,6 +13,7 @@
                     }
                 }
             "
+            :color="itemColor"
         >
             <template #prepend>
                 <slot name="prepend" :item="item" />
@@ -50,6 +51,9 @@ defineProps({
         type: Boolean,
         default: false,
     },
+    itemColor: {
+        type: String,
+    },
 });
 </script>
 <style scoped lang="scss">
@@ -57,7 +61,7 @@ defineProps({
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
     gap: 10px;
-    padding-bottom: 20px;
+
     height: 100%;
 
     .empty-results {

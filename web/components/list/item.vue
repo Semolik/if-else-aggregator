@@ -19,6 +19,10 @@ defineProps({
         type: String,
         default: "",
     },
+    color: {
+        type: String,
+        default: "white",
+    },
 });
 </script>
 <style scoped lang="scss">
@@ -29,6 +33,7 @@ defineProps({
     gap: 10px;
     padding: 20px;
     border-radius: 10px;
+    background-color: v-bind(color);
     border: 1px solid $border-color;
 
     .name {

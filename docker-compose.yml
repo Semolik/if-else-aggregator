@@ -18,13 +18,6 @@ services:
       - ./content/files:/uploads/files
       - ./startup-tags.txt:/root_directory/startup-tags.txt
     restart: always
-  web:
-    build:
-      context: web
-    ports:
-      - 3000:80
-    depends_on:
-      - api
   migration:
     build:
       context: api

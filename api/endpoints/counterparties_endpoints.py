@@ -57,6 +57,27 @@ async def get_favorite_counterparties(
         for counterparty in counterparties]
 
 
+@api_router.get('/favorites/events', response_model=List[EventRead])
+async def get_favorite_counterparties_events(
+    query: str = Query(None),
+    page: int = Query(1, ge=1),
+    status: Literal["all", "upcoming", "past", "now"] = Query("all"),
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_user),
+):
+    counterparties_crud = CounterpartiesCRUD(db)
+    events = await counterparties_crud.get_favorite_counterparties_events(
+        user_id=current_user.id, page=page, query_string=query, status=status)
+    return [
+        await set_event_interested_status(
+            db_event=event,
+            session=db,
+            current_user=current_user,
+            schema=EventRead
+        )
+        for event in events]
+
+
 @api_router.put("/{counterparty_id}/favorite-status", response_model=bool)
 async def set_favorite_status(
     counterparty_id: uuid.UUID,
@@ -217,6 +238,7 @@ async def create_event(
         db=db,
         upload_file=detail_image,
         detail_error_message="Детальное изображение повреждено",
+        resize_image_options=(2000, 2000)
     )).id if detail_image else None
     tags_ids = []
     for tag in event.tags:

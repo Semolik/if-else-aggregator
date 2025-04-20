@@ -33,6 +33,7 @@ class UserCreate(BaseUserFields):
 class UserUpdate(UserCreate):
     password: Optional[str] = None
     events_private: bool
+    phone: str
 
 
 class UserReadShort(BaseUserFields):
@@ -46,6 +47,7 @@ class UserReadShort(BaseUserFields):
 
 class EventUser(UserReadShort):
     email: EmailStr
+    phone: str
 
     class Config:
         from_attributes = True

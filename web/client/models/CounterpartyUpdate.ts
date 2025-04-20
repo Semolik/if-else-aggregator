@@ -2,14 +2,12 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-import type { CategoryRead } from './CategoryRead';
 import type { CounterpartyType } from './CounterpartyType';
 import type { LegalEntityOrOrganization } from './LegalEntityOrOrganization';
 import type { Passport } from './Passport';
 export type CounterpartyUpdate = {
     name: string;
     actual_address: string;
-    sphere: CategoryRead;
     inn: string;
     legal_address: string;
     ogrn: string;

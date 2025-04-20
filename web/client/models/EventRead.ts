@@ -9,6 +9,7 @@ import type { CounterpartyInfo } from './CounterpartyInfo';
 import type { InterestedStatus } from './InterestedStatus';
 import type { TagRead } from './TagRead';
 export type EventRead = {
+    link: string;
     name: string;
     description: string;
     start_date?: string;

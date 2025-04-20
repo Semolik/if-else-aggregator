@@ -34,6 +34,9 @@ export const useAuthStore = defineStore("auth", {
         isOrganizer() {
             return this.userData?.role === UserRole.ORGANIZER;
         },
+        isModeratorOrAdmin() {
+            return this.isModerator || this.isAdmin;
+        },
     },
     actions: {
         roleEqualOrHigher(requiredRole) {

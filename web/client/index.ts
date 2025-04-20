@@ -12,6 +12,7 @@ export type { Body_create_accreditation_request_counterparties_requests_post } f
 export type { Body_create_event_counterparties__counterparty_id__events_post } from './models/Body_create_event_counterparties__counterparty_id__events_post';
 export type { Body_update_event_image_events__event_id__image_post } from './models/Body_update_event_image_events__event_id__image_post';
 export type { Body_update_event_invitation_status_events_invitations__event_invitation_id__status_put } from './models/Body_update_event_invitation_status_events_invitations__event_invitation_id__status_put';
+export type { Body_update_user_image_users__user_id__avatar_put } from './models/Body_update_user_image_users__user_id__avatar_put';
 export type { Body_update_user_image_users_me_avatar_put } from './models/Body_update_user_image_users_me_avatar_put';
 export type { CategoryCreate } from './models/CategoryCreate';
 export type { CategoryNested } from './models/CategoryNested';

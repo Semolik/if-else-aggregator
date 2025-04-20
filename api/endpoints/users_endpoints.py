@@ -141,11 +141,44 @@ async def update_user_image(
     return db_image
 
 
+@api_router.put('/{user_id}/avatar', response_model=ImageLink)
+async def update_user_image(
+    user_id: uuid.UUID,
+    userPicture: UploadFile = File(...),
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_user),
+):
+    if current_user.id != user_id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
+        raise HTTPException(status_code=403, detail="Нет доступа")
+    db_image = await save_image(
+        db=db,
+        upload_file=userPicture,
+    )
+    users_crud = UsersCRUD(db)
+    await users_crud.update_user_image(
+        user=current_user,
+        image_id=db_image.id
+    )
+    return db_image
+
+
 @api_router.delete('/me/avatar', status_code=204)
 async def delete_user_image(
     db=Depends(get_async_session),
     current_user: User = Depends(current_user)
 ):
+    users_crud = UsersCRUD(db)
+    await users_crud.delete_user_image(user=current_user)
+
+
+@api_router.delete('/{user_id}/avatar', status_code=204)
+async def delete_user_image(
+    user_id: uuid.UUID,
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_user),
+):
+    if current_user.id != user_id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
+        raise HTTPException(status_code=403, detail="Нет доступа")
     users_crud = UsersCRUD(db)
     await users_crud.delete_user_image(user=current_user)
 
@@ -168,7 +201,6 @@ async def search_users(
 ):
     users_crud = UsersCRUD(db)
     users = await users_crud.search_users(query_string=query, page=page, for_friends=for_friends, current_user_id=current_user.id)
-    users_objects = []
     return [await build_friend_object(user, current_user, db) for user in users]
 
 

@@ -385,7 +385,10 @@ const setDataFromRequest = (request) => {
     actualAddressIsValid.value = true;
     ogrnIsValid.value = true;
     sphereIsValid.value = true;
-    selectedSphere.value = request.sphere;
+    selectedSphere.value = {
+        label: request.sphere.name,
+        value: request.sphere.id,
+    };
     if (request.counterparty_type === "IndividualEntrepreneur") {
         passportFirstName.value = request.passport.first_name;
         passportLastName.value = request.passport.last_name;
@@ -546,7 +549,8 @@ const dataIsEqualLastRequest = computed(() => {
             legalAddress.value === counterpartyRequest.value.legal_address &&
             actualAddress.value === counterpartyRequest.value.actual_address &&
             ogrn.value === counterpartyRequest.value.ogrn &&
-            selectedSphere.value?.id === counterpartyRequest.value.sphere_id &&
+            selectedSphere.value?.value ===
+                counterpartyRequest.value.sphere.id &&
             (type.value === "LegalEntityAndOrganization"
                 ? kpp.value === counterpartyRequest.value.kpp
                 : passportFirstName.value ===
