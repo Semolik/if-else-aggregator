@@ -314,10 +314,11 @@ async def generate_mock_data(
                             user = await db.execute(
                                 select(User).order_by(func.random()).limit(1))
                             user = user.scalars().first()
-                        interested_relation = await EventsCRUD(db).get_interested_event_relation(
-                            event_id=event.id, user_id=user.id
-                        )
-                        if not interested_relation and user:
-                            await EventsCRUD(db).create_interested_event_relation(
+                        if event:
+                            interested_relation = await EventsCRUD(db).get_interested_event_relation(
                                 event_id=event.id, user_id=user.id
                             )
+                            if not interested_relation and user:
+                                await EventsCRUD(db).create_interested_event_relation(
+                                    event_id=event.id, user_id=user.id
+                                )
