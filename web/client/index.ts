@@ -66,6 +66,7 @@ export { EventService } from './services/EventService';
 export { EventInvitationsService } from './services/EventInvitationsService';
 export { FilesService } from './services/FilesService';
 export { GeoService } from './services/GeoService';
+export { MockDataService } from './services/MockDataService';
 export { SearchService } from './services/SearchService';
 export { TagsService } from './services/TagsService';
 export { UsersService } from './services/UsersService';

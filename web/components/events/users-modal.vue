@@ -15,8 +15,13 @@
                 <div
                     class="flex flex-col gap-2 h-full max-h-[500px]"
                     ref="scrollContainer"
+                    v-auto-animate
                 >
-                    <div
+                    <nuxt-link
+                        :to="{
+                            name: routesNames.usersId,
+                            params: { id: user.id },
+                        }"
                         class="user-item"
                         v-for="user in searchUsers"
                         :key="user.id"
@@ -27,7 +32,7 @@
                                 {{ user.name }}
                             </div>
                         </div>
-                    </div>
+                    </nuxt-link>
 
                     <div
                         class="text-md text-gray-500 text-center h-full flex items-center justify-center"
@@ -41,6 +46,7 @@
     </UModal>
 </template>
 <script setup>
+import { routesNames } from "@typed-router";
 import { EventService } from "~/client";
 const appConfig = useAppConfig();
 const modalUi = appConfig.ui;

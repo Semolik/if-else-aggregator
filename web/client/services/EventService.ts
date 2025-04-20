@@ -44,6 +44,30 @@ export class EventService {
         });
     }
     /**
+     * Get Popular Events By City
+     * Получить популярные события по id города
+     * @param cityId
+     * @param page
+     * @returns EventRead Successful Response
+     * @throws ApiError
+     */
+    public static getPopularEventsByCityEventsPopularGet(
+        cityId?: string,
+        page: number = 1,
+    ): CancelablePromise<Array<EventRead>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/events/popular',
+            query: {
+                'city_id': cityId,
+                'page': page,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
      * Get Interested Events
      * @param queryString
      * @param page

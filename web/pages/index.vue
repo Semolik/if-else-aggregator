@@ -6,6 +6,7 @@
                 <search />
             </Teleport>
         </client-only>
+        <events-popular />
         <organizations-favorites-events-block v-if="authStore.logined" />
         <tags-popular />
         <spheres-popular />

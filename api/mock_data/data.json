@@ -1,0 +1,657 @@
+{
+    "spheres": [
+        {
+            "name": "Наука",
+            "categories": [
+                {
+                    "name": "Физика",
+                    "tags": [
+                        "Лекция",
+                        "Конкурс",
+                        "Вебинар",
+                        "Экскурсия",
+                        "Конференция",
+                        "Семинар",
+                        "Мастер-класс",
+                        "Научный_клуб",
+                        "Олимпиада",
+                        "Исследование"
+                    ],
+                    "counterparties": [
+                        {
+                            "name": "ООО Физика+",
+                            "actual_address": "г. Москва, ул. Ленина, 1",
+                            "inn": "7701234567",
+                            "legal_address": "г. Москва, ул. Ленина, 1",
+                            "ogrn": "1234567890123",
+                            "counterparty_type": "LegalEntityAndOrganization",
+                            "legal_entity_or_organization": {
+                                "kpp": "770101001"
+                            }
+                        },
+                        {
+                            "name": "Иванов Иван Иванович",
+                            "actual_address": "г. Москва, ул. Пушкина, 10",
+                            "inn": "771234567890",
+                            "legal_address": "г. Москва, ул. Пушкина, 10",
+                            "ogrn": "321234567890123",
+                            "counterparty_type": "IndividualEntrepreneur",
+                            "passport": {
+                                "first_name": "Иван",
+                                "last_name": "Иванов",
+                                "patronymic": "Иванович",
+                                "birth_date": "1990-01-01T00:00:00.000Z",
+                                "passport_series": "4500",
+                                "passport_number": "123456",
+                                "passport_date": "2010-01-01T00:00:00.000Z",
+                                "passport_code": "770-001",
+                                "passport_address": "г. Москва, ул. Пушкина, 10",
+                                "passport_issued_by": "ОВД по району Центральный"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Химия",
+                    "tags": [
+                        "Лекция",
+                        "Экспериментальный практикум",
+                        "Вебинар",
+                        "Научная конференция",
+                        "Обучающий семинар",
+                        "Мастер-класс по химии",
+                        "Научный клуб",
+                        "Химическая олимпиада",
+                        "Научное исследование",
+                        "Промышленная химия"
+                    ],
+                    "counterparties": [
+                        {
+                            "name": "ООО ХимПром",
+                            "actual_address": "г. Санкт-Петербург, пр. Науки, 14",
+                            "inn": "7801234567",
+                            "legal_address": "г. Санкт-Петербург, пр. Науки, 14",
+                            "ogrn": "9876543210001",
+                            "counterparty_type": "LegalEntityAndOrganization",
+                            "legal_entity_or_organization": {
+                                "kpp": "780101002"
+                            }
+                        },
+                        {
+                            "name": "Петрова Светлана Сергеевна",
+                            "actual_address": "г. Самара, ул. Губанова, 20",
+                            "inn": "631234567890",
+                            "legal_address": "г. Самара, ул. Губанова, 20",
+                            "ogrn": "312345678901234",
+                            "counterparty_type": "IndividualEntrepreneur",
+                            "passport": {
+                                "first_name": "Светлана",
+                                "last_name": "Петрова",
+                                "patronymic": "Сергеевна",
+                                "birth_date": "1985-03-15T00:00:00.000Z",
+                                "passport_series": "6300",
+                                "passport_number": "654321",
+                                "passport_date": "2003-04-12T00:00:00.000Z",
+                                "passport_code": "630-045",
+                                "passport_address": "г. Самара, ул. Губанова, 20",
+                                "passport_issued_by": "УВД Октябрьского района"
+                            }
+                        },
+                        {
+                            "name": "НП ХимИсслед",
+                            "actual_address": "г. Казань, ул. Академика Арбузова, 2",
+                            "inn": "1650001234",
+                            "legal_address": "г. Казань, ул. Академика Арбузова, 2",
+                            "ogrn": "1160000000011",
+                            "counterparty_type": "LegalEntityAndOrganization",
+                            "legal_entity_or_organization": {
+                                "kpp": "165001001"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Биология",
+                    "tags": [
+                        "Лекция",
+                        "Экспедиция в природу",
+                        "Вебинар",
+                        "Научная конференция",
+                        "Обучающий семинар",
+                        "Мастер-класс по биологии",
+                        "Экологический проект",
+                        "Биологическая олимпиада",
+                        "Научное исследование",
+                        "Генетика и биотехнология"
+                    ],
+                    "counterparties": [
+                        {
+                            "name": "ООО Биоген",
+                            "actual_address": "г. Новосибирск, ул. Советская, 77",
+                            "inn": "5401234567",
+                            "legal_address": "г. Новосибирск, ул. Советская, 77",
+                            "ogrn": "5040000000002",
+                            "counterparty_type": "LegalEntityAndOrganization",
+                            "legal_entity_or_organization": {
+                                "kpp": "540201001"
+                            }
+                        },
+                        {
+                            "name": "Сидоров Алексей Павлович",
+                            "actual_address": "г. Омск, ул. Победы, 33",
+                            "inn": "550987654321",
+                            "legal_address": "г. Омск, ул. Победы, 33",
+                            "ogrn": "321321321321321",
+                            "counterparty_type": "IndividualEntrepreneur",
+                            "passport": {
+                                "first_name": "Алексей",
+                                "last_name": "Сидоров",
+                                "patronymic": "Павлович",
+                                "birth_date": "1992-06-20T00:00:00.000Z",
+                                "passport_series": "5500",
+                                "passport_number": "777888",
+                                "passport_date": "2012-05-20T00:00:00.000Z",
+                                "passport_code": "550-101",
+                                "passport_address": "г. Омск, ул. Победы, 33",
+                                "passport_issued_by": "ОВД Советского района"
+                            }
+                        },
+                        {
+                            "name": "АНО Центр биологических исследований",
+                            "actual_address": "г. Томск, пр. Ленина, 10",
+                            "inn": "7010009876",
+                            "legal_address": "г. Томск, пр. Ленина, 10",
+                            "ogrn": "1157010000011",
+                            "counterparty_type": "LegalEntityAndOrganization",
+                            "legal_entity_or_organization": {
+                                "kpp": "701001001"
+                            }
+                        },
+                        {
+                            "name": "ООО БиоАналитика",
+                            "actual_address": "г. Иркутск, ул. Лермонтова, 9",
+                            "inn": "3801234567",
+                            "legal_address": "г. Иркутск, ул. Лермонтова, 9",
+                            "ogrn": "1083800000003",
+                            "counterparty_type": "LegalEntityAndOrganization",
+                            "legal_entity_or_organization": {
+                                "kpp": "380101001"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Математика",
+                    "tags": [
+                        "Лекция",
+                        "Математический марафон",
+                        "Вебинар",
+                        "Научная конференция",
+                        "Обучающий семинар",
+                        "Мастер-класс по математике",
+                        "Математическая олимпиада",
+                        "Научное исследование",
+                        "Прикладная математика",
+                        "Математическое моделирование"
+                    ],
+                    "counterparties": [
+                        {
+                            "name": "ООО Математика и решения",
+                            "actual_address": "г. Екатеринбург, ул. Чапаева, 25",
+                            "inn": "6601234567",
+                            "legal_address": "г. Екатеринбург, ул. Чапаева, 25",
+                            "ogrn": "1106600000004",
+                            "counterparty_type": "LegalEntityAndOrganization",
+                            "legal_entity_or_organization": {
+                                "kpp": "660101001"
+                            }
+                        },
+                        {
+                            "name": "Бондарь Мария Андреевна",
+                            "actual_address": "г. Пермь, ул. Ленина, 101",
+                            "inn": "590123456789",
+                            "legal_address": "г. Пермь, ул. Ленина, 101",
+                            "ogrn": "313590000000333",
+                            "counterparty_type": "IndividualEntrepreneur",
+                            "passport": {
+                                "first_name": "Мария",
+                                "last_name": "Бондарь",
+                                "patronymic": "Андреевна",
+                                "birth_date": "1995-12-12T00:00:00.000Z",
+                                "passport_series": "5900",
+                                "passport_number": "123789",
+                                "passport_date": "2013-02-15T00:00:00.000Z",
+                                "passport_code": "590-099",
+                                "passport_address": "г. Пермь, ул. Ленина, 101",
+                                "passport_issued_by": "УВД Индустриального района"
+                            }
+                        },
+                        {
+                            "name": "ООО Алгебра24",
+                            "actual_address": "г. Тюмень, ул. Республики, 2",
+                            "inn": "7201234567",
+                            "legal_address": "г. Тюмень, ул. Республики, 2",
+                            "ogrn": "1137200000005",
+                            "counterparty_type": "LegalEntityAndOrganization",
+                            "legal_entity_or_organization": {
+                                "kpp": "720201001"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "География",
+                    "tags": [
+                        "Лекция",
+                        "Географическая экспедиция",
+                        "Вебинар",
+                        "Научная конференция",
+                        "Обучающий семинар",
+                        "Мастер-класс по картографии",
+                        "Экологический проект",
+                        "Географическая олимпиада",
+                        "Исследование ландшафта",
+                        "Климатология и метеорология"
+                    ],
+                    "counterparties": [
+                        {
+                            "name": "ООО ГеоАналитика",
+                            "actual_address": "г. Уфа, ул. Карла Маркса, 10",
+                            "inn": "0201234567",
+                            "legal_address": "г. Уфа, ул. Карла Маркса, 10",
+                            "ogrn": "1160200000006",
+                            "counterparty_type": "LegalEntityAndOrganization",
+                            "legal_entity_or_organization": {
+                                "kpp": "020201001"
+                            }
+                        },
+                        {
+                            "name": "Федоров Николай Иванович",
+                            "actual_address": "г. Челябинск, ул. Гагарина, 88",
+                            "inn": "740123456789",
+                            "legal_address": "г. Челябинск, ул. Гагарина, 88",
+                            "ogrn": "314740000000777",
+                            "counterparty_type": "IndividualEntrepreneur",
+                            "passport": {
+                                "first_name": "Николай",
+                                "last_name": "Федоров",
+                                "patronymic": "Иванович",
+                                "birth_date": "1988-11-11T00:00:00.000Z",
+                                "passport_series": "7400",
+                                "passport_number": "998877",
+                                "passport_date": "2006-03-03T00:00:00.000Z",
+                                "passport_code": "740-020",
+                                "passport_address": "г. Челябинск, ул. Гагарина, 88",
+                                "passport_issued_by": "ОВД Ленинского района"
+                            }
+                        },
+                        {
+                            "name": "АНО ГеоКлуб",
+                            "actual_address": "г. Саранск, ул. Московская, 5",
+                            "inn": "1301012345",
+                            "legal_address": "г. Саранск, ул. Московская, 5",
+                            "ogrn": "1181301000008",
+                            "counterparty_type": "LegalEntityAndOrganization",
+                            "legal_entity_or_organization": {
+                                "kpp": "130101001"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Экология",
+                    "tags": [
+                        "Лекция",
+                        "Экологическая экспедиция",
+                        "Вебинар",
+                        "Научная конференция",
+                        "Обучающий семинар",
+                        "Мастер-класс по переработке отходов",
+                        "Эко-проект",
+                        "Экологическая олимпиада",
+                        "Исследование биоразнообразия",
+                        "Устойчивое развитие"
+                    ],
+                    "counterparties": [
+                        {
+                            "name": "ООО ЭкоПлюс",
+                            "actual_address": "г. Волгоград, ул. Лесная, 8",
+                            "inn": "3401234567",
+                            "legal_address": "г. Волгоград, ул. Лесная, 8",
+                            "ogrn": "1193400000009",
+                            "counterparty_type": "LegalEntityAndOrganization",
+                            "legal_entity_or_organization": {
+                                "kpp": "340201001"
+                            }
+                        },
+                        {
+                            "name": "ООО Чистый Мир",
+                            "actual_address": "г. Краснодар, ул. Зелёная, 17",
+                            "inn": "2301234567",
+                            "legal_address": "г. Краснодар, ул. Зелёная, 17",
+                            "ogrn": "1152300000010",
+                            "counterparty_type": "LegalEntityAndOrganization",
+                            "legal_entity_or_organization": {
+                                "kpp": "230301001"
+                            }
+                        },
+                        {
+                            "name": "Зеленко Ольга Николаевна",
+                            "actual_address": "г. Белгород, ул. Парковая, 15",
+                            "inn": "310123456789",
+                            "legal_address": "г. Белгород, ул. Парковая, 15",
+                            "ogrn": "316310000001111",
+                            "counterparty_type": "IndividualEntrepreneur",
+                            "passport": {
+                                "first_name": "Ольга",
+                                "last_name": "Зеленко",
+                                "patronymic": "Николаевна",
+                                "birth_date": "1991-09-09T00:00:00.000Z",
+                                "passport_series": "3100",
+                                "passport_number": "445566",
+                                "passport_date": "2011-09-09T00:00:00.000Z",
+                                "passport_code": "310-045",
+                                "passport_address": "г. Белгород, ул. Парковая, 15",
+                                "passport_issued_by": "ОВД Центрального района"
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+
+        {
+            "name": "Информационные технологии",
+            "categories": [
+                {
+                    "name": "Программирование",
+                    "tags": [
+                        "Лекция",
+                        "Хакатон по программированию",
+                        "Вебинар",
+                        "Научная конференция",
+                        "Обучающий семинар",
+                        "Мастер-класс по кодингу",
+                        "Кодирование для начинающих",
+                        "IT-олимпиада",
+                        "Разработка приложений",
+                        "Искусственный интеллект"
+                    ],
+                    "counterparties": [
+                        {
+                            "name": "ООО Компания 38",
+                            "actual_address": "г. Город, ул. Улица, 38",
+                            "inn": "7701561193",
+                            "legal_address": "г. Город, ул. Улица, 38",
+                            "ogrn": "1813004687057",
+                            "counterparty_type": "LegalEntityAndOrganization",
+                            "legal_entity_or_organization": {
+                                "kpp": "770154422"
+                            }
+                        },
+                        {
+                            "name": "Петров Петр Петрович 39",
+                            "actual_address": "г. Город, ул. Новая, 39",
+                            "inn": "771292716140",
+                            "legal_address": "г. Город, ул. Новая, 39",
+                            "ogrn": "666818808088134",
+                            "counterparty_type": "IndividualEntrepreneur",
+                            "passport": {
+                                "first_name": "Петр",
+                                "last_name": "Петров",
+                                "patronymic": "Петрович",
+                                "birth_date": "1985-05-05T00:00:00.000Z",
+                                "passport_series": "4501",
+                                "passport_number": "505002",
+                                "passport_date": "2005-05-05T00:00:00.000Z",
+                                "passport_code": "770-002",
+                                "passport_address": "г. Город, ул. Новая, 39",
+                                "passport_issued_by": "ОВД по району Северный"
+                            }
+                        },
+                        {
+                            "name": "ООО Компания 40",
+                            "actual_address": "г. Город, ул. Улица, 40",
+                            "inn": "7701819715",
+                            "legal_address": "г. Город, ул. Улица, 40",
+                            "ogrn": "3007034164407",
+                            "counterparty_type": "LegalEntityAndOrganization",
+                            "legal_entity_or_organization": {
+                                "kpp": "770116001"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Веб-разработка",
+                    "tags": [
+                        "Лекция",
+                        "Хакатон по веб-разработке",
+                        "Вебинар",
+                        "Научная конференция",
+                        "Обучающий семинар",
+                        "Мастер-класс по фронтенду",
+                        "Разработка сайтов для начинающих",
+                        "IT-олимпиада",
+                        "Бэкенд разработка",
+                        "Верстка и дизайн"
+                    ],
+                    "counterparties": [
+                        {
+                            "name": "ООО Компания 41",
+                            "actual_address": "г. Город, ул. Улица, 41",
+                            "inn": "7701205674",
+                            "legal_address": "г. Город, ул. Улица, 41",
+                            "ogrn": "4376486025411",
+                            "counterparty_type": "LegalEntityAndOrganization",
+                            "legal_entity_or_organization": {
+                                "kpp": "770164571"
+                            }
+                        },
+                        {
+                            "name": "Петров Петр Петрович 42",
+                            "actual_address": "г. Город, ул. Новая, 42",
+                            "inn": "771249434041",
+                            "legal_address": "г. Город, ул. Новая, 42",
+                            "ogrn": "790286702743709",
+                            "counterparty_type": "IndividualEntrepreneur",
+                            "passport": {
+                                "first_name": "Петр",
+                                "last_name": "Петров",
+                                "patronymic": "Петрович",
+                                "birth_date": "1985-05-05T00:00:00.000Z",
+                                "passport_series": "4501",
+                                "passport_number": "392452",
+                                "passport_date": "2005-05-05T00:00:00.000Z",
+                                "passport_code": "770-002",
+                                "passport_address": "г. Город, ул. Новая, 42",
+                                "passport_issued_by": "ОВД по району Северный"
+                            }
+                        },
+                        {
+                            "name": "ООО Компания 43",
+                            "actual_address": "г. Город, ул. Улица, 43",
+                            "inn": "7701213662",
+                            "legal_address": "г. Город, ул. Улица, 43",
+                            "ogrn": "8854106305292",
+                            "counterparty_type": "LegalEntityAndOrganization",
+                            "legal_entity_or_organization": {
+                                "kpp": "770155342"
+                            }
+                        }
+                    ]
+                },
+
+                {
+                    "name": "Искусственный интеллект",
+                    "tags": [
+                        "Лекция",
+                        "Хакатон по ИИ",
+                        "Вебинар",
+                        "Научная конференция",
+                        "Обучающий семинар",
+                        "Мастер-класс по машинному обучению",
+                        "Разработка нейросетей",
+                        "IT-олимпиада",
+                        "Компьютерное зрение",
+                        "Обработка естественного языка"
+                    ],
+                    "counterparties": [
+                        {
+                            "name": "ООО Компания 48",
+                            "actual_address": "г. Город, ул. Улица, 48",
+                            "inn": "7701747126",
+                            "legal_address": "г. Город, ул. Улица, 48",
+                            "ogrn": "6893634290341",
+                            "counterparty_type": "LegalEntityAndOrganization",
+                            "legal_entity_or_organization": {
+                                "kpp": "770174888"
+                            }
+                        },
+                        {
+                            "name": "Петров Петр Петрович 49",
+                            "actual_address": "г. Город, ул. Новая, 49",
+                            "inn": "771250699760",
+                            "legal_address": "г. Город, ул. Новая, 49",
+                            "ogrn": "146112589357806",
+                            "counterparty_type": "IndividualEntrepreneur",
+                            "passport": {
+                                "first_name": "Петр",
+                                "last_name": "Петров",
+                                "patronymic": "Петрович",
+                                "birth_date": "1985-05-05T00:00:00.000Z",
+                                "passport_series": "4501",
+                                "passport_number": "384721",
+                                "passport_date": "2005-05-05T00:00:00.000Z",
+                                "passport_code": "770-002",
+                                "passport_address": "г. Город, ул. Новая, 49",
+                                "passport_issued_by": "ОВД по району Северный"
+                            }
+                        },
+                        {
+                            "name": "ООО Компания 50",
+                            "actual_address": "г. Город, ул. Улица, 50",
+                            "inn": "7701365731",
+                            "legal_address": "г. Город, ул. Улица, 50",
+                            "ogrn": "8667710633677",
+                            "counterparty_type": "LegalEntityAndOrganization",
+                            "legal_entity_or_organization": {
+                                "kpp": "770184778"
+                            }
+                        },
+                        {
+                            "name": "Петров Петр Петрович 51",
+                            "actual_address": "г. Город, ул. Новая, 51",
+                            "inn": "771270534806",
+                            "legal_address": "г. Город, ул. Новая, 51",
+                            "ogrn": "810954575165015",
+                            "counterparty_type": "IndividualEntrepreneur",
+                            "passport": {
+                                "first_name": "Петр",
+                                "last_name": "Петров",
+                                "patronymic": "Петрович",
+                                "birth_date": "1985-05-05T00:00:00.000Z",
+                                "passport_series": "4501",
+                                "passport_number": "144786",
+                                "passport_date": "2005-05-05T00:00:00.000Z",
+                                "passport_code": "770-002",
+                                "passport_address": "г. Город, ул. Новая, 51",
+                                "passport_issued_by": "ОВД по району Северный"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Кибербезопасность",
+                    "tags": [
+                        "Лекция",
+                        "Каптив по кибербезопасности",
+                        "Вебинар",
+                        "Научная конференция",
+                        "Обучающий семинар",
+                        "Мастер-класс по защите данных",
+                        "Защита от хакерских атак",
+                        "IT-олимпиада",
+                        "Анализ уязвимостей",
+                        "Криптография"
+                    ],
+                    "counterparties": [
+                        {
+                            "name": "ООО Компания 52",
+                            "actual_address": "г. Город, ул. Улица, 52",
+                            "inn": "7701985843",
+                            "legal_address": "г. Город, ул. Улица, 52",
+                            "ogrn": "9904380664146",
+                            "counterparty_type": "LegalEntityAndOrganization",
+                            "legal_entity_or_organization": {
+                                "kpp": "770133314"
+                            }
+                        },
+                        {
+                            "name": "Петров Петр Петрович 53",
+                            "actual_address": "г. Город, ул. Новая, 53",
+                            "inn": "771298885338",
+                            "legal_address": "г. Город, ул. Новая, 53",
+                            "ogrn": "915719334853535",
+                            "counterparty_type": "IndividualEntrepreneur",
+                            "passport": {
+                                "first_name": "Петр",
+                                "last_name": "Петров",
+                                "patronymic": "Петрович",
+                                "birth_date": "1985-05-05T00:00:00.000Z",
+                                "passport_series": "4501",
+                                "passport_number": "809158",
+                                "passport_date": "2005-05-05T00:00:00.000Z",
+                                "passport_code": "770-002",
+                                "passport_address": "г. Город, ул. Новая, 53",
+                                "passport_issued_by": "ОВД по району Северный"
+                            }
+                        },
+                        {
+                            "name": "ООО Компания 54",
+                            "actual_address": "г. Город, ул. Улица, 54",
+                            "inn": "7701887729",
+                            "legal_address": "г. Город, ул. Улица, 54",
+                            "ogrn": "7350118672498",
+                            "counterparty_type": "LegalEntityAndOrganization",
+                            "legal_entity_or_organization": {
+                                "kpp": "770168528"
+                            }
+                        },
+                        {
+                            "name": "Петров Петр Петрович 55",
+                            "actual_address": "г. Город, ул. Новая, 55",
+                            "inn": "771219374280",
+                            "legal_address": "г. Город, ул. Новая, 55",
+                            "ogrn": "605689577920599",
+                            "counterparty_type": "IndividualEntrepreneur",
+                            "passport": {
+                                "first_name": "Петр",
+                                "last_name": "Петров",
+                                "patronymic": "Петрович",
+                                "birth_date": "1985-05-05T00:00:00.000Z",
+                                "passport_series": "4501",
+                                "passport_number": "635349",
+                                "passport_date": "2005-05-05T00:00:00.000Z",
+                                "passport_code": "770-002",
+                                "passport_address": "г. Город, ул. Новая, 55",
+                                "passport_issued_by": "ОВД по району Северный"
+                            }
+                        },
+                        {
+                            "name": "ООО Компания 56",
+                            "actual_address": "г. Город, ул. Улица, 56",
+                            "inn": "7701599964",
+                            "legal_address": "г. Город, ул. Улица, 56",
+                            "ogrn": "4881837248907",
+                            "counterparty_type": "LegalEntityAndOrganization",
+                            "legal_entity_or_organization": {
+                                "kpp": "770155599"
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

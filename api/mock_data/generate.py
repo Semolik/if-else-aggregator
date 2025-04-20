@@ -1,0 +1,321 @@
+from langchain_gigachat.chat_models import GigaChat
+from langchain_core.messages import HumanMessage, SystemMessage
+from PIL import Image as PillowImage
+from string import ascii_letters
+import random
+import requests
+import json
+from endpoints.geo_endpoints import coordinates_to_address
+from cruds.counterparties_crud import CounterpartiesCRUD
+from cruds.category_crud import CategoriesCRUD
+from core.users_controller import create_user
+from models.user_models import User, UserRole
+from cruds.events_cruds import EventsCRUD
+from db.session import get_async_session
+from models.counterparty_models import CounterpartyType
+from utilities.files import get_file_path, get_image_path
+from models.files_models import File, Image
+from cruds.base_crud import BaseCRUD
+from cruds.tags_crud import TagsCRUD
+from cruds.cities_crud import CitiesCRUD
+from fastapi import APIRouter, Depends
+import os
+
+from bs4 import BeautifulSoup
+from datetime import datetime, timedelta
+import io
+import shutil
+from typing import List, Literal, Optional
+import uuid
+from faker import Faker
+from sqlalchemy import select, func
+fake = Faker('ru_RU')
+api_router = APIRouter(prefix="/mock-data", tags=["mock-data"])
+
+giga = GigaChat(
+    # Для авторизации запросов используйте ключ, полученный в проекте GigaChat API
+    credentials=os.getenv('GIGACHAT_API_KEY'),
+    verify_ssl_certs=False,
+)
+
+
+def generate_event_name_and_description(system_message, human_message):
+    messages = [
+        SystemMessage(
+            content=system_message
+        ),
+        HumanMessage(content=human_message)
+    ]
+    res = giga.invoke(messages)
+    return res.content
+
+
+def get_random_image_from_web(tag):
+    # Выполняем запрос к поисковику Bing
+    search_url = f"https://www.bing.com/images/search?q={tag}"
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
+    }
+    response = requests.get(search_url, headers=headers)
+    soup = BeautifulSoup(response.text, 'html.parser')
+
+    # Находим все ссылки на изображения
+    image_elements = soup.find_all("a", class_="iusc")
+    if not image_elements:
+        raise Exception(f"No images found for tag: {tag}")
+
+    # Выбираем случайное изображение
+    image_data = json.loads(image_elements[0].get("m"))
+    image_url = image_data["turl"]
+
+    # Скачиваем изображение
+    img_response = requests.get(image_url)
+    if img_response.status_code != 200:
+        raise Exception(f"Failed to download image from {image_url}")
+
+    return img_response.content
+
+
+cities = [
+    {
+        'name': 'Москва',
+        'latitude': 55.7558,
+        'longitude': 37.6173
+    },
+    {
+        'name': 'Санкт-Петербург',
+        'latitude': 59.9387,
+        'longitude': 30.3162
+    },
+    {
+        'name': 'Кострома',
+        'latitude': 57.7661,
+        'longitude': 40.9261
+    },
+
+    {
+        'name': 'Казань',
+        'latitude': 55.7887,
+        'longitude': 49.1221
+    },
+]
+
+
+@api_router.post("/generate")
+async def generate_mock_data(
+    db=Depends(get_async_session),
+):
+    data = json.loads(open("mock_data/data.json").read())
+    for sphere in data['spheres']:
+        db_sphere = await CategoriesCRUD(db).create_category(
+            name=sphere['name'],
+            description="",
+        )
+        for category in sphere['categories']:
+            db_category = await CategoriesCRUD(db).create_category(
+                name=category['name'],
+                description="",
+                parent_id=db_sphere.id
+            )
+            for counterparty in category['counterparties']:
+                name = fake.name()
+                email = fake.email()
+                password = ''.join([random.choice(ascii_letters)
+                                   for _ in range(10)])
+                user = await create_user(
+                    email=email,
+                    password=password,
+                    name=name,
+                    role=UserRole.ORGANIZER,
+                )
+                db_counterparty = await CounterpartiesCRUD(db).create_counterparty(
+                    user_id=user.id,
+                )
+                db_counterparty = await CounterpartiesCRUD(db).get_counterparty_by_id(id=db_counterparty.id)
+                counterparty_id = db_counterparty.id
+                await CounterpartiesCRUD(db).create_counterparty_contacts(
+                    counterparty_id=counterparty_id,
+                    email=email,
+                    vk=''.join([random.choice(ascii_letters)
+                               for _ in range(10)]),
+                    telegram=''.join([random.choice(ascii_letters)
+                                     for _ in range(10)]),
+                    phone=''.join([str(random.randint(0, 9))
+                                  for _ in range(10)]),
+                    website='http://'+''.join([random.choice(ascii_letters)
+                                               for _ in range(10)])+'.com',
+                    ok=''.join([random.choice(ascii_letters)
+                                for _ in range(10)]),
+                    whatsapp='+7'+''.join([str(random.randint(0, 9))
+                                           for _ in range(10)]),
+                )
+                document_path = 'mock_data/document.txt'
+                content = open(document_path, 'rb').read()
+
+                original_file_name = 'document.txt'
+                buf = io.BytesIO(content)
+                buf.name = original_file_name
+
+                file_model = await BaseCRUD(db).create(File(file_name=original_file_name))
+                file_path = get_file_path(file=file_model)
+                with open(file_path, 'wb') as f:
+                    f.write(buf.read())
+                legal_entity_or_organization_id = None
+                passport_id = None
+
+                if counterparty['counterparty_type'] == 'LegalEntityAndOrganization':
+                    legal_entity_or_organization_id = (await CounterpartiesCRUD(db).create_legal_entity_or_organization(
+                        kpp=counterparty['legal_entity_or_organization']['kpp']
+                    )).id
+                else:
+                    names_parts = fake.name().split()
+                    if len(names_parts) == 3:
+                        first_name, last_name, patronymic = names_parts
+                    else:
+                        first_name, last_name = names_parts
+                        patronymic = None
+
+                    passport_id = (await CounterpartiesCRUD(db).create_passport(
+                        first_name=first_name,
+                        last_name=last_name,
+                        patronymic=patronymic,
+                        birth_date=datetime.strptime(
+                            counterparty['passport']['birth_date'], '%Y-%m-%dT%H:%M:%S.%fZ'),
+                        passport_series=counterparty['passport']['passport_series'],
+                        passport_number=counterparty['passport']['passport_number'],
+                        passport_date=datetime.strptime(  # isoformat
+                            counterparty['passport']['passport_date'], '%Y-%m-%dT%H:%M:%S.%fZ'),
+                        passport_code=counterparty['passport']['passport_code'],
+                        passport_address=counterparty['passport']['passport_address'],
+                        passport_issued_by=counterparty['passport']['passport_issued_by']
+                    )).id
+                counterparty_request = await CounterpartiesCRUD(db).create_counterparty_request(
+                    counterparty_id=counterparty_id,
+                    sphere_id=db_sphere.id,
+                    name=counterparty['name'],
+                    counterparty_type=CounterpartyType.LegalEntityAndOrganization if counterparty[
+                        'counterparty_type'] == 'LegalEntityAndOrganization' else CounterpartyType.IndividualEntrepreneur,
+                    files=[file_model],
+                    ogrn=counterparty['ogrn'],
+                    inn=counterparty['inn'],
+                    legal_address=counterparty['legal_address'],
+                    actual_address=counterparty['actual_address'],
+                    legal_entity_or_organization_id=legal_entity_or_organization_id,
+                    passport_id=passport_id,
+                )
+                counterparty_request.accepted = True
+                await CounterpartiesCRUD(db).update(counterparty_request)
+                city_ = random.choice(cities)
+                city = await CitiesCRUD(db).get_city_by_name(
+                    city_['name']
+                )
+                if not city:
+                    city = await CitiesCRUD(db).create_city(
+                        name=city_['name'],
+                        latitude=city_['latitude'],
+                        longitude=city_['longitude'],
+                    )
+                for _ in range(random.randint(2, 5)):
+                    startDate = datetime.now()+timedelta(days=random.randint(1, 30))
+                    is_online = random.choice([True, False])
+                    # Получаем случайный тег для поиска изображения
+                    search_tag = random.choice(category['tags'])
+
+                    # Check if image for this tag already exists
+                    image_dir = 'mock_data/tag_images'
+                    tag_image_path = f'{image_dir}/{search_tag}.jpg'
+
+                    try:
+                        if not os.path.exists(image_dir):
+                            os.makedirs(image_dir)
+
+                        if os.path.exists(tag_image_path):
+                            # Use existing image
+                            with open(tag_image_path, 'rb') as f:
+                                image_content = f.read()
+                        else:
+                            # Fetch and save new image
+                            image_content = get_random_image_from_web(
+                                search_tag)
+                            with open(tag_image_path, 'wb') as f:
+                                f.write(image_content)
+                    except Exception as e:
+                        print(f"Error handling image: {e}")
+                        continue
+
+                    # Create event images
+                    original_file_name = "event_image.jpg"
+                    buf = io.BytesIO(image_content)
+                    buf.name = original_file_name
+
+                    image = PillowImage.open(buf)
+                    image.thumbnail((2000, 2000))
+                    preview = await BaseCRUD(db).create(Image())
+                    detail = await BaseCRUD(db).create(Image())
+                    image_path = get_image_path(image=preview)
+                    detail_image_path = get_image_path(image=detail)
+                    image.save(image_path)
+                    image.save(detail_image_path)
+
+                    tags = random.choices(
+                        category['tags'], k=random.randint(2, 5))
+                    db_tags = []
+                    for tag_name in tags:
+                        tag = await TagsCRUD(db).get_tag_by_name(tag_name)
+                        if not tag:
+                            tag = await TagsCRUD(db).create_tag(tag_name)
+                        db_tags.append(tag)
+                    prompt_for_name = "Предложи название для мероприятия про (Отвечай только на вопрос названием, отвечай без кавычек)"
+                    prompt_for_description = "Напиши описание для мероприятия про (Отвечай только на вопрос описанием, отвечай без кавычек)"
+                    event_name = generate_event_name_and_description(
+                        prompt_for_name, search_tag).replace('"', '')
+                    event_description = generate_event_name_and_description(
+                        prompt_for_description, search_tag)
+                    latitude = city_[
+                        'latitude'] + random.uniform(-0.1, 0.1) if not is_online else None
+                    longitude = city_[
+                        'longitude'] + random.uniform(-0.1, 0.1) if not is_online else None
+                    event = await EventsCRUD(db).create_event(
+                        name=event_name,
+                        description=event_description,
+                        start_date=startDate,
+                        end_date=startDate +
+                        timedelta(hours=random.randint(1, 4)),
+                        link='http://'+''.join([random.choice(ascii_letters)
+                                                for _ in range(10)])+'.com',
+                        online=is_online,
+                        location=coordinates_to_address(
+                            latitude=latitude, longitude=longitude).name if not is_online else None,
+                        latitude=latitude,
+                        longitude=longitude,
+                        category_id=db_category.id,
+                        counterparty_id=counterparty_id,
+                        preview_image_id=preview.id,
+                        detail_image_id=detail.id,
+                        tags_ids=list(set([tag.id for tag in db_tags])),
+                        city_id=city.id,
+                    )
+                    for _ in range(random.randint(5, 20)):
+                        if random.choice([True, False]):
+
+                            user_name = fake.name()
+                            user_email = fake.email()
+                            user_password = ''.join([random.choice(ascii_letters)
+                                                    for _ in range(10)])
+                            user = await create_user(
+                                email=user_email,
+                                password=user_password,
+                                name=user_name,
+                                role=UserRole.USER,
+                            )
+                        else:
+                            user = await db.execute(
+                                select(User).order_by(func.random()).limit(1))
+                            user = user.scalars().first()
+                        interested_relation = await EventsCRUD(db).get_interested_event_relation(
+                            event_id=event.id, user_id=user.id
+                        )
+                        if not interested_relation and user:
+                            await EventsCRUD(db).create_interested_event_relation(
+                                event_id=event.id, user_id=user.id
+                            )

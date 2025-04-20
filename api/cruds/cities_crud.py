@@ -17,7 +17,7 @@ class CitiesCRUD(BaseCRUD):
         name: str,
         latitude: float,
         longitude: float,
-    ) -> Event:
+    ) -> City:
         city = await self.create(City(
             name=name,
             coordinates=ST_GeomFromText(
@@ -61,3 +61,47 @@ class CitiesCRUD(BaseCRUD):
             ).order_by(desc(Event.start_date))
         )
         return query.scalars().all()
+
+    async def get_popular_events_by_city(
+        self,
+        city_id: uuid.UUID = None,
+        page: int = 1,
+        page_size: int = 10,
+    ) -> List[Event]:
+
+        popularity_subquery = (
+            select(
+                EventUserInterested.event_id,
+                func.count(EventUserInterested.user_id).label("popularity")
+            )
+            .group_by(EventUserInterested.event_id)
+            .subquery()
+        )
+
+        accepted_counterparty_subquery = select(CounterpartyRequest.counterparty_id).where(
+            CounterpartyRequest.accepted == True
+        ).distinct().subquery()
+        query = (
+            select(Event)
+            .join(Counterparty, Event.counterparty_id == Counterparty.id)
+            .outerjoin(popularity_subquery, Event.id == popularity_subquery.c.event_id)
+            .where(
+
+                Counterparty.id.in_(accepted_counterparty_subquery),
+                Event.start_date >= func.current_timestamp()
+            )
+
+        )
+        if city_id:
+            query = query.where(Event.city_id == city_id)
+        query = query.order_by(
+            popularity_subquery.c.popularity.desc().nullslast(),
+            Event.start_date
+        )
+        end = page * page_size
+        start = end - page_size
+        query = query.slice(start, end)
+        query = query.options(*EventsCRUD.get_load_event_relations())
+
+        result = await self.db.execute(query)
+        return result.scalars().all()

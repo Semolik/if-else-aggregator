@@ -1,11 +1,16 @@
 <template>
     <div class="home-page-section">
-        <nuxt-link class="section-name" :to="to">
+        <nuxt-link class="section-name" :to="to" v-if="!noLink">
             <span>
                 {{ name }}
             </span>
             <Icon name="material-symbols:arrow-forward-ios" />
         </nuxt-link>
+        <div class="section-name" v-else>
+            <span>
+                {{ name }}
+            </span>
+        </div>
         <div class="section-content">
             <slot />
         </div>
@@ -20,6 +25,10 @@ defineProps({
     to: {
         type: [String, Object],
         default: "",
+    },
+    noLink: {
+        type: Boolean,
+        default: false,
     },
 });
 </script>
@@ -43,12 +52,10 @@ defineProps({
         align-items: center;
         padding: 10px;
         border-radius: 10px;
-
-        &:hover {
-            background: $quaternary-bg;
-        }
     }
-
+    a.section-name:hover {
+        background: $quaternary-bg;
+    }
     .section-content {
         display: flex;
         flex-direction: column;

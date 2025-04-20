@@ -150,7 +150,13 @@ const tagsString = computed(() => {
         .overlay {
             position: absolute;
             inset: 0;
-            background: rgba(0, 0, 0, 0.2);
+            background: linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.5) 0%,
+                rgba(0, 0, 0, 0.2) 30%,
+                rgba(0, 0, 0, 0.2) 100%
+            );
+
             .users-count {
                 position: absolute;
                 top: 10px;
