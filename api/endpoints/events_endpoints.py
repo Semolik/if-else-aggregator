@@ -1,6 +1,7 @@
 from datetime import datetime
 from typing import List, Literal
-from schemas.users import EventUser
+from endpoints.users_endpoints import build_friend_object
+from schemas.users import EventUser, UserReadShort
 from cruds.tags_crud import TagsCRUD
 from utilities.cities import city_name_to_coordinates, coordinates_to_city_name
 from cruds.cities_crud import CitiesCRUD
@@ -190,6 +191,26 @@ async def get_event_users(
         page=page
     )
     return users
+
+
+@api_router.get('/{event_id}/users/public', response_model=List[UserReadShort])
+async def get_even_public_users(
+    event_id: uuid.UUID,
+    db=Depends(get_async_session),
+    query_string: str = Query(None),
+    page: int = Query(1, ge=1),
+    current_user: User = Depends(optional_current_user),
+):
+    events_crud = EventsCRUD(db)
+    db_event = await events_crud.get_event_by_id(event_id, load_relations=True)
+    if not db_event:
+        raise HTTPException(status_code=404, detail="Мероприятие не найдено")
+    public_users = await events_crud.get_event_public_users(
+        event_id=event_id,
+        query_string=query_string,
+        page=page
+    )
+    return [await build_friend_object(user=user, current_user=current_user, db=db) for user in public_users]
 
 
 @api_router.get('/{event_id}/users/friends', response_model=List[EventUser])

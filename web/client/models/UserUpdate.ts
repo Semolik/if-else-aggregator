@@ -9,5 +9,6 @@ export type UserUpdate = {
     email: string;
     password?: (string | null);
     events_private: boolean;
+    phone: string;
 };
 

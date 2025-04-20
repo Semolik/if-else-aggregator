@@ -18,6 +18,9 @@ import { storeToRefs } from "pinia";
 const authStore = useAuthStore();
 const appStateStore = useAppStateStore();
 const { selectCityModalOpen } = storeToRefs(appStateStore);
+useSeoMeta({
+    title: "Главная",
+});
 onMounted(() => {
     if (!appStateStore.city_id) {
         selectCityModalOpen.value = true;

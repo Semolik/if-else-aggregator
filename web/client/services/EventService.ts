@@ -9,6 +9,7 @@ import type { EventUpdate } from '../models/EventUpdate';
 import type { EventUser } from '../models/EventUser';
 import type { ImageInfo } from '../models/ImageInfo';
 import type { InterestedStatus } from '../models/InterestedStatus';
+import type { UserReadShort } from '../models/UserReadShort';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import { OpenAPI } from '../core/OpenAPI';
 import { request as __request } from '../core/request';
@@ -170,6 +171,34 @@ export class EventService {
                 'event_id': eventId,
             },
             query: {
+                'page': page,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Get Even Public Users
+     * @param eventId
+     * @param queryString
+     * @param page
+     * @returns UserReadShort Successful Response
+     * @throws ApiError
+     */
+    public static getEvenPublicUsersEventsEventIdUsersPublicGet(
+        eventId: string,
+        queryString?: string,
+        page: number = 1,
+    ): CancelablePromise<Array<UserReadShort>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/events/{event_id}/users/public',
+            path: {
+                'event_id': eventId,
+            },
+            query: {
+                'query_string': queryString,
                 'page': page,
             },
             errors: {

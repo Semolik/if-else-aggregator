@@ -518,6 +518,26 @@ class EventsCRUD(BaseCRUD):
             result = await self.db.execute(query)
             return result.scalars().all()
 
+    async def get_event_public_users(self, event_id: uuid.UUID, page: int, query_string: str, page_size: int = 30):
+        end = page * page_size
+        start = end-page_size
+        query = select(User).join(
+            EventUserInterested,
+            EventUserInterested.user_id == User.id
+        ).where(
+            User.events_private == False,
+            EventUserInterested.event_id == event_id
+        )
+        if query_string:
+            query = query.where(
+                User.name.ilike(f'%{query_string}%')
+            )
+        query = query.order_by(desc(EventUserInterested.created_at)).options(
+            selectinload(User.image))
+        query = query.slice(start, end)
+        result = await self.db.execute(query)
+        return result.scalars().all()
+
     async def get_event_friends(
             self,
             event_id: uuid.UUID,

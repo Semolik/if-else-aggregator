@@ -94,6 +94,10 @@
                 </div>
             </template>
         </UModal>
+        <events-users-modal
+            v-model:open="showUsersModalOpened"
+            :event-id="event.id"
+        />
         <div class="event-block">
             <div class="event-block-head">
                 <UBreadcrumb :items="sectionsBreadcrumb" class="breadcrumb" />
@@ -134,7 +138,10 @@
                             <div class="tag format online" v-if="event.online">
                                 Город: {{ event.city.name }}
                             </div>
-                            <div class="tag date">
+                            <div
+                                class="tag date"
+                                @click="showUsersModalOpened = true"
+                            >
                                 {{ event.users_count }}
                                 {{
                                     usePluralize(event.users_count, [
@@ -239,6 +246,7 @@ import { routesNames } from "@typed-router";
 import { useAuthStore } from "~/stores/auth";
 const authStore = useAuthStore();
 const appConfig = useAppConfig();
+const showUsersModalOpened = ref(false);
 const modalUi = appConfig.ui;
 const { event_id } = useRoute().params;
 const event = await EventService.getEventEventsEventIdGet(event_id);
