@@ -452,7 +452,8 @@ class EventsCRUD(BaseCRUD):
             tags_ids: Optional[List[uuid.UUID]] = None,
             date_from: Optional[datetime] = None,
             date_to: Optional[datetime] = None,
-            city_id: Optional[uuid.UUID] = None) -> List[Event]:
+            city_id: Optional[uuid.UUID] = None, limit: int = 30) -> List[Event]:
+
         with self.db.no_autoflush:
             # events with accepted counterparty
             accepted_counterparty_subquery = select(CounterpartyRequest.counterparty_id).where(
@@ -479,7 +480,7 @@ class EventsCRUD(BaseCRUD):
             if query_string:
                 query = query.where(Event.name.ilike(f'%{query_string}%'))
 
-            query = query.order_by(desc(Event.start_date))
+            query = query.order_by(desc(Event.start_date)).limit(limit)
             query = query.options(
                 *self.get_load_event_relations()
             )
