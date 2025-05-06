@@ -2,12 +2,7 @@
 export default defineNuxtConfig({
     compatibilityDate: "2024-11-01",
     devtools: { enabled: true },
-    runtimeConfig: {
-        public: {
-            VK_APP: process.env.VK_APP,
-            VK_REDIRECT: process.env.VK_REDIRECT,
-        },
-    },
+
     modules: [
         "@pinia/nuxt",
         "@nuxtjs/google-fonts",

@@ -61,10 +61,9 @@ import { LoginModalType } from "~/stores/app-state";
 import { useAuthStore } from "~/stores/auth";
 import { UserRole } from "@/client";
 const { $toast } = useNuxtApp();
-const { VK_REDIRECT, VK_APP } = useRuntimeConfig().public;
 VKID.Config.init({
-    app: VK_APP,
-    redirectUrl: VK_REDIRECT,
+    app: 53531856,
+    redirectUrl: window.location.origin + "/api/auth/vk/callback",
 
     codeVerifier:
         Math.random().toString(36).substring(2, 128) +
