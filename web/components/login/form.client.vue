@@ -1,5 +1,6 @@
 <template>
     <div class="login-modal__body">
+        {{ config }}
         <app-input
             v-model="name"
             type="text"
@@ -60,9 +61,7 @@ import { LoginModalType } from "~/stores/app-state";
 import { useAuthStore } from "~/stores/auth";
 import { UserRole } from "@/client";
 const { $toast } = useNuxtApp();
-const {
-    public: { VK_REDIRECT, VK_APP },
-} = useRuntimeConfig();
+const { VK_REDIRECT, VK_APP } = useRuntimeConfig().public;
 VKID.Config.init({
     app: VK_APP,
     redirectUrl: VK_REDIRECT,
