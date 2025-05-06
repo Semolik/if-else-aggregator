@@ -61,10 +61,10 @@ import { useAuthStore } from "~/stores/auth";
 import { UserRole } from "@/client";
 const { $toast } = useNuxtApp();
 const {
-    public: { VK_REDIRECT, NUXT_PUBLIC_VK_APP },
+    public: { VK_REDIRECT, VK_APP },
 } = useRuntimeConfig();
 VKID.Config.init({
-    app: NUXT_PUBLIC_VK_APP,
+    app: VK_APP,
     redirectUrl: VK_REDIRECT,
 
     codeVerifier:
