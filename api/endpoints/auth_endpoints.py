@@ -1,10 +1,13 @@
+from pydantic import BaseModel
+import requests
 from core.users_controller import auth_backend, fastapi_users
 from schemas.users import UserCreate, UserRead
 from core.users_controller import create_user, optional_current_user
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from cruds.users_crud import UsersCRUD
 from db.session import get_async_session
 from models.user_models import UserRole
+from core.config import settings
 
 api_router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -31,3 +34,29 @@ async def register_user(
         role=new_user.role,
     )
     return await users_crud.get_user_by_id(user.id)
+
+
+class VKAuthParams(BaseModel):
+    code: str
+    device_id: str
+    state: str
+    code_verifier: str
+
+
+@api_router.post("/vk/callback")
+async def vk_callback(
+        body: VKAuthParams,
+        db=Depends(get_async_session),
+        current_user=Depends(optional_current_user)):
+    response = requests.post(
+        "https://id.vk.com/oauth2/auth", params={
+            "grant_type": "authorization_code",
+            "client_id": settings.VK_APP,
+            "device_id": body.device_id,
+            "code": body.code,
+            'redirect_uri': 'https://aggregator.semolik.ru/',
+            'state': body.state,
+            'code_verifier': body.code_verifier,
+
+        })
+    return response.json()

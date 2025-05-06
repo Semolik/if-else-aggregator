@@ -40,7 +40,6 @@ body {
     height: 100%;
     max-width: 100%;
     overflow-y: auto;
-    isolation: isolate;
 
     &.use-max-height .default-layout__content {
         max-height: calc(100vh - 60px);

@@ -61,13 +61,16 @@ import { LoginModalType } from "~/stores/app-state";
 import { useAuthStore } from "~/stores/auth";
 import { UserRole } from "@/client";
 const { $toast } = useNuxtApp();
+const coreVerifer =
+    localStorage.getItem("core_verifier") ||
+    Math.random().toString(36).substring(2, 128) +
+        Math.random().toString(36).substring(2, 128);
+localStorage.setItem("core_verifier", coreVerifer);
 VKID.Config.init({
     app: 53531856,
-    redirectUrl: window.location.origin + "/api/auth/vk/callback",
+    redirectUrl: "https://aggregator.semolik.ru/vk-auth",
 
-    codeVerifier:
-        Math.random().toString(36).substring(2, 128) +
-        Math.random().toString(36).substring(2, 128), // Random code verifier string
+    codeVerifier: coreVerifer, // Random code verifier string
     scope: "email phone vkid.personal_info", // Список прав доступа, которые нужны приложению.
 });
 

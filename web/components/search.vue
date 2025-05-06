@@ -6,8 +6,18 @@
     >
         <div class="search-palette">
             <div class="input-container">
-                <div class="icon-container" @click="() => searchFocused = false">
-                    <Icon :name="searchFocused?'material-symbols:close-rounded':'ci:search-magnifying-glass'" class="icon"></Icon>
+                <div
+                    class="icon-container"
+                    @click="() => (searchFocused = false)"
+                >
+                    <Icon
+                        :name="
+                            searchFocused
+                                ? 'material-symbols:close-rounded'
+                                : 'ci:search-magnifying-glass'
+                        "
+                        class="icon"
+                    ></Icon>
                 </div>
                 <input
                     v-model="searchQuery"
