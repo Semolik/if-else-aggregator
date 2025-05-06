@@ -44,7 +44,11 @@
                 v-model="role"
             />
         </div>
-        <app-button :active="formValid" @click="handleSubmit">
+        <app-button
+            :active="formValid"
+            @click="handleSubmit"
+            style="min-height: 44px"
+        >
             {{ mode === LoginModalType.LOGIN ? "Войти" : "Зарегистрироваться" }}
         </app-button>
         <div id="social"></div>
@@ -56,13 +60,17 @@ import { LoginModalType } from "~/stores/app-state";
 import { useAuthStore } from "~/stores/auth";
 import { UserRole } from "@/client";
 const { $toast } = useNuxtApp();
-
+const {
+    public: { VK_REDIRECT, NUXT_PUBLIC_VK_APP },
+} = useRuntimeConfig().public;
 VKID.Config.init({
-    app: 53531856, // Идентификатор приложения.
-    redirectUrl: "https://aggregator.semolik.ru/", // Адрес для перехода после авторизации.
-    state: "<случайно сгенерированный state>", // Произвольная строка состояния приложения.
-    codeVerifier: "<ваш сгенерированный code_verifier>", // Параметр в виде случайной строки. Обеспечивает защиту передаваемых данных.
-    scope: "email phone", // Список прав доступа, которые нужны приложению.
+    app: NUXT_PUBLIC_VK_APP,
+    redirectUrl: VK_REDIRECT,
+
+    codeVerifier:
+        Math.random().toString(36).substring(2, 128) +
+        Math.random().toString(36).substring(2, 128), // Random code verifier string
+    scope: "email phone vkid.personal_info", // Список прав доступа, которые нужны приложению.
 });
 
 const oneTap = new VKID.OneTap();

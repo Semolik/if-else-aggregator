@@ -42,7 +42,7 @@ export default defineNuxtConfig({
     },
     vite: {
         server: {
-            allowedHosts: ["aggregator.semolik.ru"],
+            allowedHosts: [process.env.HOSTNAME || "localhost"],
         },
         css: {
             preprocessorOptions: {
