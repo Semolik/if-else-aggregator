@@ -54,4 +54,5 @@ async def vk_callback(
 
 
         })
+    print(response.text)
     return response.json()
