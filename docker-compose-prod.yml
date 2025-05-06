@@ -19,8 +19,6 @@ services:
   web:
     build:
       context: web
-    env_file:
-      - ./web/.env
     ports:
       - 3000:80
     depends_on:
