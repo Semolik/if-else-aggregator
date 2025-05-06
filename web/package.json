@@ -17,6 +17,7 @@
         "@nuxtjs/google-fonts": "^3.2.0",
         "@nuxtjs/leaflet": "^1.2.6",
         "@pinia/nuxt": "^0.10.1",
+        "@vkid/sdk": "^2.5.2",
         "@vueuse/nuxt": "^13.0.0",
         "axios": "^1.8.4",
         "http-proxy-middleware": "^3.0.5",

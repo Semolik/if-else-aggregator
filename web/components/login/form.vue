@@ -47,15 +47,39 @@
         <app-button :active="formValid" @click="handleSubmit">
             {{ mode === LoginModalType.LOGIN ? "Войти" : "Зарегистрироваться" }}
         </app-button>
+        <div id="social"></div>
     </div>
 </template>
 <script setup>
+import * as VKID from "@vkid/sdk";
 import { LoginModalType } from "~/stores/app-state";
 import { useAuthStore } from "~/stores/auth";
 import { UserRole } from "@/client";
 const { $toast } = useNuxtApp();
+
+VKID.Config.init({
+    app: 53531856, // Идентификатор приложения.
+    redirectUrl: "https://aggregator.semolik.ru/", // Адрес для перехода после авторизации.
+    state: "<случайно сгенерированный state>", // Произвольная строка состояния приложения.
+    codeVerifier: "<ваш сгенерированный code_verifier>", // Параметр в виде случайной строки. Обеспечивает защиту передаваемых данных.
+    scope: "email phone", // Список прав доступа, которые нужны приложению.
+});
+
+const oneTap = new VKID.OneTap();
 const authStore = useAuthStore();
-const emit = defineEmits(["logined"]);
+onMounted(() => {
+    const container = document.getElementById("social");
+    oneTap
+        .render({
+            container: container,
+            scheme: VKID.Scheme.LIGHT,
+            lang: VKID.Languages.RUS,
+        })
+        .on(VKID.WidgetEvents.ERROR, (e) => {
+            console.log(e);
+        }); // handleError — какой-либо обработчик ошибки.
+});
+
 const { mode } = defineProps({
     mode: {
         type: String,

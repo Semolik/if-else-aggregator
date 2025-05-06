@@ -41,6 +41,9 @@ export default defineNuxtConfig({
         download: true,
     },
     vite: {
+        server: {
+            allowedHosts: ["aggregator.semolik.ru"],
+        },
         css: {
             preprocessorOptions: {
                 scss: {
