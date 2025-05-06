@@ -62,7 +62,7 @@ import { UserRole } from "@/client";
 const { $toast } = useNuxtApp();
 const {
     public: { VK_REDIRECT, NUXT_PUBLIC_VK_APP },
-} = useRuntimeConfig().public;
+} = useRuntimeConfig();
 VKID.Config.init({
     app: NUXT_PUBLIC_VK_APP,
     redirectUrl: VK_REDIRECT,
