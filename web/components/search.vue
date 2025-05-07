@@ -487,7 +487,7 @@ watch(
             background-color: white;
             display: flex;
             border-bottom: 1px solid $border-color;
-            overflow-y: auto;
+            overflow-y: hidden;
 
             &::-webkit-scrollbar {
                 max-height: 8px;
