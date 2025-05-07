@@ -1,8 +1,8 @@
 import io
 from pydantic import BaseModel
 import requests
-from api.models.files_models import Image
-from api.utilities.files import get_image_path
+from models.files_models import Image
+from utilities.files import get_image_path
 from cruds.base_crud import BaseCRUD
 from core.users_controller import auth_backend, fastapi_users, get_jwt_strategy
 from schemas.users import UserCreate, UserRead
@@ -15,7 +15,9 @@ from core.config import settings
 from PIL import Image as PillowImage
 
 api_router = APIRouter(prefix="/auth", tags=["auth"])
-
+api_router.include_router(
+    fastapi_users.get_reset_password_router(),
+)
 api_router.include_router(
     fastapi_users.get_auth_router(auth_backend), prefix="/jwt"
 )
