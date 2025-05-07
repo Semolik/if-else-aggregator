@@ -71,7 +71,7 @@ async def vk_callback(
     if not db_user:
 
         db_user = await UsersCRUD(db).create_user(
-            name=''.join(
+            name=' '.join(
                 list(filter(None, [user['first_name'], user['last_name']]))),
             email=user['email'] or "",
         )
