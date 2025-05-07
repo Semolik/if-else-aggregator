@@ -8,7 +8,7 @@ fetch("/api/auth/vk/callback", {
         "X-Requested-With": "XMLHttpRequest",
     },
     body: JSON.stringify({
-        codeVerifier: codeVerifier,
+        code_verifier: codeVerifier,
         ...Object.fromEntries(query.entries()),
     }),
 });
