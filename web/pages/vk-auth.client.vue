@@ -5,6 +5,7 @@ if (codeVerifier) {
     const query = new URLSearchParams(window.location.search);
     fetch("/api/auth/vk/callback", {
         method: "POST",
+        credentials: "include",
         headers: {
             "Content-Type": "application/json",
             "X-Requested-With": "XMLHttpRequest",
