@@ -60,6 +60,7 @@ async def vk_callback(
 
 
         })
+    print(response.json())
     user_request = requests.post('https://id.vk.com/oauth2/user_info', params={
         "client_id": settings.VK_APP,
         "access_token": response.json()['access_token']
