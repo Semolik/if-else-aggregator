@@ -7,18 +7,23 @@
             :class="[
                 { 'use-max-width': useMaxWidth },
                 { 'use-max-height': useMaxHeight },
+                
             ]"
         >
             <Header />
             <slot name="for-teleports" />
             <div id="asidebar"></div>
             <div id="teleports"></div>
-            <div class="default-layout__content">
+            <div class="default-layout__content"
+            :class="[{'overflow-hidden': searchFocused},]"
+            >
                 <slot />
             </div></div
     ></UApp>
 </template>
 <script setup>
+import { useAppStateStore } from "~/stores/app-state";
+import {storeToRefs} from "pinia";
 defineProps({
     useMaxWidth: {
         type: Boolean,
@@ -29,6 +34,10 @@ defineProps({
         default: false,
     },
 });
+const appStateStore = useAppStateStore();
+const {searchFocused} = storeToRefs(appStateStore);
+const router = useRouter()
+watch(router.currentRoute, () =>{searchFocused.value = false});
 </script>
 <style lang="scss">
 body {

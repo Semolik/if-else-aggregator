@@ -158,11 +158,12 @@
 import { TagsService, GeoService, SearchService } from "@/client";
 import { routesNames } from "@typed-router";
 import { useAppStateStore } from "~/stores/app-state";
+import {storeToRefs} from "pinia";
 const appStateStore = useAppStateStore();
+const {searchFocused} = storeToRefs(appStateStore);
 const cities = await appStateStore.getCities();
 
 const filtersOpen = ref(false);
-const searchFocused = ref(false);
 const getLink = (item) => {
     if (item.entity_type === "event") {
         return {

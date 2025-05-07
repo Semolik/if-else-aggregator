@@ -14,6 +14,7 @@ export const useAppStateStore = defineStore("app-state", {
         cities: [] as CityRead[],
         selectCityModalOpen: false,
         selectedCity: null as CityRead | null,
+        searchFocused: false,
     }),
     getters: {
         city_id(): string | null {
