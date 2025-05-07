@@ -51,7 +51,7 @@
         >
             {{ mode === LoginModalType.LOGIN ? "Войти" : "Зарегистрироваться" }}
         </app-button>
-        <div id="social"></div>
+        <div ref="social"></div>
     </div>
 </template>
 <script setup>
@@ -75,17 +75,24 @@ VKID.Config.init({
 
 const oneTap = new VKID.OneTap();
 const authStore = useAuthStore();
-onMounted(() => {
-    const container = document.getElementById("social");
-    oneTap
-        .render({
-            container: container,
-            scheme: VKID.Scheme.LIGHT,
-            lang: VKID.Languages.RUS,
-        })
-        .on(VKID.WidgetEvents.ERROR, (e) => {
-            console.log(e);
-        }); // handleError — какой-либо обработчик ошибки.
+const { emit } = defineEmits(["logined"]);
+const social = ref(null);
+watch(social, (newValue) => {
+    if (newValue) {
+        oneTap
+            .render({
+                container: social.value,
+                scheme: VKID.Scheme.LIGHT,
+                lang: VKID.Languages.RUS,
+                buttonText:
+                    mode === LoginModalType.REGISTRATION
+                        ? "Зарегистрироваться"
+                        : "Войти",
+            })
+            .on(VKID.WidgetEvents.ERROR, (e) => {
+                console.log(e);
+            });
+    }
 });
 
 const { mode } = defineProps({

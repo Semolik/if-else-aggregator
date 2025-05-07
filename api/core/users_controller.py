@@ -1,4 +1,5 @@
 
+from os import getenv
 from fastapi_users.authentication import CookieTransport
 from core.authenticator import CustomAuthenticator
 from schemas.users import UserCreate
@@ -14,7 +15,8 @@ from fastapi_users.authentication import (
 from fastapi_users.exceptions import UserAlreadyExists
 from fastapi_users.db import SQLAlchemyUserDatabase
 from models.user_models import User, UserRole
-
+from mail.conf import conf
+from fastapi_mail import FastMail, MessageSchema, MessageType
 from db.session import get_async_session, AsyncSession, get_async_session_context
 from core.config import settings
 
@@ -28,7 +30,82 @@ class UserManager(UUIDIDMixin, BaseUserManager[User, uuid.UUID]):
     verification_token_secret = settings.SECRET
 
     async def on_after_register(self, user: User, request: Optional[Request] = None):
-        print(f"User {user.email} has registered.")
+        print(f"User {user.id} has registered.")
+        if not user.is_verified:
+            await self.request_verify(user=user, request=request)
+
+    async def on_after_forgot_password(
+        self, user: User, token: str, request: Optional[Request] = None
+    ):
+        print(
+            f'Пользователь {user.id} запросил сброс пароля, верифицирован ли он: {user.is_verified}')
+        if not user.is_verified:
+            return
+        message = MessageSchema(
+            subject='Сброс пароля',
+            recipients=[user.email],
+            template_body={
+                'title': 'Сброс пароля',
+                'text': f'''<p>Здравствуйте, {user.name}</p>
+                            <p>
+                                Вы получили это письмо, так
+                                как был запрошен сброс
+                                пароля для вашей учетной
+                                записи. Если вы не
+                                запрашивали сброс пароля,
+                                пожалуйста, проигнорируйте
+                                это сообщение.
+                            </p>
+                            <p>
+                                Никогда не предоставляйте
+                                свои учетные данные и не
+                                переходите по незнакомым
+                                ссылкам.
+                            </p>
+                            <a
+                                href="{getenv('HOST', '')}/reset-password?token={token}"
+                                class="btn btn-primary"
+                                target="_blank"
+                            >
+                                Сбросить пароль
+                            </a>'''
+            },
+            subtype=MessageType.html
+        )
+        try:
+            fm = FastMail(conf)
+            await fm.send_message(message, template_name='default.html')
+        except Exception as e:
+            print(e)
+
+    async def on_after_request_verify(
+        self, user: User, token: str, request: Optional[Request] = None
+    ):
+        print(f'Пользователь {user.id} запросил верификацию')
+        message = MessageSchema(
+            subject='Подтверждение почты',
+            recipients=[user.email],
+            template_body={
+                'title': 'Подтверждение почты',
+                'text': f'''<p>Здравствуйте, {user.name}</p>
+                            <p>
+                                Для подтверждения вашей учетной записи, пожалуйста, нажмите на кнопку ниже:
+                            </p>
+                            <a
+                                href="{getenv('HOST', '')}/verify-email?token={token}"
+                                class="btn btn-primary"
+                                target="_blank"
+                            >
+                                Подтвердить почту
+                            </a>'''
+            },
+            subtype=MessageType.html
+        )
+        try:
+            fm = FastMail(conf)
+            await fm.send_message(message, template_name='default.html')
+        except Exception as e:
+            print(e)
 
 
 async def get_user_manager(user_db: SQLAlchemyUserDatabase = Depends(get_user_db)):
