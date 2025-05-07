@@ -64,4 +64,5 @@ async def vk_callback(
         "client_id": settings.VK_APP,
         "access_token": response.json()['access_token']
     })
+    print(user_request.json())
     return user_request.json()
