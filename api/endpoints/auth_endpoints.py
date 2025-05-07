@@ -60,11 +60,10 @@ async def vk_callback(
 
 
         })
-    raise Exception(str(response.json()))
-    return response.json()
-    user_request = requests.post('https://id.vk.com/oauth2/user_info', params={
+
+    user_request = requests.post('https://id.vk.com/oauth2/user_info', data={
         "client_id": settings.VK_APP,
         "access_token": response.json()['access_token']
     })
-    print(user_request.json())
+    raise Exception(str(user_request.json()))
     return user_request.json()
