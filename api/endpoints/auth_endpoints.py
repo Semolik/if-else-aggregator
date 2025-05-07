@@ -1,5 +1,9 @@
+import io
 from pydantic import BaseModel
 import requests
+from api.models.files_models import Image
+from api.utilities.files import get_image_path
+from cruds.base_crud import BaseCRUD
 from core.users_controller import auth_backend, fastapi_users, get_jwt_strategy
 from schemas.users import UserCreate, UserRead
 from core.users_controller import create_user, optional_current_user
@@ -8,6 +12,7 @@ from cruds.users_crud import UsersCRUD
 from db.session import get_async_session
 from models.user_models import UserRole
 from core.config import settings
+from PIL import Image as PillowImage
 
 api_router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -79,6 +84,23 @@ async def vk_callback(
             user=db_user,
             vk_user_id=vk_user_id,
         )
+        avatar_url = user['avatar']
+        if avatar_url:
+            image_response = requests.get(avatar_url)
+            if image_response.status_code == 200:
+                original_file_name = "image.jpg"
+                buf = io.BytesIO(image_response.content)
+                buf.name = original_file_name
+
+                image = PillowImage.open(buf)
+                image.thumbnail((2000, 2000))
+                image_model = await BaseCRUD(db).create(Image())
+                image_path = get_image_path(image=image_model)
+                image.save(image_path)
+                await UsersCRUD(db).update_user_image(
+                    user=db_user,
+                    image_id=image_model.id
+                )
     response = await auth_backend.login(
         strategy=get_jwt_strategy(),
         user=db_user
