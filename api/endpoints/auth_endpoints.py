@@ -49,7 +49,7 @@ async def vk_callback(
         db=Depends(get_async_session),
         current_user=Depends(optional_current_user)):
     response = requests.post(
-        "https://id.vk.com/oauth2/auth", params={
+        "https://id.vk.com/oauth2/auth", data={
             "grant_type": "authorization_code",
             "code_verifier": body.code_verifier,
             "code": body.code,
