@@ -1,0 +1,37 @@
+{
+    "name": "Наука",
+    "categories": [
+        {
+            "name": "Физика",
+            "counterparties": [
+                {
+                    "name": "ООО Физика+",
+                    "actual_address": "г. Москва, ул. Ленина, 1",
+                    "legal_address": "г. Москва, ул. Ленина, 1",
+                    "counterparty_type": "LegalEntityAndOrganization",
+                    "events": [{
+                        "name": "",
+                        "image-preview": "",
+                        "detail-image": "",
+                        "description":"",
+                        "city": "",
+                        "coordinates": "53.341184, 83.745124",
+                        "tags": ["dada","dadasda"],
+                        "experts": 
+                        [
+                            {
+                                "name":"Фио",
+                                "image": "",
+                                "isPopular": false
+                                
+                            }
+                        ]
+                        
+                    }]
+                    
+                }
+                
+            ]
+        }
+    ]
+} 
