@@ -43,7 +43,7 @@ class VKAuthParams(BaseModel):
     state: str
 
 
-@api_router.post("/vk/callback")
+@api_router.post("/vk/callback", status_code=204)
 async def vk_callback(
         body: VKAuthParams,
         db=Depends(get_async_session),
@@ -56,9 +56,12 @@ async def vk_callback(
             "client_id": settings.VK_APP,
             "device_id": body.device_id,
             "state": body.state,
-            'redirect_uri': 'https://aggregator.semolik.ru/',
+            "redirect_uri": 'https://aggregator.semolik.ru/',
 
 
         })
-    print(response.text)
-    return response.json()
+    user_request = requests.post('https://id.vk.com/oauth2/user_info', params={
+        "client_id": settings.VK_APP,
+        "access_token": response.json()['access_token']
+    })
+    return user_request.json()
