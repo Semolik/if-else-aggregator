@@ -66,7 +66,8 @@ async def vk_callback(
         "access_token": response.json()['access_token']
     })
     user = user_request.json()['user']
-    db_user = await UsersCRUD(db).get_user_by_vk_id(user['user_id'])
+    vk_user_id = int(user['user_id'])
+    db_user = await UsersCRUD(db).get_user_by_vk_id(vk_user_id)
     if db_user:
         response = await auth_backend.login(
             strategy=get_jwt_strategy(),
@@ -80,7 +81,7 @@ async def vk_callback(
         )
         await UsersCRUD(db).create_vk_account(
             user=db_user,
-            vk_user_id=user['user_id']
+            vk_user_id=vk_user_id,
         )
         response = await auth_backend.login(
             strategy=get_jwt_strategy(),
