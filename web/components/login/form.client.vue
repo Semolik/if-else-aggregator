@@ -1,6 +1,5 @@
 <template>
     <div class="login-modal__body">
-        {{ config }}
         <app-input
             v-model="name"
             type="text"

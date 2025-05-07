@@ -38,6 +38,10 @@ async def register_user(
 
 class VKAuthParams(BaseModel):
     code: str
+    code_verifier: str
+    client_id: str
+    device_id: str
+    state: str
 
 
 @api_router.post("/vk/callback")
@@ -47,9 +51,12 @@ async def vk_callback(
         current_user=Depends(optional_current_user)):
     response = requests.post(
         "https://id.vk.com/oauth2/auth", params={
-            "grant_type": "code",
-
+            "grant_type": "authorization_code",
+            "code_verifier": body.code_verifier,
             "code": body.code,
+            "client_id": body.client_id,
+            "device_id": body.device_id,
+            "state": body.state,
             'redirect_uri': 'https://aggregator.semolik.ru/',
 
 
