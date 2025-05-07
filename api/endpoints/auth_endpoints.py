@@ -1,6 +1,6 @@
 from pydantic import BaseModel
 import requests
-from core.users_controller import auth_backend, fastapi_users
+from core.users_controller import auth_backend, fastapi_users, get_jwt_strategy
 from schemas.users import UserCreate, UserRead
 from core.users_controller import create_user, optional_current_user
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -43,7 +43,7 @@ class VKAuthParams(BaseModel):
     state: str
 
 
-@api_router.post("/vk/callback", status_code=204)
+@api_router.post("/vk/callback", response_model=UserRead, status_code=201)
 async def vk_callback(
         body: VKAuthParams,
         db=Depends(get_async_session),
@@ -65,5 +65,25 @@ async def vk_callback(
         "client_id": settings.VK_APP,
         "access_token": response.json()['access_token']
     })
-    raise Exception(str(user_request.json()))
-    return user_request.json()
+    user = user_request.json()['user']
+    db_user = await UsersCRUD(db).get_user_by_vk_id(user['user_id'])
+    if db_user:
+        response = await auth_backend.login(
+            strategy=get_jwt_strategy(),
+            user=db_user
+        )
+    else:
+        db_user = await UsersCRUD(db).create_user(
+            name=''.join(
+                list(filter(None, [user['first_name'], user['last_name']]))),
+            email=user['email'] or "",
+        )
+        await UsersCRUD(db).create_vk_account(
+            user=db_user,
+            vk_user_id=user['user_id']
+        )
+        response = await auth_backend.login(
+            strategy=get_jwt_strategy(),
+            user=db_user
+        )
+    return await UsersCRUD(db).get_user_by_id(db_user.id)

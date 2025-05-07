@@ -1,9 +1,7 @@
-from datetime import date, datetime
-from typing import Any, Dict, Optional, Type, TypeVar
+from typing import Optional
 import uuid
 from pydantic import BaseModel, EmailStr
 from schemas.files import ImageLink
-from schemas.events import EventReadShort
 from models.user_models import UserRole
 
 
@@ -40,6 +38,7 @@ class UserReadShort(BaseUserFields):
     id: uuid.UUID
     image: ImageLink | None = None
     events_private: bool
+    email: str
 
     class Config:
         from_attributes = True

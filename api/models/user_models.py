@@ -2,12 +2,13 @@ from datetime import datetime
 import enum
 import uuid
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy import Column, Date, String, DateTime, and_, exists, func, Enum, Boolean, ForeignKey, select
+from sqlalchemy import Column, Date, Integer, String, DateTime, and_, exists, func, Enum, Boolean, ForeignKey, select
 from fastapi_users.db import SQLAlchemyBaseUserTableUUID
 from models.counterparty_models import CounterpartyRequest, Counterparty
 from models.files_models import Image
 from db.session import Base
 from sqlalchemy.orm import relationship, column_property
+from sqlalchemy.orm import Mapped, mapped_column
 
 
 class UserRole(enum.Enum):
@@ -34,7 +35,9 @@ class User(SQLAlchemyBaseUserTableUUID, Base):
     is_superuser = None
     is_active = True
     is_verified = None
-
+    hashed_password: Mapped[str] = mapped_column(
+        String(length=1024), nullable=True
+    )
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     name = Column(String, nullable=False)
     created_at = Column(DateTime, server_default=func.now(), nullable=False)
@@ -57,6 +60,14 @@ class User(SQLAlchemyBaseUserTableUUID, Base):
 
     def role_equal_or_higher(self, required_role: UserRole) -> bool:
         return is_role_compatible(self.role, required_role)
+
+
+class VkOauthAccount(Base):
+    __tablename__ = "vk_oauth_accounts"
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id = Column(UUID(as_uuid=True), ForeignKey(
+        User.id, ondelete="CASCADE"), nullable=False)
+    vk_user_id = Column(Integer, nullable=False)
 
 
 class FriendRelation(Base):

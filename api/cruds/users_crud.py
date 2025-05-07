@@ -5,10 +5,9 @@ from cruds.base_crud import BaseCRUD
 from models.user_models import User
 from schemas.users import FriendStatusResponse, UserUpdate
 from core.users_controller import get_user_manager_context
-from models.user_models import UserRole, User, FriendRelation
+from models.user_models import UserRole, User, FriendRelation, VkOauthAccount
 from models.counterparty_models import Counterparty
 from sqlalchemy.orm import selectinload
-from models.events_models import Event
 from core.config import settings
 
 
@@ -294,3 +293,26 @@ class UsersCRUD(BaseCRUD):
             query
         )
         return query.scalars().all()
+
+    async def get_user_by_vk_id(self, vk_user_id: int) -> User:
+        query = await self.db.execute(
+            select(User).join(VkOauthAccount, VkOauthAccount.user_id == User.id).where(
+                VkOauthAccount.vk_user_id == vk_user_id
+            )
+        )
+        return query.scalars().first()
+
+    async def create_user(self, name: str, email: str, role: UserRole = UserRole.USER) -> User:
+        user = await self.create(User(
+            name=name,
+            email=email,
+            role=role,
+        ))
+        return user
+
+    async def create_vk_account(self, user: User, vk_user_id: int) -> VkOauthAccount:
+        vk_account = await self.create(VkOauthAccount(
+            user_id=user.id,
+            vk_user_id=vk_user_id
+        ))
+        return vk_account
