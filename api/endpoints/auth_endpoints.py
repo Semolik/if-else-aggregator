@@ -43,7 +43,7 @@ class VKAuthParams(BaseModel):
     state: str
 
 
-@api_router.post("/vk/callback", response_model=UserRead, status_code=201)
+@api_router.post("/vk/callback")
 async def vk_callback(
         body: VKAuthParams,
         db=Depends(get_async_session),
@@ -68,12 +68,8 @@ async def vk_callback(
     user = user_request.json()['user']
     vk_user_id = int(user['user_id'])
     db_user = await UsersCRUD(db).get_user_by_vk_id(vk_user_id)
-    if db_user:
-        response = await auth_backend.login(
-            strategy=get_jwt_strategy(),
-            user=db_user
-        )
-    else:
+    if not db_user:
+
         db_user = await UsersCRUD(db).create_user(
             name=''.join(
                 list(filter(None, [user['first_name'], user['last_name']]))),
@@ -83,8 +79,8 @@ async def vk_callback(
             user=db_user,
             vk_user_id=vk_user_id,
         )
-        response = await auth_backend.login(
-            strategy=get_jwt_strategy(),
-            user=db_user
-        )
-    return await UsersCRUD(db).get_user_by_id(db_user.id)
+    response = await auth_backend.login(
+        strategy=get_jwt_strategy(),
+        user=db_user
+    )
+    return response
