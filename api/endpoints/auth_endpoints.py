@@ -39,7 +39,6 @@ async def register_user(
 class VKAuthParams(BaseModel):
     code: str
     code_verifier: str
-    client_id: str
     device_id: str
     state: str
 
@@ -54,7 +53,7 @@ async def vk_callback(
             "grant_type": "authorization_code",
             "code_verifier": body.code_verifier,
             "code": body.code,
-            "client_id": body.client_id,
+            "client_id": settings.VK_APP,
             "device_id": body.device_id,
             "state": body.state,
             'redirect_uri': 'https://aggregator.semolik.ru/',
