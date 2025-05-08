@@ -307,6 +307,7 @@ async def generate_mock_data(
                                 password=user_password,
                                 name=user_name,
                                 role=UserRole.USER,
+                                verified=True,
                             )
                         else:
                             user = await db.execute(
