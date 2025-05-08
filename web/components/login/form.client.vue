@@ -265,7 +265,6 @@ const handleSubmit = async () => {
     } else {
         if (error) {
             $toast.error(HandleOpenApiError(error).message);
-            return;
         } else {
             emit("logined");
         }
