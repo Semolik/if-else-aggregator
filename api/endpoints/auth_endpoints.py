@@ -130,8 +130,8 @@ async def vk_callback(
 
         db_user = await UsersCRUD(db).create_user(
             name=' '.join(
-                list(filter(None, [user['first_name'], user['last_name']])), verified=bool(user['email'])),
-            email=user['email'] or "",
+                list(filter(None, [user['first_name'], user['last_name']]))),
+            email=user['email'] or "",  verified=bool(user['email'])
         )
         await UsersCRUD(db).create_vk_account(
             user=db_user,
