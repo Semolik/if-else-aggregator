@@ -7,7 +7,7 @@ from pydantic import BaseModel
 
 from cruds.mfa_crud import MFACRUD
 from core.authenticator import CustomAuthenticator
-from schemas.users import UserCreate
+from schemas.users import UserCreate, UserCreateSuperuser
 import uuid
 from typing import Optional
 import contextlib
@@ -254,7 +254,7 @@ async def create_user(email: str, password: str, name: str, role: UserRole = Use
             async with get_user_db_context(session) as user_db:
                 async with get_user_manager_context(user_db) as user_manager:
                     db_user = await user_manager.create(
-                        UserCreate(
+                        UserCreateSuperuser(
                             email=email,
                             password=password,
                             name=name,

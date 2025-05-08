@@ -28,6 +28,10 @@ class UserCreate(BaseUserFields):
         return self.model_dump(exclude_unset=True, exclude={"id"})
 
 
+class UserCreateSuperuser(UserCreate):
+    is_verified: bool = False
+
+
 class UserUpdate(UserCreate):
     password: Optional[str] = None
     events_private: bool
