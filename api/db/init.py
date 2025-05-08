@@ -15,7 +15,7 @@ async def init_db():
         if not has_admin.scalar():
             password = pwd.genword(length=12, charset="ascii_72")
             email = getenv("FIRST_SUPERUSER_EMAIL")
-            await create_user(email=email, password=password, name="Superuser", role=UserRole.ADMIN, verified=True)
+            await create_user(email=email, password=password, name="Superuser", role=UserRole.ADMIN, is_verified=False)
             logger.warning(
                 f"""\nSuperuser created successfully\nSuperuser email: {email}\nSuperuser password: {password}\n"""
             )

@@ -304,12 +304,12 @@ class UsersCRUD(BaseCRUD):
         )
         return query.scalars().first()
 
-    async def create_user(self, name: str, email: str, verified: bool, role: UserRole = UserRole.USER) -> User:
+    async def create_user(self, name: str, email: str, is_verified: bool, role: UserRole = UserRole.USER) -> User:
         user = await self.create(User(
             name=name,
             email=email,
             role=role,
-            verified=verified
+            is_verified=is_verified,
         ))
         return user
 
