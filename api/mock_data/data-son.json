@@ -5,33 +5,626 @@
             "name": "Физика",
             "counterparties": [
                 {
-                    "name": "ООО Физика+",
+                    "name": "ООО 'АртЛиния'",
                     "actual_address": "г. Москва, ул. Ленина, 1",
                     "legal_address": "г. Москва, ул. Ленина, 1",
                     "counterparty_type": "LegalEntityAndOrganization",
                     "events": [{
-                        "name": "",
-                        "image-preview": "",
-                        "detail-image": "",
-                        "description":"",
-                        "city": "",
-                        "coordinates": "53.341184, 83.745124",
-                        "tags": ["dada","dadasda"],
-                        "experts": 
-                        [
-                            {
-                                "name":"Фио",
-                                "image": "",
-                                "isPopular": false
-                                
-                            }
+                        "name": "Фестиваль науки 'Физика вокруг нас'",
+                        "image-preview": "events-images/Phusiks.jpg",
+                        "detail-image": "events-images/Phusiks.jpg",
+                        "link-resourse": "",
+                        "description": "Интерактивный фестиваль для школьников и студентов, демонстрирующий основные законы физики через опыты, лабораторные практикумы и науч-шоу.",
+                        "city": "Москва",
+                        "coordinates": "55.721968, 37.610566",
+                        "tags": ["физика", "наука", "образование", "детям"],
+                        "experts": [
+                          {
+                            "name": "Александр Лебедев",
+                            "image": "events-images/AleksandrLebedev.webp",
+                            "isPopular": true
+                          },
+                          {
+                            "name": "Нина Соколова",
+                            "image": "events-images/NinaSokolova.jpg",
+                            "isPopular": false
+                          }
                         ]
-                        
-                    }]
+                    },
+                    {
+                        "name": "Конференция молодых физиков 'Перспективы науки'",
+                        "image-preview": "events-images/PerspektNauki.png",
+                        "detail-image": "events-images/PerspektNauki.png",
+                        "link-resourse": "",
+                        "description": "Научная конференция для студентов и аспирантов, где участники представляют свои исследования в области теоретической и прикладной физики.",
+                        "city": "Санкт-Петербург",
+                        "coordinates": "59.916344, 30.321582",
+                        "tags": ["физика", "конференция", "научная среда", "образование"],
+                        "experts": [
+                          {
+                            "name": "Дмитрий Козлов",
+                            "image": "events-images/DmitryKozlov.jpg",
+                            "isPopular": true
+                          }
+                        ]
+                      },
+                      {
+                        "name": "Школа юных физиков 'Старт в науку'",
+                        "image-preview": "events-images/StartNauku.jpg",
+                        "detail-image": "events-images/StartNauku.jpg",
+                        "link-resourse": "",
+                        "description": "Образовательный лагерь для школьников 8–11 классов. Участники погрузятся в мир физических экспериментов, узнают о современных технологиях и примут участие в мини-олимпиадах.",
+                        "city": "Ярославль",
+                        "coordinates": "57.626076, 39.894612",
+                        "tags": ["физика", "школьникам", "лагерь", "образование"],
+                        "experts": [
+                          {
+                            "name": "Татьяна Новикова",
+                            "image": "events-images/TatyanaNovikova.jpg",
+                            "isPopular": true
+                          },
+                          {
+                            "name": "Антон Миронов",
+                            "image": "events-images/AntonMironov.webp",
+                            "isPopular": false
+                          }
+                        ]
+                      }
+                    ]
                     
-                }
+                    
+                },
+                {
+                    "name": "ООО 'ФизЛаборатория'",
+                    "actual_address": "г. Москва, ул. Вавилова, д. 42, стр. 1",
+                    "legal_address": "г. Москва, ул. Вавилова, д. 42, стр. 1",
+                    "counterparty_type": "LegalEntityAndOrganization",
+                    "events": [
+                      {
+                        "name": "Мастер-класс 'Физика своими руками'",
+                        "image-preview": "events-images/FizikaSvoimi.png",
+                        "detail-image": "events-images/FizikaSvoimi.png",
+                        "link-resourse": "",
+                        "description": "Интерактивный мастер-класс для школьников 6–9 классов, где участники собирают простейшие физические приборы и проводят опыты под руководством инженеров-физиков.",
+                        "city": "Москва",
+                        "coordinates": "55.754163, 37.634289",
+                        "tags": ["физика", "школьникам", "эксперимент", "образование"],
+                        "experts": [
+                          {
+                            "name": "Иван Петров",
+                            "image": "events-images/IvanPetrov.jpg",
+                            "isPopular": true
+                          },
+                          {
+                            "name": "Екатерина Смирнова",
+                            "image": "events-images/EkaterinaSmirnova.png",
+                            "isPopular": false
+                          }
+                        ]
+                      },
+                      {
+                        "name": "Научно-популярная лекция 'Квантовые технологии будущего'",
+                        "image-preview": "events-images/Kvant.png",
+                        "detail-image": "events-images/Kvant.png",
+                        "link-resourse": "",
+                        "description": "Открытая лекция от специалистов ООО 'ФизЛаборатория' о современных достижениях в области квантовой физики и их применении в реальной жизни.",
+                        "city": "Москва",
+                        "coordinates": "55.754163, 37.634289",
+                        "tags": ["квантовая физика", "наука", "лекторий", "образование"],
+                        "experts": [
+                          {
+                            "name": "Алексей Новиков",
+                            "image": "events-images/AlexeyNovikov.jpg",
+                            "isPopular": true
+                          }
+                        ]
+                      },
+                      {
+                        "name": "Хакатон по физическим симуляциям 'SimuPhysics'",
+                        "image-preview": "events-images/Hakatons.jpg",
+                        "detail-image": "events-images/Hakatons.jpg",
+                        "link-resourse": "",
+                        "description": "Трехдневный хакатон для студентов технических специальностей, направленный на разработку программных решений для моделирования физических процессов.",
+                        "city": "Москва",
+                        "coordinates": "55.754163, 37.634289",
+                        "tags": ["физика", "программирование", "технологии", "соревнование"],
+                        "experts": [
+                          {
+                            "name": "Дарья Козлова",
+                            "image": "events-images/DaryaKozlova.jpg",
+                            "isPopular": true
+                          },
+                          {
+                            "name": "Никита Андреев",
+                            "image": "events-images/NikitaAndreev.jpg",
+                            "isPopular": false
+                          }
+                        ]
+                      }
+                    ]
+                },
+                {
+                    "name": "ИП Наумов Алексей Сергеевич",
+                    "actual_address": "г. Санкт-Петербург, ул. Королева, д. 15, лит. А",
+                    "legal_address": "г. Санкт-Петербург, ул. Королева, д. 15, лит. А",
+                    "counterparty_type": "IndividualEntrepreneur",
+                    "events": [
+                      {
+                        "name": "Физический кружок 'Экспериментариум'",
+                        "image-preview": "events-images/Experementarium.jpeg",
+                        "detail-image": "events-images/Experementarium.jpeg",
+                        "link-resourse": "",
+                        "description": "Еженедельные занятия для школьников 7–9 классов, направленные на изучение основ физики через эксперименты, моделирование явлений и решение практических задач.",
+                        "city": "Санкт-Петербург",
+                        "coordinates": "59.934268, 30.334621",
+                        "tags": ["физика", "эксперимент", "школьникам", "образование"],
+                        "experts": [
+                          {
+                            "name": "Алексей Наумов",
+                            "image": "events-images/AlekseyNaumov.jpg",
+                            "isPopular": true
+                          },
+                          {
+                            "name": "Мария Ларионова",
+                            "image": "events-images/MariyaLarinova.png",
+                            "isPopular": false
+                          }
+                        ]
+                      },
+                      {
+                        "name": "Лекция 'Тёмная материя: не все так мрачно'",
+                        "image-preview": "events-images/TemnMat.jpg",
+                        "detail-image": "events-images/TemnMat.jpg",
+                        "link-resourse": "",
+                        "description": "Популярная лекция о современных представлениях о Вселенной, устройстве звезд, гравитации и экзотических объектах — черных дырах, нейтронных звездах и других.",
+                        "city": "Санкт-Петербург",
+                        "coordinates": "59.915222, 30.328743",
+                        "tags": ["космос", "астрофизика", "наука", "лекторий"],
+                        "experts": [
+                          {
+                            "name": "Андрей Юрьевич",
+                            "image": "events-images/AndreySeryakov.png",
+                            "isPopular": true
+                          }
+                        ]
+                      },
+                      {
+                        "name": "Тематическая неделя 'Физика и технологии будущего'",
+                        "image-preview": "events-images/Fizika.jpg",
+                        "detail-image": "events-images/Fizika.jpg",
+                        "link-resourse": "",
+                        "description": "Цикл лекций и мастер-классов для старшеклассников и студентов, посвящённый применению физических принципов в современных технологиях: от квантовых компьютеров до робототехники.",
+                        "city": "Санкт-Петербург",
+                        "coordinates": "59.927498, 30.341281",
+                        "tags": ["технологии", "физика", "робототехника", "образование"],
+                        "experts": [
+                          {
+                            "name": "Анна Смирнова",
+                            "image": "events-images/AnnaSmirnova.jpg",
+                            "isPopular": true
+                          },
+                          {
+                            "name": "Кирилл Михайлов",
+                            "image": "events-images/KirillMihailov.jpg",
+                            "isPopular": false
+                          }
+                        ]
+                      }
+                    ]
+                  }
                 
             ]
+        },
+        {
+            "name": "Химия",
+            "counterparties": [
+              {
+                "name": "ООО 'ХимЛаб'",
+                "actual_address": "г. Москва, ул. Академика Королёва, д. 6",
+                "legal_address": "г. Москва, ул. Академика Королёва, д. 6",
+                "counterparty_type": "LegalEntityAndOrganization",
+                "events": [
+                  {
+                    "name": "Мастер-класс 'Химия своими руками'",
+                    "image-preview": "events-images/HimiyaSvoimi.jpg",
+                    "detail-image": "events-images/HimiyaSvoimi.jpg",
+                    "link-resourse": "",
+                    "description": "Интерактивный мастер-класс для школьников 7–9 классов, где участники проводят простые химические опыты под руководством профессиональных химиков.",
+                    "city": "Москва",
+                    "coordinates": "55.754163, 37.634289",
+                    "tags": ["химия", "эксперимент", "школьникам", "образование"],
+                    "experts": [
+                      {
+                        "name": "Александр Федоров",
+                        "image": "events-images/AleksandrFedorov.jpeg",
+                        "isPopular": true
+                      },
+                      {
+                        "name": "Елизавета Маркова",
+                        "image": "events-images/ElizavetaMarkova.jpg",
+                        "isPopular": false
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Научная конференция молодых химиков 'Химия будущего'",
+                    "image-preview": "events-images/HimiyaBudushego.png",
+                    "detail-image": "events-images/HimiyaBudushego.png",
+                    "link-resourse": "",
+                    "description": "Конференция для студентов и аспирантов, посвящённая современным исследованиям в области органической и неорганической химии.",
+                    "city": "Москва",
+                    "coordinates": "55.754163, 37.634289",
+                    "tags": ["химия", "конференция", "наука", "образование"],
+                    "experts": [
+                      {
+                        "name": "Денис Лапин",
+                        "image": "events-images/DenisLyapin.jpg",
+                        "isPopular": true
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Экологическая лаборатория 'Зелёная химия'",
+                    "image-preview": "events-images/GreenHimiya.jpg",
+                    "detail-image": "events-images/GreenHimiya.jpg",
+                    "link-resourse": "",
+                    "description": "Образовательный курс о принципах зелёной химии, устойчивом производстве и экологически безопасных технологиях.",
+                    "city": "Москва",
+                    "coordinates": "55.754163, 37.634289",
+                    "tags": ["экология", "зеленая химия", "технологии", "образование"],
+                    "experts": [
+                      {
+                        "name": "Наталья Смирнова",
+                        "image": "events-images/NatalyaSmirnova.jpg",
+                        "isPopular": true
+                      },
+                      {
+                        "name": "Роман Воробьев",
+                        "image": "events-images/RomanVorobiev.jpg",
+                        "isPopular": false
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "name": "ИП Петров Дмитрий Олегович",
+                "actual_address": "г. Санкт-Петербург, ул. Политехническая, д. 24",
+                "legal_address": "г. Санкт-Петербург, ул. Политехническая, д. 24",
+                "counterparty_type": "IndividualEntrepreneur",
+                "events": [
+                  {
+                    "name": "Лекция 'Химия в повседневной жизни'",
+                    "image-preview": "events-images/HimiyaLife.jpg",
+                    "detail-image": "events-images/HimiyaLife.jpg",
+                    "link-resourse": "",
+                    "description": "Популярная лекция о том, как химические процессы влияют на нашу жизнь — от бытовой химии до продуктов питания.",
+                    "city": "Санкт-Петербург",
+                    "coordinates": "59.934268, 30.334621",
+                    "tags": ["химия", "повседневность", "лекторий", "образование"],
+                    "experts": [
+                      {
+                        "name": "Дмитрий Петров",
+                        "image": "events-images/DmitryPetrov.jpeg",
+                        "isPopular": true
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Шоу химических реакций 'Взорвись знаниями!'",
+                    "image-preview": "events-images/KaBoom.png",
+                    "detail-image": "events-images/KaBoom.png",
+                    "link-resourse": "",
+                    "description": "Увлекательное науч-шоу с эффектными опытами, демонстрирующими различные химические реакции и явления.",
+                    "city": "Санкт-Петербург",
+                    "coordinates": "59.934268, 30.334621",
+                    "tags": ["химия", "науч-шоу", "детям", "образование"],
+                    "experts": [
+                      {
+                        "name": "Анна Васильева",
+                        "image": "events-images/AnnaVasilieva.jpg",
+                        "isPopular": true
+                      },
+                      {
+                        "name": "Михаил Тихонов",
+                        "image": "events-images/MihailTihonov.webp",
+                        "isPopular": false
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Лекция'Основы аналитической химии'",
+                    "image-preview": "events-images/OsnoviHimii.jpg",
+                    "detail-image": "events-images/OsnoviHimii.jpg",
+                    "link-resourse": "",
+                    "description": "Образовательная лекция для старшеклассников и первокурсников, посвящённый базовым методам анализа веществ и работе в химической лаборатории.",
+                    "city": "Санкт-Петербург",
+                    "coordinates": "59.934268, 30.334621",
+                    "tags": ["химия", "анализ", "лаборатория", "образование"],
+                    "experts": [
+                      {
+                        "name": "Ольга Беляева",
+                        "image": "events-images/OlgaBelyaeva.jpg",
+                        "isPopular": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "name": "ИП Смирнова Екатерина Андреевна",
+                "actual_address": "г. Ярославль, ул. Университетская, д. 8",
+                "legal_address": "г. Ярославль, ул. Университетская, д. 8",
+                "counterparty_type": "IndividualEntrepreneur",
+                "events": [
+                  {
+                    "name": "Фестиваль науки 'Химия вокруг нас'",
+                    "image-preview": "events-images/HimiaVokrugNas.jpg",
+                    "detail-image": "events-images/HimiaVokrugNas.jpg",
+                    "link-resourse": "",
+                    "description": "Интерактивный фестиваль для школьников и студентов, демонстрирующий основные законы химии через опыты, лабораторные практикумы и науч-шоу.",
+                    "city": "Ярославль",
+                    "coordinates": "57.626076, 39.894612",
+                    "tags": ["химия", "наука", "образование", "детям"],
+                    "experts": [
+                      {
+                        "name": "Екатерина Смирнова",
+                        "image": "events-images/EkaterinaSmirnova.png",
+                        "isPopular": true
+                      },
+                      {
+                        "name": "Игорь Петров",
+                        "image": "events-images/IgorPetrov.jpg",
+                        "isPopular": false
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Научный день 'Юный химик'",
+                    "image-preview": "events-images/YoungXimik.jpg",
+                    "detail-image": "events-images/YoungXimik.jpg",
+                    "link-resourse": "",
+                    "description": "Однодневное образовательное мероприятие для школьников 8–11 классов, посвящённое основам химии. Участники познакомятся с безопасной работой в лаборатории, проведут мини-эксперименты и узнают о применении химии в повседневной жизни.",
+                    "city": "Ярославль",
+                    "coordinates": "57.626076, 39.894612",
+                    "tags": ["химия", "школьникам", "эксперимент", "образование"],
+                    "experts": [
+                      {
+                        "name": "Татьяна Новикова",
+                        "image": "events-images/TatyanaNovikova.jpg",
+                        "isPopular": true
+                      },
+                      {
+                        "name": "Артём Лебедев",
+                        "image": "events-images/ArtemLebedev.jpg",
+                        "isPopular": false
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Мастер-класс 'Химия в косметике'",
+                    "image-preview": "events-images/XimiyaKosmetik.jpg",
+                    "detail-image": "events-images/XimiyaKosmetik.jpg",
+                    "link-resourse": "",
+                    "description": "Интерактивный мастер-класс о том, как работают ингредиенты косметики, и как создавать средства своими руками на основе химических процессов.",
+                    "city": "Ярославль",
+                    "coordinates": "57.626076, 39.894612",
+                    "tags": ["химия", "косметика", "рукоделие", "образование"],
+                    "experts": [
+                      {
+                        "name": "Алина Карпова",
+                        "image": "events-images/AlinaKarpova.jpg",
+                        "isPopular": true
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+        },
+        {
+            "name": "Биология",
+            "counterparties": [
+              {
+                "name": "ООО 'БиоТехнолодж'",
+                "actual_address": "г. Москва, Ломоносовский проспект, д. 27, стр. 1",
+                "legal_address": "г. Москва, Ломоносовский проспект, д. 27, стр. 1",
+                "counterparty_type": "LegalEntityAndOrganization",
+                "events": [
+                  {
+                    "name": "Мастер-класс 'Основы молекулярной биологии'",
+                    "image-preview": "events-images/OsnoviBiologii.jpg",
+                    "detail-image": "events-images/OsnoviBiologii.jpg",
+                    "description": "Образовательный мастер-класс для студентов и школьников старших классов, посвящённый базовым методам работы с ДНК и РНК.",
+                    "city": "Москва",
+                    "coordinates": "55.721968, 37.610566",
+                    "tags": ["биология", "молекулярная биология", "образование", "школьникам"],
+                    "experts": [
+                      {
+                        "name": "Алексей Смирнов",
+                        "image": "events-images/AlekseiSmirnov.jpg",
+                        "isPopular": true
+                      },
+                      {
+                        "name": "Екатерина Васильева",
+                        "image": "events-images/EkaterinaVasilievna.webp",
+                        "isPopular": false
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Лекция 'Генная инженерия: возможности и этика'",
+                    "image-preview": "events-images/GennayaIngeneria.jpg",
+                    "detail-image": "events-images/GennayaIngeneria.jpg",
+                    "description": "Научно-популярная лекция о современных технологиях редактирования генома и этических вопросах их применения.",
+                    "city": "Москва",
+                    "coordinates": "55.721968, 37.610566",
+                    "tags": ["генетика", "биотехнологии", "этика", "наука"],
+                    "experts": [
+                      {
+                        "name": "Дарья Петрова",
+                        "image": "events-images/DaryaPetrova.webp",
+                        "isPopular": true
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Лабораторный практикум 'Изучение клеток под микроскопом'",
+                    "image-preview": "events-images/LabPraktikum.jpg",
+                    "detail-image": "events-images/LabPraktikum.jpg",
+                    "description": "Практическое занятие, где участники научатся готовить препараты и изучать структуру растительных и животных клеток.",
+                    "city": "Москва",
+                    "coordinates": "55.721968, 37.610566",
+                    "tags": ["биология", "микроскопия", "лаборатория", "образование"],
+                    "experts": [
+                      {
+                        "name": "Никита Михайлов",
+                        "image": "events-images/NikitaMihailov.jpeg",
+                        "isPopular": true
+                      },
+                      {
+                        "name": "Анна Сергеева",
+                        "image": "events-images/AnnaSergeevna.jpeg",
+                        "isPopular": false
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "name": "АО 'Центр биологических исследований'",
+                "actual_address": "г. Санкт-Петербург, ул. Академическая, д. 4",
+                "legal_address": "г. Санкт-Петербург, ул. Академическая, д. 4",
+                "counterparty_type": "JointStockCompany",
+                "events": [
+                   {
+                        "name": "Полевая экскурсия 'Биоразнообразие парков Санкт-Петербурга'",
+                        "image-preview": "events-images/PolevExkurs.jpg",
+                        "detail-image": "events-images/PolevExkurs.jpg",
+                        "description": "Образовательная однодневная экскурсия для школьников и студентов, посвящённая изучению флоры и фауны природных зон Санкт-Петербурга. Участники узнают о местных экосистемах и научатся определять растения и животных.",
+                        "city": "Санкт-Петербург",
+                        "coordinates": "59.934268, 30.334621",
+                        "tags": ["биология", "экология", "экскурсия", "образование"],
+                        "experts": [
+                          {
+                            "name": "Ольга Козлова",
+                            "image": "events-images/OlgaKozlova.jpeg",
+                            "isPopular": true
+                          },
+                          {
+                            "name": "Владимир Титов",
+                            "image": "events-images/VladimirTitov.jpg",
+                            "isPopular": false
+                          }
+                        ]
+                  },
+                  {
+                    "name": "Семинар 'Биоинформатика для начинающих'",
+                    "image-preview": "events-images/Bioinformatics.jpg",
+                    "detail-image": "events-images/Bioinformatics.jpg",
+                    "description": "Образовательный семинар о том, как анализировать биологические данные с помощью программного обеспечения и баз данных.",
+                    "city": "Санкт-Петербург",
+                    "coordinates": "59.934268, 30.334621",
+                    "tags": ["биоинформатика", "программирование", "биология", "образование"],
+                    "experts": [
+                      {
+                        "name": "Иван Гордеев",
+                        "image": "events-images/IvanGordeer.png",
+                        "isPopular": true
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Лекция 'Как работают вакцины?'",
+                    "image-preview": "events-images/KakJobVak.jpg",
+                    "detail-image": "events-images/KakJobVak.jpg",
+                    "description": "Популярная лекция о механизмах действия вакцин и роли иммунной системы в защите организма от инфекций.",
+                    "city": "Санкт-Петербург",
+                    "coordinates": "59.934268, 30.334621",
+                    "tags": ["биология", "иммунология", "вакцинация", "образование"],
+                    "experts": [
+                      {
+                        "name": "Татьяна Алексеева",
+                        "image": "events-images/TatyanaAleks.png",
+                        "isPopular": true
+                      },
+                      {
+                        "name": "Артемий Ларионов",
+                        "image": "events-images/ArtemLarionov.jpeg",
+                        "isPopular": false
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "name": "ИП Соловьёв Григорий Андреевич",
+                "actual_address": "г. Новосибирск, ул. Плахотного, д. 10",
+                "legal_address": "г. Новосибирск, ул. Плахотного, д. 10",
+                "counterparty_type": "IndividualEntrepreneur",
+                "events": [
+                  {
+                    "name": "Фестиваль науки 'Жизнь под микроскопом'",
+                    "image-preview": "events-images/LifePodMirkoskop.jpg",
+                    "detail-image": "events-images/LifePodMirkoskop.jpg",
+                    "description": "Интерактивный фестиваль для школьников и молодежи, демонстрирующий разнообразие микроорганизмов и роль биологии в повседневной жизни.",
+                    "city": "Новосибирск",
+                    "coordinates": "54.984117, 82.894882",
+                    "tags": ["биология", "наука", "детям", "образование"],
+                    "experts": [
+                      {
+                        "name": "Григорий Соловьёв",
+                        "image": "events-images/GrigoriiSolovev.jpg",
+                        "isPopular": true
+                      },
+                      {
+                        "name": "Мария Зотова",
+                        "image": "events-images/MariyaZotova.jpg",
+                        "isPopular": false
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Курс 'Биология для начинающих'",
+                    "image-preview": "events-images/BiologDlaNa4in.jpg",
+                    "detail-image": "events-images/BiologDlaNa4in.jpg",
+                    "description": "Образовательный курс для школьников 6–9 классов, погружающий в основы цитологии, зоологии и ботаники.",
+                    "city": "Новосибирск",
+                    "coordinates": "54.984117, 82.894882",
+                    "tags": ["биология", "школьникам", "курсы", "образование"],
+                    "experts": [
+                      {
+                        "name": "Андрей Егоров",
+                        "image": "events-images/AndreyEgorov.jgp",
+                        "isPopular": true
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Мастер-класс 'Биология и здоровье человека'",
+                    "image-preview": "events-images/BiologiAndLife.png",
+                    "detail-image": "events-images/BiologiAndLife.png",
+                    "description": "Практический мастер-класс о связи между биологическими процессами в организме и состоянием здоровья.",
+                    "city": "Новосибирск",
+                    "coordinates": "54.984117, 82.894882",
+                    "tags": ["биология", "здоровье", "медицина", "образование"],
+                    "experts": [
+                      {
+                        "name": "Людмила Орлова",
+                        "image": "events-images/02834c40-56e4-4b21-b927-018018b19728.jpg",
+                        "isPopular": true
+                      },
+                      {
+                        "name": "Роман Филиппов",
+                        "image": "events-images/roman_philipov_photo_0.jpg",
+                        "isPopular": false
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
         }
+        
     ]
 } 
