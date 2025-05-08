@@ -1,3 +1,4 @@
+[
 {
     "name": "Наука",
     "categories": [
@@ -627,4 +628,452 @@
         }
         
     ]
-} 
+    
+},
+{
+    "name": "Образование",
+    "categories": [
+    {
+      "name": "Школьное образование",
+      "counterparties": [
+        {
+          "name": "ООО 'Умная Школа'",
+          "actual_address": "г. Москва, ул. Поклонная, д. 5",
+          "legal_address": "г. Москва, ул. Поклонная, д. 5",
+          "counterparty_type": "LegalEntityAndOrganization",
+          "events": [
+            {
+              "name": "День науки для школьников",
+              "image-preview": "events-images/DayNauki.png",
+              "detail-image": "events-images/DayNauki.png",
+              "description": "Интерактивный день, где школьники могут принять участие в научных опытах, мастер-классах и играх по физике, химии и биологии.",
+              "city": "Москва",
+              "coordinates": "55.774609, 37.590493",
+              "tags": ["образование", "наука", "детям", "школа"],
+              "experts": [
+                { "name": "Анна Сидельникова", "image": "events-images/AnnaSidelnikova.jpg", "isPopular": true },
+                { "name": "Дмитрий Губерниев", "image": "events-images/DmitGub.jpeg", "isPopular": false },
+                { "name": "Екатерина Климова","image": "events-images/images.jpeg", "isPopular": true }
+              ]
+            },
+            {
+              "name": "Лекция 'Как готовиться к ОГЭ по математике?'",
+              "image-preview": "events-images/ee35e7c782791419f29316f183d5d6d3.jpg",
+              "detail-image": "events-images/ee35e7c782791419f29316f183d5d6d3.jpg",
+              "description": "Практическая лекция о методиках подготовки к основному государственному экзамену, советы от преподавателей и примеры решения задач.",
+              "city": "Москва",
+              "coordinates": "55.772628, 37.577952",
+              "tags": ["экзамены", "подготовка", "школьникам", "образование"],
+              "experts": [
+                { "name": "Александр Новиков","image": "events-images/2.jpg", "isPopular": true }
+              ]
+            },
+            {
+              "name": "Конкурс проектных работ 'Юный исследователь'",
+              "image-preview": "events-images/5l3z1459xcvmhax55pwugqovz2du46qn.jpg",
+              "detail-image": "events-images/5l3z1459xcvmhax55pwugqovz2du46qn.jpg",
+              "description": "Трехдневный конкурс для школьников 7–9 классов, где участники представляют свои научные проекты и получают обратную связь от экспертов.",
+              "city": "Москва",
+              "coordinates": "55.765274, 37.601306",
+              "tags": ["конкурс", "исследования", "школьники", "образование"],
+              "experts": [
+                { "name": "Наталья Ларионова","image": "events-images/images(1).jpg", "isPopular": true },
+                { "name": "Алексей Соловьев", "image": "events-images/solovievAl.jpg","isPopular": false },
+                { "name": "Мария Зайцева","image": "events-images/6392e57d41713a1125992403d7754d26.jpg", "isPopular": true },
+                { "name": "Роман Кузнецов","image": "events-images/mjpkkd0jzrlatxypa4kfrp4juvs4ng9p.jpg", "isPopular": false }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "АО 'Центр школьного образования'",
+          "actual_address": "г. Санкт-Петербург, ул. Рубинштейна, д. 20",
+          "legal_address": "г. Санкт-Петербург, ул. Рубинштейна, д. 20",
+          "counterparty_type": "JointStockCompany",
+          "events": [
+            {
+              "name": "Фестиваль книг и чтения",
+              "image-preview": "events-images/rabkor.ru_2015-06-24_07-25-57.jpg",
+              "detail-image": "events-images/rabkor.ru_2015-06-24_07-25-57.jpg",
+              "description": "Мероприятие, направленное на развитие интереса к чтению и литературе среди школьников. Включает творческие мастер-классы и встречи с писателями.",
+              "city": "Санкт-Петербург",
+              "coordinates": "59.949582, 30.300890",
+              "tags": ["литература", "чтение", "фестиваль", "школьники"],
+              "experts": [
+                { "name": "Игорь Михайлов","image": "events-images/1270500.jpg", "isPopular": true },
+                { "name": "Людмила Гурченко","image": "events-images/Lyudmila_Putina_Portrait2.jpg", "isPopular": true }
+              ]
+            },
+            {
+              "name": "Мастер-класс 'Основы программирования для детей'",
+              "image-preview": "events-images/4884783-01.png",
+              "detail-image": "events-images/4884783-01.png",
+              "description": "Образовательный мастер-класс по основам программирования для школьников 5–7 классов на базе Scratch и Python.",
+              "city": "Санкт-Петербург",
+              "coordinates": "",
+              "tags": ["программирование", "детям", "IT", "образование"],
+              "experts": [
+                { "name": "Денис Гордеев","image": "events-images/Денис_Гордеев.jpg", "isPopular": true }
+              ]
+            },
+            {
+              "name": "Интеллектуальная игра 'Что? Где? Когда?' для школьников",
+              "image-preview": "events-images/560756ad-e297-45b4-8a23-aea92f6ae68c.png",
+              "detail-image": "events-images/560756ad-e297-45b4-8a23-aea92f6ae68c.png",
+              "description": "Традиционная интеллектуальная игра, адаптированная для школьников. Участники командами отвечают на вопросы из разных областей знаний.",
+              "city": "Санкт-Петербург",
+              "coordinates": "59.933500, 30.359631",
+              "tags": ["интеллект", "игра", "школа", "образование"],
+              "experts": [
+                { "name": "Татьяна Александровна","image": "events-images/889d7422e0467646313cb49deabf6e1e.jpg", "isPopular": true },
+                { "name": "Антон Лебедев", "image": "events-images/1504976.jpg","isPopular": false }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "ИП Кузнецова Елена Владимировна",
+          "actual_address": "г. Ярославль, ул. Чкалова, д. 12",
+          "legal_address": "г. Ярославль, ул. Чкалова, д. 12",
+          "counterparty_type": "IndividualEntrepreneur",
+          "events": [
+            {
+              "name": "Курсы повышения грамотности",
+              "image-preview": "events-images/gra.jpg",
+              "detail-image": "events-images/gra.jpg",
+              "description": "Курс для школьников младших классов, направленный на улучшение навыков чтения, письма и устной речи.",
+              "city": "Ярославль",
+              "coordinates": "57.633943, 39.854555",
+              "tags": ["грамотность", "школа", "обучение", "образование"],
+              "experts": [
+                { "name": "Елена Кузнецова", "image": "events-images/220x330.webp","isPopular": true }
+              ]
+            },
+            {
+              "name": "Мастер-класс 'Как эффективно учить английский?'",
+              "image-preview": "events-images/e1aed6083306203498f910ce72994f9c.jpg",
+              "detail-image": "events-images/e1aed6083306203498f910ce72994f9c.jpg",
+              "description": "Практический мастер-класс по современным методикам изучения английского языка для школьников.",
+              "city": "Ярославль",
+              "coordinates": "",
+              "tags": ["английский", "язык", "школьники", "образование"],
+              "experts": [
+                { "name": "Алина Карпова", "image": "events-images/2b4d8149-7f0c-11ef-bfd0-00155d88a401-1.jpg","isPopular": true },
+                { "name": "Никита Михалков","image": "events-images/1faf9acf3496f7441c5f71551a150489.jpg", "isPopular": false }
+              ]
+            },
+            {
+              "name": "Тренинг по развитию внимания и памяти",
+              "image-preview": "events-images/3-84930_1_6.jpg",
+              "detail-image": "events-images/3-84930_1_6.jpg",
+              "description": "Образовательный тренинг для школьников 3–6 классов, направленный на развитие концентрации, памяти и мышления.",
+              "city": "Ярославль",
+              "coordinates": "",
+              "tags": ["память", "внимание", "тренинг", "образование"],
+              "experts": [
+                { "name": "Татьяна Мазина","image": "events-images/dasdad.jpeg", "isPopular": true }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Среднее профессиональное образование",
+      "counterparties": [
+        {
+          "name": "ООО 'ПрофиКолледж'",
+          "actual_address": "г. Москва, ул. Лесная, д. 18",
+          "legal_address": "г. Москва, ул. Лесная, д. 18",
+          "counterparty_type": "LegalEntityAndOrganization",
+          "events": [
+            {
+              "name": "Профпробы 'Познакомься с профессией'",
+              "image-preview": "events-images/bez-imeni-6.jpg",
+              "detail-image": "events-images/bez-imeni-6.jpg",
+              "description": "День открытых дверей с возможностью попробовать себя в разных профессиях: медицина, IT, дизайн, инженерия.",
+              "city": "Москва",
+              "coordinates": "55.798207, 37.620097",
+              "tags": ["профориентация", "колледжи", "профессионалы", "образование"],
+              "experts": [
+                { "name": "Иван Гордиенко", "image": "events-images/13.jpg","isPopular": true },
+                { "name": "Наталья Матвеева", "image": "events-images/22.jpeg","isPopular": true },
+                { "name": "Алексей Петров", "image": "events-images/Oleksiy_Petrov.jpg","isPopular": false }
+              ]
+            },
+            {
+              "name": "Семинар 'Как построить карьеру после колледжа?'",
+              "image-preview": "events-images/gde-mozhno-rabotat-1024x576.jpg",
+              "detail-image": "events-images/gde-mozhno-rabotat-1024x576.jpg",
+              "description": "Практический семинар с HR-специалистами и выпускниками колледжей о трудоустройстве и дальнейшем образовании.",
+              "city": "Москва",
+              "coordinates": "",
+              "tags": ["карьера", "колледж", "трудоустройство", "образование"],
+              "experts": [
+                { "name": "Андрей Юрьев", "image": "events-images/9e1bdc3e939c8c8ab5e9ae0bf87fa02e.jpg","isPopular": true },
+                { "name": "Елизавета Маркова", "image": "events-images/768px-I1540016831.jpg","isPopular": false }
+              ]
+            },
+            {
+              "name": "Студенческая конференция 'Профессионал будущего'",
+              "image-preview": "events-images/8qe32nhcb2vlv3hgyh0ku2jg182zouum.jpg",
+              "detail-image": "events-images/8qe32nhcb2vlv3hgyh0ku2jg182zouum.jpg",
+              "description": "Научно-практическая конференция для студентов колледжей, где они представляют свои проекты и обсуждают тенденции в профессиях.",
+              "city": "Москва",
+              "coordinates": "55.732079, 37.564225",
+              "tags": ["конференция", "студенты", "образование", "карьера"],
+              "experts": [
+                { "name": "Дарья Козлова", "image": "events-images/cuk2etkbplu-932x800.jpg","isPopular": true },
+                { "name": "Ольга Белова", "image": "events-images/0893249f019ec36a456d73d421886ecf.jpg","isPopular": true },
+                { "name": "Роман Власов","image": "events-images/wr-960.webp", "isPopular": false },
+                { "name": "Татьяна Кукушкина", "image": "events-images/adsdada.jpeg","isPopular": true }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "ИП Лебедева Татьяна Александровна",
+          "actual_address": "г. Санкт-Петербург, ул. Кирочная, д. 4",
+          "legal_address": "г. Санкт-Петербург, ул. Кирочная, д. 4",
+          "counterparty_type": "IndividualEntrepreneur",
+          "events": [
+            {
+              "name": "Мастер-класс 'Профессиональная фотография для начинающих'",
+              "image-preview": "events-images/nach_6.jpg",
+              "detail-image": "events-images/nach_6.jpg",
+              "description": "Образовательный мастер-класс по основам композиции, света и работы с камерой для будущих фотографов.",
+              "city": "Санкт-Петербург",
+              "coordinates": "59.922088, 30.358109",
+              "tags": ["фотография", "медиа", "творчество", "образование"],
+              "experts": [
+                { "name": "Татьяна Лебедева","image": "events-images/dsadada.jpeg", "isPopular": true },
+                { "name": "Алексей Серебряков", "image": "events-images/1562648211126327488.jpg","isPopular": false }
+              ]
+            },
+            {
+              "name": "Семинар 'Базовый монтаж видео в Adobe Premiere Pro'",
+              "image-preview": "events-images/eb5ab122093b6458c5d41410e82bba7dea9b29aa.png",
+              "detail-image": "events-images/eb5ab122093b6458c5d41410e82bba7dea9b29aa.png",
+              "description": "Практический семинар по работе с видеоредактором Adobe Premiere Pro для начинающих видеомейкеров.",
+              "city": "Санкт-Петербург",
+              "coordinates": "",
+              "tags": ["видеомонтаж", "IT", "медиа", "образование"],
+              "experts": [
+                { "name": "Дмитрий Певцов","image": "events-images/Dmitry_Pevtsov_2021.jpg", "isPopular": true }
+              ]
+            },
+            {
+              "name": "Курс 'Основы графического дизайна'",
+              "image-preview": "events-images/___1.jpg",
+              "detail-image": "events-images/___1.jpg",
+              "description": "Образовательный курс по работе с графическими редакторами и созданию дизайнерских решений для полиграфии и интернета.",
+              "city": "Санкт-Петербург",
+              "coordinates": "",
+              "tags": ["дизайн", "графика", "курсы", "образование"],
+              "experts": [
+                { "name": "Анна Винтур", "image": "events-images/755924914913429.jpg","isPopular": true },
+                { "name": "Артемий Гатиятулин", "image": "events-images/25185fc15e768412da67ea0462e8cd81.jpg","isPopular": false },
+                { "name": "Ольга Головина", "image": "events-images/IMG_9122.jpg","isPopular": true }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "АО 'Центр технического образования'",
+          "actual_address": "г. Ярославль, ул. Свободы, д. 10",
+          "legal_address": "г. Ярославль, ул. Свободы, д. 10",
+          "counterparty_type": "JointStockCompany",
+          "events": [
+            {
+              "name": "День открытых дверей в ярославском техникуме управления и права",
+              "image-preview": "events-images/день-открытых-дверей_-3-1024x388.jpg",
+              "detail-image": "events-images/день-открытых-дверей_-3-1024x388.jpg",
+              "description": "Мероприятие, где старшеклассники могут познакомиться с направлениями обучения в техникуме и пройти профориентационные тесты.",
+              "city": "Ярославль",
+              "coordinates": "57.658536, 39.844883",
+              "tags": ["техникум", "профориентация", "образование", "выбор профессии"],
+              "experts": [
+                { "name": "Григорий Кадышев","image": "events-images/channels4_profile.jpg", "isPopular": true },
+                { "name": "Мария Ковальчук", "image": "events-images/347424705607312.jpeg","isPopular": false }
+              ]
+            },
+            {
+              "name": "Мастер-класс 'Работа с электроникой'",
+              "image-preview": "events-images/elektronika2.jpg",
+              "detail-image": "events-images/elektronika2.jpg",
+              "description": "Практическое занятие по сборке простых электронных устройств и работе с радиодеталями.",
+              "city": "Ярославль",
+              "coordinates": "57.602278, 39.880042",
+              "tags": ["электроника", "инженерия", "практика", "образование"],
+              "experts": [
+                { "name": "Андрей Миронов","image": "events-images/405928w540zc0.jpg", "isPopular": true },
+                { "name": "Александр Серов", "image": "events-images/Alexander-Serov_(cropped).jpeg","isPopular": false }
+              ]
+            },
+            {
+              "name": "Семинар 'Робототехника для среднего звена'",
+              "image-preview": "events-images/rbzm6vp8j3j3yvvg5zywid1zv0r88wui.webp",
+              "detail-image": "events-images/rbzm6vp8j3j3yvvg5zywid1zv0r88wui.webp",
+              "description": "Образовательный семинар по созданию и программированию простых роботов на базе Arduino и Lego Mindstorms.",
+              "city": "Ярославль",
+              "coordinates": "57.556502, 39.955182",
+              "tags": ["робототехника", "IT", "инженерия", "образование"],
+              "experts": [
+                { "name": "Никита Панфилов", "image": "events-images/360.webp","isPopular": true },
+                { "name": "Дарья Островская", "image": "events-images/unnamed.jpg","isPopular": true },
+                { "name": "Екатерина Шпица","image": "events-images/gwafda.jpeg", "isPopular": false }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Высшее образование",
+      "counterparties": [
+        {
+          "name": "ООО 'Высшая школа лидерства'",
+          "actual_address": "г. Москва, ул. Большая Дмитровка, д. 20",
+          "legal_address": "г. Москва, ул. Большая Дмитровка, д. 20",
+          "counterparty_type": "LegalEntityAndOrganization",
+          "events": [
+            {
+              "name": "Конференция молодых ученых",
+              "image-preview": "events-images/Конгресс молодых ученых регистрация-1400х900.png",
+              "detail-image": "events-images/Конгресс молодых ученых регистрация-1400х900.png",
+              "description": "Научная конференция для студентов и аспирантов, где участники представляют результаты своих исследований в различных областях науки.",
+              "city": "Москва",
+              "coordinates": "55.702999, 37.530883",
+              "tags": ["наука", "конференция", "студенты", "образование"],
+              "experts": [
+                { "name": "Александр Панайтов","image": "events-images/FINAL-JPEG.webp", "isPopular": true },
+                { "name": "Нина Иванова", "image": "events-images/dasdadadasda.jpeg","isPopular": false },
+                { "name": "Дмитрий Нагиев","image": "events-images/dasdadasd.jpeg", "isPopular": true },
+                { "name": "Алексей Чумаков", "image": "events-images/3628098f7b8449cd9089066331f9.jpg","isPopular": true }
+              ]
+            },
+            {
+              "name": "Мастер-класс 'Как писать научные статьи?'",
+              "image-preview": "events-images/sddefault.jpg",
+              "detail-image": "events-images/sddefault.jpg",
+              "description": "Практический мастер-класс по написанию статей для научных журналов, оформлению ссылок и анализу данных.",
+              "city": "Москва",
+              "coordinates": "55.787779, 37.729715",
+              "tags": ["наука", "публикации", "студенты", "образование"],
+              "experts": [
+                { "name": "Александр Ситник", "image": "events-images/course-preview-manager.png","isPopular": true }
+              ]
+            },
+            {
+              "name": "Хакатон 'Цифровая трансформация образования'",
+              "image-preview": "events-images/_2024.png",
+              "detail-image": "events-images/_2024.png",
+              "description": "Трехдневный хакатон для студентов и молодых специалистов, направленный на поиск цифровых решений для сферы высшего образования.",
+              "city": "Москва",
+              "coordinates": "55.721028, 37.651273",
+              "tags": ["технологии", "образование", "хакатон", "инновации"],
+              "experts": [
+                { "name": "Дарья Кукарских","image": "events-images/977523cee72533e5baae36bbaeea96e6.jpg", "isPopular": true },
+                { "name": "Иван Краско", "image": "events-images/fe22f6c089a447e37e5dd0f28b6eed4e_cropped_510x510.webp","isPopular": true },
+                { "name": "Роман Литаров", "image": "events-images/66fb4e16d3a7227de34d2fdb80329151.jpg","isPopular": false }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "ИП Андреев Роман Владимирович",
+          "actual_address": "г. Санкт-Петербург, ул. Казанская, д. 14",
+          "legal_address": "г. Санкт-Петербург, ул. Казанская, д. 14",
+          "counterparty_type": "IndividualEntrepreneur",
+          "events": [
+            {
+              "name": "Мастер-класс 'Управление проектами в вузах'",
+              "image-preview": "events-images/Frame 1948757607.png",
+              "detail-image": "events-images/.png",
+              "description": "Образовательный мастер-класс по управлению образовательными проектами в университетской среде.",
+              "city": "Санкт-Петербург",
+              "coordinates": "",
+              "tags": ["менеджмент", "образование", "проекты", "вуз"],
+              "experts": [
+                { "name": "Роман Андреев", "image": "events-images/IMG_0581.jpg","isPopular": true },
+                { "name": "Мария Сергеева","image": "events-images/310090_Soveshtanie_u_Igorya_Holmanskih_po_viboram_2017_i_2018_gg_Ekaterinburg_sergeeva_mariya_250x0_4256.2837.0.0.jpg", "isPopular": false }
+              ]
+            },
+            {
+              "name": "Семинар 'Как выступать перед большой аудиторией?'",
+              "image-preview": "events-images/d77185c56239c1d2aad8b7e6af7e82c220220510-10520-1nzba9d.jpeg",
+              "detail-image": "events-images/d77185c56239c1d2aad8b7e6af7e82c220220510-10520-1nzba9d.jpeg",
+              "description": "Практический семинар по развитию навыков публичных выступлений и самопрезентации для студентов и преподавателей.",
+              "city": "Санкт-Петербург",
+              "coordinates": "59.917580, 30.318926",
+              "tags": ["публичные выступления", "коммуникация", "образование", "вуз"],
+              "experts": [
+                { "name": "Александр Головин","image": "events-images/dadsadadasda.webp", "isPopular": true },
+                { "name": "Анна Седкова","image": "events-images/dasdkjdfa.jpeg", "isPopular": true }
+              ]
+            },
+            {
+              "name": "Лекция 'Как выбрать тему для диплома?'",
+              "image-preview": "events-images/625a926c3cac7ce18452c8676bb13831.png",
+              "detail-image": "events-images/625a926c3cac7ce18452c8676bb13831.png",
+              "description": "Практическая лекция по выбору актуальной темы для дипломной работы, с примерами успешных проектов.",
+              "city": "Санкт-Петербург",
+              "coordinates": "59.920371, 30.351139",
+              "tags": ["диплом", "выбор темы", "вуз", "образование"],
+              "experts": [
+                { "name": "Татьяна Тарасова", "image": "events-images/volga.jpg","isPopular": true }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "АО 'Национальный университет инноваций'",
+          "actual_address": "г. Ярославль, ул. Республиканская, д. 30",
+          "legal_address": "г. Ярославль, ул. Республиканская, д. 30",
+          "counterparty_type": "JointStockCompany",
+          "events": [
+            {
+              "name": "День открытых дверей в университете Синергия",
+              "image-preview": "events-images/DSC06779.jpg",
+              "detail-image": "events-images/DSC06779.jpg",
+              "description": "Мероприятие, предназначенное для абитуриентов, с экскурсией по кампусу, встречами с преподавателями и демонстрацией программ обучения.",
+              "city": "Ярославль",
+              "coordinates": "57.630174, 39.871655",
+              "tags": ["вуз", "день открытых дверей", "абитуриенты", "образование"],
+              "experts": [
+                { "name": "Григорий Игнатьев", "image": "events-images/835393-813378-ignatev_square.jpg","isPopular": true }
+              ]
+            },
+            {
+              "name": "Научная конференция 'Перспективы развития науки'",
+              "image-preview": "events-images/konferentsiya.jpg",
+              "detail-image": "events-images/konferentsiya.jpg",
+              "description": "Ежегодная международная конференция для ученых, аспирантов и студентов, посвящённая перспективным направлениям науки.",
+              "city": "Ярославль",
+              "coordinates": "57.631007, 39.889850",
+              "tags": ["наука", "конференция", "исследования", "вуз"],
+              "experts": [
+                { "name": "Александр Домогаров", "image": "events-images/fhgjkahfka.webp","isPopular": true },
+                { "name": "Нина Тарасова", "image": "events-images/a8ce28fd80a997777999e25aa942057c.jpg","isPopular": false }
+              ]
+            },
+            {
+              "name": "Мастер-класс 'Как получить грант на исследование?'",
+              "image-preview": "events-images/1613537967_43-p-god-nauki-i-tekhnologii-fon-dlya-prezentat-52.jpg",
+              "detail-image": "events-images/1613537967_43-p-god-nauki-i-tekhnologii-fon-dlya-prezentat-52.jpg",
+              "description": "Практический мастер-класс по подготовке заявок на научные гранты и участие в конкурсах.",
+              "city": "Ярославль",
+              "coordinates": "",
+              "tags": ["гранты", "исследования", "наука", "образование"],
+              "experts": [
+                { "name": "Наталья Медведева","image": "events-images/dasdasdadafafaga.webp", "isPopular": true },
+                { "name": "Анна Матисон", "image": "events-images/Анна_Матисон.jpg","isPopular": false }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+]
