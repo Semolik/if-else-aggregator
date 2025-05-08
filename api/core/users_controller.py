@@ -259,7 +259,7 @@ async def create_user(email: str, password: str, name: str, role: UserRole = Use
                             password=password,
                             name=name,
                             role=role,
-                            verified=verified
+                            is_verified=verified
                         )
                     )
                     return db_user
