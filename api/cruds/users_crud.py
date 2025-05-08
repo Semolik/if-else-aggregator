@@ -1,8 +1,8 @@
 import uuid
-from sqlalchemy import and_, delete, or_, select
+from sqlalchemy import and_, delete, func, or_, select
 from models.files_models import Image
 from cruds.base_crud import BaseCRUD
-from models.user_models import User
+from models.user_models import MFACode, User
 from schemas.users import FriendStatusResponse, UserUpdate
 from core.users_controller import get_user_manager_context
 from models.user_models import UserRole, User, FriendRelation, VkOauthAccount
@@ -84,6 +84,7 @@ class UsersCRUD(BaseCRUD):
         user.email = user_data.email
         user.events_private = user_data.events_private
         user.phone = user_data.phone
+        user.use_2fa = user_data.use_2fa
         if user_data.password:
             async with get_user_manager_context(self.db) as user_manager:
                 user.hashed_password = user_manager.password_helper.hash(
@@ -318,3 +319,18 @@ class UsersCRUD(BaseCRUD):
             vk_user_id=vk_user_id
         ))
         return vk_account
+
+    async def verify_mfa_code(self, user: User, code: int) -> bool:
+        query = await self.db.execute(
+            select(MFACode).where(
+                MFACode.user_id == user.id,
+                MFACode.code == code,
+                MFACode.expires_at > func.now()
+            )
+        )
+        mfa_code = query.scalars().first()
+        if mfa_code:
+            await self.db.delete(mfa_code)
+            await self.db.commit()
+            return True
+        return False

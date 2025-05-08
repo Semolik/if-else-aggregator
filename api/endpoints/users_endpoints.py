@@ -96,6 +96,9 @@ async def update_handler(db, user: User, user_data: UserUpdate, current_user: Us
                 status_code=400, detail="Пользователь с таким email уже существует")
         if not current_user.role_equal_or_higher(UserRole.MODERATOR):
             is_verified = False
+    if not is_verified and user_data.use_2fa:
+        raise HTTPException(
+            status_code=400, detail="Пользователь не может включить 2FA без верификации")
 
     await users_crud.update_user(user=user, user_data=user_data, update_as_moderator=current_user.role_equal_or_higher(UserRole.MODERATOR), is_verified=is_verified)
     return await users_crud.get_user_by_id(user.id)

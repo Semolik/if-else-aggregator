@@ -34,7 +34,7 @@ class User(SQLAlchemyBaseUserTableUUID, Base):
     # убираем лишние поля, так как идет другая логика работы с ролями пользователей
     is_superuser = None
     is_active = True
-    is_verified = None
+    use_2fa = Column(Boolean, default=False, nullable=False)
     hashed_password: Mapped[str] = mapped_column(
         String(length=1024), nullable=True
     )
@@ -60,6 +60,15 @@ class User(SQLAlchemyBaseUserTableUUID, Base):
 
     def role_equal_or_higher(self, required_role: UserRole) -> bool:
         return is_role_compatible(self.role, required_role)
+
+
+class MFACode(Base):
+    __tablename__ = "mfa_codes"
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id = Column(UUID(as_uuid=True), ForeignKey(
+        User.id, ondelete="CASCADE"), nullable=False)
+    code = Column(Integer, nullable=False)
+    expires_at = Column(DateTime, nullable=False)
 
 
 class VkOauthAccount(Base):

@@ -13,13 +13,30 @@
     </app-button>
     <app-input label="Отображаемое имя" white v-model="name" />
     <app-input label="Email" white v-model="email" />
+
     <app-input label="Телефон" white v-model="phone" />
-    <app-input label="Новый пароль" white v-model="newPassword" />
-    <app-input
-        label="Подтверждение пароля"
-        white
-        v-model="confirmPassword"
-        v-if="newPassword"
+
+    <span
+        class="text-neutral-700 text-sm text-center mt-2"
+        v-if="use2fa && !emailVerified"
+    >
+        Двухфакторная аутентификация активируется только после подтверждения
+        email
+    </span>
+
+    <span
+        class="text-neutral-700 text-sm text-center mt-2"
+        v-else-if="!emailVerified"
+    >
+        Подтвердите email, чтобы активировать двухфакторную аутентификацию
+    </span>
+
+    <USwitch
+        v-model="use2fa"
+        label="Двухфакторная аутентификация"
+        color="neutral"
+        class="mb-2"
+        :disabled="!emailVerified"
     />
     <div class="flex flex-col gap-1">
         <span class="text-neutral-500 text-sm">
@@ -27,7 +44,17 @@
             {{ userId ? "подписан пользователь" : "вы подписаны" }}:
         </span>
     </div>
+
     <UTabs :items="eventsTabsItems" v-model="eventsPrivate" color="neutral" />
+
+    <app-button
+        :active="email === userData.email"
+        v-if="!emailVerified"
+        @click="sendEmail"
+    >
+        Подтвердить email
+    </app-button>
+
     <app-button :active="formChangedAndValid" @click="saveChanges">
         Сохранить
     </app-button>
@@ -35,7 +62,7 @@
 <script setup>
 import { useAuthStore } from "~/stores/auth";
 import { storeToRefs } from "pinia";
-import { UsersService } from "@/client";
+import { UsersService, AuthService } from "@/client";
 const authStore = useAuthStore();
 const emits = defineEmits(["updateUserData"]);
 const { userId } = defineProps({
@@ -45,7 +72,6 @@ const { userId } = defineProps({
         default: null,
     },
 });
-
 const eventsTabsItems = [
     {
         label: "Все",
@@ -63,6 +89,7 @@ if (userId) {
     const { userData: localUserData } = storeToRefs(authStore);
     userData.value = localUserData.value;
 }
+const emailVerified = ref(userData.value.is_verified);
 
 const eventsPrivate = ref(userData.value.events_private ? "friends" : "all");
 const name = ref(userData.value.name);
@@ -71,9 +98,7 @@ const phone = ref(userData.value.phone);
 const blobImage = ref(null);
 const imageFile = ref(userData.value.image);
 const removeAvatarState = ref(false);
-const newPassword = ref("");
-const confirmPassword = ref("");
-
+const use2fa = ref(userData.value.use_2fa);
 const isFormChanged = computed(() => {
     if (!userData.value) return false;
     return (
@@ -81,11 +106,10 @@ const isFormChanged = computed(() => {
         name.value !== userData.value.name ||
         email.value !== userData.value.email ||
         phone.value !== userData.value.phone ||
-        newPassword.value !== "" ||
-        confirmPassword.value !== "" ||
         eventsPrivate.value !==
             (userData.value.events_private ? "friends" : "all") ||
-        imageChanged.value
+        imageChanged.value ||
+        use2fa.value !== userData.value.use_2fa
     );
 });
 
@@ -94,12 +118,7 @@ const imageChanged = computed(() => {
 });
 
 const isFormValid = computed(() => {
-    return (
-        name.value.trim() !== "" &&
-        email.value.trim() !== "" &&
-        (newPassword.value === "" ||
-            newPassword.value === confirmPassword.value)
-    );
+    return name.value.trim() !== "" && email.value.trim() !== "";
 });
 
 const formChangedAndValid = computed(() => {
@@ -109,6 +128,7 @@ const formChangedAndValid = computed(() => {
 const saveChanges = async () => {
     if (!isFormChanged.value) return;
     if (!isFormValid.value) return;
+    let oldEmail = userData.value.email;
     if (userId) {
         userData.value = await UsersService.updateUserUsersUserIdPut(userId, {
             ...userData.value,
@@ -116,7 +136,7 @@ const saveChanges = async () => {
             email: email.value,
             phone: phone.value,
             events_private: eventsPrivate.value === "friends",
-            password: newPassword.value || null,
+            use_2fa: use2fa.value,
         });
         if (blobImage.value) {
             imageFile.value =
@@ -136,8 +156,9 @@ const saveChanges = async () => {
             email: email.value,
             phone: phone.value,
             events_private: eventsPrivate.value === "friends",
-            password: newPassword.value || null,
+            use_2fa: use2fa.value,
         });
+        email.value = email.value.trim();
         if (blobImage.value) {
             imageFile.value =
                 await UsersService.updateUserImageUsersMeAvatarPut({
@@ -154,8 +175,21 @@ const saveChanges = async () => {
         userData.value = authStore.userData;
     }
     emits("updateUserData", userData.value);
-    newPassword.value = "";
-    confirmPassword.value = "";
+    if (oldEmail !== email.value) {
+        await AuthService.verifyRequestTokenAuthRequestVerifyTokenPost({
+            email: userData.value.email,
+        });
+        $toast.success("Запрос на подтверждение email отправлен");
+    }
+    emailVerified.value = userData.value.is_verified;
+    use2fa.value = userData.value.use_2fa;
+};
+const { $toast } = useNuxtApp();
+const sendEmail = async () => {
+    await AuthService.verifyRequestTokenAuthRequestVerifyTokenPost({
+        email: userData.value.email,
+    });
+    $toast.success("Письмо с подтверждением отправлено на почту");
 };
 </script>
 <style lang="scss" scoped>

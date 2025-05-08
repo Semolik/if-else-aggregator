@@ -10,6 +10,7 @@ export type FriendUser = {
     id: string;
     image?: (string | null);
     events_private: boolean;
+    email: string;
     status: FriendStatusResponse;
 };
 

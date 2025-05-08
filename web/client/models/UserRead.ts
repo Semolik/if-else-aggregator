@@ -11,5 +11,7 @@ export type UserRead = {
     events_private: boolean;
     email: string;
     phone: string;
+    is_verified: boolean;
+    use_2fa: boolean;
 };
 

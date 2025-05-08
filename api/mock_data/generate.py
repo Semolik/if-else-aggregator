@@ -125,6 +125,7 @@ async def generate_mock_data(
                     password=password,
                     name=name,
                     role=UserRole.ORGANIZER,
+                    verified=True,
                 )
                 db_counterparty = await CounterpartiesCRUD(db).create_counterparty(
                     user_id=user.id,

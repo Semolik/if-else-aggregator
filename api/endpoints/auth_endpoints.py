@@ -4,15 +4,25 @@ import requests
 from models.files_models import Image
 from utilities.files import get_image_path
 from cruds.base_crud import BaseCRUD
-from core.users_controller import auth_backend, fastapi_users, get_jwt_strategy
+from core.users_controller import LoginData, MFALogin, auth_backend, fastapi_users, get_jwt_strategy
 from schemas.users import UserCreate, UserRead
-from core.users_controller import create_user, optional_current_user
+from core.users_controller import create_user, optional_current_user, get_user_manager, UserManager
 from fastapi import APIRouter, Depends, HTTPException, Query
 from cruds.users_crud import UsersCRUD
 from db.session import get_async_session
 from models.user_models import UserRole
 from core.config import settings
 from PIL import Image as PillowImage
+from fastapi import Request
+from fastapi import status
+
+
+class VKAuthParams(BaseModel):
+    code: str
+    code_verifier: str
+    device_id: str
+    state: str
+
 
 api_router = APIRouter(prefix="/auth", tags=["auth"])
 api_router.include_router(
@@ -47,11 +57,48 @@ async def register_user(
     return await users_crud.get_user_by_id(user.id)
 
 
-class VKAuthParams(BaseModel):
-    code: str
-    code_verifier: str
-    device_id: str
-    state: str
+@api_router.post("/login_mfa")
+async def login_mfa(
+    request: Request,
+    mfa_login: MFALogin,
+    user_manager: UserManager = Depends(get_user_manager),
+    strategy=Depends(auth_backend.get_strategy),
+):
+    user = await user_manager.authenticate_mfa(
+        loginData=mfa_login,
+    )
+
+    response = await auth_backend.login(strategy, user)
+    await user_manager.on_after_login(user, request, response)
+    return response
+
+
+@api_router.post(
+    "/request_mfa",
+    status_code=204,
+)
+async def request_mfa(
+    login_data: LoginData,
+    user_manager: UserManager = Depends(get_user_manager),
+    current_user=Depends(optional_current_user),
+):
+    if current_user:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Вы уже авторизованы",
+        )
+    user = await user_manager.authenticate(
+        login_data,
+        not_send_2fa=True,
+    )
+    user = await user_manager.request_2fa(
+        user=user,
+    )
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Неверный логин или пароль",
+        )
 
 
 @api_router.post("/vk/callback")

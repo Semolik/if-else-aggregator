@@ -71,6 +71,21 @@ export const useAuthStore = defineStore("auth", {
                 return error;
             }
         },
+        async mfaLogin(username, password, code) {
+            this.logined = false;
+            try {
+                await AuthService.loginMfaAuthLoginMfaPost({
+                    username: username,
+                    password: password,
+                    mfa_token: code,
+                });
+                await this.getUserData();
+                this.logined = true;
+            } catch (error) {
+                this.resetSavedData();
+                return error;
+            }
+        },
         async getUserData() {
             try {
                 this.userData = await UsersService.usersCurrentUserUsersMeGet();

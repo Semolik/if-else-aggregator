@@ -18,11 +18,7 @@
 </template>
 <script setup>
 import { routesNames } from "@typed-router";
-import {
-    CounterpartiesRequestsService,
-    CounterpartiesService,
-    UserRole,
-} from "~/client";
+import { CounterpartiesRequestsService, UserRole } from "~/client";
 import { useAuthStore } from "~/stores/auth";
 const mounted = ref(false);
 onMounted(() => {
@@ -51,6 +47,11 @@ const blocks = computed(() => {
                     name: "Профиль",
                     path: routesNames.lk.userProfile,
                     icon: "material-symbols:person",
+                },
+                {
+                    name: "Изменить пароль",
+                    path: routesNames.lk.userChangePassword,
+                    icon: "material-symbols:lock-reset",
                 },
                 {
                     name: "Мероприятия",

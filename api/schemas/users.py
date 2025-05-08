@@ -32,6 +32,7 @@ class UserUpdate(UserCreate):
     password: Optional[str] = None
     events_private: bool
     phone: str
+    use_2fa: bool
 
 
 class UserReadShort(BaseUserFields):
@@ -53,6 +54,8 @@ class EventUser(UserReadShort):
 
 
 class UserRead(EventUser):
+    is_verified: bool
+    use_2fa: bool
 
     class Config:
         from_attributes = True

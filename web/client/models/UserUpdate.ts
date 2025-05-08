@@ -10,5 +10,6 @@ export type UserUpdate = {
     password?: (string | null);
     events_private: boolean;
     phone: string;
+    use_2fa: boolean;
 };
 

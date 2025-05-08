@@ -9,5 +9,6 @@ export type UserReadShort = {
     id: string;
     image?: (string | null);
     events_private: boolean;
+    email: string;
 };
 
