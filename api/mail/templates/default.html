@@ -43,26 +43,19 @@
                 vertical-align: top;
             }
 
-            /* -------------------------------------
-          BODY & CONTAINER
-      ------------------------------------- */
-
             .body {
                 background-color: #f6f6f6;
                 width: 100%;
             }
 
-            /* Set a max-width, and make it display as block so it will automatically stretch to that width, but will also shrink down on a phone or something */
             .container {
                 display: block;
                 margin: 0 auto !important;
-                /* makes it centered */
                 max-width: 580px;
                 padding: 10px;
                 width: 580px;
             }
 
-            /* This should also be a block element, so that it will fill 100% of the .container */
             .content {
                 box-sizing: border-box;
                 display: block;
@@ -71,9 +64,6 @@
                 padding: 10px;
             }
 
-            /* -------------------------------------
-          HEADER, FOOTER, MAIN
-      ------------------------------------- */
             .main {
                 background: #ffffff;
                 border-radius: 20px;
@@ -104,10 +94,6 @@
                 font-size: 12px;
                 text-align: center;
             }
-
-            /* -------------------------------------
-          TYPOGRAPHY
-      ------------------------------------- */
             h1,
             h2,
             h3,
@@ -144,13 +130,10 @@
             }
 
             a {
-                color: rgb(71, 39, 232);
+                color: black;
                 text-decoration: underline;
             }
 
-            /* -------------------------------------
-          BUTTONS
-      ------------------------------------- */
             .btn {
                 box-sizing: border-box;
                 width: 100%;
@@ -168,10 +151,10 @@
             }
             .btn {
                 background-color: #ffffff;
-                border: solid 1px rgb(71, 39, 232);
+                border: solid 1px black;
                 border-radius: 40px;
                 box-sizing: border-box;
-                color: rgb(71, 39, 232);
+                color: black;
                 cursor: pointer;
                 display: inline-block;
                 font-size: 14px;
@@ -182,21 +165,14 @@
                 text-transform: capitalize;
                 width: min-content;
                 white-space: nowrap;
+                text-align: center;
             }
 
             .btn-primary {
-                background-color: rgb(71, 39, 232);
-            }
-
-            .btn-primary {
-                background-color: rgb(71, 39, 232);
-                border-color: rgb(71, 39, 232);
+                background-color: black;
                 color: #ffffff !important;
             }
 
-            /* -------------------------------------
-          OTHER STYLES THAT MIGHT BE USEFUL
-      ------------------------------------- */
             .last {
                 margin-bottom: 0;
             }
@@ -252,9 +228,6 @@
                 margin: 20px 0;
             }
 
-            /* -------------------------------------
-          RESPONSIVE AND MOBILE FRIENDLY STYLES
-      ------------------------------------- */
             @media only screen and (max-width: 620px) {
                 table.body h1 {
                     font-size: 28px !important;

@@ -77,7 +77,7 @@ class UsersCRUD(BaseCRUD):
         user = await self.update(user)
         return user
 
-    async def update_user(self, user: User, user_data: UserUpdate, update_as_moderator: bool = False) -> User:
+    async def update_user(self, user: User, user_data: UserUpdate, update_as_moderator: bool = False, is_verified: bool = False) -> User:
         if update_as_moderator:
             user.role = user_data.role
         user.name = user_data.name
@@ -88,6 +88,7 @@ class UsersCRUD(BaseCRUD):
             async with get_user_manager_context(self.db) as user_manager:
                 user.hashed_password = user_manager.password_helper.hash(
                     user_data.password)
+        user.is_verified = is_verified
         user = await self.update(user)
 
         return user
@@ -302,11 +303,12 @@ class UsersCRUD(BaseCRUD):
         )
         return query.scalars().first()
 
-    async def create_user(self, name: str, email: str, role: UserRole = UserRole.USER) -> User:
+    async def create_user(self, name: str, email: str, verified: bool, role: UserRole = UserRole.USER) -> User:
         user = await self.create(User(
             name=name,
             email=email,
             role=role,
+            verified=verified
         ))
         return user
 

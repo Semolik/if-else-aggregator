@@ -20,6 +20,7 @@
         "@vkid/sdk": "^2.5.2",
         "@vueuse/nuxt": "^13.0.0",
         "axios": "^1.8.4",
+        "check-password-strength": "^3.0.0",
         "http-proxy-middleware": "^3.0.5",
         "leaflet.markercluster": "^1.5.3",
         "nuxt": "^3.16.2",

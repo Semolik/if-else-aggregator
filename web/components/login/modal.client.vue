@@ -15,6 +15,9 @@ const { loginModalOpen, loginModalMode } = storeToRefs(appStateStore);
                 : 'Зарегистрироваться'
         "
         class="login-modal"
+        :ui="{
+            content: '!max-h-full',
+        }"
     >
         <template #body>
             <login-form

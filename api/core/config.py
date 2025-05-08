@@ -1,11 +1,12 @@
 import secrets
 from typing import List
 
-from pydantic import PostgresDsn, PostgresDsn
+from pydantic import EmailStr, PostgresDsn, PostgresDsn
 from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
+    PROJECT_NAME: str = "IF-ELSE-AGGREGATOR"
     SECRET: str = secrets.token_urlsafe(32)
     BACKEND_CORS_ORIGINS: str
     POSTGRES_HOST: str
@@ -14,6 +15,11 @@ class Settings(BaseSettings):
     POSTGRES_DB: str
     MAPS_API_KEY: str
     VK_APP: int
+    EMAIL_USERNAME: EmailStr
+    EMAIL_PASSWORD: str
+    EMAIL_FROM: EmailStr
+    EMAIL_PORT: int
+    EMAIL_SERVER: str
 
     @property
     def POSTGRES_URI(self) -> PostgresDsn:

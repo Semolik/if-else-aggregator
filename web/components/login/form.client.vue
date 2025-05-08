@@ -23,35 +23,56 @@
             type="password"
             placeholder="Пароль"
         />
-        <app-input
-            :label="
-                passwordRepeat && !passwordsMatch
-                    ? 'Повторите пароль (пароли не совпадают)'
-                    : 'Повторите пароль'
-            "
-            v-model="passwordRepeat"
-            type="password"
-            placeholder="Пароль"
-            v-if="mode === LoginModalType.REGISTRATION"
-        />
-        <div class="role-selector" v-if="mode === LoginModalType.REGISTRATION">
-            <div class="label">Выберите роль:</div>
-            <UTabs
-                color="neutral"
-                :content="false"
-                :items="items"
-                class="w-full"
-                v-model="role"
+        <template v-if="mode === LoginModalType.REGISTRATION">
+            <app-input
+                :label="
+                    passwordRepeat && !passwordsMatch
+                        ? 'Повторите пароль (пароли не совпадают)'
+                        : 'Повторите пароль'
+                "
+                v-model="passwordRepeat"
+                type="password"
+                placeholder="Пароль"
             />
+            <password-strength
+                :password="password"
+                v-model:password-is-valid="passwordIsValid"
+            />
+            <div class="role-selector">
+                <div class="label">Выберите роль:</div>
+                <UTabs
+                    color="neutral"
+                    :content="false"
+                    :items="items"
+                    class="w-full"
+                    v-model="role"
+                />
+            </div>
+        </template>
+
+        <div class="flex flex-col gap-2">
+            <app-button
+                :active="formValid"
+                @click="handleSubmit"
+                style="min-height: 44px"
+            >
+                {{
+                    mode === LoginModalType.LOGIN
+                        ? "Войти"
+                        : "Зарегистрироваться"
+                }}
+            </app-button>
+            <app-button
+                v-if="mode === LoginModalType.LOGIN"
+                :active="formValid"
+                style="min-height: 44px"
+                outline
+                active
+            >
+                Забыли пароль?
+            </app-button>
+            <div ref="social"></div>
         </div>
-        <app-button
-            :active="formValid"
-            @click="handleSubmit"
-            style="min-height: 44px"
-        >
-            {{ mode === LoginModalType.LOGIN ? "Войти" : "Зарегистрироваться" }}
-        </app-button>
-        <div ref="social"></div>
     </div>
 </template>
 <script setup>
@@ -65,6 +86,7 @@ const coreVerifer =
     Math.random().toString(36).substring(2, 128) +
         Math.random().toString(36).substring(2, 128);
 localStorage.setItem("core_verifier", coreVerifer);
+const passwordIsValid = ref(false);
 VKID.Config.init({
     app: 53531856,
     redirectUrl: "https://aggregator.semolik.ru/vk-auth",
@@ -73,24 +95,38 @@ VKID.Config.init({
     scope: "email phone vkid.personal_info", // Список прав доступа, которые нужны приложению.
 });
 
-const oneTap = new VKID.OneTap();
+const oAuth = new VKID.OAuthList();
 const authStore = useAuthStore();
 const { emit } = defineEmits(["logined"]);
 const social = ref(null);
 watch(social, (newValue) => {
     if (newValue) {
-        oneTap
+        oAuth
             .render({
                 container: social.value,
-                scheme: VKID.Scheme.LIGHT,
-                lang: VKID.Languages.RUS,
-                buttonText:
-                    mode === LoginModalType.REGISTRATION
-                        ? "Зарегистрироваться"
-                        : "Войти",
+                oauthList: ["vkid", "ok_ru", "mail_ru"],
             })
-            .on(VKID.WidgetEvents.ERROR, (e) => {
-                console.log(e);
+            .on(VKID.WidgetEvents.ERROR, vkidOnError)
+            .on(VKID.OAuthListInternalEvents.LOGIN_SUCCESS, function (payload) {
+                fetch("/api/auth/vk/callback", {
+                    method: "POST",
+                    credentials: "include",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-Requested-With": "XMLHttpRequest",
+                    },
+                    body: JSON.stringify({
+                        code_verifier: coreVerifer,
+                        ...payload,
+                    }),
+                })
+                    .then(async (response) => {
+                        await authStore.getUserData();
+                    })
+                    .finally(() => {
+                        const router = useRouter();
+                        router.push("/");
+                    });
             });
     }
 });
@@ -131,7 +167,8 @@ const formValid = computed(() => {
             password.value.length > 0 &&
             name.value.length > 0 &&
             passwordRepeat.value.length > 0 &&
-            passwordsMatch.value
+            passwordsMatch.value &&
+            passwordIsValid.value
         );
     }
 });

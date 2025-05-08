@@ -22,6 +22,10 @@ api_router.include_router(
     fastapi_users.get_auth_router(auth_backend), prefix="/jwt"
 )
 
+api_router.include_router(
+    fastapi_users.get_verify_router(UserRead)
+)
+
 
 @api_router.post("/register", response_model=UserRead, status_code=201)
 async def register_user(
@@ -79,7 +83,7 @@ async def vk_callback(
 
         db_user = await UsersCRUD(db).create_user(
             name=' '.join(
-                list(filter(None, [user['first_name'], user['last_name']]))),
+                list(filter(None, [user['first_name'], user['last_name']])), verified=bool(user['email'])),
             email=user['email'] or "",
         )
         await UsersCRUD(db).create_vk_account(
