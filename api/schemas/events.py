@@ -52,6 +52,7 @@ class EventBase(BaseModel):
 
 class EventUpdate(EventBase):
     tags: List[str]
+    periodic: bool
     latitude: float | None = Field(None, ge=-90, le=90)
     longitude: float | None = Field(None, ge=-180, le=180)
 
@@ -102,6 +103,7 @@ class InterestedStatus(BaseModel):
 class EventReadShort(EventBase):
     id: uuid.UUID
     tags: List[TagRead]
+    periodic: bool
     preview_image: ImageLink
     coordinates: Optional[Coordinates] = None
     city: CityRead | None = None
@@ -123,23 +125,43 @@ class EventReadShort(EventBase):
         from_attributes = True
 
 
-class EventRegistrationWithEvent(BaseModel):
+class EventSessionCreate(BaseModel):
+    start_date: datetime
+    end_date: datetime
+
+
+class EventSessionUpdate(EventSessionCreate):
+    registration_closed: bool = False
+
+
+class EventSessionRead(EventSessionUpdate):
     id: uuid.UUID
-    user_id: uuid.UUID
-    status: EventRegistrationStatus
+
+
+class EventSessionReadFull(EventSessionRead):
     event: EventReadShort
 
     class Config:
         from_attributes = True
 
 
-class EventRegistration(BaseModel):
-    id: uuid.UUID
-    user: UserReadShort
-    status: EventRegistrationStatus
+# class EventRegistrationWithEvent(BaseModel):
+#     id: uuid.UUID
+#     user_id: uuid.UUID
+#     status: EventRegistrationStatus
+#     session: EventSessionReadFull
 
-    class Config:
-        from_attributes = True
+#     class Config:
+#         from_attributes = True
+
+
+# class EventRegistration(BaseModel):
+#     id: uuid.UUID
+#     user: UserReadShort
+#     status: EventRegistrationStatus
+
+#     class Config:
+#         from_attributes = True
 
 
 class EventExpertCreate(BaseModel):
@@ -168,14 +190,14 @@ class EventRead(EventReadShort):
     interested_users_count: int
     rating: float
     experts: List[EventExpertRead]
+    first_session_id: uuid.UUID
+    has_sessions: bool
 
     class Config:
         from_attributes = True
 
 
 class EventReadFull(EventRead):
-    users_count: int
-    new_users_count: int
 
     class Config:
         from_attributes = True

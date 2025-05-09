@@ -21,8 +21,8 @@ async def build_event_invitation_object(
 ):
     event_invitation_object = EventInvitationRead.model_validate(
         event_invitation)
-    event_invitation_object.event = await set_event_info(
-        db_event=event_invitation.event,
+    event_invitation_object.session.event = await set_event_info(
+        db_event=event_invitation.session.event,
         session=session,
         current_user=current_user
     )
@@ -43,7 +43,7 @@ async def build_event_invitation_objects(event_invitations, session, current_use
 
 @api_router.post("", response_model=EventInvitationRead)
 async def create_event_invitation(
-    event_id: uuid.UUID,
+    session_id: uuid.UUID,
     to_user_id: uuid.UUID,
     current_user: User = Depends(current_user),
     session=Depends(get_async_session)
@@ -63,16 +63,17 @@ async def create_event_invitation(
         raise HTTPException(
             status_code=400, detail="Пользователь не является вашим другом")
     events_crud = EventsCRUD(session)
-    event = await events_crud.get_event_by_id(event_id)
-    if not event:
-        raise HTTPException(status_code=404, detail="Мероприятие не найдено")
-    if event.start_date < datetime.now():
+    session = await events_crud.get_event_session_by_id(session_id)
+    if not session:
         raise HTTPException(
-            status_code=400, detail="Нельзя пригласить на прошедшее мероприятие")
+            status_code=404, detail="Сессия мероприятия не найдена")
+    if session.start_date < datetime.now():
+        raise HTTPException(
+            status_code=400, detail="Нельзя пригласить на прошедшую сессию мероприятия")
     event_invitation = await events_crud.get_event_invitation_by_from_and_to_user(
         from_user_id=current_user.id,
         to_user_id=to_user_id,
-        event_id=event_id
+        session_id=session_id
     )
     if event_invitation:
         raise HTTPException(
@@ -80,7 +81,7 @@ async def create_event_invitation(
     event_invitation = await events_crud.create_event_invitation(
         from_user_id=current_user.id,
         to_user_id=to_user_id,
-        event_id=event_id
+        session_id=session_id
     )
 
     invitation = await events_crud.get_event_invitation(event_invitation_id=event_invitation.id)
@@ -125,41 +126,41 @@ async def get_event_invitations(
     )
 
 
-@api_router.get("/sent", response_model=List[EventInvitationRead])
-async def get_sent_event_invitations(
-    current_user: User = Depends(current_user),
-    page: int = Query(1, ge=1),
-    session=Depends(get_async_session)
-):
-    events_crud = EventsCRUD(session)
-    invitations = await events_crud.get_sent_event_invitations_by_user_id(
-        user_id=current_user.id,
-        page=page
-    )
-    return await build_event_invitation_objects(
-        event_invitations=invitations,
-        session=session,
-        current_user=current_user
-    )
+# @api_router.get("/sent", response_model=List[EventInvitationRead])
+# async def get_sent_event_invitations(
+#     current_user: User = Depends(current_user),
+#     page: int = Query(1, ge=1),
+#     session=Depends(get_async_session)
+# ):
+#     events_crud = EventsCRUD(session)
+#     invitations = await events_crud.get_sent_event_invitations_by_user_id(
+#         user_id=current_user.id,
+#         page=page
+#     )
+#     return await build_event_invitation_objects(
+#         event_invitations=invitations,
+#         session=session,
+#         current_user=current_user
+#     )
 
 
-@api_router.get("/{event_id}", response_model=List[EventInvitationRead])
-async def get_event_invitations_users(
-    event_id: uuid.UUID,
-    current_user: User = Depends(current_user),
-    session=Depends(get_async_session)
-):
-    events_crud = EventsCRUD(session)
-    event = await events_crud.get_event_by_id(event_id)
-    if not event:
-        raise HTTPException(status_code=404, detail="Мероприятие не найдено")
+# @api_router.get("/{event_id}", response_model=List[EventInvitationRead])
+# async def get_event_invitations_users(
+#     event_id: uuid.UUID,
+#     current_user: User = Depends(current_user),
+#     session=Depends(get_async_session)
+# ):
+#     events_crud = EventsCRUD(session)
+#     event = await events_crud.get_event_by_id(event_id)
+#     if not event:
+#         raise HTTPException(status_code=404, detail="Мероприятие не найдено")
 
-    event_invitations = await events_crud.get_event_invitations_users_by_event_id(
-        event_id=event_id,
-        user_id=current_user.id
-    )
+#     event_invitations = await events_crud.get_event_invitations_users_by_event_id(
+#         event_id=event_id,
+#         user_id=current_user.id
+#     )
 
-    return await build_event_invitation_objects(event_invitations, session, current_user)
+#     return await build_event_invitation_objects(event_invitations, session, current_user)
 
 
 @api_router.put("/{event_invitation_id}/status", response_model=EventInvitationRead)

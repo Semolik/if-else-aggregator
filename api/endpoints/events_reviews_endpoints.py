@@ -1,21 +1,11 @@
-from datetime import datetime
-from typing import List, Literal
-from endpoints.users_endpoints import build_friend_object
-from schemas.users import EventUser, UserReadShort
-from cruds.tags_crud import TagsCRUD
-from utilities.cities import city_name_to_coordinates, coordinates_to_city_name
-from cruds.cities_crud import CitiesCRUD
 from utilities.events import set_event_info
-from schemas.files import ImageInfo
 from cruds.events_cruds import EventsCRUD
-from schemas.events import CreateEventReview, EventRead, EventReadFull, EventUpdate, InterestedStatus, ReadEventReview, ReadEventReviewShort
-from utilities.files import save_image, validate_content_length
-from models.user_models import User, UserRole
+from schemas.events import CreateEventReview, ReadEventReview
+from models.user_models import User
 import uuid
-from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
-from core.users_controller import current_user, current_organizer, optional_current_user
+from fastapi import APIRouter, Depends, HTTPException
+from core.users_controller import current_user, optional_current_user
 from db.session import get_async_session
-from cruds.category_crud import CategoriesCRUD
 api_router = APIRouter(
     prefix="/events/reviews", tags=["events_reviews"])
 

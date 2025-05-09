@@ -62,12 +62,48 @@
                     />
                 </div>
 
+                <div class="format-selector">
+                    <div class="event-form-label">
+                        Повторяющееся мероприятие
+                    </div>
+                    <UTabs
+                        color="neutral"
+                        :content="false"
+                        :items="[
+                            {
+                                label: 'Нет',
+                                value: 'N',
+                            },
+                            {
+                                label: 'Да',
+                                value: 'Y',
+                            },
+                        ]"
+                        :modelValue="periodic ? 'Y' : 'N'"
+                        @update:model-value="
+                            (value) => {
+                                periodic = value === 'Y';
+                            }
+                        "
+                    />
+                </div>
+                <app-button v-if="periodic" :active="event.periodic">
+                    Периодичность
+                </app-button>
                 <app-input
                     v-model="startDate"
                     label="Дата начала мероприятия"
-                    type="datetime-local"
+                    :type="periodic ? 'date' : 'datetime-local'"
                     white
                     :min="localTime"
+                />
+
+                <app-input
+                    v-model="endDate"
+                    label="Дата окончания мероприятия"
+                    :type="periodic ? 'date' : 'datetime-local'"
+                    :min="minDate"
+                    white
                 />
                 <app-input
                     label="Сортировка"
@@ -75,15 +111,6 @@
                     v-model="order"
                     type="number"
                 />
-
-                <app-input
-                    v-model="endDate"
-                    label="Дата окончания мероприятия"
-                    type="datetime-local"
-                    :min="startDate"
-                    white
-                />
-                {{ event.end_date }} - {{ endDate }}
                 <teleport
                     :to="teleportButton"
                     v-if="teleportButton"
@@ -353,6 +380,7 @@ const nameIsValid = ref(false);
 const description = ref("");
 const order = ref(0);
 const now = new Date();
+const periodic = ref(false);
 if (now.getMinutes() !== 0) {
     now.setHours(now.getHours() + 1, 0, 0, 0);
 }
@@ -369,12 +397,28 @@ const endDate = ref(
         start.getTime() - start.getTimezoneOffset() * 60000 + 3600000
     )
 );
+const minDate = ref(endDate.value);
 watch(startDate, (value) => {
     if (new Date(value) > new Date(endDate.value)) {
         const newEnd = new Date(new Date(value).getTime() + 3600000);
         endDate.value = isoDateToString(
             newEnd.getTime() - newEnd.getTimezoneOffset() * 60000
         );
+    }
+    if (periodic.value) {
+        // start + 1 day
+        const newEnd = new Date(new Date(value).getTime() + 86400000);
+        minDate.value = isoDateToString(
+            newEnd.getTime() - newEnd.getTimezoneOffset() * 60000
+        ).slice(0, 10);
+    } else {
+        minDate.value = isoDateToString(
+            new Date(value).getTime() -
+                new Date(value).getTimezoneOffset() * 60000
+        );
+    }
+    if (minDate.value > endDate.value) {
+        endDate.value = minDate.value;
     }
 });
 const tags = ref([]);
@@ -610,6 +654,7 @@ const formIsChanged = computed(() => {
         description.value !== event.value.description ||
         startDate.value !== event.value.start_date ||
         endDate.value !== event.value.end_date ||
+        periodic.value !== event.value.periodic ||
         order.value !== event.value.order ||
         selectedFormat.value !== (event.value.online ? "online" : "offline") ||
         selectedCity.value?.value !== event.value.city?.id ||
@@ -624,13 +669,15 @@ const formIsChanged = computed(() => {
         deleteDetailImage.value
     );
 });
+
 const setEventData = (event) => {
     name.value = event.name;
     description.value = event.description;
-    startDate.value = event.start_date.slice(0, 16);
-    endDate.value = event.end_date.slice(0, 16);
+    startDate.value = event.start_date.slice(0, periodic.value ? 10 : 16);
+    endDate.value = event.end_date.slice(0, periodic.value ? 10 : 16);
     selectedFormat.value = event.online ? "online" : "offline";
     link.value = event.link;
+    periodic.value = event.periodic;
     order.value = event.order;
     if (event.city) {
         selectedCity.value = {
@@ -671,10 +718,11 @@ const setEventData = (event) => {
     LinkIsValid.value = true;
 };
 const prepareDates = (event) => {
-    event.start_date = event.start_date.slice(0, 16);
-    event.end_date = event.end_date.slice(0, 16);
+    event.start_date = event.start_date.slice(0, event.periodic ? 10 : 16);
+    event.end_date = event.end_date.slice(0, event.periodic ? 10 : 16);
     return event;
 };
+
 if (props.eventId) {
     let eventData = await EventService.getEventFullEventsEventIdFullGet(
         props.eventId
@@ -682,6 +730,39 @@ if (props.eventId) {
     event.value = prepareDates(eventData);
     setEventData(event.value);
 }
+watch(periodic, (value) => {
+    if (!value) {
+        if (startDate.value.length === 10) {
+            startDate.value = startDate.value + "T00:00";
+        }
+        if (endDate.value.length === 10) {
+            endDate.value = endDate.value + "T00:00";
+        }
+        if (endDate.value === startDate.value) {
+            const newEnd = new Date(
+                new Date(startDate.value).getTime() + 3600000
+            );
+            endDate.value = isoDateToString(
+                newEnd.getTime() - newEnd.getTimezoneOffset() * 60000
+            );
+        }
+    } else {
+        if (startDate.value.length === 16) {
+            startDate.value = startDate.value.slice(0, 10);
+        }
+        if (endDate.value.length === 16) {
+            endDate.value = endDate.value.slice(0, 10);
+        }
+        if (endDate.value === startDate.value) {
+            const newEnd = new Date(
+                new Date(startDate.value).getTime() + 86400000
+            );
+            endDate.value = isoDateToString(
+                newEnd.getTime() - newEnd.getTimezoneOffset() * 60000
+            ).slice(0, 10);
+        }
+    }
+});
 const counterpartyId = event.value?.counterparty?.id || props.counterpartyId;
 const counterparty =
     await CounterpartiesService.getCounterpartyCounterpartiesIdGet(
@@ -737,6 +818,7 @@ try {
 const buttonActive = computed(() => {
     return formIsValid.value && formIsChanged.value;
 });
+const { $toast } = useNuxtApp();
 const save = async () => {
     if (!buttonActive.value) {
         return;
@@ -789,14 +871,24 @@ const save = async () => {
             value: city.id,
         };
     }
+
+    let startDateValue = new Date(startDate.value);
+    let endDateValue = new Date(endDate.value);
+    startDateValue.setHours(
+        startDateValue.getHours() - startDateValue.getTimezoneOffset() / 60
+    );
+    endDateValue.setHours(
+        endDateValue.getHours() - endDateValue.getTimezoneOffset() / 60
+    );
     const eventData = {
         name: name.value,
         description: description.value,
-        start_date: new Date(startDate.value + ":00.000Z").toISOString(),
-        end_date: new Date(endDate.value + ":00.000Z").toISOString(),
+        start_date: startDateValue.toISOString(),
+        end_date: endDateValue.toISOString(),
         online: selectedFormat.value === "online",
         link: link.value,
         order: order.value,
+        periodic: periodic.value,
         location:
             selectedFormat.value === "online"
                 ? selectedCity.value.label
@@ -820,33 +912,36 @@ const save = async () => {
         }),
         category_id: category_id.value.value,
     };
-
-    if (event.value) {
-        let newData = await EventService.updateEventEventsEventIdPut(
-            event.value.id,
-            eventData
-        );
-        event.value = prepareDates(newData);
-        setEventData(event.value);
-    } else {
-        const requestData = {
-            event: JSON.stringify(eventData),
-            preview_image: blobImage.value,
-        };
-        if (files.value.length > 0) {
-            requestData.detail_image = files.value[0];
+    try {
+        if (event.value) {
+            let newData = await EventService.updateEventEventsEventIdPut(
+                event.value.id,
+                eventData
+            );
+            event.value = prepareDates(newData);
+            setEventData(event.value);
+        } else {
+            const requestData = {
+                event: JSON.stringify(eventData),
+                preview_image: blobImage.value,
+            };
+            if (files.value.length > 0) {
+                requestData.detail_image = files.value[0];
+            }
+            await CounterpartiesService.createEventCounterpartiesCounterpartyIdEventsPost(
+                counterpartyId,
+                requestData
+            );
+            const router = useRouter();
+            router.push({
+                name: routesNames.lk.events,
+                query: {
+                    counterpartyId: counterpartyId,
+                },
+            });
         }
-        await CounterpartiesService.createEventCounterpartiesCounterpartyIdEventsPost(
-            counterpartyId,
-            requestData
-        );
-        const router = useRouter();
-        router.push({
-            name: routesNames.lk.events,
-            query: {
-                counterpartyId: counterpartyId,
-            },
-        });
+    } catch (e) {
+        $toast.error(HandleOpenApiError(e).message);
     }
 };
 const deleteEvent = async () => {

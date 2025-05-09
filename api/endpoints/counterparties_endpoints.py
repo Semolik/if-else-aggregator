@@ -1,3 +1,4 @@
+from datetime import time
 from typing import List, Literal
 from pydantic import BaseModel
 from utilities.counterparties import set_counterparty_favorite_status
@@ -262,10 +263,17 @@ async def create_event(
         longitude=event.longitude,
         category_id=event.category_id,
         city_id=city_id,
+        periodic=event.periodic,
         tags_ids=tags_ids,
         order=event.order if current_user.role_equal_or_higher(
             UserRole.MODERATOR) else 0,
     )
+    if not event.periodic:
+        await event_crud.create_event_session(
+            event_id=db_event.id,
+            start_date=db_event.start_date,
+            end_date=db_event.end_date,
+        )
     return await event_crud.get_event_by_id(db_event.id, load_relations=True)
 
 

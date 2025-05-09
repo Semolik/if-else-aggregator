@@ -1,6 +1,6 @@
 from sqlalchemy import case, desc, and_, or_
 import uuid
-from datetime import datetime
+from datetime import datetime, time
 from typing import List, Literal, Optional
 from pydantic import Tag
 from sqlalchemy import delete, select, desc, func, update
@@ -10,7 +10,7 @@ from models.user_models import FriendRelation, User
 from models.categories_models import Category
 from models.files_models import Image
 from cruds.base_crud import BaseCRUD
-from models.events_models import City, Event, EventExpert, EventInvitation, EventInviteStatus, EventRegistration, EventRegistrationStatus, EventReview, EventTagRelation, EventUserInterested
+from models.events_models import City, Event, EventExpert, EventInvitation, EventInviteStatus, EventRegistration, EventRegistrationStatus, EventReview, EventSession, EventTagRelation, EventUserInterested
 from models.counterparty_models import Counterparty, CounterpartyRequest
 
 
@@ -34,6 +34,7 @@ class EventsCRUD(BaseCRUD):
         tags_ids: List[uuid.UUID],
         category_id: uuid.UUID,
         order: int = 0,
+        periodic: bool = False,
     ) -> Event:
 
         event = await self.create(Event(
@@ -48,6 +49,7 @@ class EventsCRUD(BaseCRUD):
             detail_image_id=detail_image_id,
             online=online,
             location=location,
+            periodic=periodic,
             coordinates=ST_GeomFromText(
                 f'POINT({longitude} {latitude})', 4326) if latitude and longitude else None,
             city_id=city_id,
@@ -61,6 +63,18 @@ class EventsCRUD(BaseCRUD):
             ))
 
         return event
+
+    async def create_event_session(
+            self,
+            event_id: uuid.UUID,
+            start_date: datetime,
+            end_date: datetime,
+    ):
+        return await self.create(EventSession(
+            event_id=event_id,
+            start_date=start_date,
+            end_date=end_date,
+        ))
 
     async def update_event_order(
         self,
@@ -84,6 +98,7 @@ class EventsCRUD(BaseCRUD):
         latitude: Optional[float],
         longitude: Optional[float],
         city_id: Optional[uuid.UUID],
+        periodic: bool,
         tags_ids: List[uuid.UUID]
     ) -> Event:
         event.name = name
@@ -92,6 +107,7 @@ class EventsCRUD(BaseCRUD):
         event.end_date = end_date
         event.link = link
         event.online = online
+        event.periodic = periodic
         event.location = location
         event.coordinates = ST_GeomFromText(
             f'POINT({longitude} {latitude})', 4326) if latitude and longitude else None
@@ -335,25 +351,25 @@ class EventsCRUD(BaseCRUD):
         self,
             from_user_id: uuid.UUID,
             to_user_id: uuid.UUID,
-            event_id: uuid.UUID
+            session_id: uuid.UUID
     ) -> EventInvitation:
         return await self.create(EventInvitation(
             from_user_id=from_user_id,
             to_user_id=to_user_id,
-            event_id=event_id
+            session_id=session_id
         ))
 
     async def get_event_invitation_by_from_and_to_user(
         self,
         from_user_id: uuid.UUID,
         to_user_id: uuid.UUID,
-        event_id: uuid.UUID
+        session_id: uuid.UUID
     ) -> Optional[EventInvitation]:
         with self.db.no_autoflush:
             query = select(EventInvitation).where(
                 EventInvitation.from_user_id == from_user_id,
                 EventInvitation.to_user_id == to_user_id,
-                EventInvitation.event_id == event_id
+                EventInvitation.session_id == session_id
             )
             result = await self.db.execute(query)
             return result.scalars().first()
@@ -720,10 +736,13 @@ class EventsCRUD(BaseCRUD):
         user_id: uuid.UUID
     ) -> Optional[EventRegistrationStatus]:
         with self.db.no_autoflush:
-            query = select(EventRegistration.status).where(
-                EventRegistration.event_id == event_id,
+            query = select(EventRegistration.status).join(
+                EventSession, EventSession.id == EventRegistration.session_id
+            ).where(
+                EventSession.event_id == event_id,
                 EventRegistration.user_id == user_id
-            )
+            ).order_by(desc(EventSession.start_date))
+
             result = await self.db.execute(query)
             return result.scalars().first()
 
@@ -843,3 +862,52 @@ class EventsCRUD(BaseCRUD):
                 delete(Image).where(Image.id == temp_id)
             )
         return expert
+
+    async def get_event_session_by_id(
+        self,
+        event_session_id: uuid.UUID
+    ) -> Optional[EventSession]:
+        with self.db.no_autoflush:
+            query = select(EventSession).where(
+                EventSession.id == event_session_id
+            ).options(
+                selectinload(EventSession.event).options(
+                    *self.get_load_event_relations()
+                )
+            )
+            result = await self.db.execute(query)
+            return result.scalars().first()
+
+    async def get_event_sessions(
+        self,
+        event_id: uuid.UUID
+    ) -> List[EventSession]:
+        with self.db.no_autoflush:
+            query = select(EventSession).where(
+                EventSession.event_id == event_id
+            ).order_by(EventSession.start_date)
+            result = await self.db.execute(query)
+            return result.scalars().all()
+
+    async def update_event_session(
+        self,
+        event_session: EventSession,
+        start_date: datetime,
+        end_date: datetime,
+        registration_closed: bool = False
+    ) -> EventSession:
+        event_session.start_date = start_date
+        event_session.end_date = end_date
+        event_session.registration_closed = registration_closed
+        return await self.update(event_session)
+
+    async def get_event_sessions_count(
+        self,
+        event_id: uuid.UUID
+    ) -> int:
+        with self.db.no_autoflush:
+            query = select(func.count(EventSession.id)).where(
+                EventSession.event_id == event_id
+            )
+            result = await self.db.execute(query)
+            return result.scalar() or 0
