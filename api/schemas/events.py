@@ -24,6 +24,7 @@ class EventBase(BaseModel):
     location: str
     city_id: Optional[uuid.UUID] = None
     category_id: uuid.UUID
+    order: int = 0
 
     @field_validator('start_date', 'end_date')
     def remove_timezone(cls, value):

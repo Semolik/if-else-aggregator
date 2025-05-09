@@ -168,7 +168,7 @@ async def update_event(
         if not db_tag:
             db_tag = await TagsCRUD(db).create_tag(name=tag)
         tags_ids.append(db_tag.id)
-    await events_crud.update_event(
+    db_event = await events_crud.update_event(
         tags_ids=tags_ids,
         link=event.link,
         event=db_event,
@@ -183,6 +183,11 @@ async def update_event(
         latitude=event.latitude,
         longitude=event.longitude,
     )
+    if current_user.role_equal_or_higher(UserRole.MODERATOR):
+        db_event = await events_crud.update_event_order(
+            event=db_event,
+            order=event.order
+        )
     return db_event
 
 
@@ -276,26 +281,15 @@ async def set_interested_status(
     db=Depends(get_async_session),
     current_user: User = Depends(current_user),
 ):
-    """
-    Установить статус интереса к мероприятию и/или отметить как посещенное.
-
-    - Если interested=True: добавить в список желаемых
-    - Если interested=False: удалить из списка желаемых
-    """
     events_crud = EventsCRUD(db)
-
-    # Проверяем существование мероприятия
     event = await events_crud.get_event_by_id(event_id, load_relations=True)
     if not event:
         raise HTTPException(status_code=404, detail="Мероприятие не найдено")
 
-    # Получаем существующую связь (если есть)
     relation = await events_crud.get_interested_event_relation(
         event_id=event_id,
         user_id=current_user.id
     )
-
-    # Обработка логики добавления/удаления из списка желаемого
     if interested:
         if not relation:
             relation = await events_crud.create_interested_event_relation(
@@ -305,7 +299,6 @@ async def set_interested_status(
 
         return InterestedStatus(interested=True)
     else:
-        # Если пользователь больше не заинтересован, удаляем связь
         if relation:
             await events_crud.delete(relation)
 

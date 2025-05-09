@@ -263,6 +263,8 @@ async def create_event(
         category_id=event.category_id,
         city_id=city_id,
         tags_ids=tags_ids,
+        order=event.order if current_user.role_equal_or_higher(
+            UserRole.MODERATOR) else 0,
     )
     return await event_crud.get_event_by_id(db_event.id, load_relations=True)
 

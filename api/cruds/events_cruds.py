@@ -32,7 +32,8 @@ class EventsCRUD(BaseCRUD):
         preview_image_id: uuid.UUID,
         detail_image_id: Optional[uuid.UUID],
         tags_ids: List[uuid.UUID],
-        category_id: uuid.UUID
+        category_id: uuid.UUID,
+        order: int = 0,
     ) -> Event:
 
         event = await self.create(Event(
@@ -49,7 +50,8 @@ class EventsCRUD(BaseCRUD):
             location=location,
             coordinates=ST_GeomFromText(
                 f'POINT({longitude} {latitude})', 4326) if latitude and longitude else None,
-            city_id=city_id
+            city_id=city_id,
+            order=order,
         ))
 
         for tag_id in tags_ids:
@@ -59,6 +61,14 @@ class EventsCRUD(BaseCRUD):
             ))
 
         return event
+
+    async def update_event_order(
+        self,
+        event: Event,
+        order: int
+    ) -> Event:
+        event.order = order
+        return await self.update(event)
 
     async def update_event(
         self,
@@ -451,7 +461,8 @@ class EventsCRUD(BaseCRUD):
             if query_string:
                 query = query.where(Event.name.ilike(f'%{query_string}%'))
 
-            query = query.order_by(desc(Event.start_date)).limit(limit)
+            query = query.order_by(desc(Event.order), desc(
+                Event.start_date)).limit(limit)
             query = query.options(
                 *self.get_load_event_relations()
             )

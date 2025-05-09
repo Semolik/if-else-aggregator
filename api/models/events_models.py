@@ -116,7 +116,6 @@ class EventExpert(Base):
 
 class Event(Base):
     __tablename__ = "events"
-    current_user_id = None
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     name = Column(String, nullable=False)
@@ -151,7 +150,8 @@ class Event(Base):
     detail_image = relationship(
         Image, foreign_keys=[detail_image_id])
     experts = relationship(
-        EventExpert, backref="event", cascade="all, delete-orphan", single_parent=True)
+        EventExpert, backref="event", cascade="all, delete-orphan", single_parent=True, order_by="EventExpert.order")
+    order = Column(Integer, nullable=False, default=0, server_default="0")
     users_count = column_property(
         select(func.count(EventUserInterested.user_id)).where(
             EventUserInterested.event_id == id).correlate_except(EventUserInterested).label("users_count")
