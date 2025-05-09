@@ -54,12 +54,7 @@ defineProps({
     }
     .form-top,
     .form-wrapper {
-        padding: 20px;
-        @include md(true) {
-            & {
-                padding: 10px;
-            }
-        }
+        padding: 10px;
     }
     .form-wrapper {
         display: flex;
