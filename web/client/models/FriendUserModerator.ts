@@ -10,10 +10,10 @@ export type FriendUserModerator = {
     id: string;
     image?: (string | null);
     events_private: boolean;
-    is_verified: boolean;
-    use_2fa: boolean;
     email: string;
     phone: string;
+    is_verified: boolean;
+    use_2fa: boolean;
     status: FriendStatusResponse;
 };
 

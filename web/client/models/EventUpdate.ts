@@ -12,7 +12,9 @@ export type EventUpdate = {
     location: string;
     city_id?: (string | null);
     category_id: string;
+    order?: number;
     tags: Array<string>;
+    periodic: boolean;
     latitude?: (number | null);
     longitude?: (number | null);
 };

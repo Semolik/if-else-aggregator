@@ -208,67 +208,64 @@
                         />
                     </div>
                 </div>
-                <div class="flex gap-2 flex-col md:flex-row">
-                    <div
-                        class="flex flex-col gap-1 flex-grow"
-                        v-if="selectedFormat === 'online'"
-                    >
-                        <div class="event-form-label">
-                            Выберите город проведения мероприятия
-                        </div>
-                        <USelectMenu
-                            v-model="selectedCity"
-                            :items="cities"
-                            :class="[
-                                'flex-grow h-[40px] max-w-[83vw]',
-                                'event-form-select',
-                                { error: !cityIsValid },
-                            ]"
-                            color="neutral"
-                            v-model:search-term="citiesSearchTerm"
-                            :search-input="{
-                                placeholder: 'Поиск города',
-                            }"
-                            @update:open="
-                                (isOpen) => {
-                                    if (!isOpen) {
-                                        validateCity();
-                                    }
+
+                <div
+                    class="flex flex-col gap-1 flex-grow"
+                    v-if="selectedFormat === 'online'"
+                >
+                    <div class="event-form-label">
+                        Выберите город проведения мероприятия
+                    </div>
+                    <USelectMenu
+                        v-model="selectedCity"
+                        :items="cities"
+                        :class="[
+                            'w-full h-[40px] max-w-[83vw]',
+                            'event-form-select',
+                            { error: !cityIsValid },
+                        ]"
+                        color="neutral"
+                        v-model:search-term="citiesSearchTerm"
+                        :search-input="{
+                            placeholder: 'Поиск города',
+                        }"
+                        @update:open="
+                            (isOpen) => {
+                                if (!isOpen) {
+                                    validateCity();
                                 }
-                            "
-                        />
-                    </div>
-
-                    <div
-                        class="flex flex-col gap-1 flex-grow"
-                        v-if="selectedFormat === 'offline'"
-                    >
-                        <div class="event-form-label">
-                            Адрес проведения мероприятия
-                        </div>
-
-                        <USelectMenu
-                            v-model="selectedLocation"
-                            :class="[
-                                'h-[40px] flex-grow md:max-w-[33vw] max-w-[315px]',
-                                'event-form-select',
-                                { error: !selectedLocationIsValid },
-                            ]"
-                            color="neutral"
-                            :items="searchLocations"
-                            v-model:search-term="locationsSearchTerm"
-                            :loading="locationsSearchLoading"
-                            ignore-filter
-                            @update:modelValue="(e) => onSelectUpdate(e)"
-                            :search-input="{
-                                placeholder: 'Поиск адреса',
-                            }"
-                        />
-                    </div>
-                    <app-button class="h-[40px] mt-auto px-5" active>
-                        Персоналии
-                    </app-button>
+                            }
+                        "
+                    />
                 </div>
+
+                <div
+                    class="flex flex-col gap-1 flex-grow"
+                    v-if="selectedFormat === 'offline'"
+                >
+                    <div class="event-form-label">
+                        Адрес проведения мероприятия
+                    </div>
+
+                    <USelectMenu
+                        v-model="selectedLocation"
+                        :class="[
+                            'h-[40px] w-full md:max-w-[33vw] max-w-[315px]',
+                            'event-form-select',
+                            { error: !selectedLocationIsValid },
+                        ]"
+                        color="neutral"
+                        :items="searchLocations"
+                        v-model:search-term="locationsSearchTerm"
+                        :loading="locationsSearchLoading"
+                        ignore-filter
+                        @update:modelValue="(e) => onSelectUpdate(e)"
+                        :search-input="{
+                            placeholder: 'Поиск адреса',
+                        }"
+                    />
+                </div>
+
                 <LMap
                     v-if="selectedFormat === 'offline'"
                     ref="map"

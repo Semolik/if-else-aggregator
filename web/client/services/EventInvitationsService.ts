@@ -10,20 +10,20 @@ import { request as __request } from '../core/request';
 export class EventInvitationsService {
     /**
      * Create Event Invitation
-     * @param eventId
+     * @param sessionId
      * @param toUserId
      * @returns EventInvitationRead Successful Response
      * @throws ApiError
      */
     public static createEventInvitationEventsInvitationsPost(
-        eventId: string,
+        sessionId: string,
         toUserId: string,
     ): CancelablePromise<EventInvitationRead> {
         return __request(OpenAPI, {
             method: 'POST',
             url: '/events/invitations',
             query: {
-                'event_id': eventId,
+                'session_id': sessionId,
                 'to_user_id': toUserId,
             },
             errors: {
@@ -65,46 +65,6 @@ export class EventInvitationsService {
             url: '/events/invitations/{event_invitation_id}',
             path: {
                 'event_invitation_id': eventInvitationId,
-            },
-            errors: {
-                422: `Validation Error`,
-            },
-        });
-    }
-    /**
-     * Get Sent Event Invitations
-     * @param page
-     * @returns EventInvitationRead Successful Response
-     * @throws ApiError
-     */
-    public static getSentEventInvitationsEventsInvitationsSentGet(
-        page: number = 1,
-    ): CancelablePromise<Array<EventInvitationRead>> {
-        return __request(OpenAPI, {
-            method: 'GET',
-            url: '/events/invitations/sent',
-            query: {
-                'page': page,
-            },
-            errors: {
-                422: `Validation Error`,
-            },
-        });
-    }
-    /**
-     * Get Event Invitations Users
-     * @param eventId
-     * @returns EventInvitationRead Successful Response
-     * @throws ApiError
-     */
-    public static getEventInvitationsUsersEventsInvitationsEventIdGet(
-        eventId: string,
-    ): CancelablePromise<Array<EventInvitationRead>> {
-        return __request(OpenAPI, {
-            method: 'GET',
-            url: '/events/invitations/{event_id}',
-            path: {
-                'event_id': eventId,
             },
             errors: {
                 422: `Validation Error`,

@@ -17,8 +17,10 @@ export type EventReadShort = {
     location: string;
     city_id?: (string | null);
     category_id: string;
+    order?: number;
     id: string;
     tags: Array<TagRead>;
+    periodic: boolean;
     preview_image: string;
     coordinates?: (Coordinates | null);
     city?: (CityRead | null);

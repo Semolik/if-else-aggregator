@@ -65,15 +65,13 @@
                 </div>
             </div>
             <div class="event-info-item">
-                <div class="item-name">Количество участников</div>
+                <div class="item-name">
+                    Количество участников{{
+                        event.periodic ? " (на ближайшую сессию)" : ""
+                    }}
+                </div>
                 <div class="item-value">
                     {{ event.users_count }}
-                </div>
-            </div>
-            <div class="event-info-item">
-                <div class="item-name">Количество новых участников</div>
-                <div class="item-value">
-                    {{ event.new_users_count }}
                 </div>
             </div>
         </div>
@@ -90,12 +88,32 @@
             </nuxt-link>
             <nuxt-link
                 class="selection-link"
+                v-if="!event.periodic"
                 :to="{
-                    name: routesNames.lk.eventId.eventIdUsers,
-                    params: { event_id },
+                    name: routesNames.lk.sessionsEventSessionId,
+                    params: { event_session_id: event.first_session_id },
                 }"
             >
                 Участники мероприятия
+            </nuxt-link>
+            <nuxt-link
+                class="selection-link"
+                :to="{
+                    name: routesNames.lk.eventId.eventIdExperts,
+                    params: { event_id },
+                }"
+            >
+                Эксперты мероприятия
+            </nuxt-link>
+            <nuxt-link
+                class="selection-link"
+                :to="{
+                    name: routesNames.lk.eventId.eventIdSessions,
+                    params: { event_id },
+                }"
+                v-if="event.periodic"
+            >
+                Сессии мероприятия
             </nuxt-link>
             <nuxt-link
                 class="selection-link"
