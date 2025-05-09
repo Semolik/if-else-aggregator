@@ -253,6 +253,34 @@ async def register_to_event(
     )
 
 
+@api_router.put("/{event_id}/users/{user_id}", response_model=EventRegistration)
+async def update_event_user_status(
+    event_id: uuid.UUID,
+    user_id: uuid.UUID,
+    status: EventRegistrationStatus,
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_organizer),
+):
+    events_crud = EventsCRUD(db)
+    db_event = await events_crud.get_event_by_id(event_id, load_relations=True)
+    if not db_event:
+        raise HTTPException(status_code=404, detail="Мероприятие не найдено")
+    if db_event.counterparty.user_id != current_user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
+        raise HTTPException(status_code=403, detail="Нет доступа")
+    event_registration = await events_crud.get_event_registration(
+        event_id=event_id,
+        user_id=user_id
+    )
+    if not event_registration:
+        raise HTTPException(
+            status_code=404, detail="Регистрация не найдена")
+    await events_crud.update_event_registration(
+        event_registration=event_registration,
+        status=status
+    )
+    return event_registration
+
+
 @api_router.get('/{event_id}/users/accepted/public', response_model=List[UserReadShort])
 async def get_even_public_users(
     event_id: uuid.UUID,

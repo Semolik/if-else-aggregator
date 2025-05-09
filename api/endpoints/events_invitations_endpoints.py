@@ -1,7 +1,6 @@
 from datetime import datetime
 from typing import List
 from utilities.events import set_event_info
-from schemas.users import UserReadShort
 from models.events_models import EventInviteStatus
 from schemas.events_invitations import EventInvitationRead
 from cruds.events_cruds import EventsCRUD

@@ -58,7 +58,7 @@ class EventUser(UserReadShort):
         from_attributes = True
 
 
-class UserRead(UserReadShort):
+class UserRead(EventUser):
     is_verified: bool
     use_2fa: bool
 

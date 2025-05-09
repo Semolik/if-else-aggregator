@@ -692,6 +692,14 @@ class EventsCRUD(BaseCRUD):
             user_id=user_id
         ))
 
+    async def update_event_registration(
+        self,
+        event_registration: EventRegistration,
+        status: EventRegistrationStatus
+    ) -> EventRegistration:
+        event_registration.status = status
+        return await self.update(event_registration)
+
     async def get_event_registration_status(
         self,
         event_id: uuid.UUID,
