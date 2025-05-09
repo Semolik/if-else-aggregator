@@ -69,6 +69,7 @@
                     white
                     :min="localTime"
                 />
+
                 <app-input
                     v-model="endDate"
                     label="Дата окончания мероприятия"
@@ -76,7 +77,6 @@
                     :min="startDate"
                     white
                 />
-
                 <teleport
                     :to="teleportButton"
                     v-if="teleportButton"
@@ -321,6 +321,9 @@ const sections = props.eventId
           },
       ]
     : null;
+const isoDateToString = (str) => {
+    return new Date(str).toISOString().slice(0, 16);
+};
 const teleportButton = ref(null);
 const event = ref(null);
 const deleteEventModalOpen = ref(false);
@@ -346,27 +349,25 @@ const now = new Date();
 if (now.getMinutes() !== 0) {
     now.setHours(now.getHours() + 1, 0, 0, 0);
 }
-const localTime = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
-    .toISOString()
-    .slice(0, 16);
+const localTime = isoDateToString(
+    now.getTime() - now.getTimezoneOffset() * 60000
+);
 const startDate = ref(localTime);
 const imageUrl = ref("");
 const blobImage = ref(null);
 
 const start = new Date();
 const endDate = ref(
-    new Date(start.getTime() - start.getTimezoneOffset() * 60000 + 3600000)
-        .toISOString()
-        .slice(0, 16)
+    isoDateToString(
+        start.getTime() - start.getTimezoneOffset() * 60000 + 3600000
+    )
 );
 watch(startDate, (value) => {
     if (new Date(value) > new Date(endDate.value)) {
         const newEnd = new Date(new Date(value).getTime() + 3600000);
-        endDate.value = new Date(
+        endDate.value = isoDateToString(
             newEnd.getTime() - newEnd.getTimezoneOffset() * 60000
-        )
-            .toISOString()
-            .slice(0, 16);
+        );
     }
 });
 const tags = ref([]);
@@ -509,9 +510,10 @@ const validateLocation = () => {
 };
 
 const clearMarkers = () => {
+    if (!map.value) return;
     map.value.leafletObject.eachLayer((layer) => {
         if (layer instanceof L.Marker) {
-            map.value.leafletObject.removeLayer(layer);
+            map.value?.leafletObject.removeLayer(layer);
         }
     });
 };
@@ -524,6 +526,7 @@ const linkValidator = () => {
     return link.value.match(regex);
 };
 const addLocationToMap = (lat, lng) => {
+    if (!map.value) return;
     L.marker([lat, lng], {
         icon: createColoredMarkerIcon("red"),
     }).addTo(map.value.leafletObject);
@@ -598,8 +601,8 @@ const formIsChanged = computed(() => {
         name.value !== event.value.name ||
         link.value !== event.value.link ||
         description.value !== event.value.description ||
-        startDate.value !== event.value.start_date ||
-        endDate.value !== event.value.end_date ||
+        startDate.value !== isoDateToString(event.value.start_date) ||
+        endDate.value !== isoDateToString(event.value.end_date) ||
         selectedFormat.value !== (event.value.online ? "online" : "offline") ||
         selectedCity.value?.value !== event.value.city?.id ||
         selectedLocation.value?.value.latitude !==
@@ -616,8 +619,8 @@ const formIsChanged = computed(() => {
 const setEventData = (event) => {
     name.value = event.name;
     description.value = event.description;
-    startDate.value = event.start_date;
-    endDate.value = event.end_date;
+    startDate.value = isoDateToString(event.start_date);
+    endDate.value = isoDateToString(event.end_date);
     selectedFormat.value = event.online ? "online" : "offline";
     link.value = event.link;
 
