@@ -69,6 +69,12 @@
                     white
                     :min="localTime"
                 />
+                <app-input
+                    label="Сортировка"
+                    white
+                    v-model="order"
+                    type="number"
+                />
 
                 <app-input
                     v-model="endDate"
@@ -77,6 +83,7 @@
                     :min="startDate"
                     white
                 />
+                {{ event.end_date }} - {{ endDate }}
                 <teleport
                     :to="teleportButton"
                     v-if="teleportButton"
@@ -344,7 +351,7 @@ const name = ref("");
 const link = ref("");
 const nameIsValid = ref(false);
 const description = ref("");
-
+const order = ref(0);
 const now = new Date();
 if (now.getMinutes() !== 0) {
     now.setHours(now.getHours() + 1, 0, 0, 0);
@@ -601,8 +608,9 @@ const formIsChanged = computed(() => {
         name.value !== event.value.name ||
         link.value !== event.value.link ||
         description.value !== event.value.description ||
-        startDate.value !== isoDateToString(event.value.start_date) ||
-        endDate.value !== isoDateToString(event.value.end_date) ||
+        startDate.value !== event.value.start_date ||
+        endDate.value !== event.value.end_date ||
+        order.value !== event.value.order ||
         selectedFormat.value !== (event.value.online ? "online" : "offline") ||
         selectedCity.value?.value !== event.value.city?.id ||
         selectedLocation.value?.value.latitude !==
@@ -619,11 +627,11 @@ const formIsChanged = computed(() => {
 const setEventData = (event) => {
     name.value = event.name;
     description.value = event.description;
-    startDate.value = isoDateToString(event.start_date);
-    endDate.value = isoDateToString(event.end_date);
+    startDate.value = event.start_date.slice(0, 16);
+    endDate.value = event.end_date.slice(0, 16);
     selectedFormat.value = event.online ? "online" : "offline";
     link.value = event.link;
-
+    order.value = event.order;
     if (event.city) {
         selectedCity.value = {
             label: event.city.name,
@@ -662,10 +670,16 @@ const setEventData = (event) => {
     selectedLocationIsValid.value = true;
     LinkIsValid.value = true;
 };
+const prepareDates = (event) => {
+    event.start_date = event.start_date.slice(0, 16);
+    event.end_date = event.end_date.slice(0, 16);
+    return event;
+};
 if (props.eventId) {
-    event.value = await EventService.getEventFullEventsEventIdFullGet(
+    let eventData = await EventService.getEventFullEventsEventIdFullGet(
         props.eventId
     );
+    event.value = prepareDates(eventData);
     setEventData(event.value);
 }
 const counterpartyId = event.value?.counterparty?.id || props.counterpartyId;
@@ -778,10 +792,11 @@ const save = async () => {
     const eventData = {
         name: name.value,
         description: description.value,
-        start_date: startDate.value,
-        end_date: endDate.value,
+        start_date: new Date(startDate.value + ":00.000Z").toISOString(),
+        end_date: new Date(endDate.value + ":00.000Z").toISOString(),
         online: selectedFormat.value === "online",
         link: link.value,
+        order: order.value,
         location:
             selectedFormat.value === "online"
                 ? selectedCity.value.label
@@ -807,11 +822,11 @@ const save = async () => {
     };
 
     if (event.value) {
-        event.value = await EventService.updateEventEventsEventIdPut(
+        let newData = await EventService.updateEventEventsEventIdPut(
             event.value.id,
             eventData
         );
-
+        event.value = prepareDates(newData);
         setEventData(event.value);
     } else {
         const requestData = {
