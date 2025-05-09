@@ -10,7 +10,7 @@ from models.user_models import FriendRelation, User
 from models.categories_models import Category
 from models.files_models import Image
 from cruds.base_crud import BaseCRUD
-from models.events_models import City, Event, EventInvitation, EventInviteStatus, EventRegistration, EventRegistrationStatus, EventReview, EventTagRelation, EventUserInterested
+from models.events_models import City, Event, EventExpert, EventInvitation, EventInviteStatus, EventRegistration, EventRegistrationStatus, EventReview, EventTagRelation, EventUserInterested
 from models.counterparty_models import Counterparty, CounterpartyRequest
 
 
@@ -121,7 +121,10 @@ class EventsCRUD(BaseCRUD):
                     selectinload(CounterpartyRequest.sphere),
                 ),
                 selectinload(Counterparty.contacts),
-            )
+            ),
+            selectinload(Event.experts).options(
+                selectinload(EventExpert.image)
+            ),
         ]
 
     async def get_event_by_id(self, event_id: uuid.UUID, load_relations: bool = False) -> Optional[Event]:
@@ -748,3 +751,84 @@ class EventsCRUD(BaseCRUD):
 
             result = await self.db.execute(query)
             return result.scalars().all()
+
+    async def get_event_experts(
+        self,
+        event_id: uuid.UUID
+    ) -> List[EventExpert]:
+        with self.db.no_autoflush:
+            query = select(EventExpert).where(
+                EventExpert.event_id == event_id
+            ).order_by(EventExpert.order).options(
+                selectinload(EventExpert.image)
+            )
+            result = await self.db.execute(query)
+            return result.scalars().all()
+
+    async def create_event_expert(
+        self,
+        event_id: uuid.UUID,
+        name: str,
+        position: str,
+        order: int,
+        image_id: uuid.UUID | None = None
+    ) -> EventExpert:
+        return await self.create(EventExpert(
+            event_id=event_id,
+            name=name,
+            position=position,
+            order=order,
+            image_id=image_id
+        ))
+
+    async def get_event_expert_by_id(
+        self,
+        event_expert_id: uuid.UUID
+    ) -> Optional[EventExpert]:
+        with self.db.no_autoflush:
+            query = select(EventExpert).where(
+                EventExpert.id == event_expert_id
+            ).options(
+                selectinload(EventExpert.image)
+            )
+            result = await self.db.execute(query)
+            return result.scalars().first()
+
+    async def update_event_expert(
+        self,
+        event_expert: EventExpert,
+        name: str,
+        position: str,
+        order: int,
+    ) -> EventExpert:
+        event_expert.name = name
+        event_expert.position = position
+        event_expert.order = order
+        return await self.update(event_expert)
+
+    async def update_event_expert_image(
+        self,
+        event_expert: EventExpert,
+        image_id: uuid.UUID
+    ) -> EventExpert:
+        temp_id = event_expert.image_id
+        event_expert.image_id = image_id
+        expert = await self.update(event_expert)
+        if temp_id:
+            await self.db.execute(
+                delete(Image).where(Image.id == temp_id)
+            )
+        return expert
+
+    async def delete_event_expert_image(
+        self,
+        event_expert: EventExpert
+    ) -> EventExpert:
+        temp_id = event_expert.image_id
+        event_expert.image_id = None
+        expert = await self.update(event_expert)
+        if temp_id:
+            await self.db.execute(
+                delete(Image).where(Image.id == temp_id)
+            )
+        return expert

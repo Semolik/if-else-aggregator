@@ -99,6 +99,21 @@ class EventRegistration(Base):
     )
 
 
+class EventExpert(Base):
+    __tablename__ = "event_experts"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    event_id = Column(UUID(as_uuid=True), ForeignKey(
+        "events.id", ondelete="CASCADE"), nullable=False)
+    name = Column(String, nullable=False)
+    position = Column(String, nullable=False, default="")
+    order = Column(Integer, nullable=False, default=0)
+    image_id = Column(UUID(as_uuid=True), ForeignKey(
+        Image.id), nullable=True)
+    image = relationship(
+        Image, foreign_keys=[image_id], overlaps="event_experts", cascade="all, delete-orphan", single_parent=True)
+
+
 class Event(Base):
     __tablename__ = "events"
     current_user_id = None
@@ -135,6 +150,8 @@ class Event(Base):
         Image.id), nullable=True)
     detail_image = relationship(
         Image, foreign_keys=[detail_image_id])
+    experts = relationship(
+        EventExpert, backref="event", cascade="all, delete-orphan", single_parent=True)
     users_count = column_property(
         select(func.count(EventUserInterested.user_id)).where(
             EventUserInterested.event_id == id).correlate_except(EventUserInterested).label("users_count")

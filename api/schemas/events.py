@@ -141,6 +141,23 @@ class EventRegistration(BaseModel):
         from_attributes = True
 
 
+class EventExpertCreate(BaseModel):
+    name: str
+    position: str
+
+
+class EventExpertUpdate(EventExpertCreate):
+    order: int
+
+
+class EventExpertRead(EventExpertUpdate):
+    id: uuid.UUID
+    image: ImageLink | None = None
+
+    class Config:
+        from_attributes = True
+
+
 class EventRead(EventReadShort):
     counterparty: CounterpartyInfo
     detail_image: ImageLink | None = None
@@ -149,6 +166,7 @@ class EventRead(EventReadShort):
     users_count: int
     interested_users_count: int
     rating: float
+    experts: List[EventExpertRead]
 
     class Config:
         from_attributes = True
