@@ -122,6 +122,16 @@ class EventReadShort(EventBase):
         from_attributes = True
 
 
+class EventRegistrationWithEvent(BaseModel):
+    id: uuid.UUID
+    user_id: uuid.UUID
+    status: EventRegistrationStatus
+    event: EventReadShort
+
+    class Config:
+        from_attributes = True
+
+
 class EventRegistration(BaseModel):
     id: uuid.UUID
     user: UserReadShort

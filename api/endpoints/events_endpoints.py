@@ -8,7 +8,7 @@ from cruds.cities_crud import CitiesCRUD
 from utilities.events import set_event_info
 from schemas.files import ImageInfo
 from cruds.events_cruds import EventsCRUD
-from schemas.events import CreateEventReview, EventRead, EventReadFull, EventRegistration, EventUpdate, InterestedStatus, ReadEventReviewShort
+from schemas.events import CreateEventReview, EventRead, EventReadFull, EventRegistration, EventRegistrationWithEvent, EventUpdate, InterestedStatus, ReadEventReviewShort
 from utilities.files import save_image, validate_content_length
 from models.user_models import User, UserRole
 import uuid
@@ -97,6 +97,24 @@ async def get_interested_events(
         current_user=current_user,
         schema=EventRead
     ) for event in events]
+
+
+@api_router.get('/registrations', response_model=List[EventRegistrationWithEvent])
+async def get_user_events_registrations(
+    query_string: str = Query(None),
+    status: Literal["all", "upcoming", "past", "now"] = Query("all"),
+    page: int = Query(1, ge=1),
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_user),
+):
+    events_crud = EventsCRUD(db)
+    registrations = await events_crud.get_user_events_registrations(
+        user_id=current_user.id,
+        page=page,
+        query_string=query_string,
+        status=status
+    )
+    return registrations
 
 
 @api_router.put('/{event_id}', response_model=EventRead)
@@ -279,6 +297,31 @@ async def update_event_user_status(
         status=status
     )
     return event_registration
+
+
+@api_router.delete('/{event_id}/users/{user_id}', status_code=204)
+async def delete_event_user(
+    event_id: uuid.UUID,
+    user_id: uuid.UUID,
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_organizer),
+):
+    events_crud = EventsCRUD(db)
+    if user_id != current_user.id:
+        db_event = await events_crud.get_event_by_id(event_id, load_relations=True)
+        if not db_event:
+            raise HTTPException(
+                status_code=404, detail="Мероприятие не найдено")
+        if db_event.counterparty.user_id != current_user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
+            raise HTTPException(status_code=403, detail="Нет доступа")
+    event_registration = await events_crud.get_event_registration(
+        event_id=event_id,
+        user_id=user_id
+    )
+    if not event_registration:
+        raise HTTPException(
+            status_code=404, detail="Регистрация не найдена")
+    await events_crud.delete(event_registration)
 
 
 @api_router.get('/{event_id}/users/accepted/public', response_model=List[UserReadShort])

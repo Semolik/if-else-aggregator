@@ -712,3 +712,39 @@ class EventsCRUD(BaseCRUD):
             )
             result = await self.db.execute(query)
             return result.scalars().first()
+
+    async def get_user_events_registrations(
+        self,
+        user_id: uuid.UUID,
+        query_string: str | None = None,
+        status:  Literal["all", "upcoming", "past", "now"] = "all",
+        page: int = 1,
+        page_size: int = 10
+    ) -> List[EventRegistration]:
+        with self.db.no_autoflush:
+            query = select(EventRegistration).where(
+                EventRegistration.user_id == user_id
+            ).order_by(desc(EventRegistration.created_at))
+            if status == "upcoming":
+                query = query.where(Event.start_date > datetime.now())
+            elif status == "past":
+                query = query.where(Event.start_date < datetime.now())
+            elif status == "now":
+                query = query.where(func.date(Event.start_date)
+                                    == func.current_date())
+            if query_string:
+                query = query.join(Event).where(
+                    Event.name.ilike(f'%{query_string}%')
+                )
+            query = query.options(
+                selectinload(EventRegistration.event).options(
+                    *self.get_load_event_relations()
+                )
+            )
+
+            end = page * page_size
+            start = end - page_size
+            query = query.slice(start, end)
+
+            result = await self.db.execute(query)
+            return result.scalars().all()
