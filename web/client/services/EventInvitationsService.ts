@@ -135,46 +135,4 @@ export class EventInvitationsService {
             },
         });
     }
-    /**
-     * Set Event Invitation Viewed
-     * @param eventInvitationId
-     * @returns EventInvitationRead Successful Response
-     * @throws ApiError
-     */
-    public static setEventInvitationViewedEventsInvitationsEventInvitationIdViewedPost(
-        eventInvitationId: string,
-    ): CancelablePromise<EventInvitationRead> {
-        return __request(OpenAPI, {
-            method: 'POST',
-            url: '/events/invitations/{event_invitation_id}/viewed',
-            path: {
-                'event_invitation_id': eventInvitationId,
-            },
-            errors: {
-                422: `Validation Error`,
-            },
-        });
-    }
-    /**
-     * Set All Event Invitations Viewed
-     * @returns void
-     * @throws ApiError
-     */
-    public static setAllEventInvitationsViewedEventsInvitationsViewedPost(): CancelablePromise<void> {
-        return __request(OpenAPI, {
-            method: 'POST',
-            url: '/events/invitations/viewed',
-        });
-    }
-    /**
-     * Get Unviewed Event Invitations Count
-     * @returns number Successful Response
-     * @throws ApiError
-     */
-    public static getUnviewedEventInvitationsCountEventsInvitationsUnviewedGet(): CancelablePromise<number> {
-        return __request(OpenAPI, {
-            method: 'GET',
-            url: '/events/invitations/unviewed',
-        });
-    }
 }

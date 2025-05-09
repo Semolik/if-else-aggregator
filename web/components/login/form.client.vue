@@ -4,6 +4,7 @@
             v-model="name"
             type="text"
             placeholder="Введите имя"
+            white
             label="Имя"
             v-if="mode === LoginModalType.REGISTRATION"
         />
@@ -11,6 +12,7 @@
             v-model="login"
             type="text"
             placeholder="Введите email"
+            white
             :label="
                 !login.length || emailValid
                     ? 'Email'
@@ -20,11 +22,13 @@
         <app-input
             label="Пароль"
             v-model="password"
+            white
             type="password"
             placeholder="Пароль"
         />
         <template v-if="mode === LoginModalType.REGISTRATION">
             <app-input
+                white
                 :label="
                     passwordRepeat && !passwordsMatch
                         ? 'Повторите пароль (пароли не совпадают)'
@@ -146,7 +150,8 @@ localStorage.setItem("core_verifier", coreVerifer);
 const passwordIsValid = ref(false);
 VKID.Config.init({
     app: 53531856,
-    redirectUrl: "https://aggregator.semolik.ru/vk-auth",
+    // redirectUrl: "https://aggregator.semolik.ru/vk-auth",
+    redirectUrl: `${window.location.origin}/vk-auth`,
 
     codeVerifier: coreVerifer, // Random code verifier string
     scope: "email phone vkid.personal_info", // Список прав доступа, которые нужны приложению.

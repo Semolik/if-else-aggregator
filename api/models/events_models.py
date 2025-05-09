@@ -1,18 +1,23 @@
 from datetime import datetime
 import uuid
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy import Boolean, Column, DateTime, Enum, String, ForeignKey, func, select
+from sqlalchemy import Boolean, Column, DateTime, Enum, Integer, String, ForeignKey, func, select
 from sqlalchemy.orm import column_property
-from sqlalchemy.orm import relationship, aliased
+from sqlalchemy.orm import relationship
 from models.categories_models import Category
 from db.session import Base
 from geoalchemy2 import Geometry
-from models.counterparty_models import Counterparty
 from models.files_models import Image
 import enum
 
 
 class EventInviteStatus(enum.Enum):
+    PENDING = "pending"
+    ACCEPTED = "accepted"
+    REJECTED = "rejected"
+
+
+class EventRegistrationStatus(enum.Enum):
     PENDING = "pending"
     ACCEPTED = "accepted"
     REJECTED = "rejected"
@@ -49,12 +54,49 @@ class EventUserInterested(Base):
     event_id = Column(UUID(as_uuid=True), ForeignKey(
         "events.id", ondelete="CASCADE"), primary_key=True)
     created_at = Column(DateTime, server_default=func.now(), nullable=False)
-    visited = Column(Boolean, default=False, nullable=False)
     event = relationship(
         'Event', foreign_keys=[event_id], overlaps="events_users_interested")
     user = relationship(
         "User", foreign_keys=[user_id], overlaps="events_users_interested")
-    viewed = Column(Boolean, default=False, nullable=False)
+
+
+class EventReview(Base):
+    __tablename__ = "event_reviews"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    event_id = Column(UUID(as_uuid=True), ForeignKey(
+        "events.id", ondelete="CASCADE"), nullable=False)
+    user_id = Column(UUID(as_uuid=True), ForeignKey(
+        "users.id", ondelete="CASCADE"), nullable=True)
+    text = Column(String(500), nullable=False)
+    rating = Column(Integer, nullable=False)
+    created_at = Column(DateTime, server_default=func.now(), nullable=False)
+
+    event = relationship(
+        "Event", foreign_keys=[event_id], single_parent=True
+    )
+    user = relationship(
+        "User", foreign_keys=[user_id]
+    )
+
+
+class EventRegistration(Base):
+    __tablename__ = "event_registrations"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    event_id = Column(UUID(as_uuid=True), ForeignKey(
+        "events.id", ondelete="CASCADE"), nullable=False)
+    user_id = Column(UUID(as_uuid=True), ForeignKey(
+        "users.id", ondelete="CASCADE"), nullable=False)
+    created_at = Column(DateTime, server_default=func.now(), nullable=False)
+    status = Column(Enum(EventRegistrationStatus), nullable=False,
+                    default=EventRegistrationStatus.PENDING)
+    event = relationship(
+        "Event", foreign_keys=[event_id], single_parent=True
+    )
+    user = relationship(
+        "User", foreign_keys=[user_id]
+    )
 
 
 class Event(Base):
@@ -68,7 +110,7 @@ class Event(Base):
         "counterparties.id", onupdate="CASCADE", ondelete="CASCADE"
     ), nullable=False)
     counterparty = relationship(
-        Counterparty, foreign_keys=[counterparty_id])
+        'Counterparty', foreign_keys=[counterparty_id])
     category_id = Column(UUID(as_uuid=True), ForeignKey(
         Category.id, onupdate="CASCADE", ondelete="CASCADE"), nullable=False)
     category = relationship(
@@ -97,14 +139,25 @@ class Event(Base):
         select(func.count(EventUserInterested.user_id)).where(
             EventUserInterested.event_id == id).correlate_except(EventUserInterested).label("users_count")
     )
-
-    new_users_count = column_property(
+    interested_users_count = column_property(
         select(func.count(EventUserInterested.user_id)).where(
-            EventUserInterested.event_id == id, EventUserInterested.viewed == False).correlate_except(EventUserInterested).label("new_users_count")
+            EventUserInterested.event_id == id).correlate_except(EventUserInterested).label("interested_users_count")
     )
     users_count = column_property(
-        select(func.count(EventUserInterested.user_id)).where(
-            EventUserInterested.event_id == id).correlate_except(EventUserInterested).label("users_count")
+        select(func.count(EventRegistration.user_id)).where(
+            EventRegistration.event_id == id, EventRegistration.status == EventRegistrationStatus.ACCEPTED).correlate_except(EventRegistration).label("accepted_users_count")
+    )
+    new_users_count = column_property(
+        select(func.count(EventRegistration.user_id)).where(
+            EventRegistration.event_id == id, EventRegistration.status == EventRegistrationStatus.PENDING).correlate_except(EventRegistration).label("new_users_count")
+    )
+    rating = column_property(
+        select(func.coalesce(func.avg(EventReview.rating), 0)).where(
+            EventReview.event_id == id).correlate_except(EventReview).label("rating")
+    )
+    reviews_count = column_property(
+        select(func.count(EventReview.id)).where(
+            EventReview.event_id == id).correlate_except(EventReview).label("reviews_count")
     )
 
     @property

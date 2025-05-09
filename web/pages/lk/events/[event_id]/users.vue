@@ -7,15 +7,15 @@
         <div class="users">
             <div class="results" v-auto-animate>
                 <user-card
-                    v-for="user in EventUsers"
-                    :key="user.id"
-                    :user="user"
+                    v-for="registration in EventUsers"
+                    :key="registration.id"
+                    :user="registration.user"
                 >
-                    <div class="field">
-                        {{ user.email }}
+                    <div class="field" v-if="registration.user.email">
+                        {{ registration.user.email }}
                     </div>
-                    <div class="field" v-if="user.phone">
-                        {{ user.phone }}
+                    <div class="field" v-if="registration.user.phone">
+                        {{ registration.user.phone }}
                     </div>
                 </user-card>
                 <div v-if="!EventUsers.length" class="empty-results">
@@ -39,7 +39,6 @@ const sections = [
         to: { name: routesNames.lk.eventId.eventIdUsers, params: { event_id } },
     },
 ];
-await EventService.readNewUsersEventsEventIdReadNewUsersGet(event_id);
 const event = await EventService.getEventFullEventsEventIdFullGet(event_id);
 const EventUsers = ref([]);
 const page = ref(1);

@@ -4,11 +4,10 @@
 /* eslint-disable */
 import type { UserRole } from './UserRole';
 export type UserReadShort = {
-    role: UserRole;
     name: string;
+    role: UserRole;
     id: string;
     image?: (string | null);
     events_private: boolean;
-    email: string;
 };
 

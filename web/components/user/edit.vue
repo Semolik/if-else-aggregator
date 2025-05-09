@@ -1,63 +1,74 @@
 <template>
-    <div class="flex align-center justify-center">
-        <app-input-image
-            :aspect-ratio="1"
-            :image-url="imageFile"
-            @file="(file) => (blobImage = file)"
-            borderRadius="50%"
-            size="150px"
-        />
-    </div>
-    <app-button red @click="removeAvatarState = true" v-if="imageFile" active>
-        Удалить аватар
-    </app-button>
-    <app-input label="Отображаемое имя" white v-model="name" />
-    <app-input label="Email" white v-model="email" />
+    <div class="flex flex-col gap-2">
+        <div class="flex align-center justify-center">
+            <app-input-image
+                :aspect-ratio="1"
+                :image-url="imageFile"
+                @file="(file) => (blobImage = file)"
+                borderRadius="50%"
+                size="150px"
+            />
+        </div>
+        <app-button
+            red
+            @click="removeAvatarState = true"
+            v-if="imageFile"
+            active
+        >
+            Удалить аватар
+        </app-button>
+        <app-input label="Отображаемое имя" white v-model="name" />
+        <app-input label="Email" white v-model="email" />
 
-    <app-input label="Телефон" white v-model="phone" />
+        <app-input label="Телефон" white v-model="phone" />
 
-    <span
-        class="text-neutral-700 text-sm text-center mt-2"
-        v-if="use2fa && !emailVerified"
-    >
-        Двухфакторная аутентификация активируется только после подтверждения
-        email
-    </span>
-
-    <span
-        class="text-neutral-700 text-sm text-center mt-2"
-        v-else-if="!emailVerified"
-    >
-        Подтвердите email, чтобы активировать двухфакторную аутентификацию
-    </span>
-
-    <USwitch
-        v-model="use2fa"
-        label="Двухфакторная аутентификация"
-        color="neutral"
-        class="mb-2"
-        :disabled="!emailVerified"
-    />
-    <div class="flex flex-col gap-1">
-        <span class="text-neutral-500 text-sm">
-            Кто может видеть мероприятия на которые
-            {{ userId ? "подписан пользователь" : "вы подписаны" }}:
+        <span
+            class="text-neutral-700 text-sm text-center mt-2"
+            v-if="use2fa && !emailVerified"
+        >
+            Двухфакторная аутентификация активируется только после подтверждения
+            email
         </span>
+
+        <span
+            class="text-neutral-700 text-sm text-center mt-2"
+            v-else-if="!emailVerified"
+        >
+            Подтвердите email, чтобы активировать двухфакторную аутентификацию
+        </span>
+
+        <USwitch
+            v-model="use2fa"
+            label="Двухфакторная аутентификация"
+            color="neutral"
+            class="mb-2"
+            :disabled="!emailVerified"
+        />
+        <div class="flex flex-col gap-1">
+            <span class="text-neutral-500 text-sm">
+                Кто может видеть мероприятия на которые
+                {{ userId ? "подписан пользователь" : "вы подписаны" }}:
+            </span>
+        </div>
+
+        <UTabs
+            :items="eventsTabsItems"
+            v-model="eventsPrivate"
+            color="neutral"
+        />
+
+        <app-button
+            :active="email === userData.email"
+            v-if="!emailVerified"
+            @click="sendEmail"
+        >
+            Подтвердить email
+        </app-button>
+
+        <app-button :active="formChangedAndValid" @click="saveChanges">
+            Сохранить
+        </app-button>
     </div>
-
-    <UTabs :items="eventsTabsItems" v-model="eventsPrivate" color="neutral" />
-
-    <app-button
-        :active="email === userData.email"
-        v-if="!emailVerified"
-        @click="sendEmail"
-    >
-        Подтвердить email
-    </app-button>
-
-    <app-button :active="formChangedAndValid" @click="saveChanges">
-        Сохранить
-    </app-button>
 </template>
 <script setup>
 import { useAuthStore } from "~/stores/auth";

@@ -3,7 +3,7 @@ from typing import List, Optional
 import uuid
 from fastapi import APIRouter, Depends, HTTPException, Query
 import requests
-from utilities.events import set_event_interested_status
+from utilities.events import set_event_info
 from schemas.geo import Coordinates, GeoDecoderResult
 from schemas.events import CityRead, EventRead
 from cruds.cities_crud import CitiesCRUD
@@ -68,7 +68,7 @@ async def get_events_by_city(
         raise HTTPException(status_code=404, detail="Город не найден")
     events = await cities_crud.get_events_by_city(city_id)
     return [
-        await set_event_interested_status(
+        await set_event_info(
             db_event=event,
             session=db,
             current_user=current_user

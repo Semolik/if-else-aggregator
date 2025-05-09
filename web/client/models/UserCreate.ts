@@ -4,8 +4,8 @@
 /* eslint-disable */
 import type { UserRole } from './UserRole';
 export type UserCreate = {
-    role: UserRole;
     name: string;
+    role: UserRole;
     email: string;
     password: string;
 };

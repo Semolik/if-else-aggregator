@@ -8,7 +8,7 @@ from cruds.events_cruds import EventsCRUD
 from schemas.events import CityRead, EventRead, EventCreate, EventReadFull, InterestedStatus
 from cruds.users_crud import UsersCRUD
 from utilities.files import save_image
-from utilities.events import set_event_interested_status
+from utilities.events import set_event_info
 from models.user_models import User, UserRole
 import uuid
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, Form
@@ -69,7 +69,7 @@ async def get_favorite_counterparties_events(
     events = await counterparties_crud.get_favorite_counterparties_events(
         user_id=current_user.id, page=page, query_string=query, status=status)
     return [
-        await set_event_interested_status(
+        await set_event_info(
             db_event=event,
             session=db,
             current_user=current_user,
@@ -286,7 +286,7 @@ async def get_events(
         counterparty_id=counterparty_id, page=page, query_string=query, status=status)
     is_organizer = db_counterparty.user_id == current_user.id if current_user else None
     return [
-        await set_event_interested_status(
+        await set_event_info(
             db_event=event,
             session=db,
             current_user=current_user,

@@ -9,7 +9,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 
     OpenAPI.BASE =
         process.env.NODE_ENV === "development"
-            ? "http://localhost:3000/api"
+            ? "http://localhost/api"
             : import.meta.server
               ? "http://api:8000"
               : "/api";

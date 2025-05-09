@@ -1,7 +1,7 @@
 from typing import List, Literal, Optional
 import uuid
 from fastapi import APIRouter, Depends, HTTPException, Query
-from utilities.events import set_event_interested_status
+from utilities.events import set_event_info
 from cruds.events_cruds import EventsCRUD
 from schemas.events import EventRead
 from models.user_models import User, UserRole
@@ -84,7 +84,7 @@ async def get_category_events(
         events_objects = []
 
         for event in events:
-            events_objects.append(await set_event_interested_status(
+            events_objects.append(await set_event_info(
                 db_event=event,
                 session=db,
                 current_user=current_user,

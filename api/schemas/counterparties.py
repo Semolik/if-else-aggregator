@@ -167,6 +167,8 @@ class CounterpartyInfo(BaseModel):
     id: uuid.UUID
     last_accepted_request: CounterpartyInfoPublic
     contacts: CounterpartyContactsFields
+    rating: float
+    reviews_count: int
     is_favorite: bool = False
 
     class Config:

@@ -10,7 +10,7 @@ from models.user_models import FriendRelation, User
 from models.categories_models import Category
 from models.files_models import Image
 from cruds.base_crud import BaseCRUD
-from models.events_models import City, Event, EventInvitation, EventInviteStatus, EventTagRelation, EventUserInterested
+from models.events_models import City, Event, EventInvitation, EventInviteStatus, EventRegistration, EventRegistrationStatus, EventReview, EventTagRelation, EventUserInterested
 from models.counterparty_models import Counterparty, CounterpartyRequest
 
 
@@ -358,14 +358,6 @@ class EventsCRUD(BaseCRUD):
             result = await self.db.execute(query)
             return result.scalars().first()
 
-    async def update_event_invitation_viewed(
-        self,
-        event_invitation: EventInvitation,
-        viewed: bool
-    ) -> EventInvitation:
-        event_invitation.viewed = viewed
-        return await self.update(event_invitation)
-
     async def update_event_invitation_status(
         self,
         event_invitation: EventInvitation,
@@ -395,30 +387,6 @@ class EventsCRUD(BaseCRUD):
 
             result = await self.db.execute(query)
             return result.scalars().all()
-
-    async def set_all_event_invitations_viewed(
-        self,
-        user_id: uuid.UUID
-    ) -> None:
-        with self.db.no_autoflush:
-            await self.db.execute(
-                update(EventInvitation).where(
-                    EventInvitation.to_user_id == user_id,
-                    EventInvitation.viewed == False
-                ).values(viewed=True)
-            )
-
-    async def get_unviewed_event_invitations_count(
-        self,
-        user_id: uuid.UUID
-    ) -> int:
-        with self.db.no_autoflush:
-            query = select(func.count(EventInvitation.id)).where(
-                EventInvitation.to_user_id == user_id,
-                EventInvitation.viewed == False
-            )
-            result = await self.db.execute(query)
-            return result.scalar() or 0
 
     async def get_events_by_tag(
         self,
@@ -487,30 +455,33 @@ class EventsCRUD(BaseCRUD):
             result = await self.db.execute(query)
             return result.scalars().all()
 
-    async def read_new_users(self, event_id: uuid.UUID):
-        await self.db.execute(
-            update(EventUserInterested).where(
-                EventUserInterested.event_id == event_id,
-                EventUserInterested.viewed == False
-            ).values(viewed=True)
-        )
-        await self.db.commit()
-
     async def get_event_users(
         self,
         event_id: uuid.UUID,
+        query_string: str | None = None,
+        status: Literal["all", *
+                        [e.value for e in EventRegistrationStatus]] = "all",  # type: ignore
         page: int = 1,
         page_size: int = 10
-    ) -> List[EventUserInterested]:
+    ) -> List[EventRegistration]:
         with self.db.no_autoflush:
-            query = select(User).join(
-                EventUserInterested,
-                EventUserInterested.user_id == User.id
-            ).where(
-                EventUserInterested.event_id == event_id
-            ).order_by(desc(EventUserInterested.created_at))
+            query = select(EventRegistration).where(
+                EventRegistration.event_id == event_id
+            ).order_by(desc(EventRegistration.created_at))
+            if status != "all":
+                query = query.where(
+                    EventRegistration.status == EventRegistrationStatus[
+                        status.upper()
+                    ]
+                )
+            if query_string:
+                query = query.join(User).where(
+                    User.name.ilike(f'%{query_string}%')
+                )
             query = query.options(
-                selectinload(User.image)
+                selectinload(EventRegistration.user).options(
+                    selectinload(User.image)
+                )
             )
 
             end = page * page_size
@@ -523,17 +494,18 @@ class EventsCRUD(BaseCRUD):
         end = page * page_size
         start = end-page_size
         query = select(User).join(
-            EventUserInterested,
-            EventUserInterested.user_id == User.id
+            EventRegistration,
+            EventRegistration.user_id == User.id
         ).where(
             User.events_private == False,
-            EventUserInterested.event_id == event_id
+            EventRegistration.event_id == event_id,
+            EventRegistration.status == EventRegistrationStatus.ACCEPTED
         )
         if query_string:
             query = query.where(
                 User.name.ilike(f'%{query_string}%')
             )
-        query = query.order_by(desc(EventUserInterested.created_at)).options(
+        query = query.order_by(desc(EventRegistration.created_at)).options(
             selectinload(User.image))
         query = query.slice(start, end)
         result = await self.db.execute(query)
@@ -543,13 +515,13 @@ class EventsCRUD(BaseCRUD):
             self,
             event_id: uuid.UUID,
             user_id: uuid.UUID,
-    ) -> List[EventUserInterested]:
+    ) -> List[EventRegistration]:
         with self.db.no_autoflush:
             query = (
                 select(User)
                 .join(
-                    EventUserInterested,
-                    EventUserInterested.user_id == User.id
+                    EventRegistration,
+                    EventRegistration.user_id == User.id
                 )
                 .join(
                     FriendRelation,
@@ -564,10 +536,11 @@ class EventsCRUD(BaseCRUD):
                     )
                 )
                 .where(
-                    EventUserInterested.event_id == event_id,
-                    User.id != user_id
+                    EventRegistration.event_id == event_id,
+                    User.id != user_id,
+                    EventRegistration.status == EventRegistrationStatus.ACCEPTED
                 )
-                .order_by(desc(EventUserInterested.created_at))
+                .order_by(desc(EventRegistration.created_at))
             )
             query = query.options(selectinload(User.image))
             result = await self.db.execute(query)
@@ -622,3 +595,112 @@ class EventsCRUD(BaseCRUD):
 
             result = await self.db.execute(query)
             return result.scalars().all()
+
+    async def user_has_event_review(self, user_id: uuid.UUID, event_id: uuid.UUID) -> bool:
+        with self.db.no_autoflush:
+            query = select(EventReview).where(
+                EventReview.user_id == user_id,
+                EventReview.event_id == event_id
+            )
+            result = await self.db.execute(query)
+            return result.scalars().first() is not None
+
+    async def create_event_review(
+        self,
+        user_id: uuid.UUID,
+        event_id: uuid.UUID,
+        text: str,
+        rating: int
+    ) -> EventReview:
+        return await self.create(EventReview(
+            user_id=user_id,
+            event_id=event_id,
+            text=text,
+            rating=rating
+        ))
+
+    async def get_event_review_by_id(
+        self,
+        event_review_id: uuid.UUID
+    ) -> Optional[EventReview]:
+        with self.db.no_autoflush:
+            query = select(EventReview).where(
+                EventReview.id == event_review_id
+            ).options(
+                selectinload(EventReview.event).options(
+                    *self.get_load_event_relations()
+                ),
+                selectinload(EventReview.user).options(
+                    selectinload(User.image)
+                )
+            )
+            result = await self.db.execute(query)
+            return result.scalars().first()
+
+    async def get_event_reviews(
+        self,
+        event_id: uuid.UUID,
+        page: int = 1,
+        page_size: int = 10
+    ) -> List[EventReview]:
+        with self.db.no_autoflush:
+            query = select(EventReview).where(
+                EventReview.event_id == event_id
+            ).options(
+                selectinload(EventReview.user).options(
+                    selectinload(User.image)
+                ),
+            ).order_by(desc(EventReview.created_at))
+
+            end = page * page_size
+            start = end - page_size
+            query = query.slice(start, end)
+
+            result = await self.db.execute(query)
+            return result.scalars().all()
+
+    async def update_event_review(
+        self,
+        event_review: EventReview,
+        text: str,
+        rating: int
+    ) -> EventReview:
+        event_review.text = text
+        event_review.rating = rating
+        return await self.update(event_review)
+
+    async def get_event_registration(
+        self,
+        event_id: uuid.UUID,
+        user_id: uuid.UUID
+    ) -> Optional[EventRegistration]:
+        with self.db.no_autoflush:
+            query = select(EventRegistration).where(
+                EventRegistration.event_id == event_id,
+                EventRegistration.user_id == user_id
+            )
+            result = await self.db.execute(query)
+            return result.scalars().first()
+
+    async def create_event_registration(
+        self,
+        event_id: uuid.UUID,
+        user_id: uuid.UUID
+    ) -> EventRegistration:
+        return await self.create(EventRegistration(
+            event_id=event_id,
+            user_id=user_id
+        ))
+
+    async def get_event_registration_status(
+        self,
+        event_id: uuid.UUID,
+        user_id: uuid.UUID
+    ) -> Optional[EventRegistrationStatus]:
+        with self.db.no_autoflush:
+            query = select(EventRegistration.status).where(
+                EventRegistration.event_id == event_id,
+                EventRegistration.user_id == user_id
+            )
+            result = await self.db.execute(query)
+            return result.scalars().first()

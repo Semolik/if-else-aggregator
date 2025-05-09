@@ -4,14 +4,14 @@
 /* eslint-disable */
 import type { UserRole } from './UserRole';
 export type UserRead = {
-    role: UserRole;
     name: string;
+    role: UserRole;
     id: string;
     image?: (string | null);
     events_private: boolean;
-    email: string;
-    phone: string;
     is_verified: boolean;
     use_2fa: boolean;
+    email: string;
+    phone: string;
 };
 

@@ -3,7 +3,7 @@ import uuid
 from typing import List
 from fastapi import APIRouter, Depends, HTTPException, Query
 
-from utilities.events import set_event_interested_status
+from utilities.events import set_event_info
 from cruds.events_cruds import EventsCRUD
 from cruds.search_crud import SearchCRUD
 from schemas.search import SearchEntity
@@ -54,7 +54,7 @@ async def search_entities(
             city_id=city_id,
         )
         events_with_interested = [
-            await set_event_interested_status(
+            await set_event_info(
                 db_event=events, session=db, current_user=current_user) for events in events]
         return [SearchEntity(id=event.id, entity_type='event',
                              entity_data=event) for event in events_with_interested]

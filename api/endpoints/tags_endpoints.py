@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 
 from utilities.tags import set_tag_favorite_status
-from utilities.events import set_event_interested_status
+from utilities.events import set_event_info
 from cruds.events_cruds import EventsCRUD
 from schemas.events import EventRead, EventReadShort
 from cruds.tags_crud import TagsCRUD
@@ -171,7 +171,7 @@ async def get_events_by_tag(
         tag_id=tag_id,
         page=page
     )
-    return [await set_event_interested_status(
+    return [await set_event_info(
         db_event=event,
         session=db,
         current_user=current_user,

@@ -14,7 +14,7 @@ from core.users_controller import current_admin, current_moderator, current_user
 from db.session import get_async_session
 
 
-async def set_event_interested_status(
+async def set_event_info(
     db_event,
     session,
     current_user: User = None,
@@ -355,7 +355,7 @@ async def get_user_interested_events(
         user_id=user_id,
         page=page
     )
-    return [await set_event_interested_status(
+    return [await set_event_info(
         db_event=event,
         session=db,
         current_user=current_user,

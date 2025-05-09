@@ -6,6 +6,7 @@ import type { CategoryRead } from './CategoryRead';
 import type { CityRead } from './CityRead';
 import type { Coordinates } from './Coordinates';
 import type { CounterpartyInfo } from './CounterpartyInfo';
+import type { EventRegistrationStatus } from './EventRegistrationStatus';
 import type { InterestedStatus } from './InterestedStatus';
 import type { TagRead } from './TagRead';
 export type EventReadFull = {
@@ -27,8 +28,11 @@ export type EventReadFull = {
     category: CategoryRead;
     counterparty: CounterpartyInfo;
     detail_image?: (string | null);
+    registration_status?: (EventRegistrationStatus | null);
     is_passed: boolean;
     users_count: number;
+    interested_users_count: number;
+    rating: number;
     new_users_count: number;
 };
 

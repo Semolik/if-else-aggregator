@@ -79,7 +79,7 @@ const loadMore = async (replace) => {
     try {
         isLoading.value = true;
         const data =
-            await EventService.getEvenPublicUsersEventsEventIdUsersPublicGet(
+            await EventService.getEvenPublicUsersEventsEventIdUsersAcceptedPublicGet(
                 props.eventId,
                 searchUserName.value,
                 page.value

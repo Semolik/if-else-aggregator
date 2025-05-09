@@ -5,15 +5,15 @@
 import type { FriendStatusResponse } from './FriendStatusResponse';
 import type { UserRole } from './UserRole';
 export type FriendUserModerator = {
-    role: UserRole;
     name: string;
+    role: UserRole;
     id: string;
     image?: (string | null);
     events_private: boolean;
-    email: string;
-    phone: string;
     is_verified: boolean;
     use_2fa: boolean;
+    email: string;
+    phone: string;
     status: FriendStatusResponse;
 };
 

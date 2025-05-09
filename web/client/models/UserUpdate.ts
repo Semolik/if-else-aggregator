@@ -4,8 +4,8 @@
 /* eslint-disable */
 import type { UserRole } from './UserRole';
 export type UserUpdate = {
-    role: UserRole;
     name: string;
+    role: UserRole;
     email: string;
     password?: (string | null);
     events_private: boolean;

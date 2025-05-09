@@ -1,8 +1,9 @@
 import enum
 import uuid
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy import Column, Date, String, DateTime, func, Enum, Boolean, ForeignKey
-from sqlalchemy.orm import relationship
+from sqlalchemy import Column, Date, String, DateTime, func, Enum, Boolean, ForeignKey, select
+from sqlalchemy.orm import relationship, column_property
+from models.events_models import Event, EventReview
 from models.files_models import File
 from models.categories_models import Category
 from db.session import Base
@@ -84,6 +85,21 @@ class Counterparty(Base):
         cascade="all, delete-orphan",
         passive_deletes=True,
         uselist=False
+    )
+    reviews_count = column_property(
+        select(func.count(EventReview.id))
+        .join(Event, Event.id == EventReview.event_id)
+        .where(Event.counterparty_id == id)
+        .correlate_except(EventReview)
+        .label("reviews_count")
+    )
+
+    rating = column_property(
+        select(func.coalesce(func.avg(EventReview.rating), 0))
+        .join(Event, Event.id == EventReview.event_id)
+        .where(Event.counterparty_id == id)
+        .correlate_except(EventReview)
+        .label("rating")
     )
 
 

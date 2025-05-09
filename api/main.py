@@ -9,6 +9,7 @@ from endpoints.events_endpoints import api_router as events_router
 from endpoints.geo_endpoints import api_router as cities_router
 from endpoints.search_endpoints import api_router as search_router
 from endpoints.events_invitations_endpoints import api_router as events_invitations_router
+from endpoints.events_reviews_endpoints import api_router as events_reviews_router
 from mock_data.generate import api_router as mock_data_router
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
@@ -29,6 +30,7 @@ app.include_router(categories_router)
 app.include_router(tags_router)
 app.include_router(events_invitations_router)
 app.include_router(events_router)
+app.include_router(events_reviews_router)
 app.include_router(cities_router)
 app.include_router(search_router)
 

@@ -1,16 +1,18 @@
 from typing import Optional
 import uuid
 from pydantic import BaseModel, EmailStr
+from models.events_models import EventRegistrationStatus
 from schemas.files import ImageLink
 from models.user_models import UserRole
 
 
 class BaseUserFields(BaseModel):
-    role: UserRole
     name: str
+    role: UserRole
 
 
 class UserCreate(BaseUserFields):
+
     email: EmailStr
     password: str
 
@@ -43,7 +45,6 @@ class UserReadShort(BaseUserFields):
     id: uuid.UUID
     image: ImageLink | None = None
     events_private: bool
-    email: str
 
     class Config:
         from_attributes = True
@@ -57,7 +58,7 @@ class EventUser(UserReadShort):
         from_attributes = True
 
 
-class UserRead(EventUser):
+class UserRead(UserReadShort):
     is_verified: bool
     use_2fa: bool
 

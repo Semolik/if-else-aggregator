@@ -319,7 +319,7 @@ watch(
                     event.id
                 );
             friendsInterested.value =
-                await EventService.getEventFriendsEventsEventIdUsersFriendsGet(
+                await EventService.getEventFriendsEventsEventIdUsersAcceptedFriendsGet(
                     event.id
                 );
             searchFriends.value = await getFilteredFriends(

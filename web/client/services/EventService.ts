@@ -3,12 +3,14 @@
 /* tslint:disable */
 /* eslint-disable */
 import type { Body_update_event_image_events__event_id__image_post } from '../models/Body_update_event_image_events__event_id__image_post';
+import type { CreateEventReview } from '../models/CreateEventReview';
 import type { EventRead } from '../models/EventRead';
 import type { EventReadFull } from '../models/EventReadFull';
 import type { EventUpdate } from '../models/EventUpdate';
 import type { EventUser } from '../models/EventUser';
 import type { ImageInfo } from '../models/ImageInfo';
 import type { InterestedStatus } from '../models/InterestedStatus';
+import type { ReadEventReviewShort } from '../models/ReadEventReviewShort';
 import type { UserReadShort } from '../models/UserReadShort';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import { OpenAPI } from '../core/OpenAPI';
@@ -206,6 +208,26 @@ export class EventService {
         });
     }
     /**
+     * Register To Event
+     * @param eventId
+     * @returns void
+     * @throws ApiError
+     */
+    public static registerToEventEventsEventIdUsersPost(
+        eventId: string,
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/events/{event_id}/users',
+            path: {
+                'event_id': eventId,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
      * Get Even Public Users
      * @param eventId
      * @param queryString
@@ -213,14 +235,14 @@ export class EventService {
      * @returns UserReadShort Successful Response
      * @throws ApiError
      */
-    public static getEvenPublicUsersEventsEventIdUsersPublicGet(
+    public static getEvenPublicUsersEventsEventIdUsersAcceptedPublicGet(
         eventId: string,
         queryString?: string,
         page: number = 1,
     ): CancelablePromise<Array<UserReadShort>> {
         return __request(OpenAPI, {
             method: 'GET',
-            url: '/events/{event_id}/users/public',
+            url: '/events/{event_id}/users/accepted/public',
             path: {
                 'event_id': eventId,
             },
@@ -239,32 +261,12 @@ export class EventService {
      * @returns EventUser Successful Response
      * @throws ApiError
      */
-    public static getEventFriendsEventsEventIdUsersFriendsGet(
+    public static getEventFriendsEventsEventIdUsersAcceptedFriendsGet(
         eventId: string,
     ): CancelablePromise<Array<EventUser>> {
         return __request(OpenAPI, {
             method: 'GET',
-            url: '/events/{event_id}/users/friends',
-            path: {
-                'event_id': eventId,
-            },
-            errors: {
-                422: `Validation Error`,
-            },
-        });
-    }
-    /**
-     * Read New Users
-     * @param eventId
-     * @returns void
-     * @throws ApiError
-     */
-    public static readNewUsersEventsEventIdReadNewUsersGet(
-        eventId: string,
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
-            method: 'GET',
-            url: '/events/{event_id}/read-new-users',
+            url: '/events/{event_id}/users/accepted/friends',
             path: {
                 'event_id': eventId,
             },
@@ -345,6 +347,55 @@ export class EventService {
             },
             query: {
                 'interested': interested,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Create Event Review
+     * @param eventId
+     * @param requestBody
+     * @returns ReadEventReviewShort Successful Response
+     * @throws ApiError
+     */
+    public static createEventReviewEventsEventIdReviewsPost(
+        eventId: string,
+        requestBody: CreateEventReview,
+    ): CancelablePromise<ReadEventReviewShort> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/events/{event_id}/reviews',
+            path: {
+                'event_id': eventId,
+            },
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Get Event Reviews
+     * @param eventId
+     * @param page
+     * @returns ReadEventReviewShort Successful Response
+     * @throws ApiError
+     */
+    public static getEventReviewsEventsEventIdReviewsGet(
+        eventId: string,
+        page: number = 1,
+    ): CancelablePromise<Array<ReadEventReviewShort>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/events/{event_id}/reviews',
+            path: {
+                'event_id': eventId,
+            },
+            query: {
+                'page': page,
             },
             errors: {
                 422: `Validation Error`,

@@ -3,6 +3,8 @@ from typing import List, Optional
 import uuid
 from geoalchemy2 import WKBElement, WKTElement
 from pydantic import BaseModel, Field, model_validator
+from models.events_models import EventRegistrationStatus
+from schemas.users import UserReadShort
 from schemas.geo import Coordinates
 from schemas.categories import CategoryRead
 from schemas.counterparties import CounterpartyInfo
@@ -120,11 +122,23 @@ class EventReadShort(EventBase):
         from_attributes = True
 
 
+class EventRegistration(BaseModel):
+    id: uuid.UUID
+    user: UserReadShort
+    status: EventRegistrationStatus
+
+    class Config:
+        from_attributes = True
+
+
 class EventRead(EventReadShort):
     counterparty: CounterpartyInfo
     detail_image: ImageLink | None = None
+    registration_status: EventRegistrationStatus | None = None
     is_passed: bool
     users_count: int
+    interested_users_count: int
+    rating: float
 
     class Config:
         from_attributes = True
@@ -133,6 +147,28 @@ class EventRead(EventReadShort):
 class EventReadFull(EventRead):
     users_count: int
     new_users_count: int
+
+    class Config:
+        from_attributes = True
+
+
+class CreateEventReview(BaseModel):
+    text: str = Field(max_length=500)
+    rating: int = Field(ge=1, le=5)
+
+
+class ReadEventReviewShort(CreateEventReview):
+    id: uuid.UUID
+    created_at: datetime
+    user: UserReadShort
+
+    class Config:
+        from_attributes = True
+
+
+class ReadEventReview(ReadEventReviewShort):
+
+    event: EventReadShort
 
     class Config:
         from_attributes = True
