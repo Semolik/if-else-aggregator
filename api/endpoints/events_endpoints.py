@@ -458,6 +458,25 @@ async def create_event_review(
     )
 
 
+@api_router.get('/{event_id}/reviews/my', response_model=ReadEventReviewShort)
+async def get_my_event_review(
+    event_id: uuid.UUID,
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_user),
+):
+    events_crud = EventsCRUD(db)
+    db_event = await events_crud.get_event_by_id(event_id, load_relations=True)
+    if not db_event:
+        raise HTTPException(status_code=404, detail="Мероприятие не найдено")
+    review = await events_crud.get_user_event_review(
+        event_id=event_id,
+        user_id=current_user.id
+    )
+    if not review:
+        raise HTTPException(status_code=404, detail="Отзыв не найден")
+    return review
+
+
 @api_router.get('/{event_id}/reviews', response_model=List[ReadEventReviewShort])
 async def get_event_reviews(
     event_id: uuid.UUID,

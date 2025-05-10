@@ -1,4 +1,5 @@
 from typing import List, Literal
+from cruds.notifications_crud import NotificationsCRUD
 from models.events_models import EventRegistrationStatus
 from cruds.events_cruds import EventsCRUD
 from schemas.events import EventSessionRegistration, EventSessionRegistrationFull
@@ -44,6 +45,11 @@ async def update_event_session_registration(
         raise HTTPException(status_code=404, detail="Регистрация не найдена")
     if event_registration.session.event.counterparty.user_id != current_user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
         raise HTTPException(status_code=403, detail="Нет доступа")
+    if event_registration.status != status:
+        await NotificationsCRUD(db).create_notification(
+            user_id=event_registration.user_id,
+            text=f"Статус вашей регистрации на мероприятие {event_registration.session.event.name} изменен на {status.value}"
+        )
     updated_registration = await events_crud.update_event_registration(
         event_registration=event_registration,
         status=status

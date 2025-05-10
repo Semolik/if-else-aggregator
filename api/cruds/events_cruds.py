@@ -791,7 +791,7 @@ class EventsCRUD(BaseCRUD):
         session_id: uuid.UUID,
         query_string: str | None = None,
         status: Literal["all", *
-                        [e.value for e in EventRegistrationStatus]] = "all",
+                        [e.value for e in EventRegistrationStatus]] = "all",  # type: ignore
         page: int = 1,
         public: bool | None = None,
         page_size: int = 10
@@ -925,6 +925,19 @@ class EventsCRUD(BaseCRUD):
             )
             result = await self.db.execute(query)
             return result.scalars().all()
+
+    async def get_user_event_review(
+        self,
+        user_id: uuid.UUID,
+        event_id: uuid.UUID
+    ) -> Optional[EventReview]:
+        with self.db.no_autoflush:
+            query = select(EventReview).where(
+                EventReview.user_id == user_id,
+                EventReview.event_id == event_id
+            )
+            result = await self.db.execute(query)
+            return result.scalars().first()
 
     async def get_event_sessions_out_of_range_count(
         self,
