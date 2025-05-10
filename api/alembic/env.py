@@ -12,9 +12,9 @@ from models.user_models import *
 from models.tags_models import *
 from models.counterparty_models import *
 from models.events_models import *
-from models.counterparty_models import *
 from models.categories_models import *
 from models.files_models import *
+from models.notifications_models import *
 
 from db.session import Base
 # this is the Alembic Config object, which provides

@@ -13,6 +13,7 @@ from endpoints.events_reviews_endpoints import api_router as events_reviews_rout
 from endpoints.events_sessions_endpoints import api_router as events_sessions_router
 from endpoints.experts_endpoints import api_router as experts_router
 from endpoints.event_sessions_registrations_endpoints import api_router as event_sessions_registrations_router
+from endpoints.notifications_endpoints import api_router as notifications_router
 from mock_data.generate import api_router as mock_data_router
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
@@ -37,6 +38,7 @@ app.include_router(events_reviews_router)
 app.include_router(experts_router)
 app.include_router(events_sessions_router)
 app.include_router(event_sessions_registrations_router)
+app.include_router(notifications_router)
 app.include_router(cities_router)
 app.include_router(search_router)
 
