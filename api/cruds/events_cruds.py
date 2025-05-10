@@ -935,6 +935,10 @@ class EventsCRUD(BaseCRUD):
             query = select(EventReview).where(
                 EventReview.user_id == user_id,
                 EventReview.event_id == event_id
+            ).options(
+                selectinload(EventReview.user).options(
+                    selectinload(User.image)
+                )
             )
             result = await self.db.execute(query)
             return result.scalars().first()
