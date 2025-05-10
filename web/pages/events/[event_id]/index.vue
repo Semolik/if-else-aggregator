@@ -156,12 +156,26 @@
                     <Icon name="material-symbols:chevron-right-rounded" />
                     <div @click="OpenReviewModal = true" class="evaluate">Оценить</div>
                 </div>
-                <Comment />
+                <div class="flex flex-col">
+                    <Comment :comment="comment" v-for="comment in comments" />
+                </div>
                 <UModal v-model:open="OpenReviewModal" title="Оставьте свой отзыв">
                     <template #body>
                         <div class="flex gap-2 flex-col">
-                            <app-input type="textarea" rows="10" maxlength="500" />
-                            <app-button active>Отправить</app-button>
+                            <div class="rating-container flex flex-row justify-center">
+                                <div :class="['star flex flex-row', { active: index <= rating }]"
+                                    @click="() => { ratingSelected = true; rating = index }" @mouseover="() => {
+                                        if (!ratingSelected) { rating = index }
+                                    }" @mouseleave="() => {
+                                        if (!ratingSelected) { rating = 0 }
+                                    }" v-for="index in 5">
+                                    <Icon class="outline" name="material-symbols:star-outline" />
+                                    <Icon class="no-outline" name="material-symbols:star" />
+                                </div>
+                            </div>
+                            <app-input placeholder="Опишите свои впечатления от мероприятия" v-model="textareaText"
+                                type="textarea" rows="10" maxlength="500" />
+                            <app-button @click="createReview" :active="reviewButtonActive">Отправить</app-button>
                         </div>
                     </template>
                 </UModal>
@@ -173,14 +187,21 @@
 import { EventService, UsersService, EventInvitationsService } from "@/client";
 import { routesNames } from "@typed-router";
 import { useAuthStore } from "~/stores/auth";
-import FavoritesOrganizers from "../favorites-organizers.vue";
-import Comment from "./comment.vue";
 const authStore = useAuthStore();
 const appConfig = useAppConfig();
 const OpenReviewModal = ref(false);
+const textareaText = ref("");
 const showUsersModalOpened = ref(false);
+const rating = ref(0)
+const ratingSelected = ref(false)
+watch(OpenReviewModal, () => {
+    rating.value = 0;
+    ratingSelected.value = false;
+    textareaText.value = "";
+})
 const modalUi = appConfig.ui;
 const { event_id } = useRoute().params;
+const comments = await EventService.getEventReviewsEventsEventIdReviewsGet(event_id, 1);
 const event = await EventService.getEventEventsEventIdGet(event_id);
 const { $toast } = useNuxtApp();
 const inviteFriend = () => {
@@ -190,6 +211,18 @@ const inviteFriend = () => {
     }
     inviteFriendModalOpened.value = true;
 };
+const reviewButtonActive = computed(() => rating.value > 0 && ratingSelected.value && textareaText.value.length);
+const createReview = async () => {
+    if (!reviewButtonActive.value) return;
+    try {
+        await EventService.createEventReviewEventsEventIdReviewsPost(event_id, { text: textareaText.value, rating: rating.value });
+        OpenReviewModal.value = false;
+    }
+    catch (e) {
+        $toast.error(HandleOpenApiError(e).message);
+    }
+
+}
 const sectionsBreadcrumb = [
     {
         label: event.counterparty.last_accepted_request.name,
@@ -701,6 +734,38 @@ const toggleInviteFriend = async (friend) => {
         }
 
 
+    }
+}
+
+.star {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    color: black;
+
+    &.active {
+        .outline {
+            opacity: 0 !important;
+        }
+
+        .no-outline {
+            opacity: 1 !important;
+        }
+    }
+
+    .iconify {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+
+        &.outline {
+            opacity: 1;
+        }
+
+        &.no-outline {
+            opacity: 0;
+        }
     }
 }
 </style>
