@@ -51,8 +51,8 @@ async def update_event_session(
             status_code=403, detail="Нет доступа к этой сессии")
     updated_session = await events_crud.update_event_session(
         event_session=event_session,
-        start_date=session_data.start_date,
-        end_date=session_data.end_date,
+        start_date=session_data.start_date.replace(tzinfo=None),
+        end_date=session_data.end_date.replace(tzinfo=None),
         registration_closed=session_data.registration_closed
     )
     return updated_session

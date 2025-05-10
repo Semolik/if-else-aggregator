@@ -87,7 +87,7 @@
                         "
                     />
                 </div>
-                <app-button v-if="periodic" :active="event.periodic">
+                <app-button v-if="periodic && event" :active="event?.periodic">
                     Периодичность
                 </app-button>
                 <app-input

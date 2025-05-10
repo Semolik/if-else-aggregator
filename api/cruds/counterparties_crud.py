@@ -8,8 +8,7 @@ from models.files_models import File
 from cruds.base_crud import BaseCRUD
 from models.counterparty_models import CounterpartyRequest, CounterpartyType, \
     CounterpartyFilesRelation, LegalEntityAndOrganization, Passport, Counterparty, \
-    CounterpartyFavoritesRelation, CounterpartyContacts
-from schemas.counterparties import CounterpartyInfo as CounterpartyInfoSchema, CounterpartyInfoPublic as CounterpartyInfoPublicSchema
+    CounterpartyFavoritesRelation, CounterpartyContacts, CounterpartyNotificationSubscription
 from models.events_models import City, Event
 from typing import Literal
 
@@ -479,5 +478,37 @@ class CounterpartiesCRUD(BaseCRUD):
 
         query = query.order_by(Event.start_date.desc()).slice(start, end)
 
+        result = await self.db.execute(query)
+        return result.scalars().all()
+
+    async def create_counterparty_notification_subscription(
+            self,
+            user_id: uuid.UUID,
+            counterparty_id: uuid.UUID,
+    ) -> CounterpartyNotificationSubscription:
+        return await self.create(CounterpartyNotificationSubscription(
+            user_id=user_id,
+            counterparty_id=counterparty_id
+        ))
+
+    async def get_counterparty_notification_subscription(
+            self,
+            user_id: uuid.UUID,
+            counterparty_id: uuid.UUID,
+    ) -> CounterpartyNotificationSubscription:
+        query = select(CounterpartyNotificationSubscription).where(
+            CounterpartyNotificationSubscription.user_id == user_id,
+            CounterpartyNotificationSubscription.counterparty_id == counterparty_id
+        )
+        result = await self.db.execute(query)
+        return result.scalars().first()
+
+    async def get_counterparty_notification_subscriptions(
+            self,
+            counterparty_id: uuid.UUID,
+    ) -> list[CounterpartyNotificationSubscription]:
+        query = select(CounterpartyNotificationSubscription).where(
+            CounterpartyNotificationSubscription.counterparty_id == counterparty_id
+        )
         result = await self.db.execute(query)
         return result.scalars().all()

@@ -1,6 +1,7 @@
 from datetime import time
 from typing import List, Literal
 from pydantic import BaseModel
+from cruds.notifications_crud import NotificationsCRUD
 from utilities.counterparties import set_counterparty_favorite_status
 from cruds.tags_crud import TagsCRUD
 from utilities.cities import city_name_to_coordinates, coordinates_to_city_name
@@ -274,6 +275,14 @@ async def create_event(
             start_date=db_event.start_date,
             end_date=db_event.end_date,
         )
+    subscriptions = await counterparties_crud.get_counterparty_notification_subscriptions(
+        counterparty_id=counterparty_id)
+    for subscription in subscriptions:
+        await NotificationsCRUD(db).create_notification(
+            user_id=subscription.user_id,
+            text=f"Новое мероприятие {db_event.name}" +
+            f" у организатора {db_counterparty.last_accepted_request.name}"
+        )
     return await event_crud.get_event_by_id(db_event.id, load_relations=True)
 
 
@@ -344,3 +353,26 @@ async def delete_counterparty(
             user=db_counterparty.user,
             role=UserRole.USER
         )
+
+
+@api_router.put("/{counterparty_id}/subscribe", response_model=bool)
+async def update_counterparty_subscription_status(
+    counterparty_id: uuid.UUID,
+    status: bool = Query(...),
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_user),
+):
+    counterparties_crud = CounterpartiesCRUD(db)
+    db_counterparty = await counterparties_crud.get_counterparty_by_id(counterparty_id)
+    if not db_counterparty:
+        raise HTTPException(status_code=404, detail="Контрагент не найден")
+    if not db_counterparty.last_accepted_request:
+        raise HTTPException(status_code=403, detail="Контрагент не принят")
+    subscription_relation = await counterparties_crud.get_counterparty_notification_subscription(
+        user_id=current_user.id, counterparty_id=counterparty_id)
+    if not status and subscription_relation:
+        await counterparties_crud.delete(subscription_relation)
+    elif status and not subscription_relation:
+        await counterparties_crud.create_counterparty_notification_subscription(
+            user_id=current_user.id, counterparty_id=counterparty_id)
+    return status

@@ -51,7 +51,7 @@ class CounterpartyRequest(Base):
 
 class Counterparty(Base):
     __tablename__ = "counterparties"
-    # Контрагенты
+
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     user_id = Column(UUID(as_uuid=True), ForeignKey(
         'users.id'), nullable=False)
@@ -166,3 +166,18 @@ class Passport(Base):
     passport_code = Column(String, nullable=False)  # Код подразделения
     passport_address = Column(String, nullable=False)  # Адрес регистрации
     passport_issued_by = Column(String, nullable=False)  # Кем выдан паспорт
+
+
+class CounterpartyNotificationSubscription(Base):
+    __tablename__ = "counterparty_notification_subscriptions"
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id = Column(UUID(as_uuid=True), ForeignKey(
+        'users.id', ondelete="CASCADE"), nullable=False)
+    counterparty_id = Column(UUID(as_uuid=True), ForeignKey(
+        Counterparty.id, ondelete="CASCADE"), nullable=False)
+    created_at = Column(DateTime, server_default=func.now(), nullable=False)
+
+    user = relationship(
+        "User", foreign_keys=[user_id])
+    counterparty = relationship(
+        "Counterparty", foreign_keys=[counterparty_id])

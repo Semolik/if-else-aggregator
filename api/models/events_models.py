@@ -24,6 +24,13 @@ class EventRegistrationStatus(enum.Enum):
     REJECTED = "rejected"
 
 
+event_registration_statuses_messages = {
+    EventRegistrationStatus.PENDING.value: "ожидает подтверждения",
+    EventRegistrationStatus.ACCEPTED.value: "подтверждено",
+    EventRegistrationStatus.REJECTED.value: "отклонено",
+}
+
+
 class City(Base):
     __tablename__ = "cities"
 

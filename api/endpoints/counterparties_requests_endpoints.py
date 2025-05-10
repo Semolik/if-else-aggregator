@@ -1,4 +1,5 @@
 from typing import List, Literal
+from cruds.notifications_crud import NotificationsCRUD
 from cruds.category_crud import CategoriesCRUD
 from cruds.users_crud import UsersCRUD
 from utilities.files import validate_content_length, save_file
@@ -186,7 +187,12 @@ async def update_counterparty_request_status(
     db_counterparty = await counterparties_crud.get_counterparty_by_id(
         db_counterparty_request.counterparty_id
     )
-
+    await NotificationsCRUD(db).create_notification(
+        user_id=db_counterparty.user_id,
+        text=f"Статус вашей заявки на аккредитацию {db_counterparty_request.name}" +
+        f" от {db_counterparty_request.created_at.strftime('%d.%m.%Y в %H:%M')}" +
+        f" изменен на {'Принята' if accepted else 'Отклонена'}"
+    )
     has_accepted_counterparties = bool(
         await counterparties_crud.get_last_accepted_request(user_id=db_counterparty.user_id)
     )

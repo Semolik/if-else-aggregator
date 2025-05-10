@@ -8,7 +8,7 @@ from cruds.cities_crud import CitiesCRUD
 from utilities.events import set_event_info
 from schemas.files import ImageInfo
 from cruds.events_cruds import EventsCRUD
-from schemas.events import CreateEventReview, EventRead, EventReadFull, EventSessionRead, EventSessionRegistrationFull, EventSessionWithStatus, EventUpdate, InterestedStatus, ReadEventReviewShort
+from schemas.events import CreateEventReview, EventRead, EventReadFull, EventSessionCreate, EventSessionRead, EventSessionRegistrationFull, EventSessionWithStatus, EventUpdate, InterestedStatus, ReadEventReviewShort
 from utilities.files import save_image, validate_content_length
 from models.user_models import User, UserRole
 import uuid
@@ -292,7 +292,7 @@ async def get_event_sessions(
 @api_router.post('/{event_id}/sessions', response_model=EventSessionRead)
 async def create_event_session(
     event_id: uuid.UUID,
-    session: EventSessionRead,
+    session: EventSessionCreate,
     db=Depends(get_async_session),
     current_user: User = Depends(current_organizer),
 ):
@@ -315,7 +315,9 @@ async def create_event_session(
         start_date=session.start_date,
         end_date=session.end_date
     )
-    return db_session
+    return await events_crud.get_event_session_by_id(
+        event_session_id=db_session.id
+    )
 
 
 @api_router.get('/{event_id}/full', response_model=EventReadFull)
