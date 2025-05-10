@@ -485,62 +485,6 @@ class EventsCRUD(BaseCRUD):
             result = await self.db.execute(query)
             return result.scalars().all()
 
-    async def get_event_public_users(self, event_id: uuid.UUID, page: int, query_string: str, page_size: int = 30):
-        end = page * page_size
-        start = end-page_size
-        query = select(User).join(
-            EventRegistration,
-            EventRegistration.user_id == User.id
-        ).where(
-            User.events_private == False,
-            EventRegistration.event_id == event_id,
-            EventRegistration.status == EventRegistrationStatus.ACCEPTED
-        )
-        if query_string:
-            query = query.where(
-                User.name.ilike(f'%{query_string}%')
-            )
-        query = query.order_by(desc(EventRegistration.created_at)).options(
-            selectinload(User.image))
-        query = query.slice(start, end)
-        result = await self.db.execute(query)
-        return result.scalars().all()
-
-    async def get_event_friends(
-            self,
-            event_id: uuid.UUID,
-            user_id: uuid.UUID,
-    ) -> List[EventRegistration]:
-        with self.db.no_autoflush:
-            query = (
-                select(User)
-                .join(
-                    EventRegistration,
-                    EventRegistration.user_id == User.id
-                )
-                .join(
-                    FriendRelation,
-                    and_(
-                        or_(
-                            and_(FriendRelation.friend_user_id == User.id,
-                                 FriendRelation.user_id == user_id),
-                            and_(FriendRelation.user_id == User.id,
-                                 FriendRelation.friend_user_id == user_id)
-                        ),
-                        FriendRelation.accepted == True
-                    )
-                )
-                .where(
-                    EventRegistration.event_id == event_id,
-                    User.id != user_id,
-                    EventRegistration.status == EventRegistrationStatus.ACCEPTED
-                )
-                .order_by(desc(EventRegistration.created_at))
-            )
-            query = query.options(selectinload(User.image))
-            result = await self.db.execute(query)
-            return result.scalars().all()
-
     def get_event_invitations_relation_options(self):
         return [
             selectinload(EventInvitation.session).options(
@@ -849,6 +793,7 @@ class EventsCRUD(BaseCRUD):
         status: Literal["all", *
                         [e.value for e in EventRegistrationStatus]] = "all",
         page: int = 1,
+        public: bool | None = None,
         page_size: int = 10
     ) -> List[EventRegistration]:
         with self.db.no_autoflush:
@@ -871,6 +816,10 @@ class EventsCRUD(BaseCRUD):
                     EventRegistration.status == EventRegistrationStatus[
                         status.upper()
                     ]
+                )
+            if public is not None:
+                query = query.where(
+                    User.events_private == public
                 )
             end = page * page_size
             start = end - page_size
@@ -906,3 +855,56 @@ class EventsCRUD(BaseCRUD):
     ) -> EventRegistration:
         event_registration.status = status
         return await self.update(event_registration)
+
+    async def get_event_session_accepted_public_users(self, session_id: uuid.UUID, page: int = 1, query_string: str = None, page_size: int = 10):
+        end = page * page_size
+        start = end - page_size
+        query = select(User).join(
+            EventRegistration,
+            EventRegistration.user_id == User.id
+        ).where(
+            User.events_private == False,
+            EventRegistration.session_id == session_id,
+            EventRegistration.status == EventRegistrationStatus.ACCEPTED
+        )
+        if query_string:
+            query = query.where(
+                User.name.ilike(f'%{query_string}%')
+            )
+        query = query.order_by(desc(EventRegistration.created_at)).options(
+            selectinload(User.image))
+        query = query.slice(start, end)
+        result = await self.db.execute(query)
+        return result.scalars().all()
+
+    async def get_event_session_accepted_friends(self, session_id: uuid.UUID, user_id: uuid.UUID, page: int = 1, query_string: str = None, page_size: int = 10):
+        end = page * page_size
+        start = end - page_size
+        query = select(User).join(
+            FriendRelation,
+            or_(
+                and_(
+                    FriendRelation.friend_user_id == user_id,
+                    FriendRelation.user_id == User.id
+                ),
+                and_(
+                    FriendRelation.friend_user_id == User.id,
+                    FriendRelation.user_id == user_id
+                )
+            )
+        ).join(
+            EventRegistration,
+            EventRegistration.user_id == User.id
+        ).where(
+            EventRegistration.session_id == session_id,
+            EventRegistration.status == EventRegistrationStatus.ACCEPTED
+        )
+        if query_string:
+            query = query.where(
+                User.name.ilike(f'%{query_string}%')
+            )
+        query = query.order_by(desc(EventRegistration.created_at)).options(
+            selectinload(User.image))
+        query = query.slice(start, end)
+        result = await self.db.execute(query)
+        return result.scalars().all()

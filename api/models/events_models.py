@@ -112,6 +112,15 @@ class EventSession(Base):
         "Event", foreign_keys=[event_id], single_parent=True
     )
     registration_closed = Column(Boolean, nullable=False, default=False)
+    accepted_registrations_count = column_property(
+        select(func.count(EventRegistration.id))
+        .where(
+            EventRegistration.session_id == id,
+            EventRegistration.status == EventRegistrationStatus.ACCEPTED
+        )
+        .correlate_except(EventRegistration)
+        .label("accepted_registrations_count")
+    )
 
     @property
     def is_passed(self):

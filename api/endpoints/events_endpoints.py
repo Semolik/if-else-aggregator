@@ -402,5 +402,5 @@ async def get_event_reviews(
         page=page
     )
     return reviews
-# api_router.include_router(event_users_router)
+
 api_router.include_router(event_experts_router)

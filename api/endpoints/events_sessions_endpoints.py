@@ -1,5 +1,6 @@
 from datetime import datetime
 from typing import List, Literal
+from schemas.users import UserReadShort
 from endpoints.events_invitations_endpoints import build_event_invitation_object
 from cruds.users_crud import UsersCRUD
 from schemas.events_invitations import EventInvitationRead
@@ -178,6 +179,46 @@ async def get_event_session_registrations(
     registrations = await events_crud.get_event_session_registrations(
         session_id=session_id,
         status=status,
+        query_string=query_string,
+        page=page
+    )
+    return registrations
+
+
+@api_router.get('/{session_id}/registrations/public-users', response_model=List[UserReadShort])
+async def get_event_session_accepted_public_users(
+    session_id: uuid.UUID,
+    db=Depends(get_async_session),
+    query_string: str = Query(None),
+    page: int = Query(1, ge=1),
+):
+    events_crud = EventsCRUD(db)
+    event_session = await events_crud.get_event_session_by_id(session_id)
+    if not event_session:
+        raise HTTPException(status_code=404, detail="Сессия не найдена")
+    registrations = await events_crud.get_event_session_accepted_public_users(
+        session_id=session_id,
+        query_string=query_string,
+        page=page
+    )
+    return registrations
+
+
+@api_router.get('/{session_id}/registrations/public-users/friends', response_model=List[UserReadShort])
+async def get_event_session_accepted_public_friends(
+    session_id: uuid.UUID,
+    db=Depends(get_async_session),
+    query_string: str = Query(None),
+    page: int = Query(1, ge=1),
+    current_user: User = Depends(current_user)
+):
+    events_crud = EventsCRUD(db)
+    event_session = await events_crud.get_event_session_by_id(session_id)
+    if not event_session:
+        raise HTTPException(status_code=404, detail="Сессия не найдена")
+    registrations = await events_crud.get_event_session_accepted_friends(
+        session_id=session_id,
+        user_id=current_user.id,
         query_string=query_string,
         page=page
     )

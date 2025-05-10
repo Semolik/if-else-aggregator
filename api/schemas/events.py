@@ -137,6 +137,7 @@ class EventSessionUpdate(EventSessionCreate):
 class EventSessionRead(EventSessionUpdate):
     id: uuid.UUID
     is_passed: bool
+    accepted_registrations_count: int
 
     class Config:
         from_attributes = True
