@@ -1,26 +1,14 @@
 <template>
     <div class="event-page">
-        <UModal
-            v-model:open="interestedFriendsModalOpened"
-            title="Друзья идущие на событие"
-        >
+        <UModal v-model:open="interestedFriendsModalOpened" title="Друзья идущие на событие">
             <template #body>
                 <div class="flex flex-col gap-2">
-                    <nuxt-link
-                        class="user-item"
-                        v-for="friend in friendsInterested"
-                        :key="friend.id"
-                        @click="interestedFriendsModalOpened = false"
-                        :to="{
+                    <nuxt-link class="user-item" v-for="friend in friendsInterested" :key="friend.id"
+                        @click="interestedFriendsModalOpened = false" :to="{
                             name: routesNames.usersId,
                             params: { id: friend.id },
-                        }"
-                    >
-                        <UAvatar
-                            :src="friend.image"
-                            :alt="friend.name"
-                            size="lg"
-                        />
+                        }">
+                        <UAvatar :src="friend.image" :alt="friend.name" size="lg" />
                         <div class="user-item-info">
                             <div class="name">
                                 {{ friend.name }}
@@ -30,51 +18,29 @@
                 </div>
             </template>
         </UModal>
-        <UModal
-            v-model:open="inviteFriendModalOpened"
-            title="Пригласить друга"
-            :ui="{ content: contentInviteFriendClass }"
-        >
+        <UModal v-model:open="inviteFriendModalOpened" title="Пригласить друга"
+            :ui="{ content: contentInviteFriendClass }">
             <template #body>
-                <div
-                    :class="[
+                <div :class="[
+                    'flex flex-col gap-2',
+                    { 'h-full': searchFriends.length === 0 },
+                ]">
+                    <app-input v-model="inviteFriendName" placeholder="Введите имя" />
+                    <div :class="[
                         'flex flex-col gap-2',
                         { 'h-full': searchFriends.length === 0 },
-                    ]"
-                >
-                    <app-input
-                        v-model="inviteFriendName"
-                        placeholder="Введите имя"
-                    />
-                    <div
-                        :class="[
-                            'flex flex-col gap-2',
-                            { 'h-full': searchFriends.length === 0 },
-                        ]"
-                    >
-                        <div
-                            class="user-item"
-                            v-for="friend in searchFriends"
-                            :key="friend.id"
-                        >
-                            <UAvatar
-                                :src="friend.image"
-                                :alt="friend.name"
-                                size="lg"
-                            />
+                    ]">
+                        <div class="user-item" v-for="friend in searchFriends" :key="friend.id">
+                            <UAvatar :src="friend.image" :alt="friend.name" size="lg" />
                             <div class="user-item-info">
                                 <div class="name">
                                     {{ friend.name }}
                                 </div>
                             </div>
-                            <div
-                                v-if="!friend.already_interested"
-                                :class="[
-                                    'invite-button',
-                                    { invited: friend.invited },
-                                ]"
-                                @click="() => toggleInviteFriend(friend)"
-                            >
+                            <div v-if="!friend.already_interested" :class="[
+                                'invite-button',
+                                { invited: friend.invited },
+                            ]" @click="() => toggleInviteFriend(friend)">
                                 {{
                                     friend.invited ? "Приглашен" : "Пригласить"
                                 }}
@@ -84,27 +50,19 @@
                             </div>
                         </div>
 
-                        <div
-                            class="text-md text-gray-500 text-center h-full flex items-center justify-center"
-                            v-if="searchFriends.length === 0"
-                        >
+                        <div class="text-md text-gray-500 text-center h-full flex items-center justify-center"
+                            v-if="searchFriends.length === 0">
                             Ничего не найдено
                         </div>
                     </div>
                 </div>
             </template>
         </UModal>
-        <events-users-modal
-            v-model:open="showUsersModalOpened"
-            :event-id="event.id"
-        />
+        <events-users-modal v-model:open="showUsersModalOpened" :event-id="event.id" />
         <div class="event-block">
             <div class="event-block-head">
                 <UBreadcrumb :items="sectionsBreadcrumb" class="breadcrumb" />
-                <div
-                    :class="['invite-friend', { disabled: event.is_passed }]"
-                    v-click-logined="inviteFriend"
-                >
+                <div :class="['invite-friend', { disabled: event.is_passed }]" v-click-logined="inviteFriend">
                     Пригласить друга
                 </div>
             </div>
@@ -114,34 +72,26 @@
             <div class="event-info">
                 <div class="head">
                     <div class="head-info">
-                        <nuxt-link
-                            class="cartegory"
-                            :to="{
-                                name: routesNames.categoriesCategoryId,
-                                params: { category_id: event.category.id },
-                            }"
-                        >
+                        <nuxt-link class="cartegory" :to="{
+                            name: routesNames.categoriesCategoryId,
+                            params: { category_id: event.category.id },
+                        }">
                             {{ event.category.name }}
                         </nuxt-link>
                         <div class="name">
                             {{ event.name }}
                         </div>
                         <div class="tags">
-                            <div
-                                :class="[
-                                    'tag format',
-                                    { online: event.online },
-                                ]"
-                            >
+                            <div :class="[
+                                'tag format',
+                                { online: event.online },
+                            ]">
                                 {{ event.online ? "Онлайн" : "Оффлайн" }}
                             </div>
                             <div class="tag format online" v-if="event.online">
                                 Город: {{ event.city.name }}
                             </div>
-                            <div
-                                class="tag date"
-                                @click="showUsersModalOpened = true"
-                            >
+                            <div class="tag date" @click="showUsersModalOpened = true">
                                 {{ event.users_count }}
                                 {{
                                     usePluralize(event.users_count, [
@@ -154,73 +104,42 @@
                             <div class="tag date">
                                 {{ getDateString(event) }}
                             </div>
-                            <nuxt-link
-                                v-for="tag in event.tags"
-                                :key="tag.id"
-                                class="tag"
-                                :to="{
-                                    name: routesNames.tagsTagId,
-                                    params: { tag_id: tag.id },
-                                }"
-                            >
+                            <nuxt-link v-for="tag in event.tags" :key="tag.id" class="tag" :to="{
+                                name: routesNames.tagsTagId,
+                                params: { tag_id: tag.id },
+                            }">
                                 {{ tag.name }}
                             </nuxt-link>
                         </div>
                     </div>
                     <div class="head-actions">
-                        <div
-                            :class="['favorite', { active: is_favorite }]"
-                            v-click-logined="toggleFavorite"
-                        >
+                        <div :class="['favorite', { active: is_favorite }]" v-click-logined="toggleFavorite">
                             <div class="incons-wrapper">
-                                <Icon
-                                    name="material-symbols:favorite"
-                                    class="active"
-                                />
-                                <Icon
-                                    name="material-symbols:favorite-outline"
-                                    class="inactive"
-                                />
+                                <Icon name="material-symbols:favorite" class="active" />
+                                <Icon name="material-symbols:favorite-outline" class="inactive" />
                             </div>
                         </div>
-                        <a
-                            class="url action"
-                            v-if="event.link"
-                            :href="event.link"
-                            target="_blank"
-                        >
+                        <a class="url action" v-if="event.link" :href="event.link" target="_blank">
                             <div class="incons-wrapper">
                                 <Icon name="material-symbols:globe" />
                             </div>
                         </a>
-                        <nuxt-link
-                            class="edit action"
-                            v-if="authStore.isModeratorOrAdmin"
-                            :to="{
-                                name: routesNames.lk.eventId.index,
-                                params: {
-                                    event_id: event.id,
-                                },
-                            }"
-                        >
+                        <nuxt-link class="edit action" v-if="authStore.isModeratorOrAdmin" :to="{
+                            name: routesNames.lk.eventId.index,
+                            params: {
+                                event_id: event.id,
+                            },
+                        }">
                             <div class="incons-wrapper">
                                 <Icon name="material-symbols:edit" />
                             </div>
                         </nuxt-link>
                     </div>
                 </div>
-                <UAvatarGroup
-                    v-if="friendsInterested"
-                    :max="3"
-                    @click="interestedFriendsModalOpened = true"
-                    class="cursor-pointer mt-auto"
-                >
-                    <UAvatar
-                        v-for="friend in friendsInterested"
-                        :key="friend.id"
-                        :src="friend.image"
-                        :alt="friend.name"
-                    />
+                <UAvatarGroup v-if="friendsInterested" :max="3" @click="interestedFriendsModalOpened = true"
+                    class="cursor-pointer mt-auto">
+                    <UAvatar v-for="friend in friendsInterested" :key="friend.id" :src="friend.image"
+                        :alt="friend.name" />
                 </UAvatarGroup>
                 <div class="description" v-if="event.description">
                     {{ event.description }}
@@ -231,11 +150,21 @@
                         {{ event.location }}
                     </div>
                 </div>
-                <EventsMap
-                    :coordinates="event.coordinates"
-                    v-if="event.coordinates"
-                    :popupContent="event.location"
-                />
+                <EventsMap :coordinates="event.coordinates" v-if="event.coordinates" :popupContent="event.location" />
+                <div class="title-comments">
+                    <p>Отзывы и оценки</p>
+                    <Icon name="material-symbols:chevron-right-rounded" />
+                    <div @click="OpenReviewModal = true" class="evaluate">Оценить</div>
+                </div>
+                <Comment />
+                <UModal v-model:open="OpenReviewModal" title="Оставьте свой отзыв">
+                    <template #body>
+                        <div class="flex gap-2 flex-col">
+                            <app-input type="textarea" rows="10" maxlength="500" />
+                            <app-button active>Отправить</app-button>
+                        </div>
+                    </template>
+                </UModal>
             </div>
         </div>
     </div>
@@ -244,8 +173,11 @@
 import { EventService, UsersService, EventInvitationsService } from "@/client";
 import { routesNames } from "@typed-router";
 import { useAuthStore } from "~/stores/auth";
+import FavoritesOrganizers from "../favorites-organizers.vue";
+import Comment from "./comment.vue";
 const authStore = useAuthStore();
 const appConfig = useAppConfig();
+const OpenReviewModal = ref(false);
 const showUsersModalOpened = ref(false);
 const modalUi = appConfig.ui;
 const { event_id } = useRoute().params;
@@ -377,9 +309,11 @@ const toggleInviteFriend = async (friend) => {
     border: 1px solid $tertiary-bg;
 
     cursor: pointer;
+
     &:hover {
         border-color: $text-color;
     }
+
     .user-item-info {
         display: flex;
         flex-direction: column;
@@ -396,6 +330,7 @@ const toggleInviteFriend = async (friend) => {
             display: block;
         }
     }
+
     .invite-button {
         font-size: 14px;
         color: white;
@@ -405,6 +340,7 @@ const toggleInviteFriend = async (friend) => {
         background-color: $text-color;
         border-radius: 8px;
         border: 1px solid transparent;
+
         &:hover {
             background-color: $text-color-secondary;
         }
@@ -416,6 +352,7 @@ const toggleInviteFriend = async (friend) => {
         }
     }
 }
+
 .event-page {
     padding: 20px;
     display: flex;
@@ -423,18 +360,22 @@ const toggleInviteFriend = async (friend) => {
     gap: 20px;
     width: 100%;
     align-items: center;
+
     @include md(true) {
         padding: 0;
     }
+
     .event-block {
         display: flex;
         flex-direction: column;
         gap: 10px;
         max-width: 1000px;
         width: 100%;
+
         @include md(true) {
             gap: 0px;
         }
+
         .event-block-head {
             display: flex;
             gap: 10px;
@@ -450,9 +391,11 @@ const toggleInviteFriend = async (friend) => {
                 border-radius: 10px;
                 user-select: none;
                 white-space: nowrap;
+
                 &:hover {
                     background-color: $text-color-secondary;
                 }
+
                 @include md(true) {
                     margin-right: 10px;
                 }
@@ -463,6 +406,7 @@ const toggleInviteFriend = async (friend) => {
                 }
             }
         }
+
         .breadcrumb {
             @include md(true) {
                 padding: 20px;
@@ -472,26 +416,31 @@ const toggleInviteFriend = async (friend) => {
         .event-image-detail {
             display: flex;
             justify-content: center;
+
             img {
                 width: 100%;
                 max-height: 400px;
                 object-fit: cover;
                 height: auto;
                 border-radius: 20px;
+
                 @include md(true) {
                     border-radius: 0px;
                     min-height: 300px;
                 }
             }
         }
+
         &:has(.event-image-detail) {
             .event-info {
                 margin-left: 10px;
                 margin-right: 10px;
             }
+
             .description {
                 margin-left: 5px;
             }
+
             .breadcrumb {
                 @include md {
                     margin-left: 10px;
@@ -504,6 +453,7 @@ const toggleInviteFriend = async (friend) => {
             flex-direction: column;
             margin-top: 5px;
             gap: 5px;
+
             @include md(true) {
                 padding: 10px;
                 padding-top: 20px;
@@ -525,15 +475,18 @@ const toggleInviteFriend = async (friend) => {
                         cursor: pointer;
                         width: fit-content;
                     }
+
                     .name {
                         font-size: 24px;
                         font-weight: bold;
                         color: #333;
                     }
+
                     .tags {
                         display: flex;
                         flex-wrap: wrap;
                         gap: 5px;
+
                         .tag {
                             background-color: $tertiary-bg;
                             padding: 3px 10px;
@@ -542,11 +495,13 @@ const toggleInviteFriend = async (friend) => {
                             color: #555;
                             text-decoration: none;
                             cursor: pointer;
+
                             &.date,
                             &:hover {
                                 background-color: $text-color;
                                 color: white;
                             }
+
                             &.format {
                                 cursor: default;
                                 background-color: hsl(101, 100%, 60%);
@@ -560,15 +515,18 @@ const toggleInviteFriend = async (friend) => {
                         }
                     }
                 }
+
                 .head-actions {
                     display: flex;
                     align-items: flex-end;
                     flex-direction: column;
 
                     gap: 10px;
+
                     .action .incons-wrapper .iconify {
                         opacity: 1 !important;
                     }
+
                     .action,
                     .favorite {
                         width: 35px;
@@ -584,14 +542,17 @@ const toggleInviteFriend = async (friend) => {
                             .active {
                                 opacity: 1;
                             }
+
                             .inactive {
                                 opacity: 0;
                             }
                         }
+
                         &:not(.active) .incons-wrapper {
                             .active {
                                 opacity: 0;
                             }
+
                             .inactive {
                                 opacity: 1;
                             }
@@ -604,6 +565,7 @@ const toggleInviteFriend = async (friend) => {
                             justify-content: center;
                             align-items: center;
                             position: relative;
+
                             .iconify {
                                 position: absolute;
                                 top: 0;
@@ -613,15 +575,18 @@ const toggleInviteFriend = async (friend) => {
                                 color: black;
                                 opacity: 0;
                             }
+
                             @include md(true) {
                                 display: none;
                             }
                         }
                     }
+
                     @include md {
                         padding-right: 10px;
                     }
                 }
+
                 @include md(true) {
                     flex-direction: column;
 
@@ -629,31 +594,38 @@ const toggleInviteFriend = async (friend) => {
 
                     .head-actions {
                         width: 100%;
+
                         .action,
                         .favorite {
                             height: min-content;
                             padding: 8px 10px;
+
                             &.active::before {
                                 content: "Убрать из избранного";
                             }
+
                             &::before {
                                 white-space: nowrap;
                                 content: "Добавить в избранное";
                             }
+
                             &.active {
                                 background-color: $text-color;
                                 color: white;
                             }
+
                             width: 100% !important;
                             display: flex;
                             gap: 10px;
                             border: 1px solid $text-color;
                         }
+
                         .url {
                             &::before {
                                 content: "Внешний ресурс";
                             }
                         }
+
                         .edit {
                             &::before {
                                 content: "Редактировать";
@@ -675,22 +647,60 @@ const toggleInviteFriend = async (friend) => {
                 flex-direction: column;
                 gap: 5px;
                 margin-top: 10px;
+
                 .label {
                     font-size: 14px;
                     font-weight: 500;
                     font-weight: 600;
                 }
+
                 .value {
                     font-size: 14px;
                     font-weight: 400;
                 }
             }
         }
+
         @include md {
             &:not(:has(.event-image-detail)) {
                 gap: 20px;
             }
         }
+
+        .title-comments {
+            display: flex;
+            margin-top: 20px;
+            flex-direction: row;
+            align-items: center;
+
+            .iconify {
+                width: 30px;
+                height: 30px;
+            }
+
+            .evaluate {
+                display: flex;
+                align-items: center;
+                border: 1px solid black;
+                border-radius: 20px;
+                background: black;
+                color: white;
+                user-select: none;
+                cursor: pointer;
+                margin-left: auto;
+                font-size: 14px;
+                text-align: center;
+                padding: 5px 10px;
+                height: min-content;
+            }
+
+            p {
+                font-size: 24px;
+                font-weight: bolder;
+            }
+        }
+
+
     }
 }
 </style>

@@ -25,12 +25,12 @@
                           {
                             "name": "Александр Лебедев",
                             "image": "events-images/AleksandrLebedev.webp",
-                            "isPopular": true
+                            "isPopular": false
                           },
                           {
                             "name": "Нина Соколова",
                             "image": "events-images/NinaSokolova.jpg",
-                            "isPopular": false
+                            "isPopular": true
                           }
                         ]
                     },
@@ -49,7 +49,7 @@
                           {
                             "name": "Дмитрий Козлов",
                             "image": "events-images/DmitryKozlov.jpg",
-                            "isPopular": true
+                            "isPopular": false
                           }
                         ]
                       },
@@ -68,7 +68,7 @@
                           {
                             "name": "Татьяна Новикова",
                             "image": "events-images/TatyanaNovikova.jpg",
-                            "isPopular": true
+                            "isPopular": false
                           },
                           {
                             "name": "Антон Миронов",
@@ -102,7 +102,7 @@
                           {
                             "name": "Иван Петров",
                             "image": "events-images/IvanPetrov.jpg",
-                            "isPopular": true
+                            "isPopular": false
                           },
                           {
                             "name": "Екатерина Смирнова",
@@ -126,7 +126,7 @@
                           {
                             "name": "Алексей Новиков",
                             "image": "events-images/AlexeyNovikov.jpg",
-                            "isPopular": true
+                            "isPopular": false
                           }
                         ]
                       },
@@ -145,7 +145,7 @@
                           {
                             "name": "Дарья Козлова",
                             "image": "events-images/DaryaKozlova.jpg",
-                            "isPopular": true
+                            "isPopular": false
                           },
                           {
                             "name": "Никита Андреев",
@@ -177,7 +177,7 @@
                           {
                             "name": "Алексей Наумов",
                             "image": "events-images/AlekseyNaumov.jpg",
-                            "isPopular": true
+                            "isPopular": false
                           },
                           {
                             "name": "Мария Ларионова",
@@ -201,7 +201,7 @@
                           {
                             "name": "Андрей Юрьевич",
                             "image": "events-images/AndreySeryakov.png",
-                            "isPopular": true
+                            "isPopular": false
                           }
                         ]
                       },
@@ -220,12 +220,12 @@
                           {
                             "name": "Анна Смирнова",
                             "image": "events-images/AnnaSmirnova.jpg",
-                            "isPopular": true
+                            "isPopular": false
                           },
                           {
                             "name": "Кирилл Михайлов",
                             "image": "events-images/KirillMihailov.jpg",
-                            "isPopular": false
+                            "isPopular": true
                           }
                         ]
                       }
@@ -258,7 +258,7 @@
                       {
                         "name": "Александр Федоров",
                         "image": "events-images/AleksandrFedorov.jpeg",
-                        "isPopular": true
+                        "isPopular": false
                       },
                       {
                         "name": "Елизавета Маркова",
@@ -282,7 +282,7 @@
                       {
                         "name": "Денис Лапин",
                         "image": "events-images/DenisLyapin.jpg",
-                        "isPopular": true
+                        "isPopular": false
                       }
                     ]
                   },
@@ -301,7 +301,7 @@
                       {
                         "name": "Наталья Смирнова",
                         "image": "events-images/NatalyaSmirnova.jpg",
-                        "isPopular": true
+                        "isPopular": false
                       },
                       {
                         "name": "Роман Воробьев",
@@ -333,7 +333,7 @@
                       {
                         "name": "Дмитрий Петров",
                         "image": "events-images/DmitryPetrov.jpeg",
-                        "isPopular": true
+                        "isPopular": false
                       }
                     ]
                   },
@@ -352,7 +352,7 @@
                       {
                         "name": "Анна Васильева",
                         "image": "events-images/AnnaVasilieva.jpg",
-                        "isPopular": true
+                        "isPopular": false
                       },
                       {
                         "name": "Михаил Тихонов",
@@ -376,7 +376,7 @@
                       {
                         "name": "Ольга Беляева",
                         "image": "events-images/OlgaBelyaeva.jpg",
-                        "isPopular": true
+                        "isPopular": false
                       }
                     ]
                   }
@@ -403,12 +403,12 @@
                       {
                         "name": "Екатерина Смирнова",
                         "image": "events-images/EkaterinaSmirnova.png",
-                        "isPopular": true
+                        "isPopular": false
                       },
                       {
                         "name": "Игорь Петров",
                         "image": "events-images/IgorPetrov.jpg",
-                        "isPopular": false
+                        "isPopular": true
                       }
                     ]
                   },
@@ -427,7 +427,7 @@
                       {
                         "name": "Татьяна Новикова",
                         "image": "events-images/TatyanaNovikova.jpg",
-                        "isPopular": true
+                        "isPopular": false
                       },
                       {
                         "name": "Артём Лебедев",
@@ -451,7 +451,7 @@
                       {
                         "name": "Алина Карпова",
                         "image": "events-images/AlinaKarpova.jpg",
-                        "isPopular": true
+                        "isPopular": false
                       }
                     ]
                   }
@@ -482,7 +482,7 @@
                       {
                         "name": "Алексей Смирнов",
                         "image": "events-images/AlekseiSmirnov.jpg",
-                        "isPopular": true
+                        "isPopular": false
                       },
                       {
                         "name": "Екатерина Васильева",
@@ -505,7 +505,7 @@
                       {
                         "name": "Дарья Петрова",
                         "image": "events-images/DaryaPetrova.webp",
-                        "isPopular": true
+                        "isPopular": false
                       }
                     ]
                   },
@@ -523,7 +523,7 @@
                       {
                         "name": "Никита Михайлов",
                         "image": "events-images/NikitaMihailov.jpeg",
-                        "isPopular": true
+                        "isPopular": false
                       },
                       {
                         "name": "Анна Сергеева",
@@ -554,7 +554,7 @@
                         {
                           "name": "Ольга Козлова",
                           "image": "events-images/OlgaKozlova.jpeg",
-                          "isPopular": true
+                          "isPopular": false
                         },
                         {
                           "name": "Владимир Титов",
@@ -577,7 +577,7 @@
                       {
                         "name": "Иван Гордеев",
                         "image": "events-images/IvanGordeer.png",
-                        "isPopular": true
+                        "isPopular": false
                       }
                     ]
                   },
@@ -595,7 +595,7 @@
                       {
                         "name": "Татьяна Алексеева",
                         "image": "events-images/TatyanaAleks.png",
-                        "isPopular": true
+                        "isPopular": false
                       },
                       {
                         "name": "Артемий Ларионов",
@@ -626,7 +626,7 @@
                       {
                         "name": "Григорий Соловьёв",
                         "image": "events-images/GrigoriiSolovev.jpg",
-                        "isPopular": true
+                        "isPopular": false
                       },
                       {
                         "name": "Мария Зотова",
@@ -649,7 +649,7 @@
                       {
                         "name": "Андрей Егоров",
                         "image": "events-images/AndreyEgorov.jgp",
-                        "isPopular": true
+                        "isPopular": false
                       }
                     ]
                   },
@@ -667,12 +667,12 @@
                       {
                         "name": "Людмила Орлова",
                         "image": "events-images/02834c40-56e4-4b21-b927-018018b19728.jpg",
-                        "isPopular": true
+                        "isPopular": false
                       },
                       {
                         "name": "Роман Филиппов",
                         "image": "events-images/roman_philipov_photo_0.jpg",
-                        "isPopular": false
+                        "isPopular": true
                       }
                     ]
                   }
@@ -707,9 +707,9 @@
               "coordinates": "55.774609, 37.590493",
               "tags": ["образование", "наука", "детям", "школа"],
               "experts": [
-                { "name": "Анна Сидельникова", "image": "events-images/AnnaSidelnikova.jpg", "isPopular": true },
+                { "name": "Анна Сидельникова", "image": "events-images/AnnaSidelnikova.jpg", "isPopular": false },
                 { "name": "Дмитрий Губерниев", "image": "events-images/DmitGub.jpeg", "isPopular": false },
-                { "name": "Екатерина Климова","image": "events-images/images.jpeg", "isPopular": true }
+                { "name": "Екатерина Климова","image": "events-images/images.jpeg", "isPopular": false }
               ]
             },
             {
@@ -737,9 +737,9 @@
               "coordinates": "55.765274, 37.601306",
               "tags": ["конкурс", "исследования", "школьники", "образование"],
               "experts": [
-                { "name": "Наталья Ларионова","image": "events-images/images(1).jpg", "isPopular": true },
+                { "name": "Наталья Ларионова","image": "events-images/images(1).jpg", "isPopular": false },
                 { "name": "Алексей Соловьев", "image": "events-images/solovievAl.jpg","isPopular": false },
-                { "name": "Мария Зайцева","image": "events-images/6392e57d41713a1125992403d7754d26.jpg", "isPopular": true },
+                { "name": "Мария Зайцева","image": "events-images/6392e57d41713a1125992403d7754d26.jpg", "isPopular": false },
                 { "name": "Роман Кузнецов","image": "events-images/mjpkkd0jzrlatxypa4kfrp4juvs4ng9p.jpg", "isPopular": false }
               ]
             }
@@ -762,8 +762,8 @@
               "coordinates": "59.949582, 30.300890",
               "tags": ["литература", "чтение", "фестиваль", "школьники"],
               "experts": [
-                { "name": "Игорь Михайлов","image": "events-images/1270500.jpg", "isPopular": true },
-                { "name": "Людмила Гурченко","image": "events-images/Lyudmila_Putina_Portrait2.jpg", "isPopular": true }
+                { "name": "Игорь Михайлов","image": "events-images/1270500.jpg", "isPopular": false },
+                { "name": "Людмила Гурченко","image": "events-images/Lyudmila_Putina_Portrait2.jpg", "isPopular": false }
               ]
             },
             {
@@ -777,7 +777,7 @@
               "coordinates": "",
               "tags": ["программирование", "детям", "IT", "образование"],
               "experts": [
-                { "name": "Денис Гордеев","image": "events-images/Денис_Гордеев.jpg", "isPopular": true }
+                { "name": "Денис Гордеев","image": "events-images/Денис_Гордеев.jpg", "isPopular": false }
               ]
             },
             {
@@ -791,7 +791,7 @@
               "coordinates": "59.933500, 30.359631",
               "tags": ["интеллект", "игра", "школа", "образование"],
               "experts": [
-                { "name": "Татьяна Александровна","image": "events-images/889d7422e0467646313cb49deabf6e1e.jpg", "isPopular": true },
+                { "name": "Татьяна Александровна","image": "events-images/889d7422e0467646313cb49deabf6e1e.jpg", "isPopular": false },
                 { "name": "Антон Лебедев", "image": "events-images/1504976.jpg","isPopular": false }
               ]
             }
@@ -814,7 +814,7 @@
               "coordinates": "57.633943, 39.854555",
               "tags": ["грамотность", "школа", "обучение", "образование"],
               "experts": [
-                { "name": "Елена Кузнецова", "image": "events-images/220x330.webp","isPopular": true }
+                { "name": "Елена Кузнецова", "image": "events-images/220x330.webp","isPopular": false }
               ]
             },
             {
@@ -828,7 +828,7 @@
               "coordinates": "",
               "tags": ["английский", "язык", "школьники", "образование"],
               "experts": [
-                { "name": "Алина Карпова", "image": "events-images/2b4d8149-7f0c-11ef-bfd0-00155d88a401-1.jpg","isPopular": true },
+                { "name": "Алина Карпова", "image": "events-images/2b4d8149-7f0c-11ef-bfd0-00155d88a401-1.jpg","isPopular": false },
                 { "name": "Никита Михалков","image": "events-images/1faf9acf3496f7441c5f71551a150489.jpg", "isPopular": false }
               ]
             },
@@ -843,7 +843,7 @@
               "coordinates": "",
               "tags": ["память", "внимание", "тренинг", "образование"],
               "experts": [
-                { "name": "Татьяна Мазина","image": "events-images/dasdad.jpeg", "isPopular": true }
+                { "name": "Татьяна Мазина","image": "events-images/dasdad.jpeg", "isPopular": false }
               ]
             }
           ]
@@ -870,7 +870,7 @@
               "coordinates": "55.798207, 37.620097",
               "tags": ["профориентация", "колледжи", "профессионалы", "образование"],
               "experts": [
-                { "name": "Иван Гордиенко", "image": "events-images/13.jpg","isPopular": true },
+                { "name": "Иван Гордиенко", "image": "events-images/13.jpg","isPopular": false },
                 { "name": "Наталья Матвеева", "image": "events-images/22.jpeg","isPopular": true },
                 { "name": "Алексей Петров", "image": "events-images/Oleksiy_Petrov.jpg","isPopular": false }
               ]
@@ -886,7 +886,7 @@
               "coordinates": "",
               "tags": ["карьера", "колледж", "трудоустройство", "образование"],
               "experts": [
-                { "name": "Андрей Юрьев", "image": "events-images/9e1bdc3e939c8c8ab5e9ae0bf87fa02e.jpg","isPopular": true },
+                { "name": "Андрей Юрьев", "image": "events-images/9e1bdc3e939c8c8ab5e9ae0bf87fa02e.jpg","isPopular": false },
                 { "name": "Елизавета Маркова", "image": "events-images/768px-I1540016831.jpg","isPopular": false }
               ]
             },
@@ -901,10 +901,10 @@
               "coordinates": "55.732079, 37.564225",
               "tags": ["конференция", "студенты", "образование", "карьера"],
               "experts": [
-                { "name": "Дарья Козлова", "image": "events-images/cuk2etkbplu-932x800.jpg","isPopular": true },
-                { "name": "Ольга Белова", "image": "events-images/0893249f019ec36a456d73d421886ecf.jpg","isPopular": true },
+                { "name": "Дарья Козлова", "image": "events-images/cuk2etkbplu-932x800.jpg","isPopular": false },
+                { "name": "Ольга Белова", "image": "events-images/0893249f019ec36a456d73d421886ecf.jpg","isPopular": false },
                 { "name": "Роман Власов","image": "events-images/wr-960.webp", "isPopular": false },
-                { "name": "Татьяна Кукушкина", "image": "events-images/adsdada.jpeg","isPopular": true }
+                { "name": "Татьяна Кукушкина", "image": "events-images/adsdada.jpeg","isPopular": false }
               ]
             }
           ]
@@ -926,7 +926,7 @@
               "coordinates": "59.922088, 30.358109",
               "tags": ["фотография", "медиа", "творчество", "образование"],
               "experts": [
-                { "name": "Татьяна Лебедева","image": "events-images/dsadada.jpeg", "isPopular": true },
+                { "name": "Татьяна Лебедева","image": "events-images/dsadada.jpeg", "isPopular": false },
                 { "name": "Алексей Серебряков", "image": "events-images/1562648211126327488.jpg","isPopular": false }
               ]
             },
@@ -941,7 +941,7 @@
               "coordinates": "",
               "tags": ["видеомонтаж", "IT", "медиа", "образование"],
               "experts": [
-                { "name": "Дмитрий Певцов","image": "events-images/Dmitry_Pevtsov_2021.jpg", "isPopular": true }
+                { "name": "Дмитрий Певцов","image": "events-images/Dmitry_Pevtsov_2021.jpg", "isPopular": false }
               ]
             },
             {
@@ -955,9 +955,9 @@
               "coordinates": "",
               "tags": ["дизайн", "графика", "курсы", "образование"],
               "experts": [
-                { "name": "Анна Винтур", "image": "events-images/755924914913429.jpg","isPopular": true },
+                { "name": "Анна Винтур", "image": "events-images/755924914913429.jpg","isPopular": false },
                 { "name": "Артемий Гатиятулин", "image": "events-images/25185fc15e768412da67ea0462e8cd81.jpg","isPopular": false },
-                { "name": "Ольга Головина", "image": "events-images/IMG_9122.jpg","isPopular": true }
+                { "name": "Ольга Головина", "image": "events-images/IMG_9122.jpg","isPopular": false }
               ]
             }
           ]
@@ -979,7 +979,7 @@
               "coordinates": "57.658536, 39.844883",
               "tags": ["техникум", "профориентация", "образование", "выбор профессии"],
               "experts": [
-                { "name": "Григорий Кадышев","image": "events-images/channels4_profile.jpg", "isPopular": true },
+                { "name": "Григорий Кадышев","image": "events-images/channels4_profile.jpg", "isPopular": false },
                 { "name": "Мария Ковальчук", "image": "events-images/347424705607312.jpeg","isPopular": false }
               ]
             },
@@ -994,7 +994,7 @@
               "coordinates": "57.602278, 39.880042",
               "tags": ["электроника", "инженерия", "практика", "образование"],
               "experts": [
-                { "name": "Андрей Миронов","image": "events-images/405928w540zc0.jpg", "isPopular": true },
+                { "name": "Андрей Миронов","image": "events-images/405928w540zc0.jpg", "isPopular": false },
                 { "name": "Александр Серов", "image": "events-images/Alexander-Serov_(cropped).jpeg","isPopular": false }
               ]
             },
@@ -1009,8 +1009,8 @@
               "coordinates": "57.556502, 39.955182",
               "tags": ["робототехника", "IT", "инженерия", "образование"],
               "experts": [
-                { "name": "Никита Панфилов", "image": "events-images/360.webp","isPopular": true },
-                { "name": "Дарья Островская", "image": "events-images/unnamed.jpg","isPopular": true },
+                { "name": "Никита Панфилов", "image": "events-images/360.webp","isPopular": false },
+                { "name": "Дарья Островская", "image": "events-images/unnamed.jpg","isPopular": false },
                 { "name": "Екатерина Шпица","image": "events-images/gwafda.jpeg", "isPopular": false }
               ]
             }
@@ -1038,10 +1038,10 @@
               "coordinates": "55.702999, 37.530883",
               "tags": ["наука", "конференция", "студенты", "образование"],
               "experts": [
-                { "name": "Александр Панайтов","image": "events-images/FINAL-JPEG.webp", "isPopular": true },
+                { "name": "Александр Панайтов","image": "events-images/FINAL-JPEG.webp", "isPopular": false },
                 { "name": "Нина Иванова", "image": "events-images/dasdadadasda.jpeg","isPopular": false },
-                { "name": "Дмитрий Нагиев","image": "events-images/dasdadasd.jpeg", "isPopular": true },
-                { "name": "Алексей Чумаков", "image": "events-images/3628098f7b8449cd9089066331f9.jpg","isPopular": true }
+                { "name": "Дмитрий Нагиев","image": "events-images/dasdadasd.jpeg", "isPopular": false },
+                { "name": "Алексей Чумаков", "image": "events-images/3628098f7b8449cd9089066331f9.jpg","isPopular": false }
               ]
             },
             {
@@ -1055,7 +1055,7 @@
               "coordinates": "55.787779, 37.729715",
               "tags": ["наука", "публикации", "студенты", "образование"],
               "experts": [
-                { "name": "Александр Ситник", "image": "events-images/course-preview-manager.png","isPopular": true }
+                { "name": "Александр Ситник", "image": "events-images/course-preview-manager.png","isPopular": false }
               ]
             },
             {
@@ -1069,8 +1069,8 @@
               "coordinates": "55.721028, 37.651273",
               "tags": ["технологии", "образование", "хакатон", "инновации"],
               "experts": [
-                { "name": "Дарья Кукарских","image": "events-images/977523cee72533e5baae36bbaeea96e6.jpg", "isPopular": true },
-                { "name": "Иван Краско", "image": "events-images/fe22f6c089a447e37e5dd0f28b6eed4e_cropped_510x510.webp","isPopular": true },
+                { "name": "Дарья Кукарских","image": "events-images/977523cee72533e5baae36bbaeea96e6.jpg", "isPopular": false },
+                { "name": "Иван Краско", "image": "events-images/fe22f6c089a447e37e5dd0f28b6eed4e_cropped_510x510.webp","isPopular": false },
                 { "name": "Роман Литаров", "image": "events-images/66fb4e16d3a7227de34d2fdb80329151.jpg","isPopular": false }
               ]
             }
@@ -1093,7 +1093,7 @@
               "coordinates": "",
               "tags": ["менеджмент", "образование", "проекты", "вуз"],
               "experts": [
-                { "name": "Роман Андреев", "image": "events-images/IMG_0581.jpg","isPopular": true },
+                { "name": "Роман Андреев", "image": "events-images/IMG_0581.jpg","isPopular": false },
                 { "name": "Мария Сергеева","image": "events-images/310090_Soveshtanie_u_Igorya_Holmanskih_po_viboram_2017_i_2018_gg_Ekaterinburg_sergeeva_mariya_250x0_4256.2837.0.0.jpg", "isPopular": false }
               ]
             },
@@ -1108,8 +1108,8 @@
               "coordinates": "59.917580, 30.318926",
               "tags": ["публичные выступления", "коммуникация", "образование", "вуз"],
               "experts": [
-                { "name": "Александр Головин","image": "events-images/dadsadadasda.webp", "isPopular": true },
-                { "name": "Анна Седкова","image": "events-images/dasdkjdfa.jpeg", "isPopular": true }
+                { "name": "Александр Головин","image": "events-images/dadsadadasda.webp", "isPopular": false },
+                { "name": "Анна Седкова","image": "events-images/dasdkjdfa.jpeg", "isPopular": false }
               ]
             },
             {
@@ -1145,7 +1145,7 @@
               "coordinates": "57.630174, 39.871655",
               "tags": ["вуз", "день открытых дверей", "абитуриенты", "образование"],
               "experts": [
-                { "name": "Григорий Игнатьев", "image": "events-images/835393-813378-ignatev_square.jpg","isPopular": true }
+                { "name": "Григорий Игнатьев", "image": "events-images/835393-813378-ignatev_square.jpg","isPopular": false }
               ]
             },
             {
@@ -1159,7 +1159,7 @@
               "coordinates": "57.631007, 39.889850",
               "tags": ["наука", "конференция", "исследования", "вуз"],
               "experts": [
-                { "name": "Александр Домогаров", "image": "events-images/fhgjkahfka.webp","isPopular": true },
+                { "name": "Александр Домогаров", "image": "events-images/fhgjkahfka.webp","isPopular": false },
                 { "name": "Нина Тарасова", "image": "events-images/a8ce28fd80a997777999e25aa942057c.jpg","isPopular": false }
               ]
             },
@@ -1174,7 +1174,7 @@
               "coordinates": "",
               "tags": ["гранты", "исследования", "наука", "образование"],
               "experts": [
-                { "name": "Наталья Медведева","image": "events-images/dasdasdadafafaga.webp", "isPopular": true },
+                { "name": "Наталья Медведева","image": "events-images/dasdasdadafafaga.webp", "isPopular": false },
                 { "name": "Анна Матисон", "image": "events-images/Анна_Матисон.jpg","isPopular": false }
               ]
             }
@@ -1207,7 +1207,7 @@
               "coordinates": "55.729273, 37.813997",
               "tags": ["анализ данных", "bigdata", "практика", "образование"],
               "experts": [
-                { "name": "Егор Савельев", "image": "events-images/photo_2025-03-04_11-53-26.webp", "isPopular": true },
+                { "name": "Егор Савельев", "image": "events-images/photo_2025-03-04_11-53-26.webp", "isPopular": false },
                 { "name": "Карина Орлова", "image": "events-images/dasdasdadaadsada.webp", "isPopular": false }
               ]
             },
@@ -1222,7 +1222,7 @@
               "coordinates": "55.649823, 37.664364",
               "tags": ["карьера", "bigdata", "IT", "образование"],
               "experts": [
-                { "name": "Роман Беляков", "image": "events-images/0bae331e-072e-4f44-874c-59d32cc0f35c.jpg", "isPopular": true }
+                { "name": "Роман Беляков", "image": "events-images/0bae331e-072e-4f44-874c-59d32cc0f35c.jpg", "isPopular": false }
               ]
             },
             {
@@ -1236,8 +1236,8 @@
               "coordinates": "",
               "tags": ["bigdata", "соревнование", "хакатон", "IT"],
               "experts": [
-                { "name": "Даниил Кузнецов", "image": "events-images/5de8dedefa778dba834d0afe45735968.jpeg", "isPopular": true },
-                { "name": "Надежда Воронцова", "image": "events-images/dasdadadagagahah.jpeg", "isPopular": true },
+                { "name": "Даниил Кузнецов", "image": "events-images/5de8dedefa778dba834d0afe45735968.jpeg", "isPopular": false },
+                { "name": "Надежда Воронцова", "image": "events-images/dasdadadagagahah.jpeg", "isPopular": false },
                 { "name": "Максим Швецов", "image": "events-images/1-16811_1_6.jpg", "isPopular": false }
               ]
             }
@@ -1260,7 +1260,7 @@
               "coordinates": "59.902952, 30.487917",
               "tags": ["bigdata", "визуализация", "аналитика", "образование"],
               "experts": [
-                { "name": "Олеся Медведева", "image": "events-images/Medvedeva-Olesya-Lvovna-_Zamestitel-direktora-po-uchebno_vospitatelnoy-rabote_.jpg", "isPopular": true }
+                { "name": "Олеся Медведева", "image": "events-images/Medvedeva-Olesya-Lvovna-_Zamestitel-direktora-po-uchebno_vospitatelnoy-rabote_.jpg", "isPopular": false }
               ]
             },
             {
@@ -1274,8 +1274,8 @@
               "coordinates": "59.940441, 30.268712",
               "tags": ["этика", "bigdata", "конфиденциальность", "образование"],
               "experts": [
-                { "name": "Глеб Крыжнев", "image": "events-images/image001.jpg", "isPopular": true },
-                { "name": "Софья Нестерова", "image": "events-images/unnamedsdas.jpg", "isPopular": false }
+                { "name": "Глеб Крыжнев", "image": "events-images/image001.jpg", "isPopular": false },
+                { "name": "Софья Нестерова", "image": "events-images/unnamedsdas.jpg", "isPopular": true }
               ]
             },
             {
@@ -1290,9 +1290,9 @@
               "tags": ["bigdata", "бизнес", "конференция", "IT"],
               "experts": [
                 { "name": "Михаил Громов", "image": "events-images/Mikhael_Gromov.jpg", "isPopular": true },
-                { "name": "Василий Петров", "image": "events-images/9a6c70f603ee2cfe0db9d5308c6d115bd186913a.jpg", "isPopular": true },
+                { "name": "Василий Петров", "image": "events-images/9a6c70f603ee2cfe0db9d5308c6d115bd186913a.jpg", "isPopular": false },
                 { "name": "Алина Карпова", "image": "events-images/1204168-948355-karpova_square.jpg", "isPopular": false },
-                { "name": "Дмитрий Рудин", "image": "events-images/Рудин.jpg", "isPopular": true }
+                { "name": "Дмитрий Рудин", "image": "events-images/Рудин.jpg", "isPopular": false }
               ]
             }
           ]
@@ -1314,7 +1314,7 @@
               "coordinates": "57.587130, 39.855366",
               "tags": ["SQL", "аналитика", "курсы", "образование"],
               "experts": [
-                { "name": "Полина Захарова", "image": "events-images/Buro_chaumet4927.jpg.webp", "isPopular": true }
+                { "name": "Полина Захарова", "image": "events-images/Buro_chaumet4927.jpg.webp", "isPopular": false }
               ]
             },
             {
@@ -1328,7 +1328,7 @@
               "coordinates": "57.641435, 39.851311",
               "tags": ["bigdata", "очистка данных", "практика", "образование"],
               "experts": [
-                { "name": "Александра Попова", "image": "events-images/dajljkkljh.webp", "isPopular": true },
+                { "name": "Александра Попова", "image": "events-images/dajljkkljh.webp", "isPopular": false },
                 { "name": "Никита Смирнов", "image": "events-images/N__Smirnov-min.jpg", "isPopular": false }
               ]
             },
@@ -1343,7 +1343,7 @@
               "coordinates": "57.622262, 39.884189",
               "tags": ["bigdata", "машинное обучение", "воркшоп", "IT"],
               "experts": [
-                { "name": "Артемий Лазарев", "image": "events-images/f5a7390ffa228c.jpg", "isPopular": true },
+                { "name": "Артемий Лазарев", "image": "events-images/f5a7390ffa228c.jpg", "isPopular": false },
                 { "name": "Юлия Горская", "image": "events-images/070a.jpg", "isPopular": false }
               ]
             }
@@ -1371,7 +1371,7 @@
               "coordinates": "55.646786, 37.490498",
               "tags": ["нейросети", "искусственный интеллект", "лекция", "образование"],
               "experts": [
-                { "name": "Антон Белов", "image": "events-images/regular_photo.jpg", "isPopular": true }
+                { "name": "Антон Белов", "image": "events-images/regular_photo.jpg", "isPopular": false }
               ]
             },
             {
@@ -1385,7 +1385,7 @@
               "coordinates": "55.744060, 37.663379",
               "tags": ["искусственный интеллект", "медицина", "мастер-класс", "IT"],
               "experts": [
-                { "name": "Екатерина Костина", "image": "events-images/Luchshie-spikery-Kostina-Ekaterina-Psihologiya-Kouching.jpg", "isPopular": true },
+                { "name": "Екатерина Костина", "image": "events-images/Luchshie-spikery-Kostina-Ekaterina-Psihologiya-Kouching.jpg", "isPopular": false },
                 { "name": "Фёдор Лукьянов", "image": "events-images/lukyanov-fedor2-frolov.jpg", "isPopular": false }
               ]
             },
@@ -1400,8 +1400,8 @@
               "coordinates": "55.757735, 37.583092",
               "tags": ["искусственный интеллект", "хакатон", "технологии", "соревнование"],
               "experts": [
-                { "name": "Арсен Акопян", "image": "events-images/vedushij-arsen-akopyan-6426.jpg", "isPopular": true },
-                { "name": "Елизавета Цветкова", "image": "events-images/dasdasdada.jpeg", "isPopular": true },
+                { "name": "Арсен Акопян", "image": "events-images/vedushij-arsen-akopyan-6426.jpg", "isPopular": false },
+                { "name": "Елизавета Цветкова", "image": "events-images/dasdasdada.jpeg", "isPopular": false },
                 { "name": "Руслан Дорофеев", "image": "events-images/ImuCioXji1vygdiZ7yenXknLw6L9AyiyLCZ5e82ey2puaSjFhhJCw6Hwr21fKvF2ZjY7Tg.jpg", "isPopular": false }
               ]
             }
@@ -1424,7 +1424,7 @@
               "coordinates": "59.941633, 30.299293",
               "tags": ["нейросети", "искусственный интеллект", "мастер-класс", "IT"],
               "experts": [
-                { "name": "Андрей Климов", "image": "events-images/L-1200.1.5.webp", "isPopular": true },
+                { "name": "Андрей Климов", "image": "events-images/L-1200.1.5.webp", "isPopular": false },
                 { "name": "Иван Тихомиров", "image": "events-images/thumb_3044_avatar_portrait285.jpeg", "isPopular": false }
               ]
             },
@@ -1439,7 +1439,7 @@
               "coordinates": "59.890702, 30.317327",
               "tags": ["искусственный интеллект", "этика", "лекция", "образование"],
               "experts": [
-                { "name": "Мария Алексеева", "image": "events-images/adasdaa.jpg", "isPopular": true }
+                { "name": "Мария Алексеева", "image": "events-images/adasdaa.jpg", "isPopular": false }
               ]
             },
             {
@@ -1453,10 +1453,10 @@
               "coordinates": "59.930007, 30.268504",
               "tags": ["генеративный ИИ", "искусственный интеллект", "семинар", "IT"],
               "experts": [
-                { "name": "Кирилл Фомин", "image": "events-images/1502303-337007-fomin_square.jpg", "isPopular": true },
-                { "name": "Анна Сергеева", "image": "events-images/edd2a41c83d741a750416214606a0d8d.jpeg", "isPopular": true },
-                { "name": "Дарья Михайлова", "image": "events-images/788616.jpg", "isPopular": false },
-                { "name": "Игорь Романов", "image": "events-images/aaaaaaaasdd.jpeg", "isPopular": true }
+                { "name": "Кирилл Фомин", "image": "events-images/1502303-337007-fomin_square.jpg", "isPopular": false },
+                { "name": "Анна Сергеева", "image": "events-images/edd2a41c83d741a750416214606a0d8d.jpeg", "isPopular": false },
+                { "name": "Дарья Михайлова", "image": "events-images/788616.jpg", "isPopular": true },
+                { "name": "Игорь Романов", "image": "events-images/aaaaaaaasdd.jpeg", "isPopular": false }
               ]
             }
           ]
@@ -1478,7 +1478,7 @@
               "coordinates": "",
               "tags": ["машинное обучение", "курсы", "искусственный интеллект", "образование"],
               "experts": [
-                { "name": "Андрей Семёнов", "image": "events-images/asdafaaga.webp", "isPopular": true }
+                { "name": "Андрей Семёнов", "image": "events-images/asdafaaga.webp", "isPopular": false }
               ]
             },
             {
@@ -1492,7 +1492,7 @@
               "coordinates": "57.637190, 39.886039",
               "tags": ["искусственный интеллект", "бизнес", "воркшоп", "IT"],
               "experts": [
-                { "name": "Светлана Гордеева", "image": "events-images/dsaagafada.webp", "isPopular": true },
+                { "name": "Светлана Гордеева", "image": "events-images/dsaagafada.webp", "isPopular": false },
                 { "name": "Евгений Лапшин", "image": "events-images/5698fb449ed487daedaf1ffb6244046a.jpg", "isPopular": false }
               ]
             },
@@ -1507,7 +1507,7 @@
               "coordinates": "57.622262, 39.884189",
               "tags": ["искусственный интеллект", "повседневность", "мастер-класс", "образование"],
               "experts": [
-                { "name": "Оксана Рябова", "image": "events-images/1696477137_image-04-10-23-04-03-1.jpg", "isPopular": true },
+                { "name": "Оксана Рябова", "image": "events-images/1696477137_image-04-10-23-04-03-1.jpg", "isPopular": false },
                 { "name": "Степан Ермолаев", "image": "events-images/jkladhkkgadsaj.jpg", "isPopular": false }
               ]
             }
@@ -1535,7 +1535,7 @@
               "coordinates": "55.698763, 37.579250",
               "tags": ["frontend", "web", "курсы", "образование"],
               "experts": [
-                { "name": "Максим Ларионов", "image": "events-images/pic04415_00.jpg", "isPopular": true }
+                { "name": "Максим Ларионов", "image": "events-images/pic04415_00.jpg", "isPopular": false }
               ]
             },
             {
@@ -1549,7 +1549,7 @@
               "coordinates": "55.686994, 37.694158",
               "tags": ["React", "web", "мастер-класс", "IT"],
               "experts": [
-                { "name": "Анна Королева", "image": "events-images/daadghas.webp", "isPopular": true },
+                { "name": "Анна Королева", "image": "events-images/daadghas.webp", "isPopular": false },
                 { "name": "Илья Семёнов", "image": "events-images/17874159-866901.jpg", "isPopular": false }
               ]
             },
@@ -1564,8 +1564,8 @@
               "coordinates": "",
               "tags": ["web", "хакатон", "fronted", "соревнование"],
               "experts": [
-                { "name": "Артём Васильев", "image": "events-images/2d8f825ca5d0bb64701df6200ec59.jpeg", "isPopular": true },
-                { "name": "Евгений Козлов", "image": "events-images/1411816.jpg", "isPopular": true },
+                { "name": "Артём Васильев", "image": "events-images/2d8f825ca5d0bb64701df6200ec59.jpeg", "isPopular": false },
+                { "name": "Евгений Козлов", "image": "events-images/1411816.jpg", "isPopular": false },
                 { "name": "Даниил Чернов", "image": "events-images/dasfafagagafa.webp", "isPopular": false }
               ]
             }
@@ -1588,7 +1588,7 @@
               "coordinates": "59.739706, 30.388027",
               "tags": ["backend", "Node.js", "мастер-класс", "IT"],
               "experts": [
-                { "name": "Денис Беляев", "image": "events-images/80811.jpg", "isPopular": true },
+                { "name": "Денис Беляев", "image": "events-images/80811.jpg", "isPopular": false },
                 { "name": "Олег Суханов", "image": "events-images/5img.jpg", "isPopular": false }
               ]
             },
@@ -1603,9 +1603,9 @@
               "coordinates": "",
               "tags": ["web", "фреймворки", "семинар", "IT"],
               "experts": [
-                { "name": "Александр Головач", "image": "events-images/3111ee82738ba48e3cd294dfb954db18.jpg", "isPopular": true },
+                { "name": "Александр Головач", "image": "events-images/3111ee82738ba48e3cd294dfb954db18.jpg", "isPopular": false },
                 { "name": "Мария Соколова", "image": "events-images/9f125babb7180c028ce6a553a8f85.jpeg", "isPopular": false },
-                { "name": "Артём Коваленко", "image": "events-images/1-14942_1_6.jpg", "isPopular": true }
+                { "name": "Артём Коваленко", "image": "events-images/1-14942_1_6.jpg", "isPopular": false }
               ]
             },
             {
@@ -1620,9 +1620,9 @@
               "tags": ["web", "технологии", "конференция", "IT"],
               "experts": [
                 { "name": "Алексей Николаев", "image": "events-images/rf9oeh.jpg", "isPopular": true },
-                { "name": "Ольга Логинова", "image": "events-images/dasdafafagafa.jpeg", "isPopular": true },
+                { "name": "Ольга Логинова", "image": "events-images/dasdafafagafa.jpeg", "isPopular": false },
                 { "name": "Марина Юрьева", "image": "events-images/b00c032988d841309b67db34aaaa8471.jpg-profi_a34-300.jpg", "isPopular": false },
-                { "name": "Роман Киселёв", "image": "events-images/98qo4d9bl2a5ch6wycy8z3d2p2ylp3g9.jpg", "isPopular": true }
+                { "name": "Роман Киселёв", "image": "events-images/98qo4d9bl2a5ch6wycy8z3d2p2ylp3g9.jpg", "isPopular": false }
               ]
             }
           ]
@@ -1644,7 +1644,7 @@
               "coordinates": "57.622582, 39.876936",
               "tags": ["верстка", "web", "курсы", "HTML"],
               "experts": [
-                { "name": "Александр Морозов", "image": "events-images/square_1280_ecfdf6f7643c1c65594472b3dfd61d58.jpg", "isPopular": true }
+                { "name": "Александр Морозов", "image": "events-images/square_1280_ecfdf6f7643c1c65594472b3dfd61d58.jpg", "isPopular": false }
               ]
             },
             {
@@ -1658,7 +1658,7 @@
               "coordinates": "57.630068, 39.855939",
               "tags": ["UX/UI", "дизайн", "лекция", "образование"],
               "experts": [
-                { "name": "Анастасия Романова", "image": "events-images/59318eb3814cbf5.jpg", "isPopular": true }
+                { "name": "Анастасия Романова", "image": "events-images/59318eb3814cbf5.jpg", "isPopular": false }
               ]
             },
             {
@@ -1672,7 +1672,7 @@
               "coordinates": "",
               "tags": ["landing page", "web", "мастер-класс", "IT"],
               "experts": [
-                { "name": "Евгений Зайцев", "image": "events-images/800644.jpg", "isPopular": true }
+                { "name": "Евгений Зайцев", "image": "events-images/800644.jpg", "isPopular": false }
               ]
             }
           ]
