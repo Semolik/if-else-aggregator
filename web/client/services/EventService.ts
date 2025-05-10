@@ -400,6 +400,26 @@ export class EventService {
         });
     }
     /**
+     * Get My Event Review
+     * @param eventId
+     * @returns ReadEventReviewShort Successful Response
+     * @throws ApiError
+     */
+    public static getMyEventReviewEventsEventIdReviewsMyGet(
+        eventId: string,
+    ): CancelablePromise<ReadEventReviewShort> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/events/{event_id}/reviews/my',
+            path: {
+                'event_id': eventId,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
      * Get Event Experts
      * @param eventId
      * @returns EventExpertRead Successful Response
