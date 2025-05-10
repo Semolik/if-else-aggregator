@@ -5,7 +5,7 @@ from cruds.users_crud import UsersCRUD
 from schemas.events_invitations import EventInvitationRead
 from models.events_models import EventRegistrationStatus
 from cruds.events_cruds import EventsCRUD
-from schemas.events import EventSessionRead, EventSessionRegistration, EventSessionRegistrationFull, EventSessionUpdate
+from schemas.events import EventSessionRead, EventSessionRegistration, EventSessionRegistrationFull, EventSessionUpdate, EventSessionWithStatus
 from models.user_models import User, UserRole
 import uuid
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -15,25 +15,7 @@ api_router = APIRouter(
     prefix="/events/sessions", tags=["events_sessions"])
 
 
-@api_router.get('/registrations/me', response_model=List[EventSessionRegistrationFull])
-async def get_user_events_registrations(
-    query_string: str = Query(None),
-    status: Literal["all", "upcoming", "past", "now"] = Query("all"),
-    page: int = Query(1, ge=1),
-    db=Depends(get_async_session),
-    current_user: User = Depends(current_organizer),
-):
-    events_crud = EventsCRUD(db)
-    registrations = await events_crud.get_user_events_registrations(
-        user_id=current_user.id,
-        page=page,
-        query_string=query_string,
-        status=status
-    )
-    return registrations
-
-
-@api_router.get('/{session_id}', response_model=EventSessionRead)
+@api_router.get('/{session_id}', response_model=EventSessionWithStatus)
 async def get_event_session(
     session_id: uuid.UUID,
     session=Depends(get_async_session),
@@ -43,7 +25,12 @@ async def get_event_session(
     event_session = await events_crud.get_event_session_by_id(session_id)
     if not event_session:
         raise HTTPException(status_code=404, detail="Сессия не найдена")
-    event_session_object = EventSessionRead.model_validate(event_session)
+    event_session_object = EventSessionWithStatus.model_validate(event_session)
+    if current_user:
+        event_session_object.status = await events_crud.get_event_session_registration_status(
+            session_id=session_id,
+            user_id=current_user.id
+        )
     return event_session_object
 
 
@@ -58,7 +45,7 @@ async def update_event_session(
     event_session = await events_crud.get_event_session_by_id(session_id)
     if not event_session:
         raise HTTPException(status_code=404, detail="Сессия не найдена")
-    if event_session.event.user_id != current_user.id:
+    if event_session.event.counterparty.user_id != current_user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
         raise HTTPException(
             status_code=403, detail="Нет доступа к этой сессии")
     updated_session = await events_crud.update_event_session(
@@ -155,7 +142,7 @@ async def register_to_event_session(
         raise HTTPException(status_code=404, detail="Сессия не найдена")
     if event_session.start_date < datetime.now():
         raise HTTPException(
-            status_code=400, detail="Нельзя пригласить на прошедшую сессию мероприятия")
+            status_code=400, detail="Нельзя зарегистрироваться на прошедшую сессию")
     db_registration_status = await events_crud.get_event_session_registration_status(
         session_id=session_id,
         user_id=current_user.id

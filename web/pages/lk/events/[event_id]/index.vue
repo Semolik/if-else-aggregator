@@ -202,6 +202,7 @@ const isEndsInStartDay = computed(() => {
     gap: 10px;
     padding: 10px;
     width: 100%;
+
     .head-line {
         display: flex;
         align-items: center;

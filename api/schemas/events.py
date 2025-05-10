@@ -138,6 +138,9 @@ class EventSessionRead(EventSessionUpdate):
     id: uuid.UUID
     is_passed: bool
 
+    class Config:
+        from_attributes = True
+
 
 class EventSessionReadFull(EventSessionRead):
     event: EventReadShort

@@ -878,3 +878,31 @@ class EventsCRUD(BaseCRUD):
 
             result = await self.db.execute(query)
             return result.scalars().all()
+
+    async def get_event_registration_by_id(
+        self,
+        event_registration_id: uuid.UUID
+    ) -> Optional[EventRegistration]:
+        with self.db.no_autoflush:
+            query = select(EventRegistration).where(
+                EventRegistration.id == event_registration_id
+            ).options(
+                selectinload(EventRegistration.user).options(
+                    selectinload(User.image)
+                ),
+                selectinload(EventRegistration.session).options(
+                    selectinload(EventSession.event).options(
+                        *self.get_load_event_relations()
+                    )
+                )
+            )
+            result = await self.db.execute(query)
+            return result.scalars().first()
+
+    async def update_event_registration(
+        self,
+        event_registration: EventRegistration,
+        status: EventRegistrationStatus
+    ) -> EventRegistration:
+        event_registration.status = status
+        return await self.update(event_registration)
