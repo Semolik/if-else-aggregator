@@ -538,7 +538,7 @@
                 "name": "АО 'Центр биологических исследований'",
                 "actual_address": "г. Санкт-Петербург, ул. Академическая, д. 4",
                 "legal_address": "г. Санкт-Петербург, ул. Академическая, д. 4",
-                "counterparty_type": "JointStockCompany",
+                "counterparty_type": "LegalEntityAndOrganization",
                 "events": [
                    {
                       "name": "Полевая экскурсия 'Биоразнообразие парков Санкт-Петербурга'",
@@ -749,7 +749,7 @@
           "name": "АО 'Центр школьного образования'",
           "actual_address": "г. Санкт-Петербург, ул. Рубинштейна, д. 20",
           "legal_address": "г. Санкт-Петербург, ул. Рубинштейна, д. 20",
-          "counterparty_type": "JointStockCompany",
+          "counterparty_type": "LegalEntityAndOrganization",
           "events": [
             {
               "name": "Фестиваль книг и чтения",
@@ -966,7 +966,7 @@
           "name": "АО 'Центр технического образования'",
           "actual_address": "г. Ярославль, ул. Свободы, д. 10",
           "legal_address": "г. Ярославль, ул. Свободы, д. 10",
-          "counterparty_type": "JointStockCompany",
+          "counterparty_type": "LegalEntityAndOrganization",
           "events": [
             {
               "name": "День открытых дверей в ярославском техникуме управления и права",
@@ -1132,7 +1132,7 @@
           "name": "АО 'Национальный университет инноваций'",
           "actual_address": "г. Ярославль, ул. Республиканская, д. 30",
           "legal_address": "г. Ярославль, ул. Республиканская, д. 30",
-          "counterparty_type": "JointStockCompany",
+          "counterparty_type": "LegalEntityAndOrganization",
           "events": [
             {
               "name": "День открытых дверей в университете Синергия",
@@ -1247,7 +1247,7 @@
           "name": "АО 'Цифровые решения'",
           "actual_address": "г. Санкт-Петербург, ул. Чапыгина, д. 20",
           "legal_address": "г. Санкт-Петербург, ул. Чапыгина, д. 20",
-          "counterparty_type": "JointStockCompany",
+          "counterparty_type": "LegalEntityAndOrganization",
           "events": [
             {
               "name": "Мастер-класс 'Визуализация данных'",
@@ -1358,7 +1358,7 @@
           "name": "АО 'Софт культура'",
           "actual_address": "г. Москва, ул. Прянишникова, д. 6",
           "legal_address": "г. Москва, ул. Прянишникова, д. 6",
-          "counterparty_type": "JointStockCompany",
+          "counterparty_type": "LegalEntityAndOrganization",
           "events": [
             {
               "name": "Лекция 'Как работают нейросети?'",
@@ -1575,7 +1575,7 @@
           "name": "АО 'Интернет-Проекты'",
           "actual_address": "г. Санкт-Петербург, ул. Савушкина, д. 129",
           "legal_address": "г. Санкт-Петербург, ул. Савушкина, д. 129",
-          "counterparty_type": "JointStockCompany",
+          "counterparty_type": "LegalEntityAndOrganization",
           "events": [
             {
               "name": "Мастер-класс 'Backend на Node.js'",
