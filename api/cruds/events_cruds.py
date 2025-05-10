@@ -485,41 +485,6 @@ class EventsCRUD(BaseCRUD):
             result = await self.db.execute(query)
             return result.scalars().all()
 
-    async def get_event_users(
-        self,
-        event_id: uuid.UUID,
-        query_string: str | None = None,
-        status: Literal["all", *
-                        [e.value for e in EventRegistrationStatus]] = "all",  # type: ignore
-        page: int = 1,
-        page_size: int = 10
-    ) -> List[EventRegistration]:
-        with self.db.no_autoflush:
-            query = select(EventRegistration).where(
-                EventRegistration.event_id == event_id
-            ).order_by(desc(EventRegistration.created_at))
-            if status != "all":
-                query = query.where(
-                    EventRegistration.status == EventRegistrationStatus[
-                        status.upper()
-                    ]
-                )
-            if query_string:
-                query = query.join(User).where(
-                    User.name.ilike(f'%{query_string}%')
-                )
-            query = query.options(
-                selectinload(EventRegistration.user).options(
-                    selectinload(User.image)
-                )
-            )
-
-            end = page * page_size
-            start = end - page_size
-            query = query.slice(start, end)
-            result = await self.db.execute(query)
-            return result.scalars().all()
-
     async def get_event_public_users(self, event_id: uuid.UUID, page: int, query_string: str, page_size: int = 30):
         end = page * page_size
         start = end-page_size
@@ -578,8 +543,10 @@ class EventsCRUD(BaseCRUD):
 
     def get_event_invitations_relation_options(self):
         return [
-            selectinload(EventInvitation.event).options(
-                *self.get_load_event_relations()
+            selectinload(EventInvitation.session).options(
+                selectinload(EventSession.event).options(
+                    *self.get_load_event_relations()
+                )
             ),
             selectinload(EventInvitation.from_user).options(
                 selectinload(User.image)
@@ -589,22 +556,6 @@ class EventsCRUD(BaseCRUD):
             ),
         ]
 
-    async def get_event_invitations_users_by_event_id(
-        self,
-        event_id: uuid.UUID,
-        user_id: uuid.UUID
-    ) -> List[EventInvitation]:
-        with self.db.no_autoflush:
-            query = select(EventInvitation).where(
-                EventInvitation.event_id == event_id,
-                EventInvitation.from_user_id == user_id
-            ).order_by(desc(EventInvitation.created_at))
-            query = query.options(
-                *self.get_event_invitations_relation_options()
-            )
-            result = await self.db.execute(query)
-            return result.scalars().all()
-
     async def get_sent_event_invitations_by_user_id(
         self,
         user_id: uuid.UUID,
@@ -612,9 +563,9 @@ class EventsCRUD(BaseCRUD):
         page_size: int = 10
     ) -> List[EventInvitation]:
         with self.db.no_autoflush:
-            query = select(EventInvitation).where(
+            query = select(EventInvitation).join(EventSession, EventSession.id == EventInvitation.session_id).where(
                 EventInvitation.from_user_id == user_id
-            ).order_by(desc(EventInvitation.created_at))
+            ).order_by(desc(EventSession.start_date))
             query = query.options(
                 *self.get_event_invitations_relation_options()
             )
@@ -699,49 +650,18 @@ class EventsCRUD(BaseCRUD):
         event_review.rating = rating
         return await self.update(event_review)
 
-    async def get_event_registration(
+    async def get_event_session_registration_status(
         self,
-        event_id: uuid.UUID,
-        user_id: uuid.UUID
-    ) -> Optional[EventRegistration]:
-        with self.db.no_autoflush:
-            query = select(EventRegistration).where(
-                EventRegistration.event_id == event_id,
-                EventRegistration.user_id == user_id
-            )
-            result = await self.db.execute(query)
-            return result.scalars().first()
-
-    async def create_event_registration(
-        self,
-        event_id: uuid.UUID,
-        user_id: uuid.UUID
-    ) -> EventRegistration:
-        return await self.create(EventRegistration(
-            event_id=event_id,
-            user_id=user_id
-        ))
-
-    async def update_event_registration(
-        self,
-        event_registration: EventRegistration,
-        status: EventRegistrationStatus
-    ) -> EventRegistration:
-        event_registration.status = status
-        return await self.update(event_registration)
-
-    async def get_event_registration_status(
-        self,
-        event_id: uuid.UUID,
+        session_id: uuid.UUID,
         user_id: uuid.UUID
     ) -> Optional[EventRegistrationStatus]:
         with self.db.no_autoflush:
             query = select(EventRegistration.status).join(
                 EventSession, EventSession.id == EventRegistration.session_id
             ).where(
-                EventSession.event_id == event_id,
+                EventSession.id == session_id,
                 EventRegistration.user_id == user_id
-            ).order_by(desc(EventSession.start_date))
+            )
 
             result = await self.db.execute(query)
             return result.scalars().first()
@@ -770,8 +690,10 @@ class EventsCRUD(BaseCRUD):
                     Event.name.ilike(f'%{query_string}%')
                 )
             query = query.options(
-                selectinload(EventRegistration.event).options(
-                    *self.get_load_event_relations()
+                selectinload(EventRegistration.session).options(
+                    selectinload(EventSession.event).options(
+                        *self.get_load_event_relations()
+                    )
                 )
             )
 
@@ -911,3 +833,48 @@ class EventsCRUD(BaseCRUD):
             )
             result = await self.db.execute(query)
             return result.scalar() or 0
+
+    async def register_to_event_session(self, session_id: uuid.UUID, user_id: uuid.UUID):
+        return await self.create(
+            EventRegistration(
+                session_id=session_id,
+                user_id=user_id
+            )
+        )
+
+    async def get_event_session_registrations(
+        self,
+        session_id: uuid.UUID,
+        query_string: str | None = None,
+        status: Literal["all", *
+                        [e.value for e in EventRegistrationStatus]] = "all",
+        page: int = 1,
+        page_size: int = 10
+    ) -> List[EventRegistration]:
+        with self.db.no_autoflush:
+            query = select(EventRegistration).where(
+                EventRegistration.session_id == session_id
+            ).options(
+                selectinload(EventRegistration.user).options(
+                    selectinload(User.image)
+                )
+            ).order_by(desc(EventRegistration.created_at))
+            if query_string:
+                query = query.join(User).where(
+                    or_(
+                        User.name.ilike(f'%{query_string}%'),
+                        User.phone.ilike(f'%{query_string}%')
+                    )
+                )
+            if status != "all":
+                query = query.where(
+                    EventRegistration.status == EventRegistrationStatus[
+                        status.upper()
+                    ]
+                )
+            end = page * page_size
+            start = end - page_size
+            query = query.slice(start, end)
+
+            result = await self.db.execute(query)
+            return result.scalars().all()

@@ -9,22 +9,19 @@ import { OpenAPI } from '../core/OpenAPI';
 import { request as __request } from '../core/request';
 export class EventInvitationsService {
     /**
-     * Create Event Invitation
-     * @param sessionId
-     * @param toUserId
-     * @returns EventInvitationRead Successful Response
+     * Delete Event Invitation
+     * @param eventInvitationId
+     * @returns void
      * @throws ApiError
      */
-    public static createEventInvitationEventsInvitationsPost(
-        sessionId: string,
-        toUserId: string,
-    ): CancelablePromise<EventInvitationRead> {
+    public static deleteEventInvitationEventsInvitationsEventInvitationIdDelete(
+        eventInvitationId: string,
+    ): CancelablePromise<void> {
         return __request(OpenAPI, {
-            method: 'POST',
-            url: '/events/invitations',
-            query: {
-                'session_id': sessionId,
-                'to_user_id': toUserId,
+            method: 'DELETE',
+            url: '/events/invitations/{event_invitation_id}',
+            path: {
+                'event_invitation_id': eventInvitationId,
             },
             errors: {
                 422: `Validation Error`,
@@ -52,19 +49,19 @@ export class EventInvitationsService {
         });
     }
     /**
-     * Delete Event Invitation
-     * @param eventInvitationId
-     * @returns void
+     * Get Sent Event Invitations
+     * @param page
+     * @returns EventInvitationRead Successful Response
      * @throws ApiError
      */
-    public static deleteEventInvitationEventsInvitationsEventInvitationIdDelete(
-        eventInvitationId: string,
-    ): CancelablePromise<void> {
+    public static getSentEventInvitationsEventsInvitationsSentGet(
+        page: number = 1,
+    ): CancelablePromise<Array<EventInvitationRead>> {
         return __request(OpenAPI, {
-            method: 'DELETE',
-            url: '/events/invitations/{event_invitation_id}',
-            path: {
-                'event_invitation_id': eventInvitationId,
+            method: 'GET',
+            url: '/events/invitations/sent',
+            query: {
+                'page': page,
             },
             errors: {
                 422: `Validation Error`,

@@ -113,6 +113,10 @@ class EventSession(Base):
     )
     registration_closed = Column(Boolean, nullable=False, default=False)
 
+    @property
+    def is_passed(self):
+        return self.start_date < datetime.now()
+
 
 class EventExpert(Base):
     __tablename__ = "event_experts"
@@ -189,10 +193,7 @@ class Event(Base):
         select(func.count(EventUserInterested.user_id)).where(
             EventUserInterested.event_id == id).correlate_except(EventUserInterested).label("interested_users_count")
     )
-    first_session_id = column_property(
-        select(EventSession.id).where(
-            EventSession.event_id == id).order_by(EventSession.start_date).limit(1).correlate_except(EventSession).label("first_session_id")
-    )
+
     rating = column_property(
         select(func.coalesce(func.avg(EventReview.rating), 0)).where(
             EventReview.event_id == id).correlate_except(EventReview).label("rating")
@@ -206,9 +207,10 @@ class Event(Base):
             EventSession.event_id == id).correlate_except(EventSession).label("has_sessions")
     )
 
-    @property
-    def is_passed(self):
-        return self.start_date < datetime.now()
+    is_passed = column_property(
+        ~select(func.count(EventSession.id) > 0).where(
+            EventSession.event_id == id,
+            EventSession.start_date < datetime.now()).correlate_except(EventSession).label("is_passed"))
 
 
 class EventInvitation(Base):
@@ -218,9 +220,9 @@ class EventInvitation(Base):
     session_id = Column(UUID(as_uuid=True), ForeignKey(
         "event_sessions.id", ondelete="CASCADE"), nullable=False)
     from_user_id = Column(UUID(as_uuid=True), ForeignKey(
-        "users.id", ondelete="SET NULL"), nullable=True)
+        "users.id", ondelete="CASCADE"), nullable=True)
     to_user_id = Column(UUID(as_uuid=True), ForeignKey(
-        "users.id", ondelete="SET NULL"), nullable=True)
+        "users.id", ondelete="CASCADE"), nullable=True)
     status = Column(Enum(EventInviteStatus), nullable=False,
                     default=EventInviteStatus.PENDING)
     created_at = Column(DateTime, server_default=func.now(), nullable=False)

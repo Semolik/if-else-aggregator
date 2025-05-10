@@ -7,5 +7,6 @@ export type EventSessionRead = {
     end_date: string;
     registration_closed?: boolean;
     id: string;
+    is_passed: boolean;
 };
 

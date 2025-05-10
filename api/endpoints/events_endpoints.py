@@ -8,7 +8,7 @@ from cruds.cities_crud import CitiesCRUD
 from utilities.events import set_event_info
 from schemas.files import ImageInfo
 from cruds.events_cruds import EventsCRUD
-from schemas.events import CreateEventReview, EventRead, EventReadFull, EventSessionRead, EventUpdate, InterestedStatus, ReadEventReviewShort
+from schemas.events import CreateEventReview, EventRead, EventReadFull, EventSessionRead, EventSessionRegistrationFull, EventSessionWithStatus, EventUpdate, InterestedStatus, ReadEventReviewShort
 from utilities.files import save_image, validate_content_length
 from models.user_models import User, UserRole
 import uuid
@@ -98,24 +98,6 @@ async def get_interested_events(
         current_user=current_user,
         schema=EventRead
     ) for event in events]
-
-
-# @api_router.get('/registrations', response_model=List[EventRegistrationWithEvent])
-# async def get_user_events_registrations(
-#     query_string: str = Query(None),
-#     status: Literal["all", "upcoming", "past", "now"] = Query("all"),
-#     page: int = Query(1, ge=1),
-#     db=Depends(get_async_session),
-#     current_user: User = Depends(current_user),
-# ):
-#     events_crud = EventsCRUD(db)
-#     registrations = await events_crud.get_user_events_registrations(
-#         user_id=current_user.id,
-#         page=page,
-#         query_string=query_string,
-#         status=status
-#     )
-#     return registrations
 
 
 @api_router.put('/{event_id}', response_model=EventRead)
@@ -210,10 +192,11 @@ async def get_event(
     )
 
 
-@api_router.get('/{event_id}/sessions', response_model=List[EventSessionRead])
+@api_router.get('/{event_id}/sessions', response_model=List[EventSessionWithStatus])
 async def get_event_sessions(
     event_id: uuid.UUID,
     db=Depends(get_async_session),
+    current_user: User = Depends(optional_current_user),
 ):
     events_crud = EventsCRUD(db)
     db_event = await events_crud.get_event_by_id(event_id, load_relations=True)
@@ -222,7 +205,17 @@ async def get_event_sessions(
     sessions = await events_crud.get_event_sessions(
         event_id=event_id
     )
-    return sessions
+    sessions_objects = []
+    for session in sessions:
+        session_object = EventSessionWithStatus.model_validate(
+            session)
+        if current_user:
+            session_object.status = await events_crud.get_event_session_registration_status(
+                session_id=session.id,
+                user_id=current_user.id
+            )
+        sessions_objects.append(session_object)
+    return sessions_objects
 
 
 @api_router.post('/{event_id}/sessions', response_model=EventSessionRead)

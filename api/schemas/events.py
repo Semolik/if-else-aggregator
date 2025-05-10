@@ -4,7 +4,7 @@ import uuid
 from geoalchemy2 import WKBElement, WKTElement
 from pydantic import BaseModel, Field, model_validator
 from models.events_models import EventRegistrationStatus
-from schemas.users import UserReadShort
+from schemas.users import EventUser, UserRead, UserReadShort
 from schemas.geo import Coordinates
 from schemas.categories import CategoryRead
 from schemas.counterparties import CounterpartyInfo
@@ -136,6 +136,7 @@ class EventSessionUpdate(EventSessionCreate):
 
 class EventSessionRead(EventSessionUpdate):
     id: uuid.UUID
+    is_passed: bool
 
 
 class EventSessionReadFull(EventSessionRead):
@@ -145,23 +146,28 @@ class EventSessionReadFull(EventSessionRead):
         from_attributes = True
 
 
-# class EventRegistrationWithEvent(BaseModel):
-#     id: uuid.UUID
-#     user_id: uuid.UUID
-#     status: EventRegistrationStatus
-#     session: EventSessionReadFull
+class EventSessionWithStatus(EventSessionRead):
+    status: EventRegistrationStatus | None = None
 
-#     class Config:
-#         from_attributes = True
+    class Config:
+        from_attributes = True
 
 
-# class EventRegistration(BaseModel):
-#     id: uuid.UUID
-#     user: UserReadShort
-#     status: EventRegistrationStatus
+class EventSessionRegistration(BaseModel):
+    id: uuid.UUID
+    user_id: uuid.UUID
+    user: EventUser
+    status: EventRegistrationStatus
 
-#     class Config:
-#         from_attributes = True
+    class Config:
+        from_attributes = True
+
+
+class EventSessionRegistrationFull(EventSessionRegistration):
+    session: EventSessionReadFull
+
+    class Config:
+        from_attributes = True
 
 
 class EventExpertCreate(BaseModel):
@@ -184,13 +190,11 @@ class EventExpertRead(EventExpertUpdate):
 class EventRead(EventReadShort):
     counterparty: CounterpartyInfo
     detail_image: ImageLink | None = None
-    registration_status: EventRegistrationStatus | None = None
     is_passed: bool
     users_count: int
     interested_users_count: int
     rating: float
     experts: List[EventExpertRead]
-    first_session_id: uuid.UUID
     has_sessions: bool
 
     class Config:

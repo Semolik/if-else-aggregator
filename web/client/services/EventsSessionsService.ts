@@ -2,12 +2,41 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { EventInvitationRead } from '../models/EventInvitationRead';
 import type { EventSessionRead } from '../models/EventSessionRead';
+import type { EventSessionRegistration } from '../models/EventSessionRegistration';
+import type { EventSessionRegistrationFull } from '../models/EventSessionRegistrationFull';
 import type { EventSessionUpdate } from '../models/EventSessionUpdate';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import { OpenAPI } from '../core/OpenAPI';
 import { request as __request } from '../core/request';
 export class EventsSessionsService {
+    /**
+     * Get User Events Registrations
+     * @param queryString
+     * @param status
+     * @param page
+     * @returns EventSessionRegistrationFull Successful Response
+     * @throws ApiError
+     */
+    public static getUserEventsRegistrationsEventsSessionsRegistrationsMeGet(
+        queryString?: string,
+        status: 'all' | 'upcoming' | 'past' | 'now' = 'all',
+        page: number = 1,
+    ): CancelablePromise<Array<EventSessionRegistrationFull>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/events/sessions/registrations/me',
+            query: {
+                'query_string': queryString,
+                'status': status,
+                'page': page,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
     /**
      * Get Event Session
      * @param sessionId
@@ -66,6 +95,82 @@ export class EventsSessionsService {
             url: '/events/sessions/{session_id}',
             path: {
                 'session_id': sessionId,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Create Event Invitation
+     * @param sessionId
+     * @param toUserId
+     * @returns EventInvitationRead Successful Response
+     * @throws ApiError
+     */
+    public static createEventInvitationEventsSessionsSessionIdInvitationsPost(
+        sessionId: string,
+        toUserId: string,
+    ): CancelablePromise<EventInvitationRead> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/events/sessions/{session_id}/invitations',
+            path: {
+                'session_id': sessionId,
+            },
+            query: {
+                'to_user_id': toUserId,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Register To Event Session
+     * @param sessionId
+     * @returns EventSessionRegistration Successful Response
+     * @throws ApiError
+     */
+    public static registerToEventSessionEventsSessionsSessionIdRegistrationsPost(
+        sessionId: string,
+    ): CancelablePromise<EventSessionRegistration> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/events/sessions/{session_id}/registrations',
+            path: {
+                'session_id': sessionId,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Get Event Session Registrations
+     * @param sessionId
+     * @param queryString
+     * @param page
+     * @param status
+     * @returns EventSessionRegistration Successful Response
+     * @throws ApiError
+     */
+    public static getEventSessionRegistrationsEventsSessionsSessionIdRegistrationsGet(
+        sessionId: string,
+        queryString?: string,
+        page: number = 1,
+        status: 'all' | 'pending' | 'accepted' | 'rejected' = 'all',
+    ): CancelablePromise<Array<EventSessionRegistration>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/events/sessions/{session_id}/registrations',
+            path: {
+                'session_id': sessionId,
+            },
+            query: {
+                'query_string': queryString,
+                'page': page,
+                'status': status,
             },
             errors: {
                 422: `Validation Error`,

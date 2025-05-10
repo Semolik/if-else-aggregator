@@ -30,10 +30,6 @@ async def set_event_info(
                     tag_id=tag.id,
                     user_id=current_user.id
                 ))
-            event_obj.registration_status = await events_crud.get_event_registration_status(
-                event_id=db_event.id,
-                user_id=current_user.id
-            )
         event_obj.interested_status = InterestedStatus(
             interested=interested
         )

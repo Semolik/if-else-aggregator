@@ -9,6 +9,7 @@ import type { EventExpertRead } from '../models/EventExpertRead';
 import type { EventRead } from '../models/EventRead';
 import type { EventReadFull } from '../models/EventReadFull';
 import type { EventSessionRead } from '../models/EventSessionRead';
+import type { EventSessionWithStatus } from '../models/EventSessionWithStatus';
 import type { EventUpdate } from '../models/EventUpdate';
 import type { ImageInfo } from '../models/ImageInfo';
 import type { InterestedStatus } from '../models/InterestedStatus';
@@ -166,12 +167,12 @@ export class EventService {
     /**
      * Get Event Sessions
      * @param eventId
-     * @returns EventSessionRead Successful Response
+     * @returns EventSessionWithStatus Successful Response
      * @throws ApiError
      */
     public static getEventSessionsEventsEventIdSessionsGet(
         eventId: string,
-    ): CancelablePromise<Array<EventSessionRead>> {
+    ): CancelablePromise<Array<EventSessionWithStatus>> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/events/{event_id}/sessions',
