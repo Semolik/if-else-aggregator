@@ -171,6 +171,40 @@ async def update_event(
             event=db_event,
             order=event.order
         )
+    sessions_count = await events_crud.get_event_sessions_count(
+        event_id=db_event.id
+    )
+    if not db_event.periodic:
+        if sessions_count > 1:
+            sessions = await events_crud.get_event_sessions(
+                event_id=db_event.id
+            )
+            for session in sessions:
+                await events_crud.delete(session)
+        if sessions_count == 0 or sessions_count > 1:
+            await events_crud.create_event_session(
+                event_id=db_event.id,
+                start_date=db_event.start_date,
+                end_date=db_event.end_date
+            )
+        else:
+            sessions = await events_crud.get_event_sessions(
+                event_id=db_event.id
+            )
+            await events_crud.update_event_session(
+                event_session=sessions[0],
+                start_date=db_event.start_date,
+                end_date=db_event.end_date
+            )
+    elif db_event.periodic:
+        out_of_range_sessions = await events_crud.get_event_sessions_out_of_range(
+            event_id=db_event.id,
+            start_date=db_event.start_date,
+            end_date=db_event.end_date
+        )
+        for session in out_of_range_sessions:
+            await events_crud.delete(session)
+
     return db_event
 
 
@@ -190,6 +224,43 @@ async def get_event(
         current_user=current_user,
         schema=EventRead
     )
+
+
+@api_router.get('/{event_id}/sessions/count', response_model=int)
+async def get_event_sessions_count(
+    event_id: uuid.UUID,
+    db=Depends(get_async_session),
+):
+    events_crud = EventsCRUD(db)
+    db_event = await events_crud.get_event_by_id(event_id, load_relations=True)
+    if not db_event:
+        raise HTTPException(status_code=404, detail="Мероприятие не найдено")
+    sessions_count = await events_crud.get_event_sessions_count(
+        event_id=event_id
+    )
+    return sessions_count
+
+
+@api_router.get('/{event_id}/sessions/out-of-range', response_model=int)
+async def get_event_sessions_out_of_range_count(
+    event_id: uuid.UUID,
+    db=Depends(get_async_session),
+    period_start: datetime = Query(...),
+    period_end: datetime = Query(...),
+    current_user: User = Depends(current_organizer)
+):
+    events_crud = EventsCRUD(db)
+    db_event = await events_crud.get_event_by_id(event_id, load_relations=True)
+    if not db_event:
+        raise HTTPException(status_code=404, detail="Мероприятие не найдено")
+    if db_event.counterparty.user_id != current_user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
+        raise HTTPException(status_code=403, detail="Нет доступа")
+    sessions_count = await events_crud.get_event_sessions_out_of_range_count(
+        event_id=event_id,
+        start_date=period_start,
+        end_date=period_end
+    )
+    return sessions_count
 
 
 @api_router.get('/{event_id}/sessions', response_model=List[EventSessionWithStatus])

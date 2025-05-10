@@ -908,3 +908,37 @@ class EventsCRUD(BaseCRUD):
         query = query.slice(start, end)
         result = await self.db.execute(query)
         return result.scalars().all()
+
+    async def get_event_sessions_out_of_range(
+        self,
+        event_id: uuid.UUID,
+        start_date: datetime,
+        end_date: datetime
+    ) -> List[EventSession]:
+        with self.db.no_autoflush:
+            query = select(EventSession).where(
+                EventSession.event_id == event_id,
+                or_(
+                    EventSession.start_date < start_date,
+                    EventSession.end_date > end_date
+                )
+            )
+            result = await self.db.execute(query)
+            return result.scalars().all()
+
+    async def get_event_sessions_out_of_range_count(
+        self,
+        event_id: uuid.UUID,
+        start_date: datetime,
+        end_date: datetime
+    ) -> int:
+        with self.db.no_autoflush:
+            query = select(func.count(EventSession.id)).where(
+                EventSession.event_id == event_id,
+                or_(
+                    EventSession.start_date < start_date,
+                    EventSession.end_date > end_date
+                )
+            )
+            result = await self.db.execute(query)
+            return result.scalar() or 0

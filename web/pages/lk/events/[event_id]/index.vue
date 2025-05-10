@@ -88,10 +88,10 @@
             </nuxt-link>
             <nuxt-link
                 class="selection-link"
-                v-if="!event.periodic"
+                v-if="first_session_id"
                 :to="{
                     name: routesNames.lk.sessionsEventSessionId,
-                    params: { event_session_id: event.first_session_id },
+                    params: { event_session_id: first_session_id },
                 }"
             >
                 Участники мероприятия
@@ -147,6 +147,7 @@
 </template>
 <script setup>
 import { routesNames } from "@typed-router";
+import { EventService } from "~/client";
 const { event_id } = useRoute().params;
 const event = inject("event");
 const sections = inject("sections");
@@ -194,6 +195,14 @@ const isEndsInStartDay = computed(() => {
         startDate.getFullYear() === endDate.getFullYear()
     );
 });
+const first_session_id = ref(null);
+if (!event.periodic) {
+    const sessions =
+        await EventService.getEventSessionsEventsEventIdSessionsGet(event_id);
+    if (sessions.length > 0) {
+        first_session_id.value = sessions[0].id;
+    }
+}
 </script>
 <style lang="scss" scoped>
 .event-page {

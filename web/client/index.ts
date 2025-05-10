@@ -87,6 +87,7 @@ export { EventService } from './services/EventService';
 export { EventInvitationsService } from './services/EventInvitationsService';
 export { EventsReviewsService } from './services/EventsReviewsService';
 export { EventsSessionsService } from './services/EventsSessionsService';
+export { EventsSessionsRegistrationsService } from './services/EventsSessionsRegistrationsService';
 export { ExpertsService } from './services/ExpertsService';
 export { FilesService } from './services/FilesService';
 export { GeoService } from './services/GeoService';

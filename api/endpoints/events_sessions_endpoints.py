@@ -75,8 +75,12 @@ async def delete_event_session(
         event_id=event_session.event_id
     )
     if sessions_count == 1:
-        raise HTTPException(
-            status_code=400, detail="Нельзя удалить единственную сессию мероприятия")
+        event = await events_crud.get_event_by_id(
+            event_id=event_session.event_id
+        )
+        if not event.periodic:
+            raise HTTPException(
+                status_code=400, detail="Нельзя удалить единственную сессию непериодического мероприятия")
     await events_crud.delete(event_session)
 
 

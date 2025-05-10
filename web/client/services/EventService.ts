@@ -165,6 +165,54 @@ export class EventService {
         });
     }
     /**
+     * Get Event Sessions Count
+     * @param eventId
+     * @returns number Successful Response
+     * @throws ApiError
+     */
+    public static getEventSessionsCountEventsEventIdSessionsCountGet(
+        eventId: string,
+    ): CancelablePromise<number> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/events/{event_id}/sessions/count',
+            path: {
+                'event_id': eventId,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Get Event Sessions Out Of Range Count
+     * @param eventId
+     * @param periodStart
+     * @param periodEnd
+     * @returns number Successful Response
+     * @throws ApiError
+     */
+    public static getEventSessionsOutOfRangeCountEventsEventIdSessionsOutOfRangeGet(
+        eventId: string,
+        periodStart: string,
+        periodEnd: string,
+    ): CancelablePromise<number> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/events/{event_id}/sessions/out-of-range',
+            path: {
+                'event_id': eventId,
+            },
+            query: {
+                'period_start': periodStart,
+                'period_end': periodEnd,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
      * Get Event Sessions
      * @param eventId
      * @returns EventSessionWithStatus Successful Response

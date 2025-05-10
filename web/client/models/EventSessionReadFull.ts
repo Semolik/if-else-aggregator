@@ -9,6 +9,7 @@ export type EventSessionReadFull = {
     registration_closed?: boolean;
     id: string;
     is_passed: boolean;
+    accepted_registrations_count: number;
     event: EventReadShort;
 };
 
