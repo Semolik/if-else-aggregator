@@ -1,7 +1,24 @@
 <template>
     <div class="session-registrations-page">
         <div class="session-registrations-page-content">
-            <UBreadcrumb :items="sections" />
+            <UBreadcrumb :items="sections" class="hidden md:block" />
+            <app-button
+                :to="
+                    event.periodic
+                        ? {
+                              name: routesNames.lk.sessionsEventSessionId,
+                              params: { event_session_id: session.id },
+                          }
+                        : {
+                              name: routesNames.lk.eventId.index,
+                              params: { event_id: event.id },
+                          }
+                "
+                class="mb-2 flex space-between items-center md:!hidden"
+                active
+            >
+                Назад
+            </app-button>
             <div class="page-head">Зарегистрированные участники</div>
             <app-input
                 class="search-input"
