@@ -5,6 +5,7 @@
 import type { EventInvitationRead } from '../models/EventInvitationRead';
 import type { EventSessionRead } from '../models/EventSessionRead';
 import type { EventSessionRegistration } from '../models/EventSessionRegistration';
+import type { EventSessionStats } from '../models/EventSessionStats';
 import type { EventSessionUpdate } from '../models/EventSessionUpdate';
 import type { EventSessionWithStatus } from '../models/EventSessionWithStatus';
 import type { UserReadShort } from '../models/UserReadShort';
@@ -68,6 +69,26 @@ export class EventsSessionsService {
         return __request(OpenAPI, {
             method: 'DELETE',
             url: '/events/sessions/{session_id}',
+            path: {
+                'session_id': sessionId,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Get Event Session Registration Stats
+     * @param sessionId
+     * @returns EventSessionStats Successful Response
+     * @throws ApiError
+     */
+    public static getEventSessionRegistrationStatsEventsSessionsSessionIdStatsGet(
+        sessionId: string,
+    ): CancelablePromise<EventSessionStats> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/events/sessions/{session_id}/stats',
             path: {
                 'session_id': sessionId,
             },

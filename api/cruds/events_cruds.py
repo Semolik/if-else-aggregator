@@ -976,3 +976,31 @@ class EventsCRUD(BaseCRUD):
             )
             result = await self.db.execute(query)
             return result.scalar() or 0
+
+    async def get_event_session_stats(
+        self,
+        session_id: uuid.UUID
+    ):
+        with self.db.no_autoflush:
+            # надо чтобы вернул объект с полями all, accepted, rejected, pending в одном запросе
+            query = select(
+                func.count(EventRegistration.id).label('all'),
+                func.count(case(
+                    (EventRegistration.status ==
+                     EventRegistrationStatus.ACCEPTED, 1),
+                    else_=None
+                )).label('accepted'),
+                func.count(case(
+                    (EventRegistration.status ==
+                     EventRegistrationStatus.REJECTED, 1),
+                    else_=None
+                )).label('rejected'),
+                func.count(case(
+                    (EventRegistration.status == EventRegistrationStatus.PENDING, 1),
+                    else_=None
+                )).label('pending')
+            ).where(
+                EventRegistration.session_id == session_id
+            )
+            result = await self.db.execute(query)
+            return result.first()

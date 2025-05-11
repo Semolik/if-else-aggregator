@@ -6,7 +6,7 @@ from cruds.users_crud import UsersCRUD
 from schemas.events_invitations import EventInvitationRead
 from models.events_models import EventRegistrationStatus
 from cruds.events_cruds import EventsCRUD
-from schemas.events import EventSessionRead, EventSessionRegistration, EventSessionRegistrationFull, EventSessionUpdate, EventSessionWithStatus
+from schemas.events import EventSessionRead, EventSessionRegistration, EventSessionRegistrationFull, EventSessionStats, EventSessionUpdate, EventSessionWithStatus
 from models.user_models import User, UserRole
 import uuid
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -92,6 +92,25 @@ async def delete_event_session(
             raise HTTPException(
                 status_code=400, detail="Нельзя удалить единственную сессию непериодического мероприятия")
     await events_crud.delete(event_session)
+
+
+@api_router.get('/{session_id}/stats', response_model=EventSessionStats)
+async def get_event_session_registration_stats(
+    session_id: uuid.UUID,
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_organizer),
+):
+    events_crud = EventsCRUD(db)
+    event_session = await events_crud.get_event_session_by_id(session_id)
+    if not event_session:
+        raise HTTPException(status_code=404, detail="Сессия не найдена")
+    if event_session.event.counterparty.user_id != current_user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
+        raise HTTPException(
+            status_code=403, detail="Нет доступа к этой сессии")
+    stats = await events_crud.get_event_session_stats(
+        session_id=session_id
+    )
+    return stats
 
 
 @api_router.post("/{session_id}/invitations", response_model=EventInvitationRead)

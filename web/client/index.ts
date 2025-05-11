@@ -50,6 +50,7 @@ export type { EventSessionRead } from './models/EventSessionRead';
 export type { EventSessionReadFull } from './models/EventSessionReadFull';
 export type { EventSessionRegistration } from './models/EventSessionRegistration';
 export type { EventSessionRegistrationFull } from './models/EventSessionRegistrationFull';
+export type { EventSessionStats } from './models/EventSessionStats';
 export type { EventSessionUpdate } from './models/EventSessionUpdate';
 export type { EventSessionWithStatus } from './models/EventSessionWithStatus';
 export type { EventUpdate } from './models/EventUpdate';

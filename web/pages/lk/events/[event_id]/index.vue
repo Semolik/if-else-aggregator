@@ -149,7 +149,7 @@
 import { routesNames } from "@typed-router";
 import { EventService } from "~/client";
 const { event_id } = useRoute().params;
-const event = inject("event");
+const event = await EventService.getEventFullEventsEventIdFullGet(event_id);
 const sections = inject("sections");
 const dateStart = computed(() => {
     const date = new Date(event.start_date);

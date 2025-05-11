@@ -166,7 +166,7 @@ const sections = computed(() => [
                       minute: "2-digit",
                   })}`,
                   to: {
-                      name: routesNames.lk.eventId.eventIdSessionsSessionId,
+                      name: routesNames.lk.sessionsEventSessionId,
                       params: { event_session_id: session.value.id },
                   },
               },

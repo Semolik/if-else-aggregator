@@ -1,5 +1,8 @@
 <template>
-    <nuxt-link class="user-card" :to="`/users/${user.id}`">
+    <nuxt-link
+        :class="['user-card', { 'with-link': !noLink }]"
+        :to="noLink ? '' : `/users/${user.id}`"
+    >
         <UAvatar
             :src="user.image"
             icon="material-symbols:image"
@@ -19,6 +22,10 @@ defineProps({
         type: Object,
         required: true,
     },
+    noLink: {
+        type: Boolean,
+        default: false,
+    },
 });
 </script>
 <style scoped lang="scss">
@@ -31,8 +38,14 @@ defineProps({
     border: 1px solid $border-color;
     border-radius: 20px;
 
-    &:hover {
+    &.with-hover:hover {
         border-color: black;
+    }
+    &:not(.with-link) {
+        cursor: default;
+        &:hover {
+            border-color: $senary-bg;
+        }
     }
 
     .field {

@@ -176,6 +176,16 @@ class EventSessionRegistrationFull(EventSessionRegistration):
         from_attributes = True
 
 
+class EventSessionStats(BaseModel):
+    all: int
+    accepted: int
+    rejected: int
+    pending: int
+
+    class Config:
+        from_attributes = True
+
+
 class EventExpertCreate(BaseModel):
     name: str
     position: str
