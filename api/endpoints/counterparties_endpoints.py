@@ -1,6 +1,7 @@
 from datetime import time
 from typing import List, Literal
 from pydantic import BaseModel
+from utilities.html import get_html_link
 from cruds.notifications_crud import NotificationsCRUD
 from utilities.counterparties import set_counterparty_favorite_status
 from cruds.tags_crud import TagsCRUD
@@ -10,7 +11,7 @@ from cruds.events_cruds import EventsCRUD
 from schemas.events import CityRead, EventRead, EventCreate, EventReadFull, InterestedStatus
 from cruds.users_crud import UsersCRUD
 from utilities.files import save_image
-from utilities.events import set_event_info
+from utilities.events import get_event_link, set_event_info
 from models.user_models import User, UserRole
 import uuid
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, Form
@@ -278,10 +279,11 @@ async def create_event(
     subscriptions = await counterparties_crud.get_counterparty_notification_subscriptions(
         counterparty_id=counterparty_id)
     for subscription in subscriptions:
+        html = f"Новое мероприятие {get_html_link(text=db_event.name,href=get_event_link(event_id=db_event.id))}" + \
+            f" у организатора {db_counterparty.last_accepted_request.name}"
         await NotificationsCRUD(db).create_notification(
             user_id=subscription.user_id,
-            text=f"Новое мероприятие {db_event.name}" +
-            f" у организатора {db_counterparty.last_accepted_request.name}"
+            text=html,
         )
     return await event_crud.get_event_by_id(db_event.id, load_relations=True)
 

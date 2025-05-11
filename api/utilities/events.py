@@ -34,3 +34,7 @@ async def set_event_info(
             interested=interested
         )
         return event_obj
+
+
+def get_event_link(event_id: int) -> str:
+    return f"/events/{event_id}"

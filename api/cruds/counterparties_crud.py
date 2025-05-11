@@ -509,6 +509,8 @@ class CounterpartiesCRUD(BaseCRUD):
     ) -> list[CounterpartyNotificationSubscription]:
         query = select(CounterpartyNotificationSubscription).where(
             CounterpartyNotificationSubscription.counterparty_id == counterparty_id
+        ).options(
+            selectinload(CounterpartyNotificationSubscription.user)
         )
         result = await self.db.execute(query)
         return result.scalars().all()

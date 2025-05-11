@@ -1,13 +1,12 @@
 
 from typing import List, Optional
 import uuid
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, WebSocket, WebSocketDisconnect
+from utilities.auth import get_user_from_cookie
+from core.websocket_manager import websocket_manager_instance
 from cruds.notifications_crud import NotificationsCRUD
 from schemas.notifications import NotificationRead
-from utilities.events import set_event_info
-from cruds.cities_crud import CitiesCRUD
-from utilities.cities import city_name_to_coordinates
-from core.users_controller import current_organizer, current_user
+from core.users_controller import current_user
 from models.user_models import User
 from db.session import get_async_session
 from core.config import settings
@@ -22,3 +21,38 @@ async def get_notifications(
 ):
     notifications_crud = NotificationsCRUD(db)
     return await notifications_crud.get_notifications(user_id=current_user.id)
+
+
+@api_router.websocket("/ws")
+async def websocket_notifications(
+    websocket: WebSocket,
+    current_user=Depends(get_user_from_cookie)
+):
+    await websocket.accept()
+    print(f"WebSocket connection established for user: {current_user.id}")
+    websocket_manager_instance.add_connection(websocket, current_user.id)
+    try:
+        while True:
+            await websocket.receive_text()
+    except WebSocketDisconnect:
+        websocket_manager_instance.remove_connection(websocket)
+
+
+@api_router.get("/unread-count", response_model=int)
+async def get_unread_notifications_count(
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_user),
+):
+    notifications_crud = NotificationsCRUD(db)
+    return await notifications_crud.get_unread_notifications_count(user_id=current_user.id)
+
+
+@api_router.post("/read-all", status_code=204)
+async def read_all_notifications(
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_user)
+):
+    notifications_crud = NotificationsCRUD(db)
+    await notifications_crud.read_all_notifications(
+        user_id=current_user.id
+    )
