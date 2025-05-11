@@ -216,17 +216,22 @@ export class EventService {
     /**
      * Get Event Sessions
      * @param eventId
+     * @param filterPast Фильтровать прошедшие сессии
      * @returns EventSessionWithStatus Successful Response
      * @throws ApiError
      */
     public static getEventSessionsEventsEventIdSessionsGet(
         eventId: string,
+        filterPast: boolean = false,
     ): CancelablePromise<Array<EventSessionWithStatus>> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/events/{event_id}/sessions',
             path: {
                 'event_id': eventId,
+            },
+            query: {
+                'filter_past': filterPast,
             },
             errors: {
                 422: `Validation Error`,
@@ -403,12 +408,12 @@ export class EventService {
     /**
      * Get My Event Review
      * @param eventId
-     * @returns ReadEventReviewShort Successful Response
+     * @returns any Successful Response
      * @throws ApiError
      */
     public static getMyEventReviewEventsEventIdReviewsMyGet(
         eventId: string,
-    ): CancelablePromise<ReadEventReviewShort> {
+    ): CancelablePromise<(ReadEventReviewShort | null)> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/events/{event_id}/reviews/my',

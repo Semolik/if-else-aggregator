@@ -255,8 +255,8 @@ async def get_event_sessions_out_of_range_count(
         raise HTTPException(status_code=403, detail="Нет доступа")
     sessions_count = await events_crud.get_event_sessions_out_of_range_count(
         event_id=event_id,
-        start_date=period_start,
-        end_date=period_end
+        start_date=period_start.replace(tzinfo=None),
+        end_date=period_end.replace(tzinfo=None)
     )
     return sessions_count
 
@@ -264,6 +264,8 @@ async def get_event_sessions_out_of_range_count(
 @api_router.get('/{event_id}/sessions', response_model=List[EventSessionWithStatus])
 async def get_event_sessions(
     event_id: uuid.UUID,
+    filter_past: bool = Query(
+        False, description="Фильтровать прошедшие сессии"),
     db=Depends(get_async_session),
     current_user: User = Depends(optional_current_user),
 ):
@@ -272,7 +274,8 @@ async def get_event_sessions(
     if not db_event:
         raise HTTPException(status_code=404, detail="Мероприятие не найдено")
     sessions = await events_crud.get_event_sessions(
-        event_id=event_id
+        event_id=event_id,
+        filter_past=filter_past
     )
     sessions_objects = []
     for session in sessions:
@@ -458,7 +461,7 @@ async def create_event_review(
     )
 
 
-@api_router.get('/{event_id}/reviews/my', response_model=ReadEventReviewShort)
+@api_router.get('/{event_id}/reviews/my', response_model=ReadEventReviewShort | None)
 async def get_my_event_review(
     event_id: uuid.UUID,
     db=Depends(get_async_session),

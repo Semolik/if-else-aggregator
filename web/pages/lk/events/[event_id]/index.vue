@@ -90,7 +90,7 @@
                 class="selection-link"
                 v-if="first_session_id"
                 :to="{
-                    name: routesNames.lk.sessionsEventSessionId,
+                    name: routesNames.lk.sessionsEventSessionIdRegistrations,
                     params: { event_session_id: first_session_id },
                 }"
             >

@@ -36,16 +36,16 @@ defineProps({
 </script>
 <style scoped lang="scss">
 .form-container {
+    display: flex;
     flex-direction: column;
     gap: 10px;
     width: 100%;
 
     &.full-height {
-        height: 100%;
         min-height: min-content;
-
+        height: 100%;
         .form-wrapper {
-            height: 100%;
+            flex-grow: 1;
             min-height: min-content;
         }
     }

@@ -37,7 +37,11 @@ class EventsCRUD(BaseCRUD):
         periodic: bool = False,
         use_marking: bool = False,
     ) -> Event:
-
+        if periodic:
+            start_date = start_date.replace(
+                hour=0, minute=0, second=0, microsecond=0)
+            end_date = end_date.replace(
+                hour=23, minute=59, second=59, microsecond=999999)
         event = await self.create(Event(
             name=name,
             link=link,
@@ -104,6 +108,11 @@ class EventsCRUD(BaseCRUD):
         tags_ids: List[uuid.UUID],
         use_marking: bool,
     ) -> Event:
+        if periodic:
+            start_date = start_date.replace(
+                hour=0, minute=0, second=0, microsecond=0)
+            end_date = end_date.replace(
+                hour=23, minute=59, second=59, microsecond=999999)
         event.name = name
         event.description = description
         event.start_date = start_date
@@ -750,12 +759,16 @@ class EventsCRUD(BaseCRUD):
 
     async def get_event_sessions(
         self,
-        event_id: uuid.UUID
+        event_id: uuid.UUID,
+        filter_past: bool = False,
     ) -> List[EventSession]:
         with self.db.no_autoflush:
             query = select(EventSession).where(
                 EventSession.event_id == event_id
             ).order_by(EventSession.start_date)
+            if filter_past:
+                query = query.where(
+                    func.date(EventSession.start_date) >= func.current_date())
             result = await self.db.execute(query)
             return result.scalars().all()
 

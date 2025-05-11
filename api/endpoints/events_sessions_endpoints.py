@@ -49,6 +49,16 @@ async def update_event_session(
     if event_session.event.counterparty.user_id != current_user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
         raise HTTPException(
             status_code=403, detail="Нет доступа к этой сессии")
+    sessions_count = await events_crud.get_event_sessions_count(
+        event_id=event_session.event_id
+    )
+    if sessions_count == 1:
+        event = await events_crud.get_event_by_id(
+            event_id=event_session.event_id
+        )
+        if not event.periodic and (event_session.start_date != session_data.start_date or event_session.end_date != session_data.end_date):
+            raise HTTPException(
+                status_code=400, detail="Нельзя редактировать единственную сессию непериодического мероприятия")
     updated_session = await events_crud.update_event_session(
         event_session=event_session,
         start_date=session_data.start_date.replace(tzinfo=None),
@@ -68,7 +78,7 @@ async def delete_event_session(
     event_session = await events_crud.get_event_session_by_id(session_id)
     if not event_session:
         raise HTTPException(status_code=404, detail="Сессия не найдена")
-    if event_session.event.user_id != current_user.id:
+    if event_session.event.counterparty.user_id != current_user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
         raise HTTPException(
             status_code=403, detail="Нет доступа к этой сессии")
     sessions_count = await events_crud.get_event_sessions_count(

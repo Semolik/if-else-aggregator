@@ -9,5 +9,6 @@ export type EventSessionRead = {
     id: string;
     is_passed: boolean;
     accepted_registrations_count: number;
+    event_id: string;
 };
 

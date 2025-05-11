@@ -113,8 +113,8 @@ class EventSession(Base):
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     event_id = Column(UUID(as_uuid=True), ForeignKey(
         "events.id", ondelete="CASCADE"), nullable=False)
-    start_date = Column(DateTime, nullable=False)
-    end_date = Column(DateTime, nullable=False)
+    start_date = Column(DateTime(timezone=False), nullable=False)
+    end_date = Column(DateTime(timezone=False), nullable=False)
     event = relationship(
         "Event", foreign_keys=[event_id], single_parent=True
     )
@@ -165,8 +165,8 @@ class Event(Base):
         Category.id, onupdate="CASCADE", ondelete="CASCADE"), nullable=False)
     category = relationship(
         Category, foreign_keys=[category_id])
-    start_date = Column(DateTime, nullable=False)
-    end_date = Column(DateTime, nullable=False)
+    start_date = Column(DateTime(timezone=False), nullable=False)
+    end_date = Column(DateTime(timezone=False), nullable=False)
     online = Column(Boolean, nullable=False)
     link = Column(String, nullable=False, default="")
     coordinates = Column(Geometry('POINT'), nullable=True)

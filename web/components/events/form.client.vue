@@ -62,20 +62,6 @@
                     />
                 </div>
 
-                <UCheckbox
-                    v-model="periodic"
-                    color="neutral"
-                    :style="{ '--ui-border-accented': 'black' }"
-                    label="Повторяющееся мероприятие"
-                />
-                <UCheckbox
-                    v-model="use_marking"
-                    color="neutral"
-                    :style="{ '--ui-border-accented': 'black' }"
-                    label="Помечать на карте"
-                    description="Если мероприятие хотят посетить известные люди"
-                />
-
                 <app-input
                     v-model="startDate"
                     label="Дата начала мероприятия"
@@ -90,20 +76,30 @@
                     :type="periodic ? 'date' : 'datetime-local'"
                     :min="minDate"
                     white
+                /><UCheckbox
+                    v-model="registrationClosed"
+                    color="neutral"
+                    :style="{ '--ui-border-accented': 'black' }"
+                    label="Закрыть регистрацию на мероприятие"
+                    v-if="session"
                 />
+
                 <app-input
                     label="Сортировка"
                     white
                     v-model="order"
                     type="number"
+                    v-if="authStore.isModeratorOrAdmin"
                 />
+
                 <teleport
                     :to="teleportButton"
                     v-if="teleportButton"
                     :disabled="$viewport.isGreaterThan('md')"
                 >
                     <app-button
-                        v-if="periodic && event"
+                        class="mt-auto"
+                        v-if="event?.periodic"
                         :active="event?.periodic"
                         :to="{ name: routesNames.lk.eventId.eventIdSessions }"
                     >
@@ -111,8 +107,8 @@
                     </app-button>
                     <app-button
                         :active="buttonActive"
-                        class="mt-auto"
                         @click="save"
+                        :class="{ 'mt-auto': !event?.periodic }"
                     >
                         {{ eventId ? "Сохранить" : "Создать" }} мероприятие
                     </app-button>
@@ -135,6 +131,21 @@
                     :validator="(value) => value.length > 0"
                     @validationState="(state) => (nameIsValid = state)"
                 />
+                <div class="flex gap-1 flex-col">
+                    <UCheckbox
+                        v-model="periodic"
+                        color="neutral"
+                        :style="{ '--ui-border-accented': 'black' }"
+                        label="Повторяющееся мероприятие"
+                    />
+                    <UCheckbox
+                        v-model="use_marking"
+                        color="neutral"
+                        :style="{ '--ui-border-accented': 'black' }"
+                        label="Помечать на карте"
+                        description="Если мероприятие хотят посетить известные люди"
+                    />
+                </div>
                 <app-input
                     v-model="link"
                     label="Ссылка на внешний ресурс"
@@ -203,7 +214,7 @@
                 </div>
 
                 <div
-                    class="flex flex-col gap-1 flex-grow"
+                    class="flex flex-col gap-1"
                     v-if="selectedFormat === 'online'"
                 >
                     <div class="event-form-label">
@@ -233,7 +244,7 @@
                 </div>
 
                 <div
-                    class="flex flex-col gap-1 flex-grow"
+                    class="flex flex-col gap-1"
                     v-if="selectedFormat === 'offline'"
                 >
                     <div class="event-form-label">
@@ -309,6 +320,34 @@
                     </div>
                 </template>
             </UModal>
+            <UModal
+                v-model:open="approveChangesModalOpen"
+                title="Подтвердите изменения"
+                ><template #body>
+                    <div class="flex flex-col gap-4">
+                        <div>{{ approveChangesModalText }}</div>
+                        <div class="grid gap-4 grid-cols-2">
+                            <app-button
+                                red
+                                active
+                                @click="
+                                    approveChanges = true;
+                                    approveChangesModalOpen = false;
+                                    save();
+                                "
+                            >
+                                Да
+                            </app-button>
+                            <app-button
+                                active
+                                @click="approveChangesModalOpen = false"
+                            >
+                                Нет
+                            </app-button>
+                        </div>
+                    </div>
+                </template>
+            </UModal>
         </div>
     </app-form>
 </template>
@@ -319,9 +358,13 @@ import {
     CategoriesService,
     CounterpartiesService,
     EventService,
+    EventsSessionsService,
 } from "~/client";
+import { useAuthStore } from "@/stores/auth";
+
 import { routesNames } from "@typed-router";
 import L from "leaflet";
+const authStore = useAuthStore();
 const props = defineProps({
     counterpartyId: {
         type: String,
@@ -375,6 +418,7 @@ const description = ref("");
 const order = ref(0);
 const now = new Date();
 const periodic = ref(false);
+const session = ref(null);
 const use_marking = ref(false);
 if (now.getMinutes() !== 0) {
     now.setHours(now.getHours() + 1, 0, 0, 0);
@@ -387,24 +431,16 @@ const imageUrl = ref("");
 const blobImage = ref(null);
 
 const start = new Date();
-const endDate = ref(
-    isoDateToString(
-        start.getTime() - start.getTimezoneOffset() * 60000 + 3600000
-    )
-);
+const endDate = ref(isoDateToString(start.getTime()));
 const minDate = ref(endDate.value);
 watch(startDate, (value) => {
     if (new Date(value) > new Date(endDate.value)) {
         const newEnd = new Date(new Date(value).getTime() + 3600000);
-        endDate.value = isoDateToString(
-            newEnd.getTime() - newEnd.getTimezoneOffset() * 60000
-        );
+        endDate.value = isoDateToString(newEnd.getTime());
     }
     if (periodic.value) {
         const newEnd = new Date(new Date(value).getTime() + 86400000);
-        minDate.value = isoDateToString(
-            newEnd.getTime() - newEnd.getTimezoneOffset() * 60000
-        ).slice(0, 10);
+        minDate.value = isoDateToString(newEnd.getTime()).slice(0, 10);
     } else {
         minDate.value = isoDateToString(
             new Date(value).getTime() -
@@ -502,7 +538,7 @@ watch(selectedCity, validateCity);
 const categories = ref([]);
 const categoriesSearchTerm = ref("");
 const category_id = ref(null);
-
+const registrationClosed = ref(false);
 const categoriesIsValid = ref(true);
 const validateCategories = () => {
     if (category_id.value === null) {
@@ -517,7 +553,7 @@ const locationsSearchLoading = ref(false);
 const locationsSearchTerm = ref("");
 const searchLocations = ref([]);
 const locationsSearchTermDebounced = debouncedRef(locationsSearchTerm, 300);
-let request_id = ref(0);
+const request_id = ref(0);
 watch(
     locationsSearchTermDebounced,
     async (value) => {
@@ -636,6 +672,9 @@ function areSetsEqual(set1, set2) {
     return true;
 }
 const deleteDetailImage = ref(false);
+const approveChanges = ref(false);
+const approveChangesModalOpen = ref(false);
+const approveChangesModalText = ref("");
 const formIsChanged = computed(() => {
     if (!event.value) {
         return true;
@@ -661,11 +700,45 @@ const formIsChanged = computed(() => {
         category_id.value.value !== event.value.category_id ||
         use_marking.value !== event.value.use_marking ||
         (files.value.length > 0 && !event.value.detail_image) ||
-        deleteDetailImage.value
+        deleteDetailImage.value ||
+        (session.value &&
+            registrationClosed.value !== session.value.registration_closed)
     );
 });
-
-const setEventData = (event) => {
+const isRequireApproveChanges = computedAsync(async () => {
+    if (event.value.periodic !== periodic.value) {
+        approveChangesModalText.value = `Вы изменили тип мероприятия ${
+            periodic.value ? "на повторяющееся" : "на единоразовое"
+        }.
+            Это действие удалит все записи на мероприятие, которые уже были созданы. Вы уверены, что хотите продолжить?`;
+        return true;
+    }
+    if (
+        event.value.start_date !== startDate.value ||
+        event.value.end_date !== endDate.value
+    ) {
+        let startDateValue = new Date(startDate.value);
+        let endDateValue = new Date(endDate.value);
+        startDateValue.setHours(
+            startDateValue.getHours() - startDateValue.getTimezoneOffset() / 60
+        );
+        endDateValue.setHours(
+            endDateValue.getHours() - endDateValue.getTimezoneOffset() / 60
+        );
+        const removeCount =
+            await EventService.getEventSessionsOutOfRangeCountEventsEventIdSessionsOutOfRangeGet(
+                event.value.id,
+                startDateValue.toISOString(),
+                endDateValue.toISOString()
+            );
+        if (removeCount > 0) {
+            approveChangesModalText.value = `Вы изменили даты мероприятия. Это действие удалит ${removeCount} cессий, которые не попадают в новый диапазон дат. Вы уверены, что хотите продолжить?`;
+            return true;
+        }
+    }
+    return false;
+});
+const setEventData = async (event) => {
     name.value = event.name;
     description.value = event.description;
     startDate.value = event.start_date.slice(0, periodic.value ? 10 : 16);
@@ -674,6 +747,21 @@ const setEventData = (event) => {
     link.value = event.link;
     periodic.value = event.periodic;
     order.value = event.order;
+    if (!event.periodic) {
+        if (!session.value) {
+            let eventSessions =
+                await EventService.getEventSessionsEventsEventIdSessionsGet(
+                    event.id
+                );
+
+            if (eventSessions.length > 0) {
+                session.value = eventSessions[0];
+                registrationClosed.value = session.value.registration_closed;
+            }
+        }
+    } else {
+        session.value = null;
+    }
     if (event.city) {
         selectedCity.value = {
             label: event.city.name,
@@ -723,7 +811,7 @@ if (props.eventId) {
         props.eventId
     );
     event.value = prepareDates(eventData);
-    setEventData(event.value);
+    await setEventData(event.value);
 }
 watch(periodic, (value) => {
     if (!value) {
@@ -737,9 +825,7 @@ watch(periodic, (value) => {
             const newEnd = new Date(
                 new Date(startDate.value).getTime() + 3600000
             );
-            endDate.value = isoDateToString(
-                newEnd.getTime() - newEnd.getTimezoneOffset() * 60000
-            );
+            endDate.value = isoDateToString(newEnd.getTime());
         }
     } else {
         if (startDate.value.length === 16) {
@@ -752,9 +838,7 @@ watch(periodic, (value) => {
             const newEnd = new Date(
                 new Date(startDate.value).getTime() + 86400000
             );
-            endDate.value = isoDateToString(
-                newEnd.getTime() - newEnd.getTimezoneOffset() * 60000
-            ).slice(0, 10);
+            endDate.value = isoDateToString(newEnd.getTime()).slice(0, 10);
         }
     }
 });
@@ -817,6 +901,14 @@ const { $toast } = useNuxtApp();
 const save = async () => {
     if (!buttonActive.value) {
         return;
+    }
+    if (isRequireApproveChanges.value && !approveChanges.value) {
+        approveChangesModalOpen.value = true;
+        return;
+    }
+    if (approveChanges.value) {
+        approveChangesModalOpen.value = false;
+        approveChanges.value = false;
     }
     if (event.value) {
         if (blobImage.value) {
@@ -915,7 +1007,7 @@ const save = async () => {
                 eventData
             );
             event.value = prepareDates(newData);
-            setEventData(event.value);
+            await setEventData(event.value);
         } else {
             const requestData = {
                 event: JSON.stringify(eventData),
@@ -935,6 +1027,16 @@ const save = async () => {
                     counterpartyId: counterpartyId,
                 },
             });
+        }
+        if (session.value) {
+            session.value =
+                await EventsSessionsService.updateEventSessionEventsSessionsSessionIdPut(
+                    session.value.id,
+                    {
+                        ...session.value,
+                        registration_closed: registrationClosed.value,
+                    }
+                );
         }
     } catch (e) {
         $toast.error(HandleOpenApiError(e).message);

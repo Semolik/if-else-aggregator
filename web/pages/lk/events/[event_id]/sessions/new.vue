@@ -1,3 +1,6 @@
 <template>
-    <app-form fullHeight headline="Создание сессии"></app-form>
+    <events-session-form :event_id="event_id" />
 </template>
+<script setup>
+const { event_id } = useRoute().params;
+</script>
