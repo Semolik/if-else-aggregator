@@ -158,6 +158,7 @@ class Event(Base):
     counterparty_id = Column(UUID(as_uuid=True), ForeignKey(
         "counterparties.id", onupdate="CASCADE", ondelete="CASCADE"
     ), nullable=False)
+    use_marking = Column(Boolean, nullable=False, server_default='false')
     counterparty = relationship(
         'Counterparty', foreign_keys=[counterparty_id])
     category_id = Column(UUID(as_uuid=True), ForeignKey(
@@ -211,7 +212,7 @@ class Event(Base):
     )
 
     rating = column_property(
-        select(func.coalesce(func.avg(EventReview.rating), 0)).where(
+        select(func.round(func.coalesce(func.avg(EventReview.rating), 0), 2)).where(
             EventReview.event_id == id).correlate_except(EventReview).label("rating")
     )
     reviews_count = column_property(

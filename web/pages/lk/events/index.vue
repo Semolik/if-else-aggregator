@@ -31,6 +31,7 @@
                         params: { event_id: event.id },
                     }"
                 />
+
                 <div v-if="!searchResults.length" class="empty-results">
                     <div class="text-lg text-gray-500">Ничего не найдено</div>
                 </div>

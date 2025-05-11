@@ -45,6 +45,7 @@ export type { EventRead } from './models/EventRead';
 export type { EventReadFull } from './models/EventReadFull';
 export type { EventReadShort } from './models/EventReadShort';
 export { EventRegistrationStatus } from './models/EventRegistrationStatus';
+export type { EventSessionCreate } from './models/EventSessionCreate';
 export type { EventSessionRead } from './models/EventSessionRead';
 export type { EventSessionReadFull } from './models/EventSessionReadFull';
 export type { EventSessionRegistration } from './models/EventSessionRegistration';

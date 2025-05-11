@@ -20,6 +20,7 @@ export type EventRead = {
     city_id?: (string | null);
     category_id: string;
     order?: number;
+    use_marking: boolean;
     id: string;
     tags: Array<TagRead>;
     periodic: boolean;

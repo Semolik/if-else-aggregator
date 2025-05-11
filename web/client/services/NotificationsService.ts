@@ -18,4 +18,26 @@ export class NotificationsService {
             url: '/notifications/',
         });
     }
+    /**
+     * Get Unread Notifications Count
+     * @returns number Successful Response
+     * @throws ApiError
+     */
+    public static getUnreadNotificationsCountNotificationsUnreadCountGet(): CancelablePromise<number> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/notifications/unread-count',
+        });
+    }
+    /**
+     * Read All Notifications
+     * @returns void
+     * @throws ApiError
+     */
+    public static readAllNotificationsNotificationsReadAllPost(): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/notifications/read-all',
+        });
+    }
 }

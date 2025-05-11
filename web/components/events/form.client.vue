@@ -62,34 +62,20 @@
                     />
                 </div>
 
-                <div class="format-selector">
-                    <div class="event-form-label">
-                        Повторяющееся мероприятие
-                    </div>
-                    <UTabs
-                        color="neutral"
-                        :content="false"
-                        :items="[
-                            {
-                                label: 'Нет',
-                                value: 'N',
-                            },
-                            {
-                                label: 'Да',
-                                value: 'Y',
-                            },
-                        ]"
-                        :modelValue="periodic ? 'Y' : 'N'"
-                        @update:model-value="
-                            (value) => {
-                                periodic = value === 'Y';
-                            }
-                        "
-                    />
-                </div>
-                <app-button v-if="periodic && event" :active="event?.periodic">
-                    Периодичность
-                </app-button>
+                <UCheckbox
+                    v-model="periodic"
+                    color="neutral"
+                    :style="{ '--ui-border-accented': 'black' }"
+                    label="Повторяющееся мероприятие"
+                />
+                <UCheckbox
+                    v-model="use_marking"
+                    color="neutral"
+                    :style="{ '--ui-border-accented': 'black' }"
+                    label="Помечать на карте"
+                    description="Если мероприятие хотят посетить известные люди"
+                />
+
                 <app-input
                     v-model="startDate"
                     label="Дата начала мероприятия"
@@ -116,6 +102,13 @@
                     v-if="teleportButton"
                     :disabled="$viewport.isGreaterThan('md')"
                 >
+                    <app-button
+                        v-if="periodic && event"
+                        :active="event?.periodic"
+                        :to="{ name: routesNames.lk.eventId.eventIdSessions }"
+                    >
+                        Периодичность
+                    </app-button>
                     <app-button
                         :active="buttonActive"
                         class="mt-auto"
@@ -382,6 +375,7 @@ const description = ref("");
 const order = ref(0);
 const now = new Date();
 const periodic = ref(false);
+const use_marking = ref(false);
 if (now.getMinutes() !== 0) {
     now.setHours(now.getHours() + 1, 0, 0, 0);
 }
@@ -665,6 +659,7 @@ const formIsChanged = computed(() => {
         !areSetsEqual(set1, set2) ||
         blobImage.value ||
         category_id.value.value !== event.value.category_id ||
+        use_marking.value !== event.value.use_marking ||
         (files.value.length > 0 && !event.value.detail_image) ||
         deleteDetailImage.value
     );
@@ -889,6 +884,7 @@ const save = async () => {
         link: link.value,
         order: order.value,
         periodic: periodic.value,
+        use_marking: use_marking.value,
         location:
             selectedFormat.value === "online"
                 ? selectedCity.value.label

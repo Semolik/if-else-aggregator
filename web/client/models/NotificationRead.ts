@@ -6,7 +6,7 @@ export type NotificationRead = {
     id: string;
     user_id: string;
     created_at: string;
-    is_read: string;
+    is_read: boolean;
     text: string;
 };
 

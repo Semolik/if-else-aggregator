@@ -35,6 +35,7 @@ class EventsCRUD(BaseCRUD):
         category_id: uuid.UUID,
         order: int = 0,
         periodic: bool = False,
+        use_marking: bool = False,
     ) -> Event:
 
         event = await self.create(Event(
@@ -48,6 +49,7 @@ class EventsCRUD(BaseCRUD):
             category_id=category_id,
             detail_image_id=detail_image_id,
             online=online,
+            use_marking=use_marking,
             location=location,
             periodic=periodic,
             coordinates=ST_GeomFromText(
@@ -99,7 +101,8 @@ class EventsCRUD(BaseCRUD):
         longitude: Optional[float],
         city_id: Optional[uuid.UUID],
         periodic: bool,
-        tags_ids: List[uuid.UUID]
+        tags_ids: List[uuid.UUID],
+        use_marking: bool,
     ) -> Event:
         event.name = name
         event.description = description
@@ -109,6 +112,7 @@ class EventsCRUD(BaseCRUD):
         event.online = online
         event.periodic = periodic
         event.location = location
+        event.use_marking = use_marking
         event.coordinates = ST_GeomFromText(
             f'POINT({longitude} {latitude})', 4326) if latitude and longitude else None
         event.city_id = city_id

@@ -290,4 +290,29 @@ export class CounterpartiesService {
             },
         });
     }
+    /**
+     * Update Counterparty Subscription Status
+     * @param counterpartyId
+     * @param status
+     * @returns boolean Successful Response
+     * @throws ApiError
+     */
+    public static updateCounterpartySubscriptionStatusCounterpartiesCounterpartyIdSubscribePut(
+        counterpartyId: string,
+        status: boolean,
+    ): CancelablePromise<boolean> {
+        return __request(OpenAPI, {
+            method: 'PUT',
+            url: '/counterparties/{counterparty_id}/subscribe',
+            path: {
+                'counterparty_id': counterpartyId,
+            },
+            query: {
+                'status': status,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
 }

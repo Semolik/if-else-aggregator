@@ -8,6 +8,7 @@ import type { CreateEventReview } from '../models/CreateEventReview';
 import type { EventExpertRead } from '../models/EventExpertRead';
 import type { EventRead } from '../models/EventRead';
 import type { EventReadFull } from '../models/EventReadFull';
+import type { EventSessionCreate } from '../models/EventSessionCreate';
 import type { EventSessionRead } from '../models/EventSessionRead';
 import type { EventSessionWithStatus } from '../models/EventSessionWithStatus';
 import type { EventUpdate } from '../models/EventUpdate';
@@ -241,7 +242,7 @@ export class EventService {
      */
     public static createEventSessionEventsEventIdSessionsPost(
         eventId: string,
-        requestBody: EventSessionRead,
+        requestBody: EventSessionCreate,
     ): CancelablePromise<EventSessionRead> {
         return __request(OpenAPI, {
             method: 'POST',

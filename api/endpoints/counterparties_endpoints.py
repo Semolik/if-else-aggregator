@@ -263,6 +263,7 @@ async def create_event(
         location=event.location,
         latitude=event.latitude,
         longitude=event.longitude,
+        use_marking=event.use_marking,
         category_id=event.category_id,
         city_id=city_id,
         periodic=event.periodic,

@@ -95,7 +95,7 @@ class Counterparty(Base):
     )
 
     rating = column_property(
-        select(func.coalesce(func.avg(EventReview.rating), 0))
+        select(func.round(func.coalesce(func.avg(EventReview.rating), 0), 2))
         .join(Event, Event.id == EventReview.event_id)
         .where(Event.counterparty_id == id)
         .correlate_except(EventReview)

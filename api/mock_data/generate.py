@@ -18,7 +18,7 @@ from models.files_models import File, Image
 from cruds.base_crud import BaseCRUD
 from cruds.tags_crud import TagsCRUD
 from cruds.cities_crud import CitiesCRUD
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 import os
 from core.users_controller import current_admin
 from bs4 import BeautifulSoup
@@ -96,6 +96,37 @@ cities = [
         'longitude': 36.2626
     },
 ]
+
+
+@api_router.post('/{event_id}/reviews/generate')
+async def generate_event_reviews(
+    event_id: uuid.UUID,
+    count: int,
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_admin),
+):
+    events_crud = EventsCRUD(db)
+    db_event = await events_crud.get_event_by_id(event_id, load_relations=True)
+    if not db_event:
+        raise HTTPException(status_code=404, detail="Мероприятие не найдено")
+    for _ in range(count):
+        name = fake.name()
+        email = fake.email()
+        password = ''.join([random.choice(ascii_letters)
+                            for _ in range(10)])
+        user = await create_user(
+            email=email,
+            password=password,
+            name=name,
+            role=UserRole.USER,
+            is_verified=True,
+        )
+        await events_crud.create_event_review(
+            event_id=event_id,
+            user_id=user.id,
+            text=fake.text(),
+            rating=random.randint(1, 5)
+        )
 
 
 @api_router.post("/generate")

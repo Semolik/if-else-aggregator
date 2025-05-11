@@ -1,15 +1,43 @@
 <template>
     <div class="comment-block">
         <div class="user-info">
-            <UAvatar :src="comment.user.image" size="2xl" />
-            <div class="block">
-                <p>{{ comment.user.name }}</p>
-                <div class="stars">
-                    <div :class="['star', { active: index <= comment.rating }]" v-for="index in 5">
-                        <Icon :name="index <= comment.rating
-                                ? 'material-symbols:star'
-                                : 'material-symbols:star-outline'
-                            " class="star-icon" />
+            <UAvatar
+                :src="comment.user.image"
+                size="3xl"
+                :alt="comment.user.name"
+            />
+            <div class="block w-full">
+                <div class="flex flex-col">
+                    <div class="user-name">
+                        {{ comment.user.name }}
+                    </div>
+                    <div class="stars">
+                        <div
+                            :class="[
+                                'star',
+                                { active: index <= comment.rating },
+                            ]"
+                            v-for="index in 5"
+                        >
+                            <Icon
+                                :name="
+                                    index <= comment.rating
+                                        ? 'material-symbols:star'
+                                        : 'material-symbols:star-outline'
+                                "
+                                class="star-icon"
+                            />
+                        </div>
+                    </div>
+                </div>
+                <div class="actions" v-if="edit">
+                    <div class="action">
+                        <Icon name="material-symbols:edit" />
+                        Редактировать
+                    </div>
+                    <div class="action">
+                        <Icon name="material-symbols:delete" />
+                        Удалить
                     </div>
                 </div>
             </div>
@@ -20,10 +48,15 @@
     </div>
 </template>
 <script setup>
-defineProps({comment:{
-    type: Object,
-    required: true,
-}})
+defineProps({
+    comment: {
+        type: Object,
+        required: true,
+    },
+    edit: {
+        type: Boolean,
+    },
+});
 </script>
 <style scoped lang="scss">
 .comment-block {
@@ -36,7 +69,12 @@ defineProps({comment:{
 
         .block {
             display: flex;
-            flex-direction: column;
+
+            .user-name {
+                font-weight: 600;
+                font-size: 16px;
+                line-height: 24px;
+            }
 
             .stars {
                 display: flex;
@@ -57,10 +95,32 @@ defineProps({comment:{
             border-radius: 50%;
         }
     }
+    .actions {
+        margin-left: auto;
+        display: flex;
+        gap: 10px;
+        height: min-content;
+
+        .action {
+            display: flex;
+            gap: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            background: $tertiary-bg;
+
+            padding: 5px 10px;
+            align-items: center;
+            border-radius: 20px;
+
+            &:hover {
+                background: $quinary-bg;
+                color: $text-color;
+            }
+        }
+    }
 
     .review {
         margin-top: 10px;
     }
-
 }
 </style>

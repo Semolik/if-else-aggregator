@@ -1,14 +1,12 @@
 from datetime import datetime
 from typing import List, Literal
-from endpoints.users_endpoints import build_friend_object
-from schemas.users import EventUser, UserReadShort
 from cruds.tags_crud import TagsCRUD
 from utilities.cities import city_name_to_coordinates, coordinates_to_city_name
 from cruds.cities_crud import CitiesCRUD
 from utilities.events import set_event_info
 from schemas.files import ImageInfo
 from cruds.events_cruds import EventsCRUD
-from schemas.events import CreateEventReview, EventRead, EventReadFull, EventSessionCreate, EventSessionRead, EventSessionRegistrationFull, EventSessionWithStatus, EventUpdate, InterestedStatus, ReadEventReviewShort
+from schemas.events import CreateEventReview, EventRead, EventReadFull, EventSessionCreate, EventSessionRead, EventSessionWithStatus, EventUpdate, InterestedStatus, ReadEventReviewShort
 from utilities.files import save_image, validate_content_length
 from models.user_models import User, UserRole
 import uuid
@@ -16,9 +14,8 @@ from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from core.users_controller import current_user, current_organizer, optional_current_user
 from db.session import get_async_session
 from cruds.category_crud import CategoriesCRUD
-from models.events_models import EventRegistrationStatus
-# from endpoints.event_users_endpoints import api_router as event_users_router
 from endpoints.event_experts_endpoints import api_router as event_experts_router
+
 
 api_router = APIRouter(
     prefix="/events", tags=["event"])
@@ -165,6 +162,7 @@ async def update_event(
         city_id=event.city_id,
         latitude=event.latitude,
         longitude=event.longitude,
+        use_marking=event.use_marking
     )
     if current_user.role_equal_or_higher(UserRole.MODERATOR):
         db_event = await events_crud.update_event_order(
@@ -474,8 +472,6 @@ async def get_my_event_review(
         event_id=event_id,
         user_id=current_user.id
     )
-    if not review:
-        raise HTTPException(status_code=404, detail="Отзыв не найден")
     return review
 
 
