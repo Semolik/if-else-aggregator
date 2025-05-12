@@ -57,12 +57,12 @@
                         size="xs"
                         :items="[
                             {
-                                label: 'Принят',
+                                label: 'Принято',
                                 value: 'accepted',
                             },
 
                             {
-                                label: 'Отказано',
+                                label: 'Отклонено',
                                 value: 'rejected',
                             },
                         ]"
@@ -132,7 +132,7 @@ const filters = ref([
     { name: "Все", value: "all" },
     { name: "Одобренные участники", value: "accepted" },
     { name: "Ожидают одобрения", value: "pending" },
-    { name: "Отказано", value: "rejected" },
+    { name: "Отклоненные заявки", value: "rejected" },
 ]);
 const stats = ref(
     await EventsSessionsService.getEventSessionRegistrationStatsEventsSessionsSessionIdStatsGet(
@@ -296,15 +296,11 @@ watch(
     }
     .results {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
         gap: 10px;
         padding-bottom: 20px;
         height: 100%;
         grid-template-rows: min-content;
-
-        @include sm(true) {
-            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-        }
 
         .empty-results {
             grid-column: 1 / -1;

@@ -201,7 +201,7 @@ class EventsCRUD(BaseCRUD):
                         (Event.coordinates == None, City.coordinates)
                     )
                 )
-            ).order_by(desc(Event.start_date))
+            ).order_by(desc(Event.order), desc(Event.start_date))
 
             query = query.options(
                 *self.get_load_event_relations()

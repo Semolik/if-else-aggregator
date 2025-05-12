@@ -211,7 +211,7 @@ const events = ref([]);
 
 const mapHeight = ref(0);
 const mapHeightString = computed(() => `${mapHeight.value}px`);
-const showPoints = (events) => {
+const getPointsClusterGroup = (events) => {
     const markerClusterGroup = L.markerClusterGroup({
         showCoverageOnHover: false,
     });
@@ -225,9 +225,11 @@ const showPoints = (events) => {
                   ],
 
             {
-                icon: event.tags.some((tag) => tag.is_favorite)
-                    ? createColoredMarkerIcon("blue")
-                    : createColoredMarkerIcon("red"),
+                icon: event.use_marking
+                    ? createAnimatedMarkerIcon()
+                    : event.tags.some((tag) => tag.is_favorite)
+                      ? createColoredMarkerIcon("blue")
+                      : createColoredMarkerIcon("red"),
             }
         );
 
@@ -238,8 +240,10 @@ const showPoints = (events) => {
 
         markerClusterGroup.addLayer(marker);
     }
-
-    map.value.leafletObject.addLayer(markerClusterGroup);
+    return markerClusterGroup;
+};
+const showPoints = (events) => {
+    map.value.leafletObject.addLayer(getPointsClusterGroup(events));
 };
 const initCoordinates = reactive({
     leftBottom: { latitude: 0, longitude: 0 },
@@ -266,33 +270,6 @@ const onMove = async (event) => {
             rightTopLng
         );
 
-        const markerClusterGroup = L.markerClusterGroup({
-            showCoverageOnHover: false,
-        });
-
-        for (const event of events.value) {
-            const marker = L.marker(
-                event.coordinates
-                    ? [event.coordinates.latitude, event.coordinates.longitude]
-                    : [
-                          event.city.coordinates.latitude,
-                          event.city.coordinates.longitude,
-                      ],
-                {
-                    icon: event.tags.some((tag) => tag.is_favorite)
-                        ? createColoredMarkerIcon("blue")
-                        : createColoredMarkerIcon("red"),
-                }
-            );
-
-            marker.on("click", () => {
-                showPopup.value = true;
-                currentEvent.value = event;
-            });
-
-            markerClusterGroup.addLayer(marker);
-        }
-
         map.value.leafletObject.eachLayer((layer) => {
             if (
                 layer instanceof L.Marker ||
@@ -302,7 +279,7 @@ const onMove = async (event) => {
             }
         });
 
-        map.value.leafletObject.addLayer(markerClusterGroup);
+        map.value.leafletObject.addLayer(getPointsClusterGroup(events.value));
     }
 };
 const onMapReady = async (mapka) => {
