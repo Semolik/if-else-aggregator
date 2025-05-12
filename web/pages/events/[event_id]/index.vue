@@ -248,11 +248,22 @@
                     :popupContent="event.location"
                 />
                 <div class="title-comments">
-                    <nuxt-link :to="{name: routesNames.eventsEventIdReviews,params:event_id}" class="linkCommentPage flex flex-row items-center">
+                    <nuxt-link
+                        :to="{
+                            name: routesNames.eventsEventIdReviews,
+                            params: { event_id },
+                        }"
+                        class="linkCommentPage flex flex-row items-center"
+                    >
                         <p>Отзывы и оценки</p>
                         <Icon name="material-symbols:chevron-right-rounded" />
                     </nuxt-link>
-                    <div v-click-logined="() => (OpenReviewModal = true)" class="evaluate">Оценить</div>
+                    <div
+                        v-click-logined="() => (OpenReviewModal = true)"
+                        class="evaluate"
+                    >
+                        Оценить
+                    </div>
                 </div>
                 <div class="flex flex-col">
                     <Comment
@@ -261,7 +272,10 @@
                         :edit="authStore.userData?.id == comment.user.id"
                     />
                 </div>
-                <EditReviewModal v-model:open="OpenReviewModal" v-model:userReview="userReview" />
+                <EditReviewModal
+                    v-model:open="OpenReviewModal"
+                    v-model:userReview="userReview"
+                />
             </div>
         </div>
     </div>
@@ -280,7 +294,6 @@ const appConfig = useAppConfig();
 const OpenReviewModal = ref(false);
 const showUsersModalOpened = ref(false);
 
-
 const modalUi = appConfig.ui;
 const { event_id } = useRoute().params;
 const reviews = await EventService.getEventReviewsEventsEventIdReviewsGet(
@@ -298,7 +311,6 @@ const showedReviews = computed(() => {
     }
     return filteredReviews.slice(0, 4);
 });
-
 
 const event = await EventService.getEventEventsEventIdGet(event_id);
 const { $toast } = useNuxtApp();
@@ -833,15 +845,14 @@ const toggleInviteFriend = async (friend) => {
             align-items: center;
             cursor: pointer;
 
-            .linkCommentPage:hover{
-                color:red;
+            .linkCommentPage:hover {
+                color: red;
 
-                .iconify{
+                .iconify {
                     margin-left: 10px;
                     transition: 0.2s;
                 }
             }
-            
 
             .iconify {
                 width: 30px;
