@@ -38,3 +38,7 @@ async def set_event_info(
 
 def get_event_link(event_id: int) -> str:
     return f"/events/{event_id}"
+
+
+def get_session_link(session_id: int) -> str:
+    return f"/lk/sessions/{session_id}/registrations"

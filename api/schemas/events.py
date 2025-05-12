@@ -110,6 +110,7 @@ class EventReadShort(EventBase):
     city: CityRead | None = None
     interested_status: InterestedStatus | None = None
     category: CategoryRead
+    reviews_count: int
 
     @model_validator(mode='before')
     def validate_and_transform(cls, data):

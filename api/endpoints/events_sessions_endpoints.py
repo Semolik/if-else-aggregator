@@ -1,5 +1,7 @@
 from datetime import datetime
 from typing import List, Literal
+from utilities.events import get_session_link
+from cruds.notifications_crud import NotificationsCRUD
 from schemas.users import UserReadShort
 from endpoints.events_invitations_endpoints import build_event_invitation_object
 from cruds.users_crud import UsersCRUD
@@ -12,6 +14,7 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException, Query
 from core.users_controller import current_user, optional_current_user, current_organizer
 from db.session import get_async_session
+from utilities.html import get_html_link
 api_router = APIRouter(
     prefix="/events/sessions", tags=["events_sessions"])
 
@@ -184,6 +187,14 @@ async def register_to_event_session(
     if db_registration_status:
         raise HTTPException(
             status_code=400, detail="Вы уже зарегистрированы на эту сессию")
+    event = await events_crud.get_event_by_id(
+        event_id=event_session.event_id
+    )
+    await NotificationsCRUD(db).create_notification(
+        user_id=event.counterparty.user_id,
+        text=f"Пользователь {current_user.name} зарегистрировался на "+get_html_link(
+            text=f"мероприятие {event.name}", href=get_session_link(event_session.id))
+    )
     return await events_crud.register_to_event_session(
         session_id=session_id,
         user_id=current_user.id

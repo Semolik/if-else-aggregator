@@ -189,7 +189,10 @@ class Event(Base):
     experts = relationship(
         EventExpert, backref="event", cascade="all, delete-orphan", single_parent=True, order_by="EventExpert.order")
     order = Column(Integer, nullable=False, default=0, server_default="0")
-
+    reviews_count = column_property(
+        select(func.count(EventReview.id)).where(
+            EventReview.event_id == id).correlate_except(EventReview).label("reviews_count")
+    )
     users_count = column_property(
         select(func.count(EventRegistration.user_id))
         .join(EventSession, EventSession.id == EventRegistration.session_id)
