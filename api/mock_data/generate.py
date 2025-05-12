@@ -5,6 +5,7 @@ from string import ascii_letters
 import random
 import requests
 import json
+from utilities.cities import city_name_to_coordinates
 from endpoints.geo_endpoints import coordinates_to_address
 from cruds.counterparties_crud import CounterpartiesCRUD
 from cruds.category_crud import CategoriesCRUD
@@ -22,7 +23,7 @@ from fastapi import APIRouter, Depends, HTTPException
 import os
 from core.users_controller import current_admin
 from bs4 import BeautifulSoup
-from datetime import datetime, timedelta
+from datetime import datetime, time, timedelta
 import io
 import shutil
 from typing import List, Literal, Optional
@@ -352,3 +353,225 @@ async def generate_mock_data(
                                 await EventsCRUD(db).create_interested_event_relation(
                                     event_id=event.id, user_id=user.id
                                 )
+
+
+@api_router.post("/generate/new")
+async def generate_mock_data_new(
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_admin),
+):
+    spheres = json.loads(open("mock_data/data-son-locations.json").read())
+    for index, sphere in enumerate(spheres):
+        db_sphere = await CategoriesCRUD(db).create_category(
+            name=sphere['name'],
+            description="",
+        )
+        for index_category, category in enumerate(sphere['categories']):
+            db_category = await CategoriesCRUD(db).create_category(
+                name=category['name'],
+                description="",
+                parent_id=db_sphere.id
+            )
+            for index_couterparty, counterparty in enumerate(category['counterparties']):
+                name = fake.name()
+                email = fake.email()
+                password = ''.join([random.choice(ascii_letters)
+                                    for _ in range(10)])
+                user = await create_user(
+                    email=email,
+                    password=password,
+                    name=name,
+                    role=UserRole.ORGANIZER,
+                    is_verified=True,
+                )
+                db_counterparty = await CounterpartiesCRUD(db).create_counterparty(
+                    user_id=user.id,
+                )
+                db_counterparty = await CounterpartiesCRUD(db).get_counterparty_by_id(id=db_counterparty.id)
+                counterparty_id = db_counterparty.id
+                await CounterpartiesCRUD(db).create_counterparty_contacts(
+                    counterparty_id=counterparty_id,
+                    email=email,
+                    vk=''.join([random.choice(ascii_letters)
+                               for _ in range(10)]),
+                    telegram=''.join([random.choice(ascii_letters)
+                                     for _ in range(10)]),
+                    phone=''.join([str(random.randint(0, 9))
+                                  for _ in range(10)]),
+                    website='http://'+''.join([random.choice(ascii_letters)
+                                               for _ in range(10)])+'.com',
+                    ok=''.join([random.choice(ascii_letters)
+                                for _ in range(10)]),
+                    whatsapp='+7'+''.join([str(random.randint(0, 9))
+                                           for _ in range(10)]),
+                )
+                document_path = 'mock_data/document.txt'
+                content = open(document_path, 'rb').read()
+
+                original_file_name = 'document.txt'
+                buf = io.BytesIO(content)
+                buf.name = original_file_name
+
+                file_model = await BaseCRUD(db).create(File(file_name=original_file_name))
+                file_path = get_file_path(file=file_model)
+                with open(file_path, 'wb') as f:
+                    f.write(buf.read())
+                counterparty_type = counterparty['counterparty_type']
+                legal_entity_or_organization_id = None
+                passport_id = None
+                address = fake.address()
+                if counterparty_type == 'LegalEntityAndOrganization':
+                    legal_entity_or_organization_id = (await CounterpartiesCRUD(db).create_legal_entity_or_organization(
+                        kpp=str(random.randint(1000000000, 9999999999),)
+                    )).id
+                else:
+                    first_name = fake.name()
+                    last_name = fake.last_name()
+                    patronymic = fake.middle_name()
+
+                    passport_id = (await CounterpartiesCRUD(db).create_passport(
+                        first_name=first_name,
+                        last_name=last_name,
+                        patronymic=patronymic,
+                        birth_date=datetime.now(),
+                        passport_series=str(random.randint(1000, 9999)),
+                        passport_number=str(random.randint(100000, 999999)),
+                        passport_date=datetime.now(),
+                        passport_code=str(random.randint(100000, 999999)),
+                        passport_address=address,
+                        passport_issued_by="Отдел УФМС России по городу Москве",
+                    )).id
+
+                counterparty_request = await CounterpartiesCRUD(db).create_counterparty_request(
+                    counterparty_id=counterparty_id,
+                    sphere_id=db_sphere.id,
+                    name=counterparty['name'],
+                    counterparty_type=CounterpartyType.LegalEntityAndOrganization if counterparty[
+                        'counterparty_type'] == 'LegalEntityAndOrganization' else CounterpartyType.IndividualEntrepreneur,
+                    files=[file_model],
+                    ogrn=str(random.randint(1000000000000, 9999999999999)),
+                    inn=str(random.randint(1000000000, 9999999999)),
+                    legal_address=address,
+                    actual_address=address,
+                    legal_entity_or_organization_id=legal_entity_or_organization_id,
+                    passport_id=passport_id,
+                )
+
+                await CounterpartiesCRUD(db).update_counterparty_request_status(
+                    counterparty_request,
+                    status=True,
+                )
+
+                for index_event, event in enumerate(counterparty['events']):
+                    startDate = datetime.now() + \
+                        timedelta(days=random.randint(1, 30))
+
+                    image_path_preview = event['image-preview']
+                    image_path_detail = event['detail-image']
+
+                    # convert by pillow to png
+                    try:
+                        image_preview = PillowImage.open(os.path.join(
+                            os.path.dirname(__file__), image_path_preview))
+                        image_preview.thumbnail((1000, 1000))
+                        image_detail = PillowImage.open(os.path.join(
+                            os.path.dirname(__file__), image_path_detail))
+                        image_detail.thumbnail((2000, 2000))
+                    except Exception as e:
+                        print(f"Error handling image: {e}")
+                        continue
+                    preview = await BaseCRUD(db).create(Image())
+                    detail = await BaseCRUD(db).create(Image())
+                    image_path = get_image_path(image=preview)
+                    detail_image_path = get_image_path(image=detail)
+                    image_preview.save(image_path)
+                    image_detail.save(detail_image_path)
+                    tags = event['tags']
+                    db_tags = []
+                    for tag_name in tags:
+                        tag = await TagsCRUD(db).get_tag_by_name(tag_name)
+                        if not tag:
+                            tag = await TagsCRUD(db).create_tag(tag_name)
+                        db_tags.append(tag)
+                    city = await CitiesCRUD(db).get_city_by_name(
+                        event['city']
+                    )
+                    if not city:
+                        city_info = city_name_to_coordinates(
+                            city_name=event['city'])
+                        latitude = city_info[0].latitude if city_info else random.uniform(
+                            50, 60)
+                        longitude = city_info[0].longitude if city_info else random.uniform(
+                            30, 40)
+                        city = await CitiesCRUD(db).create_city(
+                            name=event['city'],
+                            latitude=latitude,
+                            longitude=longitude,
+                        )
+
+                    coordinates = event['coordinates']
+                    if coordinates:
+                        latitude, longitude = coordinates.split(',')
+                        is_online = False
+                    else:
+                        is_online = True
+                        latitude = None
+                        longitude = None
+                    time_range = random.randint(1, 4)
+                    db_event = await EventsCRUD(db).create_event(
+                        name=event['name'],
+                        description=event['description'],
+                        start_date=startDate,
+                        end_date=startDate +
+                        (timedelta(days=time_range) if event['periodic'] else timedelta(
+                            hours=time_range)),
+                        link='http://'+''.join([random.choice(ascii_letters)
+                                                for _ in range(10)])+'.com',
+                        online=is_online,
+                        location=event['city'] if is_online else event['location'],
+                        latitude=latitude,
+                        longitude=longitude,
+                        category_id=db_category.id,
+                        counterparty_id=counterparty_id,
+                        preview_image_id=preview.id,
+                        detail_image_id=detail.id,
+                        tags_ids=list(set([tag.id for tag in db_tags])),
+                        city_id=city.id,
+                    )
+                    if event['periodic']:
+                        session_duration = random.randint(1, 4)
+                        startTime = time(
+                            hour=random.randint(9, 15),
+                            minute=0,
+                        )
+                        for i in range(time_range):
+                            start_date = startDate + \
+                                timedelta(days=i, hours=startTime.hour)
+                            end_date = startDate + \
+                                timedelta(
+                                    days=i, hours=startTime.hour+session_duration)
+                            await EventsCRUD(db).create_event_session(
+                                event_id=db_event.id,
+                                start_date=start_date,
+                                end_date=end_date,
+                            )
+
+                    for experts in event['experts']:
+                        expert_image_path = experts['image']
+                        expert_image_id = None
+                        if os.path.exists(expert_image_path):
+                            expert_image = PillowImage.open(os.path.join(
+                                os.path.dirname(__file__), expert_image_path))
+                            expert_image.thumbnail((2000, 2000))
+                            expert = await BaseCRUD(db).create(Image())
+                            expert_image_path = get_image_path(image=expert)
+                            expert_image.save(expert_image_path)
+                            expert_image_id = expert.id
+                        expert = await EventsCRUD(db).create_event_expert(
+                            event_id=db_event.id,
+                            name=experts['name'],
+                            position=fake.job(),
+                            order=0,
+                            image_id=expert_image_id,
+
+                        )
