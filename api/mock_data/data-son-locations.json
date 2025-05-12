@@ -6,13 +6,13 @@
                 "name": "Физика",
                 "counterparties": [
                     {
-                        "name": "ООО 'АртЛиния'",
+                        "name": "ООО АртЛиния",
                         "actual_address": "г. Москва, ул. Ленина, 1",
                         "legal_address": "г. Москва, ул. Ленина, 1",
                         "counterparty_type": "LegalEntityAndOrganization",
                         "events": [
                             {
-                                "name": "Фестиваль науки 'Физика вокруг нас'",
+                                "name": "Фестиваль науки Физика вокруг нас",
                                 "periodic": false,
                                 "duration": 4320,
                                 "image-preview": "events-images/Phusiks.jpg",
@@ -42,7 +42,7 @@
                                 "location": "Россия, Москва, Каширское шоссе, 31"
                             },
                             {
-                                "name": "Конференция молодых физиков 'Перспективы науки'",
+                                "name": "Конференция молодых физиков Перспективы науки",
                                 "periodic": false,
                                 "duration": 180,
                                 "image-preview": "events-images/PerspektNauki.png",
@@ -67,7 +67,7 @@
                                 "location": "Россия, Москва, улица Громова, 19"
                             },
                             {
-                                "name": "Школа юных физиков 'Старт в науку'",
+                                "name": "Школа юных физиков Старт в науку",
                                 "periodic": false,
                                 "duration": 4320,
                                 "image-preview": "events-images/StartNauku.jpg",
@@ -99,13 +99,13 @@
                         ]
                     },
                     {
-                        "name": "ООО 'ФизЛаборатория'",
+                        "name": "ООО ФизЛаборатория",
                         "actual_address": "г. Москва, ул. Вавилова, д. 42, стр. 1",
                         "legal_address": "г. Москва, ул. Вавилова, д. 42, стр. 1",
                         "counterparty_type": "LegalEntityAndOrganization",
                         "events": [
                             {
-                                "name": "Мастер-класс 'Физика своими руками'",
+                                "name": "Мастер-класс Физика своими руками",
                                 "periodic": true,
                                 "duration": 120,
                                 "image-preview": "events-images/FizikaSvoimi.png",
@@ -135,13 +135,13 @@
                                 "location": "Россия, Москва, улица Маршала Василевского, 9к1"
                             },
                             {
-                                "name": "Научно-популярная лекция 'Квантовые технологии будущего'",
+                                "name": "Научно-популярная лекция Квантовые технологии будущего",
                                 "periodic": false,
                                 "duration": 240,
                                 "image-preview": "events-images/Kvant.png",
                                 "detail-image": "events-images/Kvant.png",
                                 "link-resourse": "",
-                                "description": "Открытая лекция от специалистов ООО 'ФизЛаборатория' о современных достижениях в области квантовой физики и их применении в реальной жизни.",
+                                "description": "Открытая лекция от специалистов ООО ФизЛаборатория о современных достижениях в области квантовой физики и их применении в реальной жизни.",
                                 "city": "Москва",
                                 "coordinates": "55.702999, 37.530883",
                                 "tags": [
@@ -160,7 +160,7 @@
                                 "location": "Россия, Москва, Западный административный округ, район Раменки, территория Ленинские Горы, 1"
                             },
                             {
-                                "name": "Хакатон по физическим симуляциям 'SimuPhysics'",
+                                "name": "Хакатон по физическим симуляциям SimuPhysics",
                                 "periodic": false,
                                 "duration": 4320,
                                 "image-preview": "events-images/Hakatons.jpg",
@@ -198,7 +198,7 @@
                         "counterparty_type": "IndividualEntrepreneur",
                         "events": [
                             {
-                                "name": "Физический кружок 'Экспериментариум'",
+                                "name": "Физический кружок Экспериментариум",
                                 "periodic": true,
                                 "duration": 180,
                                 "image-preview": "events-images/Experementarium.jpeg",
@@ -228,7 +228,7 @@
                                 "location": "Россия, Санкт-Петербург, Менделеевская линия, 2"
                             },
                             {
-                                "name": "Лекция 'Тёмная материя: не все так мрачно'",
+                                "name": "Лекция Тёмная материя: не все так мрачно",
                                 "periodic": false,
                                 "duration": 180,
                                 "image-preview": "events-images/TemnMat.jpg",
@@ -253,7 +253,7 @@
                                 "location": "Россия, Санкт-Петербург, Большая Морская улица, 67"
                             },
                             {
-                                "name": "Тематическая неделя 'Физика и технологии будущего'",
+                                "name": "Тематическая неделя Физика и технологии будущего",
                                 "periodic": false,
                                 "duration": 10080,
                                 "image-preview": "events-images/Fizika.jpg",
@@ -290,13 +290,13 @@
                 "name": "Химия",
                 "counterparties": [
                     {
-                        "name": "ООО 'ХимЛаб'",
+                        "name": "ООО ХимЛаб",
                         "actual_address": "г. Москва, ул. Академика Королёва, д. 6",
                         "legal_address": "г. Москва, ул. Академика Королёва, д. 6",
                         "counterparty_type": "LegalEntityAndOrganization",
                         "events": [
                             {
-                                "name": "Мастер-класс 'Химия своими руками'",
+                                "name": "Мастер-класс Химия своими руками",
                                 "periodic": true,
                                 "duration": 120,
                                 "image-preview": "events-images/HimiyaSvoimi.jpg",
@@ -326,7 +326,7 @@
                                 "location": "Россия, Санкт-Петербург, набережная Макарова, 2"
                             },
                             {
-                                "name": "Научная конференция молодых химиков 'Химия будущего'",
+                                "name": "Научная конференция молодых химиков Химия будущего",
                                 "periodic": false,
                                 "duration": 2880,
                                 "image-preview": "events-images/HimiyaBudushego.png",
@@ -351,7 +351,7 @@
                                 "location": "Россия, Санкт-Петербург, Казанская улица, 12"
                             },
                             {
-                                "name": "Экологическая лаборатория 'Зелёная химия'",
+                                "name": "Экологическая лаборатория Зелёная химия",
                                 "periodic": false,
                                 "duration": 180,
                                 "image-preview": "events-images/GreenHimiya.jpg",
@@ -389,7 +389,7 @@
                         "counterparty_type": "IndividualEntrepreneur",
                         "events": [
                             {
-                                "name": "Лекция 'Химия в повседневной жизни'",
+                                "name": "Лекция Химия в повседневной жизни",
                                 "periodic": false,
                                 "duration": 120,
                                 "image-preview": "events-images/HimiyaLife.jpg",
@@ -414,7 +414,7 @@
                                 "location": "Россия, Санкт-Петербург, Бумажная улица, 17"
                             },
                             {
-                                "name": "Шоу химических реакций 'Взорвись знаниями!'",
+                                "name": "Шоу химических реакций Взорвись знаниями!",
                                 "periodic": false,
                                 "duration": 300,
                                 "image-preview": "events-images/KaBoom.png",
@@ -444,7 +444,7 @@
                                 "location": "Россия, Санкт-Петербург, Пискарёвский проспект, 47Ф"
                             },
                             {
-                                "name": "Лекция'Основы аналитической химии'",
+                                "name": "ЛекцияОсновы аналитической химии",
                                 "periodic": false,
                                 "duration": 120,
                                 "image-preview": "events-images/OsnoviHimii.jpg",
@@ -477,7 +477,7 @@
                         "counterparty_type": "IndividualEntrepreneur",
                         "events": [
                             {
-                                "name": "Фестиваль науки 'Химия вокруг нас'",
+                                "name": "Фестиваль науки Химия вокруг нас",
                                 "periodic": false,
                                 "duration": 4320,
                                 "image-preview": "events-images/HimiaVokrugNas.jpg",
@@ -507,7 +507,7 @@
                                 "location": "Россия, Ярославль, Московский проспект, 88"
                             },
                             {
-                                "name": "Научный день 'Юный химик'",
+                                "name": "Научный день Юный химик",
                                 "periodic": false,
                                 "duration": 480,
                                 "image-preview": "events-images/YoungXimik.jpg",
@@ -537,7 +537,7 @@
                                 "location": "Россия, Ярославль, проезд Матросова, 9"
                             },
                             {
-                                "name": "Мастер-класс 'Химия в косметике'",
+                                "name": "Мастер-класс Химия в косметике",
                                 "periodic": true,
                                 "duration": 180,
                                 "image-preview": "events-images/XimiyaKosmetik.jpg",
@@ -569,13 +569,13 @@
                 "name": "Биология",
                 "counterparties": [
                     {
-                        "name": "ООО 'БиоТехнолодж'",
+                        "name": "ООО БиоТехнолодж",
                         "actual_address": "г. Москва, Ломоносовский проспект, д. 27, стр. 1",
                         "legal_address": "г. Москва, Ломоносовский проспект, д. 27, стр. 1",
                         "counterparty_type": "LegalEntityAndOrganization",
                         "events": [
                             {
-                                "name": "Мастер-класс 'Основы молекулярной биологии'",
+                                "name": "Мастер-класс Основы молекулярной биологии",
                                 "periodic": true,
                                 "duration": 120,
                                 "image-preview": "events-images/OsnoviBiologii.jpg",
@@ -604,7 +604,7 @@
                                 "location": "Россия, Москва, Малая Грузинская улица, 15"
                             },
                             {
-                                "name": "Лекция 'Генная инженерия: возможности и этика'",
+                                "name": "Лекция Генная инженерия: возможности и этика",
                                 "periodic": false,
                                 "duration": 120,
                                 "image-preview": "events-images/GennayaIngeneria.jpg",
@@ -628,7 +628,7 @@
                                 "location": "Россия, Москва, Западный административный округ, район Раменки, территория Ленинские Горы, 1с12"
                             },
                             {
-                                "name": "Лабораторный практикум 'Изучение клеток под микроскопом'",
+                                "name": "Лабораторный практикум Изучение клеток под микроскопом",
                                 "periodic": false,
                                 "duration": 180,
                                 "image-preview": "events-images/LabPraktikum.jpg",
@@ -659,13 +659,13 @@
                         ]
                     },
                     {
-                        "name": "АО 'Центр биологических исследований'",
+                        "name": "АО Центр биологических исследований",
                         "actual_address": "г. Санкт-Петербург, ул. Академическая, д. 4",
                         "legal_address": "г. Санкт-Петербург, ул. Академическая, д. 4",
                         "counterparty_type": "LegalEntityAndOrganization",
                         "events": [
                             {
-                                "name": "Полевая экскурсия 'Биоразнообразие парков Санкт-Петербурга'",
+                                "name": "Полевая экскурсия Биоразнообразие парков Санкт-Петербурга",
                                 "periodic": false,
                                 "duration": 420,
                                 "image-preview": "events-images/PolevExkurs.jpg",
@@ -694,7 +694,7 @@
                                 "location": "Россия, Санкт-Петербург, Менделеевская линия, 2"
                             },
                             {
-                                "name": "Семинар 'Биоинформатика для начинающих'",
+                                "name": "Семинар Биоинформатика для начинающих",
                                 "periodic": false,
                                 "duration": 180,
                                 "image-preview": "events-images/Bioinformatics.jpg",
@@ -718,7 +718,7 @@
                                 "location": "Россия, Санкт-Петербург, Крестовский проспект, 19"
                             },
                             {
-                                "name": "Лекция 'Как работают вакцины?'",
+                                "name": "Лекция Как работают вакцины?",
                                 "periodic": false,
                                 "duration": 120,
                                 "image-preview": "events-images/KakJobVak.jpg",
@@ -755,7 +755,7 @@
                         "counterparty_type": "IndividualEntrepreneur",
                         "events": [
                             {
-                                "name": "Фестиваль науки 'Жизнь под микроскопом'",
+                                "name": "Фестиваль науки Жизнь под микроскопом",
                                 "periodic": false,
                                 "duration": 4320,
                                 "image-preview": "events-images/LifePodMirkoskop.jpg",
@@ -784,7 +784,7 @@
                                 "location": "Россия, Ярославль, Советская улица, 14"
                             },
                             {
-                                "name": "Курс 'Биология для начинающих'",
+                                "name": "Курс Биология для начинающих",
                                 "periodic": false,
                                 "duration": 7200,
                                 "image-preview": "events-images/BiologDlaNa4in.jpg",
@@ -808,7 +808,7 @@
                                 "location": "Россия, Ярославль, улица Кузнецова, 1"
                             },
                             {
-                                "name": "Мастер-класс 'Биология и здоровье человека'",
+                                "name": "Мастер-класс Биология и здоровье человека",
                                 "periodic": true,
                                 "duration": 120,
                                 "image-preview": "events-images/BiologiAndLife.png",
@@ -849,7 +849,7 @@
                 "name": "Школьное образование",
                 "counterparties": [
                     {
-                        "name": "ООО 'Умная Школа'",
+                        "name": "ООО Умная Школа",
                         "actual_address": "г. Москва, ул. Поклонная, д. 5",
                         "legal_address": "г. Москва, ул. Поклонная, д. 5",
                         "counterparty_type": "LegalEntityAndOrganization",
@@ -889,7 +889,7 @@
                                 "location": "Россия, Москва, 2-я Тверская-Ямская улица, 46с1"
                             },
                             {
-                                "name": "Лекция 'Как готовиться к ОГЭ по математике?'",
+                                "name": "Лекция Как готовиться к ОГЭ по математике?",
                                 "periodic": false,
                                 "duration": 180,
                                 "image-preview": "events-images/ee35e7c782791419f29316f183d5d6d3.jpg",
@@ -913,7 +913,7 @@
                                 "location": "Россия, Москва, Средний Кондратьевский переулок, 8А"
                             },
                             {
-                                "name": "Конкурс проектных работ 'Юный исследователь'",
+                                "name": "Конкурс проектных работ Юный исследователь",
                                 "periodic": false,
                                 "duration": 420,
                                 "image-preview": "events-images/5l3z1459xcvmhax55pwugqovz2du46qn.jpg",
@@ -954,7 +954,7 @@
                         ]
                     },
                     {
-                        "name": "АО 'Центр школьного образования'",
+                        "name": "АО Центр школьного образования",
                         "actual_address": "г. Санкт-Петербург, ул. Рубинштейна, д. 20",
                         "legal_address": "г. Санкт-Петербург, ул. Рубинштейна, д. 20",
                         "counterparty_type": "LegalEntityAndOrganization",
@@ -989,7 +989,7 @@
                                 "location": "Россия, Санкт-Петербург, проспект Добролюбова, 13"
                             },
                             {
-                                "name": "Мастер-класс 'Основы программирования для детей'",
+                                "name": "Мастер-класс Основы программирования для детей",
                                 "periodic": true,
                                 "duration": 300,
                                 "image-preview": "events-images/4884783-01.png",
@@ -1012,7 +1012,7 @@
                                 ]
                             },
                             {
-                                "name": "Интеллектуальная игра 'Что? Где? Когда?' для школьников",
+                                "name": "Интеллектуальная игра Что? Где? Когда? для школьников",
                                 "periodic": false,
                                 "duration": 240,
                                 "image-preview": "events-images/560756ad-e297-45b4-8a23-aea92f6ae68c.png",
@@ -1073,7 +1073,7 @@
                                 "location": "Россия, Ярославль, улица Щапова, 14"
                             },
                             {
-                                "name": "Мастер-класс 'Как эффективно учить английский?'",
+                                "name": "Мастер-класс Как эффективно учить английский?",
                                 "periodic": true,
                                 "duration": 180,
                                 "image-preview": "events-images/e1aed6083306203498f910ce72994f9c.jpg",
@@ -1131,13 +1131,13 @@
                 "name": "Среднее профессиональное образование",
                 "counterparties": [
                     {
-                        "name": "ООО 'ПрофиКолледж'",
+                        "name": "ООО ПрофиКолледж",
                         "actual_address": "г. Москва, ул. Лесная, д. 18",
                         "legal_address": "г. Москва, ул. Лесная, д. 18",
                         "counterparty_type": "LegalEntityAndOrganization",
                         "events": [
                             {
-                                "name": "Профпробы 'Познакомься с профессией'",
+                                "name": "Профпробы Познакомься с профессией",
                                 "periodic": false,
                                 "duration": 420,
                                 "image-preview": "events-images/bez-imeni-6.jpg",
@@ -1171,7 +1171,7 @@
                                 "location": "Россия, Москва, 5-й проезд Марьиной Рощи, 15А"
                             },
                             {
-                                "name": "Семинар 'Как построить карьеру после колледжа?'",
+                                "name": "Семинар Как построить карьеру после колледжа?",
                                 "periodic": false,
                                 "duration": 180,
                                 "image-preview": "events-images/gde-mozhno-rabotat-1024x576.jpg",
@@ -1199,7 +1199,7 @@
                                 ]
                             },
                             {
-                                "name": "Студенческая конференция 'Профессионал будущего'",
+                                "name": "Студенческая конференция Профессионал будущего",
                                 "periodic": false,
                                 "duration": 2880,
                                 "image-preview": "events-images/8qe32nhcb2vlv3hgyh0ku2jg182zouum.jpg",
@@ -1246,7 +1246,7 @@
                         "counterparty_type": "IndividualEntrepreneur",
                         "events": [
                             {
-                                "name": "Мастер-класс 'Профессиональная фотография для начинающих'",
+                                "name": "Мастер-класс Профессиональная фотография для начинающих",
                                 "periodic": true,
                                 "duration": 60,
                                 "image-preview": "events-images/nach_6.jpg",
@@ -1275,7 +1275,7 @@
                                 "location": "Россия, Санкт-Петербург, Лиговский проспект, 70"
                             },
                             {
-                                "name": "Семинар 'Базовый монтаж видео в Adobe Premiere Pro'",
+                                "name": "Семинар Базовый монтаж видео в Adobe Premiere Pro",
                                 "periodic": false,
                                 "duration": 180,
                                 "image-preview": "events-images/eb5ab122093b6458c5d41410e82bba7dea9b29aa.png",
@@ -1298,7 +1298,7 @@
                                 ]
                             },
                             {
-                                "name": "Курс 'Основы графического дизайна'",
+                                "name": "Курс Основы графического дизайна",
                                 "periodic": false,
                                 "duration": 7200,
                                 "image-preview": "events-images/___1.jpg",
@@ -1333,7 +1333,7 @@
                         ]
                     },
                     {
-                        "name": "АО 'Центр технического образования'",
+                        "name": "АО Центр технического образования",
                         "actual_address": "г. Ярославль, ул. Свободы, д. 10",
                         "legal_address": "г. Ярославль, ул. Свободы, д. 10",
                         "counterparty_type": "LegalEntityAndOrganization",
@@ -1368,7 +1368,7 @@
                                 "location": "Россия, Ярославль, проспект Октября, 88В"
                             },
                             {
-                                "name": "Мастер-класс 'Работа с электроникой'",
+                                "name": "Мастер-класс Работа с электроникой",
                                 "periodic": true,
                                 "duration": 120,
                                 "image-preview": "events-images/elektronika2.jpg",
@@ -1397,7 +1397,7 @@
                                 "location": "Россия, Ярославль, улица Ползунова, 1А"
                             },
                             {
-                                "name": "Семинар 'Робототехника для среднего звена'",
+                                "name": "Семинар Робототехника для среднего звена",
                                 "periodic": false,
                                 "duration": 180,
                                 "image-preview": "events-images/rbzm6vp8j3j3yvvg5zywid1zv0r88wui.webp",
@@ -1438,7 +1438,7 @@
                 "name": "Высшее образование",
                 "counterparties": [
                     {
-                        "name": "ООО 'Высшая школа лидерства'",
+                        "name": "ООО Высшая школа лидерства",
                         "actual_address": "г. Москва, ул. Большая Дмитровка, д. 20",
                         "legal_address": "г. Москва, ул. Большая Дмитровка, д. 20",
                         "counterparty_type": "LegalEntityAndOrganization",
@@ -1483,7 +1483,7 @@
                                 "location": "Россия, Москва, Западный административный округ, район Раменки, территория Ленинские Горы, 1"
                             },
                             {
-                                "name": "Мастер-класс 'Как писать научные статьи?'",
+                                "name": "Мастер-класс Как писать научные статьи?",
                                 "periodic": true,
                                 "duration": 180,
                                 "image-preview": "events-images/sddefault.jpg",
@@ -1507,7 +1507,7 @@
                                 "location": "Россия, Москва, улица Ибрагимова, 31к1"
                             },
                             {
-                                "name": "Хакатон 'Цифровая трансформация образования'",
+                                "name": "Хакатон Цифровая трансформация образования",
                                 "periodic": false,
                                 "duration": 420,
                                 "image-preview": "events-images/_2024.png",
@@ -1549,7 +1549,7 @@
                         "counterparty_type": "IndividualEntrepreneur",
                         "events": [
                             {
-                                "name": "Мастер-класс 'Управление проектами в вузах'",
+                                "name": "Мастер-класс Управление проектами в вузах",
                                 "periodic": true,
                                 "duration": 120,
                                 "image-preview": "events-images/Frame 1948757607.png",
@@ -1577,7 +1577,7 @@
                                 ]
                             },
                             {
-                                "name": "Семинар 'Как выступать перед большой аудиторией?'",
+                                "name": "Семинар Как выступать перед большой аудиторией?",
                                 "periodic": false,
                                 "duration": 180,
                                 "image-preview": "events-images/d77185c56239c1d2aad8b7e6af7e82c220220510-10520-1nzba9d.jpeg",
@@ -1606,7 +1606,7 @@
                                 "location": "Россия, Санкт-Петербург, Московский проспект, 24-26/49"
                             },
                             {
-                                "name": "Лекция 'Как выбрать тему для диплома?'",
+                                "name": "Лекция Как выбрать тему для диплома?",
                                 "periodic": false,
                                 "duration": 120,
                                 "image-preview": "events-images/625a926c3cac7ce18452c8676bb13831.png",
@@ -1632,7 +1632,7 @@
                         ]
                     },
                     {
-                        "name": "АО 'Национальный университет инноваций'",
+                        "name": "АО Национальный университет инноваций",
                         "actual_address": "г. Ярославль, ул. Республиканская, д. 30",
                         "legal_address": "г. Ярославль, ул. Республиканская, д. 30",
                         "counterparty_type": "LegalEntityAndOrganization",
@@ -1662,7 +1662,7 @@
                                 "location": "Россия, Ярославль, улица Свердлова, 25Г"
                             },
                             {
-                                "name": "Научная конференция 'Перспективы развития науки'",
+                                "name": "Научная конференция Перспективы развития науки",
                                 "periodic": false,
                                 "duration": 4320,
                                 "image-preview": "events-images/konferentsiya.jpg",
@@ -1691,7 +1691,7 @@
                                 "location": "Россия, Ярославль, Советская улица, 10"
                             },
                             {
-                                "name": "Мастер-класс 'Как получить грант на исследование?'",
+                                "name": "Мастер-класс Как получить грант на исследование?",
                                 "periodic": true,
                                 "duration": 120,
                                 "image-preview": "events-images/1613537967_43-p-god-nauki-i-tekhnologii-fon-dlya-prezentat-52.jpg",
@@ -1731,13 +1731,13 @@
                 "name": "BigData",
                 "counterparties": [
                     {
-                        "name": "ООО 'ДатаЛогик'",
+                        "name": "ООО ДатаЛогик",
                         "actual_address": "г. Москва, ул. Льва Толстого, д. 16",
                         "legal_address": "г. Москва, ул. Льва Толстого, д. 16",
                         "counterparty_type": "LegalEntityAndOrganization",
                         "events": [
                             {
-                                "name": "Семинар 'Анализ данных на практике'",
+                                "name": "Семинар Анализ данных на практике",
                                 "periodic": false,
                                 "duration": 180,
                                 "image-preview": "events-images/cdd376d6-4b1d-4aa4-a15b-446f01a28697-autoconverted.jpeg",
@@ -1766,7 +1766,7 @@
                                 "location": "Россия, Москва, улица Юности, 5"
                             },
                             {
-                                "name": "Лекция 'Как стать Data Scientist?'",
+                                "name": "Лекция Как стать Data Scientist?",
                                 "periodic": false,
                                 "duration": 120,
                                 "image-preview": "events-images/--------------------------_.png",
@@ -1790,7 +1790,7 @@
                                 "location": "Россия, Москва, Каширское шоссе, 31"
                             },
                             {
-                                "name": "Хакатон 'Данные против хаоса'",
+                                "name": "Хакатон Данные против хаоса",
                                 "periodic": false,
                                 "duration": 7200,
                                 "image-preview": "events-images/hackathon.png",
@@ -1825,13 +1825,13 @@
                         ]
                     },
                     {
-                        "name": "АО 'Цифровые решения'",
+                        "name": "АО Цифровые решения",
                         "actual_address": "г. Санкт-Петербург, ул. Чапыгина, д. 20",
                         "legal_address": "г. Санкт-Петербург, ул. Чапыгина, д. 20",
                         "counterparty_type": "LegalEntityAndOrganization",
                         "events": [
                             {
-                                "name": "Мастер-класс 'Визуализация данных'",
+                                "name": "Мастер-класс Визуализация данных",
                                 "periodic": true,
                                 "duration": 180,
                                 "image-preview": "events-images/12764596156981625125.png",
@@ -1855,7 +1855,7 @@
                                 "location": "Россия, Санкт-Петербург, проспект Большевиков, 22к1"
                             },
                             {
-                                "name": "Лекция 'Этика работы с данными'",
+                                "name": "Лекция Этика работы с данными",
                                 "periodic": false,
                                 "duration": 180,
                                 "image-preview": "events-images/maxresdefault.jpg",
@@ -1884,7 +1884,7 @@
                                 "location": "Россия, Санкт-Петербург, Средний проспект Васильевского острова, 57"
                             },
                             {
-                                "name": "Онлайн конференция 'Большие данные в бизнесе'",
+                                "name": "Онлайн конференция Большие данные в бизнесе",
                                 "periodic": true,
                                 "duration": 120,
                                 "image-preview": "events-images/D1_16-20-21_SAVA4633.jpg",
@@ -1930,7 +1930,7 @@
                         "counterparty_type": "IndividualEntrepreneur",
                         "events": [
                             {
-                                "name": "Курс 'Основы работы с SQL'",
+                                "name": "Курс Основы работы с SQL",
                                 "periodic": false,
                                 "duration": 120,
                                 "image-preview": "events-images/изображение_2021-07-03_143003.png",
@@ -1954,7 +1954,7 @@
                                 "location": "Россия, Ярославль, Московский проспект, 88"
                             },
                             {
-                                "name": "Лекция 'Чистка данных'",
+                                "name": "Лекция Чистка данных",
                                 "periodic": false,
                                 "duration": 120,
                                 "image-preview": "events-images/Без названия.png",
@@ -1983,7 +1983,7 @@
                                 "location": "Россия, Ярославль, улица Кузнецова, 1"
                             },
                             {
-                                "name": "Воркшоп 'Машинное обучение в аналитике данных'",
+                                "name": "Воркшоп Машинное обучение в аналитике данных",
                                 "periodic": false,
                                 "duration": 300,
                                 "image-preview": "events-images/it-machine-learning.jpg",
@@ -2019,13 +2019,13 @@
                 "name": "Искусственный интеллект",
                 "counterparties": [
                     {
-                        "name": "АО 'Софт культура'",
+                        "name": "АО Софт культура",
                         "actual_address": "г. Москва, ул. Прянишникова, д. 6",
                         "legal_address": "г. Москва, ул. Прянишникова, д. 6",
                         "counterparty_type": "LegalEntityAndOrganization",
                         "events": [
                             {
-                                "name": "Лекция 'Как работают нейросети?'",
+                                "name": "Лекция Как работают нейросети?",
                                 "periodic": false,
                                 "duration": 120,
                                 "image-preview": "events-images/hq720.jpg",
@@ -2049,7 +2049,7 @@
                                 "location": "Россия, Москва, улица Островитянова, 1с7"
                             },
                             {
-                                "name": "Мастер-класс 'AI в медицине'",
+                                "name": "Мастер-класс AI в медицине",
                                 "periodic": true,
                                 "duration": 180,
                                 "image-preview": "events-images/img_1.jpg",
@@ -2078,7 +2078,7 @@
                                 "location": "Россия, Москва, улица Александра Солженицына, 28с1"
                             },
                             {
-                                "name": "Хакатон 'AI-прорыв'",
+                                "name": "Хакатон AI-прорыв",
                                 "periodic": false,
                                 "duration": 480,
                                 "image-preview": "events-images/hack-info.webp",
@@ -2114,13 +2114,13 @@
                         ]
                     },
                     {
-                        "name": "ООО 'НейроТех'",
+                        "name": "ООО НейроТех",
                         "actual_address": "г. Санкт-Петербург, ул. Белинского, д. 55",
                         "legal_address": "г. Санкт-Петербург, ул. Белинского, д. 55",
                         "counterparty_type": "LegalEntityAndOrganization",
                         "events": [
                             {
-                                "name": "Мастер-класс 'Нейросети в играх: твой герой и его локация'",
+                                "name": "Мастер-класс Нейросети в играх: твой герой и его локация",
                                 "periodic": true,
                                 "duration": 180,
                                 "image-preview": "events-images/3b13bb09-259f-4b79-b8a7-dde24acfc6f3.png",
@@ -2149,7 +2149,7 @@
                                 "location": "Россия, Санкт-Петербург, Менделеевская линия, 2"
                             },
                             {
-                                "name": "Лекция 'Этические аспекты ИИ'",
+                                "name": "Лекция Этические аспекты ИИ",
                                 "periodic": false,
                                 "duration": 60,
                                 "image-preview": "events-images/shutterstock_1108230809.jpeg",
@@ -2173,7 +2173,7 @@
                                 "location": "Россия, Санкт-Петербург, Московский проспект, 107к4"
                             },
                             {
-                                "name": "Семинар 'Генеративный ИИ: возможности и ограничения'",
+                                "name": "Семинар Генеративный ИИ: возможности и ограничения",
                                 "periodic": false,
                                 "duration": 120,
                                 "image-preview": "events-images/GenAI-1024x684.jpg",
@@ -2220,7 +2220,7 @@
                         "counterparty_type": "IndividualEntrepreneur",
                         "events": [
                             {
-                                "name": "Курс 'Введение в машинное обучение'",
+                                "name": "Курс Введение в машинное обучение",
                                 "periodic": false,
                                 "duration": 4320,
                                 "image-preview": "events-images/tild3062-3163-4537-b637-663037376231__ml_map.png",
@@ -2243,7 +2243,7 @@
                                 ]
                             },
                             {
-                                "name": "Воркшоп 'AI для бизнеса'",
+                                "name": "Воркшоп AI для бизнеса",
                                 "periodic": false,
                                 "duration": 420,
                                 "image-preview": "events-images/dsc09676_dxo.webp",
@@ -2272,7 +2272,7 @@
                                 "location": "Россия, Ярославль, Кооперативная улица, 12А"
                             },
                             {
-                                "name": "Мастер-класс 'Как использовать AI в повседневной жизни?'",
+                                "name": "Мастер-класс Как использовать AI в повседневной жизни?",
                                 "periodic": true,
                                 "duration": 180,
                                 "image-preview": "events-images/kfjalha.png",
@@ -2308,13 +2308,13 @@
                 "name": "Web-разработка",
                 "counterparties": [
                     {
-                        "name": "ООО 'ВебСтарт'",
+                        "name": "ООО ВебСтарт",
                         "actual_address": "г. Москва, ул. Бауманская, д. 28",
                         "legal_address": "г. Москва, ул. Бауманская, д. 28",
                         "counterparty_type": "LegalEntityAndOrganization",
                         "events": [
                             {
-                                "name": "Курс 'Frontend с нуля'",
+                                "name": "Курс Frontend с нуля",
                                 "periodic": false,
                                 "duration": 10080,
                                 "image-preview": "events-images/onlajn-kursy-po-frontend-razrabotke-5.jpg",
@@ -2338,7 +2338,7 @@
                                 "location": "Россия, Москва, проспект 60-летия Октября, 9"
                             },
                             {
-                                "name": "Мастер-класс 'React в действии'",
+                                "name": "Мастер-класс React в действии",
                                 "periodic": true,
                                 "duration": 180,
                                 "image-preview": "events-images/react.jpg",
@@ -2346,12 +2346,7 @@
                                 "description": "Практическое занятие по созданию интерфейсов с использованием библиотеки React.",
                                 "city": "Москва",
                                 "coordinates": "55.686994, 37.694158",
-                                "tags": [
-                                    "React",
-                                    "web",
-                                    "мастер-класс",
-                                    "IT"
-                                ],
+                                "tags": ["React", "web", "мастер-класс", "IT"],
                                 "experts": [
                                     {
                                         "name": "Анна Королева",
@@ -2367,7 +2362,7 @@
                                 "location": "Россия, Москва, Судостроительная улица, 46с1"
                             },
                             {
-                                "name": "Хакатон 'Создай сайт за день'",
+                                "name": "Хакатон Создай сайт за день",
                                 "periodic": false,
                                 "duration": 420,
                                 "image-preview": "events-images/infosoft.png",
@@ -2402,13 +2397,13 @@
                         ]
                     },
                     {
-                        "name": "АО 'Интернет-Проекты'",
+                        "name": "АО Интернет-Проекты",
                         "actual_address": "г. Санкт-Петербург, ул. Савушкина, д. 129",
                         "legal_address": "г. Санкт-Петербург, ул. Савушкина, д. 129",
                         "counterparty_type": "LegalEntityAndOrganization",
                         "events": [
                             {
-                                "name": "Мастер-класс 'Backend на Node.js'",
+                                "name": "Мастер-класс Backend на Node.js",
                                 "periodic": true,
                                 "duration": 120,
                                 "image-preview": "events-images/nodejs.webp",
@@ -2437,7 +2432,7 @@
                                 "location": "Россия, Санкт-Петербург, Пушкин, Петербургское шоссе, 10"
                             },
                             {
-                                "name": "Семинар 'Современные фреймворки в web-разработке'",
+                                "name": "Семинар Современные фреймворки в web-разработке",
                                 "periodic": false,
                                 "duration": 120,
                                 "image-preview": "events-images/613-Chto-takoe-frejmvork_-obzor-osnovnye-koncepcii-i-primery-ispolzovaniya-min-1024x576.png",
@@ -2445,12 +2440,7 @@
                                 "description": "Семинар по популярным фреймворкам: Vue, Angular, Svelte и их сравнительный анализ.",
                                 "city": "Санкт-Петербург",
                                 "coordinates": "",
-                                "tags": [
-                                    "web",
-                                    "фреймворки",
-                                    "семинар",
-                                    "IT"
-                                ],
+                                "tags": ["web", "фреймворки", "семинар", "IT"],
                                 "experts": [
                                     {
                                         "name": "Александр Головач",
@@ -2470,7 +2460,7 @@
                                 ]
                             },
                             {
-                                "name": "Конференция 'Тренды web-разработки 2025'",
+                                "name": "Конференция Тренды web-разработки 2025",
                                 "periodic": false,
                                 "duration": 180,
                                 "image-preview": "events-images/Trend.png",
@@ -2517,7 +2507,7 @@
                         "counterparty_type": "IndividualEntrepreneur",
                         "events": [
                             {
-                                "name": "Курс 'Верстка сайтов с адаптацией'",
+                                "name": "Курс Верстка сайтов с адаптацией",
                                 "periodic": false,
                                 "duration": 7200,
                                 "image-preview": "events-images/webdesign.jpg",
@@ -2525,12 +2515,7 @@
                                 "description": "Образовательный курс по созданию адаптивных веб-сайтов с использованием HTML, CSS и Grid-технологий.",
                                 "city": "Ярославль",
                                 "coordinates": "57.622582, 39.876936",
-                                "tags": [
-                                    "верстка",
-                                    "web",
-                                    "курсы",
-                                    "HTML"
-                                ],
+                                "tags": ["верстка", "web", "курсы", "HTML"],
                                 "experts": [
                                     {
                                         "name": "Александр Морозов",
@@ -2541,7 +2526,7 @@
                                 "location": "Россия, Ярославль, Республиканская улица, 108/1"
                             },
                             {
-                                "name": "Лекция 'Тренды в дизайне UX/UI'",
+                                "name": "Лекция Тренды в дизайне UX/UI",
                                 "periodic": false,
                                 "duration": 120,
                                 "image-preview": "events-images/Mobile-UI-UX-Design-Trends.jpg",
@@ -2565,7 +2550,7 @@
                                 "location": "Россия, Ярославль, улица Богдановича, 16"
                             },
                             {
-                                "name": "Мастер-класс 'Создание landing page за 3 часа'",
+                                "name": "Мастер-класс Создание landing page за 3 часа",
                                 "periodic": true,
                                 "duration": 180,
                                 "image-preview": "events-images/djadhadkada.jpg",

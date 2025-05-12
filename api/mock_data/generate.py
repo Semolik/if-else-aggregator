@@ -5,6 +5,7 @@ from string import ascii_letters
 import random
 import requests
 import json
+from models.events_models import EventRegistrationStatus, EventSession
 from utilities.cities import city_name_to_coordinates
 from endpoints.geo_endpoints import coordinates_to_address
 from cruds.counterparties_crud import CounterpartiesCRUD
@@ -518,6 +519,8 @@ async def generate_mock_data_new(
                         latitude = None
                         longitude = None
                     time_range = random.randint(1, 4)
+                    has_popular_expert = True in [
+                        expert['isPopular'] for expert in event['experts']]
                     db_event = await EventsCRUD(db).create_event(
                         name=event['name'],
                         description=event['description'],
@@ -537,6 +540,7 @@ async def generate_mock_data_new(
                         detail_image_id=detail.id,
                         tags_ids=list(set([tag.id for tag in db_tags])),
                         city_id=city.id,
+                        use_marking=has_popular_expert
                     )
                     if event['periodic']:
                         session_duration = random.randint(1, 4)
@@ -575,3 +579,57 @@ async def generate_mock_data_new(
                             image_id=expert_image_id,
 
                         )
+                    for _ in range(random.randint(5, 20)):
+                        if random.choice([True, False]):
+                            user_name = fake.name()
+                            user_email = fake.email()
+                            user_password = ''.join([random.choice(ascii_letters)
+                                                     for _ in range(10)])
+                            user = await create_user(
+                                email=user_email,
+                                password=user_password,
+                                name=user_name,
+                                role=UserRole.USER,
+                                is_verified=True,
+                            )
+                        else:
+                            user = await db.execute(
+                                select(User).order_by(func.random()).limit(1))
+                            user = user.scalars().first()
+                        if db_event:
+                            interested_relation = await EventsCRUD(db).get_interested_event_relation(
+                                event_id=db_event.id, user_id=user.id
+                            )
+                            if not interested_relation and user:
+                                await EventsCRUD(db).create_interested_event_relation(
+                                    event_id=db_event.id, user_id=user.id
+                                )
+                            # select random session and register user
+                            session = await db.execute(
+                                select(EventSession).where(
+                                    EventSession.event_id == db_event.id
+                                ).order_by(func.random()).limit(1)
+                            )
+                            session = session.scalars().first()
+                            if session:
+                                registration = await EventsCRUD(db).register_to_event_session(
+                                    user_id=user.id,
+                                    session_id=session.id
+                                )
+                                await EventsCRUD(db).update_event_registration(
+                                    registration,
+                                    status=EventRegistrationStatus.ACCEPTED
+                                )
+                                if random.choice([True, False, False]):
+                                    continue
+                                rating = random.randint(1, 5)
+                                prompt_for_review = f"Напиши отзыв о мероприятии на {rating} из 5 (не более 500 символов)"
+                                review = generate_event_name_and_description(
+                                    prompt_for_review, f'Название мероприятия: {db_event.name}, описание мероприятия: {db_event.description}').replace('"', '')
+                                await EventsCRUD(db).create_event_review(
+                                    event_id=db_event.id,
+                                    user_id=user.id,
+                                    text=review if len(
+                                        review) < 500 else review[:500],
+                                    rating=rating
+                                )

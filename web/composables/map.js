@@ -12,7 +12,7 @@ function createColoredMarkerIcon(color) {
         iconAnchor: [12, 24],
     });
 }
-function createAnimatedMarkerIcon(colors = ["white", "red"], duration = "1s") {
+function createAnimatedMarkerIcon(colors = ["black", "cyan"], duration = "1s") {
     // Добавляем первый цвет в конец для плавного зацикливания
     const loopedColors = [...colors, colors[0]];
 
@@ -28,7 +28,7 @@ function createAnimatedMarkerIcon(colors = ["white", "red"], duration = "1s") {
         ${keyframeSteps}
     }
     .animated-fill {
-        animation: colorPulse ${duration} linear infinite;
+        animation: colorPulse ${duration} ease infinite;
     }
   `;
 
