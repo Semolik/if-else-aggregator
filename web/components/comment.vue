@@ -35,7 +35,7 @@
                         <Icon name="material-symbols:edit" />
                         Редактировать
                     </div>
-                    <div class="action">
+                    <div @click="handleDelete" class="action">
                         <Icon name="material-symbols:delete" />
                         Удалить
                     </div>
@@ -62,12 +62,15 @@ const props = defineProps({
         type: Boolean,
     },
 });
-const emit = defineEmits(["update:comment"]);
+const emit = defineEmits(["update:comment","delete"]);
 const comment = computed({
     get:()=> props.comment, set: (value)=>{
         emit("update:comment",value);
     }
 })
+const handleDelete = ()=>{
+    emit("delete");
+}
 const editModalOpened = ref(false);
 </script>
 <style scoped lang="scss">
