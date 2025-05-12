@@ -559,6 +559,20 @@ async def generate_mock_data_new(
                                 start_date=start_date,
                                 end_date=end_date,
                             )
+                    else:
+                        startTime = time(
+                            hour=random.randint(9, 15),
+                            minute=0,
+                        )
+                        start_date = startDate + \
+                            timedelta(hours=startTime.hour)
+                        end_date = startDate + \
+                            timedelta(hours=startTime.hour+time_range)
+                        await EventsCRUD(db).create_event_session(
+                            event_id=db_event.id,
+                            start_date=start_date,
+                            end_date=end_date,
+                        )
 
                     for experts in event['experts']:
                         expert_image_path = experts['image']
