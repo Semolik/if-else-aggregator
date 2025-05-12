@@ -267,14 +267,15 @@
                 </div>
                 <div class="flex flex-col">
                     <Comment
-                        :comment="comment"
-                        v-for="comment in showedReviews"
+                        v-model:comment="showedReviews[index]"
+                        v-for="(comment, index) in showedReviews"
                         :edit="authStore.userData?.id == comment.user.id"
                     />
                 </div>
                 <EditReviewModal
                     v-model:open="OpenReviewModal"
                     v-model:userReview="userReview"
+                    :event_id="event.id"
                 />
             </div>
         </div>
@@ -301,16 +302,7 @@ const reviews = await EventService.getEventReviewsEventsEventIdReviewsGet(
     1
 );
 const userReview = ref(null);
-const showedReviews = computed(() => {
-    if (!authStore.logined) return reviews.slice(0, 3);
-    let filteredReviews = reviews.filter(
-        (review) => review.user.id !== authStore.userData.id
-    );
-    if (userReview.value) {
-        filteredReviews.unshift(userReview.value);
-    }
-    return filteredReviews.slice(0, 4);
-});
+const showedReviews = ref([]);
 
 const event = await EventService.getEventEventsEventIdGet(event_id);
 const { $toast } = useNuxtApp();
@@ -322,34 +314,6 @@ const inviteFriend = () => {
     inviteFriendModalOpened.value = true;
 };
 
-const createReview = async () => {
-    if (!reviewButtonActive.value) return;
-    try {
-        if (userReview.value) {
-            userReview.value =
-                await EventsReviewsService.updateEventReviewEventsReviewsReviewIdPut(
-                    userReview.value.id,
-                    {
-                        text: textareaText.value,
-                        rating: rating.value,
-                    }
-                );
-        } else {
-            userReview.value =
-                await EventService.createEventReviewEventsEventIdReviewsPost(
-                    event_id,
-                    {
-                        text: textareaText.value,
-                        rating: rating.value,
-                    }
-                );
-        }
-
-        OpenReviewModal.value = false;
-    } catch (e) {
-        $toast.error(HandleOpenApiError(e).message);
-    }
-};
 const sectionsBreadcrumb = [
     {
         label: event.counterparty.last_accepted_request.name,
@@ -421,6 +385,17 @@ watch(
                 await EventService.getMyEventReviewEventsEventIdReviewsMyGet(
                     event.id
                 );
+            if (!value) {
+                showedReviews.value = reviews.slice(0, 3);
+            } else {
+                let filteredReviews = reviews.filter(
+                    (review) => review.user.id !== authStore.userData.id
+                );
+                if (userReview.value) {
+                    filteredReviews.unshift(userReview.value);
+                }
+                showedReviews.value = filteredReviews.slice(0, 4);
+            }
         }
     },
     { immediate: true }

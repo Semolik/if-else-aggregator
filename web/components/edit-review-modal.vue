@@ -1,38 +1,52 @@
 <template>
-    <UModal v-model:open="OpenReviewModal" :title="userReview
-        ? 'Редактировать отзыв'
-        : 'Оставьте свой отзыв'
-        ">
+    <UModal
+        v-model:open="OpenReviewModal"
+        :title="userReview ? 'Редактировать отзыв' : 'Оставьте свой отзыв'"
+    >
         <template #body>
             <div class="flex gap-2 flex-col">
                 <div class="rating-container flex flex-row justify-center">
-                    <div :class="[
-                        'star flex flex-row',
-                        { active: index <= rating },
-                    ]" @click="
-                        () => {
-                            ratingSelected = true;
-                            rating = index;
-                        }
-                    " @mouseover="
-                        () => {
-                            if (!ratingSelected) {
+                    <div
+                        :class="[
+                            'star flex flex-row',
+                            { active: index <= rating },
+                        ]"
+                        @click="
+                            () => {
+                                ratingSelected = true;
                                 rating = index;
                             }
-                        }
-                    " @mouseleave="
-                                        () => {
-                                            if (!ratingSelected) {
-                                                rating = 0;
-                                            }
-                                        }
-                                    " v-for="index in 5">
-                        <Icon class="outline" name="material-symbols:star-outline" />
+                        "
+                        @mouseover="
+                            () => {
+                                if (!ratingSelected) {
+                                    rating = index;
+                                }
+                            }
+                        "
+                        @mouseleave="
+                            () => {
+                                if (!ratingSelected) {
+                                    rating = 0;
+                                }
+                            }
+                        "
+                        v-for="index in 5"
+                    >
+                        <Icon
+                            class="outline"
+                            name="material-symbols:star-outline"
+                        />
                         <Icon class="no-outline" name="material-symbols:star" />
                     </div>
                 </div>
-                <app-input placeholder="Опишите свои впечатления от мероприятия" v-model="textareaText" type="textarea"
-                    rows="10" maxlength="500" />
+                <app-input
+                    placeholder="Опишите свои впечатления от мероприятия"
+                    v-model="textareaText"
+                    type="textarea"
+                    rows="10"
+                    maxlength="500"
+                />
                 <app-button @click="createReview" :active="reviewButtonActive">
                     Отправить
                 </app-button>
@@ -42,27 +56,29 @@
 </template>
 <script setup>
 const rating = ref(0);
-import { EventsReviewsService } from "@/client";
+import { EventsReviewsService, EventService } from "@/client";
 const { $toast } = useNuxtApp();
 const ratingSelected = ref(false);
 const textareaText = ref("");
 
-const props = defineProps(
-    {
-        open: { type: Boolean, required: false },
-        userReview: { type: Object, required: false }
-    })
+const props = defineProps({
+    open: { type: Boolean, required: false },
+    userReview: { type: Object, required: false },
+    event_id: { type: String, required: false },
+});
 const emit = defineEmits(["update:open", "update:userReview"]);
 const OpenReviewModal = computed({
-    get: () => props.open, set: (value) => {
+    get: () => props.open,
+    set: (value) => {
         emit("update:open", value);
-    }
+    },
 });
 const userReview = computed({
-    get: () => props.userReview, set: (value) => {
+    get: () => props.userReview,
+    set: (value) => {
         emit("update:userReview", value);
-    }
-})
+    },
+});
 watch(OpenReviewModal, () => {
     if (!userReview.value) {
         rating.value = 0;
@@ -73,7 +89,6 @@ watch(OpenReviewModal, () => {
         ratingSelected.value = true;
         textareaText.value = userReview.value.text;
     }
-
 });
 const reviewButtonActive = computed(
     () =>
@@ -82,7 +97,7 @@ const reviewButtonActive = computed(
         textareaText.value.length &&
         (userReview.value
             ? textareaText.value !== userReview.value.text ||
-            rating.value !== userReview.value.rating
+              rating.value !== userReview.value.rating
             : true)
 );
 const createReview = async () => {
@@ -100,7 +115,7 @@ const createReview = async () => {
         } else {
             userReview.value =
                 await EventService.createEventReviewEventsEventIdReviewsPost(
-                    event_id,
+                    props.event_id,
                     {
                         text: textareaText.value,
                         rating: rating.value,

@@ -174,34 +174,6 @@ export class EventsSessionsService {
         });
     }
     /**
-     * Get Event Session Accepted Public Users
-     * @param sessionId
-     * @param queryString
-     * @param page
-     * @returns UserReadShort Successful Response
-     * @throws ApiError
-     */
-    public static getEventSessionAcceptedPublicUsersEventsSessionsSessionIdRegistrationsPublicUsersGet(
-        sessionId: string,
-        queryString?: string,
-        page: number = 1,
-    ): CancelablePromise<Array<UserReadShort>> {
-        return __request(OpenAPI, {
-            method: 'GET',
-            url: '/events/sessions/{session_id}/registrations/public-users',
-            path: {
-                'session_id': sessionId,
-            },
-            query: {
-                'query_string': queryString,
-                'page': page,
-            },
-            errors: {
-                422: `Validation Error`,
-            },
-        });
-    }
-    /**
      * Get Event Session Accepted Public Friends
      * @param sessionId
      * @param queryString
@@ -209,14 +181,14 @@ export class EventsSessionsService {
      * @returns UserReadShort Successful Response
      * @throws ApiError
      */
-    public static getEventSessionAcceptedPublicFriendsEventsSessionsSessionIdRegistrationsPublicUsersFriendsGet(
+    public static getEventSessionAcceptedPublicFriendsEventsSessionsSessionIdRegistrationsFriendsGet(
         sessionId: string,
         queryString?: string,
         page: number = 1,
     ): CancelablePromise<Array<UserReadShort>> {
         return __request(OpenAPI, {
             method: 'GET',
-            url: '/events/sessions/{session_id}/registrations/public-users/friends',
+            url: '/events/sessions/{session_id}/registrations/friends',
             path: {
                 'session_id': sessionId,
             },

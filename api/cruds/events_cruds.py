@@ -873,27 +873,6 @@ class EventsCRUD(BaseCRUD):
         event_registration.status = status
         return await self.update(event_registration)
 
-    async def get_event_session_accepted_public_users(self, session_id: uuid.UUID, page: int = 1, query_string: str = None, page_size: int = 10):
-        end = page * page_size
-        start = end - page_size
-        query = select(User).join(
-            EventRegistration,
-            EventRegistration.user_id == User.id
-        ).where(
-            User.events_private == False,
-            EventRegistration.session_id == session_id,
-            EventRegistration.status == EventRegistrationStatus.ACCEPTED
-        )
-        if query_string:
-            query = query.where(
-                User.name.ilike(f'%{query_string}%')
-            )
-        query = query.order_by(desc(EventRegistration.created_at)).options(
-            selectinload(User.image))
-        query = query.slice(start, end)
-        result = await self.db.execute(query)
-        return result.scalars().all()
-
     async def get_event_session_accepted_friends(self, session_id: uuid.UUID, user_id: uuid.UUID, page: int = 1, query_string: str = None, page_size: int = 10):
         end = page * page_size
         start = end - page_size

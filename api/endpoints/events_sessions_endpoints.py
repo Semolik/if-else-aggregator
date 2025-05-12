@@ -229,26 +229,7 @@ async def get_event_session_registrations(
     return registrations
 
 
-@api_router.get('/{session_id}/registrations/public-users', response_model=List[UserReadShort])
-async def get_event_session_accepted_public_users(
-    session_id: uuid.UUID,
-    db=Depends(get_async_session),
-    query_string: str = Query(None),
-    page: int = Query(1, ge=1),
-):
-    events_crud = EventsCRUD(db)
-    event_session = await events_crud.get_event_session_by_id(session_id)
-    if not event_session:
-        raise HTTPException(status_code=404, detail="Сессия не найдена")
-    registrations = await events_crud.get_event_session_accepted_public_users(
-        session_id=session_id,
-        query_string=query_string,
-        page=page
-    )
-    return registrations
-
-
-@api_router.get('/{session_id}/registrations/public-users/friends', response_model=List[UserReadShort])
+@api_router.get('/{session_id}/registrations/friends', response_model=List[UserReadShort])
 async def get_event_session_accepted_public_friends(
     session_id: uuid.UUID,
     db=Depends(get_async_session),

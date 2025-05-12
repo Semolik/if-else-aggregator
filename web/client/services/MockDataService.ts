@@ -42,4 +42,15 @@ export class MockDataService {
             url: '/mock-data/generate',
         });
     }
+    /**
+     * Generate Mock Data New
+     * @returns any Successful Response
+     * @throws ApiError
+     */
+    public static generateMockDataNewMockDataGenerateNewPost(): CancelablePromise<any> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/mock-data/generate/new',
+        });
+    }
 }
