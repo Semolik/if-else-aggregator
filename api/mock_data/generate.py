@@ -423,7 +423,7 @@ async def generate_mock_data_new(
                 address = fake.address()
                 if counterparty_type == 'LegalEntityAndOrganization':
                     legal_entity_or_organization_id = (await CounterpartiesCRUD(db).create_legal_entity_or_organization(
-                        kpp=str(random.randint(1000000000, 999999999),)
+                        kpp=str(random.randint(100000000, 999999999))
                     )).id
                 else:
                     first_name = fake.name()

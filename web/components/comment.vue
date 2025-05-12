@@ -35,7 +35,7 @@
                         <Icon name="material-symbols:edit" />
                         Редактировать
                     </div>
-                    <div @click="handleDelete" class="action">
+                    <div class="action" @click="deleteModalOpened = true">
                         <Icon name="material-symbols:delete" />
                         Удалить
                     </div>
@@ -45,14 +45,30 @@
         <div class="review">
             {{ comment.text }}
         </div>
-        <EditReviewModal v-model:open="editModalOpened" v-model:userReview="comment"/> 
+        <EditReviewModal
+            v-model:open="editModalOpened"
+            v-model:userReview="comment"
+        />
+        <UModal v-model:open="deleteModalOpened" title="Удалить отзыв">
+            <template #body>
+                <div class="flex gap-1 w-full">
+                    <app-button active red @click="handleDelete" class="w-full">
+                        Удалить
+                    </app-button>
+                    <app-button
+                        active
+                        @click="deleteModalOpened = false"
+                        class="w-full"
+                    >
+                        Отмена
+                    </app-button>
+                </div>
+            </template>
+        </UModal>
     </div>
 </template>
 <script setup>
-
-const editComment = ()=>{
-
-}
+import { EventsReviewsService } from "~/client";
 const props = defineProps({
     comment: {
         type: Object,
@@ -62,15 +78,21 @@ const props = defineProps({
         type: Boolean,
     },
 });
-const emit = defineEmits(["update:comment","delete"]);
+const deleteModalOpened = ref(false);
+const emit = defineEmits(["update:comment", "delete"]);
 const comment = computed({
-    get:()=> props.comment, set: (value)=>{
-        emit("update:comment",value);
-    }
-})
-const handleDelete = ()=>{
+    get: () => props.comment,
+    set: (value) => {
+        emit("update:comment", value);
+    },
+});
+const handleDelete = async () => {
+    deleteModalOpened.value = false;
+    await EventsReviewsService.deleteEventReviewEventsReviewsReviewIdDelete(
+        comment.value.id
+    );
     emit("delete");
-}
+};
 const editModalOpened = ref(false);
 </script>
 <style scoped lang="scss">

@@ -1,7 +1,7 @@
 <template>
     <nuxt-link
         :class="['user-card', { 'with-link': !noLink }]"
-        :to="noLink ? '' : `/users/${user.id}`"
+        :to="noLink ? '' : linkBuilder(user)"
     >
         <UAvatar
             :src="user.image"
@@ -25,6 +25,10 @@ defineProps({
     noLink: {
         type: Boolean,
         default: false,
+    },
+    linkBuilder: {
+        type: Function,
+        default: (user) => `/users/${user.id}`,
     },
 });
 </script>

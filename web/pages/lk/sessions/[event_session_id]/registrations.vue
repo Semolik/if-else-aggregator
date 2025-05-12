@@ -33,7 +33,7 @@
                     v-for="(registration, index) in searchResults"
                     :key="registration.user.id"
                     :user="registration.user"
-                    class="user-card"
+                    class="user-card overflow-hidden"
                     no-link
                 >
                     <div class="flex flex-col">
