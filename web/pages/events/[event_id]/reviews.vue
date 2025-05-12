@@ -1,7 +1,7 @@
 <template>
     <div class="reviews-block flex gap-[10px] p-[20px] flex-col">
         <UBreadcrumb :items="sectionsBreadcrumb" class="breadcrumb" />
-        <div class="event-name text-3xl flex gap-[20px] text-black  font-black">
+        <div class="event-name text-3xl flex gap-[20px] text-black font-black">
             Отзывы о мероприятии: «{{ event.name }}»
         </div>
         <div class="event-info flex gap-[20px]">
@@ -9,25 +9,33 @@
                 {{ event.category.name }}
             </div>
             <div>
-                Рейтинг: {{ event.rating }} <Icon name="material-symbols:star"/>
+                Рейтинг: {{ event.rating }}
+                <Icon name="material-symbols:star" />
             </div>
             <div>
-                {{event.reviews_count}}
+                {{ event.reviews_count }}
                 {{
-                    usePluralize(event.reviews_count,["отзыв","отзыва","отзывов"])
+                    usePluralize(event.reviews_count, [
+                        "отзыв",
+                        "отзыва",
+                        "отзывов",
+                    ])
                 }}
             </div>
         </div>
         <div class="hr flex flex-col"></div>
         <div class="comments-block">
-            <Comment :comment="comment" v-for="comment in comments" :edit="authStore.userData?.id == comment.user.id"/>
+            <Comment
+                :comment="comment"
+                v-for="comment in comments"
+                :edit="authStore.userData?.id == comment.user.id"
+            />
         </div>
     </div>
-
 </template>
 <script setup>
-import { EventService } from '~/client';
-import { useAuthStore } from '~/stores/auth';
+import { EventService } from "~/client";
+import { useAuthStore } from "~/stores/auth";
 import { routesNames } from "@typed-router";
 const { event_id } = useRoute().params;
 const event = await EventService.getEventEventsEventIdGet(event_id);
@@ -43,9 +51,9 @@ const loadMore = async () => {
     try {
         isLoading.value = true;
         const data = await EventService.getEventReviewsEventsEventIdReviewsGet(
-    event_id,
-    page.value
-);
+            event_id,
+            page.value
+        );
 
         if (!data || data.length === 0) {
             if (page.value === 1) {
@@ -54,8 +62,7 @@ const loadMore = async () => {
             hasMore.value = false;
             return;
         }
-        comments.value =
-            page.value === 1 ? data : [...comments.value, ...data];
+        comments.value = page.value === 1 ? data : [...comments.value, ...data];
 
         page.value++;
     } catch (error) {
@@ -68,7 +75,7 @@ const loadMore = async () => {
 
 onMounted(() => {
     useInfiniteScroll(
-        document.querySelector(".default-layout__content"),
+        document.querySelector(".default-layout"),
         () => loadMore(),
         {
             distance: 1080,
@@ -76,7 +83,6 @@ onMounted(() => {
         }
     );
 });
-
 
 const sectionsBreadcrumb = [
     {
@@ -93,20 +99,15 @@ const sectionsBreadcrumb = [
             params: { event_id: event.id },
         },
     },
-    {label: "Комментарии",
-
-    },
+    { label: "Комментарии" },
 ];
-
 </script>
 <style lang="scss">
-
-.hr::after{
+.hr::after {
     width: 100%;
     height: 1px;
     content: "";
     display: block;
     background: #00000012;
-
 }
 </style>
