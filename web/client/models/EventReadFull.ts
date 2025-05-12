@@ -29,6 +29,7 @@ export type EventReadFull = {
     city?: (CityRead | null);
     interested_status?: (InterestedStatus | null);
     category: CategoryRead;
+    reviews_count: number;
     counterparty: CounterpartyInfo;
     detail_image?: (string | null);
     is_passed: boolean;

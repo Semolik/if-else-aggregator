@@ -27,5 +27,6 @@ export type EventReadShort = {
     city?: (CityRead | null);
     interested_status?: (InterestedStatus | null);
     category: CategoryRead;
+    reviews_count: number;
 };
 
