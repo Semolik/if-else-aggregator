@@ -248,14 +248,11 @@
                     :popupContent="event.location"
                 />
                 <div class="title-comments">
-                    <p>Отзывы и оценки</p>
-                    <Icon name="material-symbols:chevron-right-rounded" />
-                    <div
-                        v-click-logined="() => (OpenReviewModal = true)"
-                        class="evaluate"
-                    >
-                        Оценить
-                    </div>
+                    <nuxt-link :to="{name: routesNames.eventsEventIdReviews,params:event_id}" class="linkCommentPage flex flex-row items-center">
+                        <p>Отзывы и оценки</p>
+                        <Icon name="material-symbols:chevron-right-rounded" />
+                    </nuxt-link>
+                    <div v-click-logined="() => (OpenReviewModal = true)" class="evaluate">Оценить</div>
                 </div>
                 <div class="flex flex-col">
                     <Comment
@@ -264,72 +261,7 @@
                         :edit="authStore.userData?.id == comment.user.id"
                     />
                 </div>
-                <UModal
-                    v-model:open="OpenReviewModal"
-                    :title="
-                        userReview
-                            ? 'Редактировать отзыв'
-                            : 'Оставьте свой отзыв'
-                    "
-                >
-                    <template #body>
-                        <div class="flex gap-2 flex-col">
-                            <div
-                                class="rating-container flex flex-row justify-center"
-                            >
-                                <div
-                                    :class="[
-                                        'star flex flex-row',
-                                        { active: index <= rating },
-                                    ]"
-                                    @click="
-                                        () => {
-                                            ratingSelected = true;
-                                            rating = index;
-                                        }
-                                    "
-                                    @mouseover="
-                                        () => {
-                                            if (!ratingSelected) {
-                                                rating = index;
-                                            }
-                                        }
-                                    "
-                                    @mouseleave="
-                                        () => {
-                                            if (!ratingSelected) {
-                                                rating = 0;
-                                            }
-                                        }
-                                    "
-                                    v-for="index in 5"
-                                >
-                                    <Icon
-                                        class="outline"
-                                        name="material-symbols:star-outline"
-                                    />
-                                    <Icon
-                                        class="no-outline"
-                                        name="material-symbols:star"
-                                    />
-                                </div>
-                            </div>
-                            <app-input
-                                placeholder="Опишите свои впечатления от мероприятия"
-                                v-model="textareaText"
-                                type="textarea"
-                                rows="10"
-                                maxlength="500"
-                            />
-                            <app-button
-                                @click="createReview"
-                                :active="reviewButtonActive"
-                            >
-                                Отправить
-                            </app-button>
-                        </div>
-                    </template>
-                </UModal>
+                <EditReviewModal v-model:open="OpenReviewModal" v-model:userReview="userReview" />
             </div>
         </div>
     </div>
@@ -346,10 +278,8 @@ import { useAuthStore } from "~/stores/auth";
 const authStore = useAuthStore();
 const appConfig = useAppConfig();
 const OpenReviewModal = ref(false);
-const textareaText = ref("");
 const showUsersModalOpened = ref(false);
-const rating = ref(0);
-const ratingSelected = ref(false);
+
 
 const modalUi = appConfig.ui;
 const { event_id } = useRoute().params;
@@ -369,17 +299,7 @@ const showedReviews = computed(() => {
     return filteredReviews.slice(0, 4);
 });
 
-watch(OpenReviewModal, () => {
-    if (!userReview.value) {
-        rating.value = 0;
-        ratingSelected.value = false;
-        textareaText.value = "";
-    } else {
-        rating.value = userReview.value.rating;
-        ratingSelected.value = true;
-        textareaText.value = userReview.value.text;
-    }
-});
+
 const event = await EventService.getEventEventsEventIdGet(event_id);
 const { $toast } = useNuxtApp();
 const inviteFriend = () => {
@@ -389,16 +309,7 @@ const inviteFriend = () => {
     }
     inviteFriendModalOpened.value = true;
 };
-const reviewButtonActive = computed(
-    () =>
-        rating.value > 0 &&
-        ratingSelected.value &&
-        textareaText.value.length &&
-        (userReview.value
-            ? textareaText.value !== userReview.value.text ||
-              rating.value !== userReview.value.rating
-            : true)
-);
+
 const createReview = async () => {
     if (!reviewButtonActive.value) return;
     try {
@@ -920,6 +831,17 @@ const toggleInviteFriend = async (friend) => {
             margin-top: 20px;
             flex-direction: row;
             align-items: center;
+            cursor: pointer;
+
+            .linkCommentPage:hover{
+                color:red;
+
+                .iconify{
+                    margin-left: 10px;
+                    transition: 0.2s;
+                }
+            }
+            
 
             .iconify {
                 width: 30px;
@@ -946,39 +868,6 @@ const toggleInviteFriend = async (friend) => {
                 font-size: 24px;
                 font-weight: bolder;
             }
-        }
-    }
-}
-
-.star {
-    position: relative;
-    width: 40px;
-    height: 40px;
-    color: black;
-    cursor: pointer;
-
-    &.active {
-        .outline {
-            opacity: 0 !important;
-        }
-
-        .no-outline {
-            opacity: 1 !important;
-        }
-    }
-
-    .iconify {
-        position: absolute;
-        width: 100%;
-        height: 100%;
-        opacity: 0;
-
-        &.outline {
-            opacity: 1;
-        }
-
-        &.no-outline {
-            opacity: 0;
         }
     }
 }

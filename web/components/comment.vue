@@ -31,7 +31,7 @@
                     </div>
                 </div>
                 <div class="actions" v-if="edit">
-                    <div class="action">
+                    <div @click="editModalOpened = true" class="action">
                         <Icon name="material-symbols:edit" />
                         Редактировать
                     </div>
@@ -45,10 +45,15 @@
         <div class="review">
             {{ comment.text }}
         </div>
+        <EditReviewModal v-model:open="editModalOpened" v-model:userReview="comment"/> 
     </div>
 </template>
 <script setup>
-defineProps({
+
+const editComment = ()=>{
+
+}
+const props = defineProps({
     comment: {
         type: Object,
         required: true,
@@ -57,6 +62,13 @@ defineProps({
         type: Boolean,
     },
 });
+const emit = defineEmits(["update:comment"]);
+const comment = computed({
+    get:()=> props.comment, set: (value)=>{
+        emit("update:comment",value);
+    }
+})
+const editModalOpened = ref(false);
 </script>
 <style scoped lang="scss">
 .comment-block {
