@@ -26,8 +26,9 @@
         <div class="hr flex flex-col"></div>
         <div class="comments-block">
             <Comment
-                :comment="comment"
-                v-for="comment in comments"
+                v-model:comment="comments[index]"
+                @delete="() => handleDelete(comment)"
+                v-for="(comment, index) in comments"
                 :edit="authStore.userData?.id == comment.user.id"
             />
         </div>
@@ -44,7 +45,9 @@ const authStore = useAuthStore();
 const isLoading = ref(false);
 const comments = ref([]);
 const page = ref(1);
-
+const handleDelete = (comment) => {
+    comments.value = comments.value.filter((item) => item.id !== comment.id);
+};
 const loadMore = async () => {
     if (!hasMore.value || isLoading.value) return;
 
