@@ -178,6 +178,9 @@ async def register_to_event_session(
     if db_registration_status:
         raise HTTPException(
             status_code=400, detail="Вы уже зарегистрированы на эту сессию")
+    if event_session.registration_closed:
+        raise HTTPException(
+            status_code=400, detail="Регистрация на сессию закрыта")
     event = await events_crud.get_event_by_id(
         event_id=event_session.event_id
     )
