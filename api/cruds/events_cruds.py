@@ -989,7 +989,9 @@ class EventsCRUD(BaseCRUD):
             ).where(
                 EventUserInterested.event_id == event_id,
                 User.events_private == False
-            ).order_by(desc(EventUserInterested.created_at))
+            ).order_by(desc(EventUserInterested.created_at)).options(
+                selectinload(User.image)
+            )
 
             if query_string:
                 query = query.where(User.name.ilike(f'%{query_string}%'))
@@ -1076,6 +1078,8 @@ class EventsCRUD(BaseCRUD):
             ).where(
                 EventSession.id == session_id,
                 EventRegistration.status == EventRegistrationStatus.ACCEPTED
+            ).options(
+                selectinload(User.image)
             )
             result = await self.db.execute(query)
             return result.scalars().all()
