@@ -54,6 +54,18 @@ async def update_event_expert(
     )
 
 
+@api_router.get('/{event_expert_id}', response_model=EventExpertRead)
+async def get_event_expert(
+    event_expert_id: uuid.UUID,
+    current_user: User = Depends(current_organizer),
+    db=Depends(get_async_session),
+):
+    events_crud = EventsCRUD(db)
+    db_expert = await verify_event_expert_access(event_expert_id, current_user, events_crud)
+
+    return db_expert
+
+
 @api_router.put('/{event_expert_id}/image', response_model=EventExpertRead)
 async def update_event_expert_image(
     event_expert_id: uuid.UUID,

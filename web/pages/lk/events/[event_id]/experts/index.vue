@@ -1,7 +1,25 @@
 <template>
     <div class="experts-page">
-        <UBreadcrumb :items="sections" />
-        <app-button active> Создать организатора </app-button>
+        <UBreadcrumb :items="sections" class="hidden md:block" />
+        <app-button
+            :to="{
+                name: routesNames.lk.eventId.index,
+                params: { event_id },
+            }"
+            class="md:!hidden"
+            active
+        >
+            Назад к мероприятию
+        </app-button>
+        <app-button
+            active
+            :to="{
+                name: routesNames.lk.eventId.eventIdExpertsNew,
+                params: { event_id },
+            }"
+        >
+            Создать эксперта
+        </app-button>
         <div class="results" v-auto-animate>
             <user-card
                 v-for="expert in experts"
@@ -10,11 +28,10 @@
                 class="user-card overflow-hidden"
                 :link-builder="
                     (expert) => ({
-                        name: routesNames.user,
-                        params: { user_id: expert.id },
+                        name: routesNames.lk.eventId.eventIdExpertsExpertId,
+                        params: { event_id, expert_id: expert.id },
                     })
                 "
-                :no-link="false"
             />
 
             <div class="empty-results" v-if="!experts.length">
@@ -24,6 +41,7 @@
     </div>
 </template>
 <script setup>
+import { routesNames } from "@typed-router";
 import { EventService } from "~/client";
 const sections = [
     ...inject("sections"),
@@ -48,7 +66,7 @@ const experts =
         grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
         gap: 10px;
         padding-bottom: 20px;
-        height: 100%;
+
         grid-template-rows: min-content;
 
         .empty-results {

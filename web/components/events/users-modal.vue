@@ -79,7 +79,7 @@ const loadMore = async (replace) => {
     try {
         isLoading.value = true;
         const data =
-            await EventService.getEvenPublicUsersEventsEventIdUsersAcceptedPublicGet(
+            await EventService.getInterestedUsersEventsEventIdInterestedUsersPublicGet(
                 props.eventId,
                 searchUserName.value,
                 page.value
@@ -157,7 +157,7 @@ watch(searchUserName, (newValue) => {
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            max-width: 180px;
+
             display: block;
         }
     }

@@ -157,9 +157,11 @@ const dateStart = computed(() => {
     const options = {
         day: "2-digit",
         month: "long",
-        hour: "2-digit",
-        minute: "2-digit",
     };
+    if (!event.periodic) {
+        options.hour = "2-digit";
+        options.minute = "2-digit";
+    }
     if (date.getFullYear() !== now.getFullYear()) {
         options.year = "numeric";
     }
@@ -171,9 +173,11 @@ const dateEnd = computed(() => {
     const options = {
         day: "2-digit",
         month: "long",
-        hour: "2-digit",
-        minute: "2-digit",
     };
+    if (!event.periodic) {
+        options.hour = "2-digit";
+        options.minute = "2-digit";
+    }
     if (date.getFullYear() !== now.getFullYear()) {
         options.year = "numeric";
     }

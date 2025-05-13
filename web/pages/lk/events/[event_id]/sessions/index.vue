@@ -44,7 +44,7 @@
                     >
                         <template #item="{ item }">
                             <div class="w-full text-center">
-                                Сессия {{ getTimeRange(item) }}
+                                Сессия {{ getSessionTimeRange(item) }}
                             </div>
                         </template>
                     </list>
@@ -99,17 +99,6 @@ onMounted(() => {
     mounted.value = true;
 });
 
-const getTimeRange = (session) => {
-    const start = new Date(session.start_date);
-    const end = new Date(session.end_date);
-    return `${start.toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-    })} - ${end.toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-    })}`;
-};
 const sessions = ref(
     await EventService.getEventSessionsEventsEventIdSessionsGet(
         event_id,
@@ -131,17 +120,7 @@ if (!sessions.value.length) {
     selectedFilter.value = "all";
 }
 
-const sessionsByDay = computed(() => {
-    const grouped = {};
-    sessions.value.forEach((session) => {
-        const day = new Date(session.start_date).toLocaleDateString();
-        if (!grouped[day]) {
-            grouped[day] = [];
-        }
-        grouped[day].push(session);
-    });
-    return grouped;
-});
+const sessionsByDay = computed(() => groupEventSessions(sessions.value));
 </script>
 <style scoped lang="scss">
 .event-sessions-page {

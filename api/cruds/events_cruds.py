@@ -878,16 +878,7 @@ class EventsCRUD(BaseCRUD):
         start = end - page_size
         query = select(User).join(
             FriendRelation,
-            or_(
-                and_(
-                    FriendRelation.friend_user_id == user_id,
-                    FriendRelation.user_id == User.id
-                ),
-                and_(
-                    FriendRelation.friend_user_id == User.id,
-                    FriendRelation.user_id == user_id
-                )
-            )
+            self._get_friends_join_condition(user_id)
         ).join(
             EventRegistration,
             EventRegistration.user_id == User.id
@@ -983,3 +974,108 @@ class EventsCRUD(BaseCRUD):
             )
             result = await self.db.execute(query)
             return result.first()
+
+    async def get_public_interested_users(
+        self,
+        event_id: uuid.UUID,
+        query_string: str | None = None,
+        page: int = 1,
+        page_size: int = 10
+    ):
+        with self.db.no_autoflush:
+            query = select(User).join(
+                EventUserInterested,
+                EventUserInterested.user_id == User.id
+            ).where(
+                EventUserInterested.event_id == event_id,
+                User.events_private == False
+            ).order_by(desc(EventUserInterested.created_at))
+
+            if query_string:
+                query = query.where(User.name.ilike(f'%{query_string}%'))
+
+            end = page * page_size
+            start = end - page_size
+            query = query.slice(start, end)
+
+            result = await self.db.execute(query)
+            return result.scalars().all()
+
+    def _get_friends_join_condition(self, user_id: uuid.UUID):
+
+        return or_(
+            and_(
+                FriendRelation.friend_user_id == user_id,
+                FriendRelation.user_id == User.id
+            ),
+            and_(
+                FriendRelation.friend_user_id == User.id,
+                FriendRelation.user_id == user_id
+            )
+        )
+
+    async def get_event_registrations_friends_count(
+        self,
+        event_id: uuid.UUID,
+        user_id: uuid.UUID
+    ) -> int:
+        with self.db.no_autoflush:
+            query = select(func.count(User.id)).join(
+                EventRegistration,
+                EventRegistration.user_id == User.id
+            ).join(
+                EventSession,
+                EventSession.id == EventRegistration.session_id
+            ).join(
+                FriendRelation,
+                self._get_friends_join_condition(user_id)
+            ).where(
+                EventSession.event_id == event_id,
+                EventRegistration.status == EventRegistrationStatus.ACCEPTED
+            )
+            result = await self.db.execute(query)
+            return result.scalar() or 0
+
+    async def get_event_sessions_with_friends(
+        self,
+        event_id: uuid.UUID,
+        user_id: uuid.UUID,
+    ) -> List[EventSession]:
+        with self.db.no_autoflush:
+            query = select(EventSession).join(
+                EventRegistration,
+                EventRegistration.session_id == EventSession.id
+            ).join(
+                User,
+                EventRegistration.user_id == User.id
+            ).join(
+                FriendRelation,
+                self._get_friends_join_condition(user_id)
+            ).where(
+                EventSession.event_id == event_id,
+                EventRegistration.status == EventRegistrationStatus.ACCEPTED
+            ).distinct()
+            result = await self.db.execute(query)
+            return result.scalars().all()
+
+    async def get_event_session_friends(
+        self,
+        session_id: uuid.UUID,
+        user_id: uuid.UUID
+    ) -> List[User]:
+        with self.db.no_autoflush:
+            query = select(User).join(
+                EventRegistration,
+                EventRegistration.user_id == User.id
+            ).join(
+                EventSession,
+                EventSession.id == EventRegistration.session_id
+            ).join(
+                FriendRelation,
+                self._get_friends_join_condition(user_id)
+            ).where(
+                EventSession.id == session_id,
+                EventRegistration.status == EventRegistrationStatus.ACCEPTED
+            )
+            result = await self.db.execute(query)
+            return result.scalars().all()

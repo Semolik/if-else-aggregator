@@ -43,10 +43,12 @@ async def create_event_expert(
         raise HTTPException(status_code=404, detail="Мероприятие не найдено")
     if db_event.counterparty.user_id != current_user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
         raise HTTPException(status_code=403, detail="Нет доступа")
-    db_image = await save_image(
-        db=db,
-        upload_file=image,
-    )
+    db_image = None
+    if image:
+        db_image = await save_image(
+            db=db,
+            upload_file=image,
+        )
     db_expert = await events_crud.create_event_expert(
         event_id=event_id,
         name=name,

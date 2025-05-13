@@ -1,35 +1,17 @@
 <template>
     <div class="event-page">
-        <UModal
-            v-model:open="interestedFriendsModalOpened"
-            title="Друзья идущие на событие"
-        >
-            <template #body>
-                <div class="flex flex-col gap-2">
-                    <nuxt-link
-                        class="user-item"
-                        v-for="friend in friendsInterested"
-                        :key="friend.id"
-                        @click="interestedFriendsModalOpened = false"
-                        :to="{
-                            name: routesNames.usersId,
-                            params: { id: friend.id },
-                        }"
-                    >
-                        <UAvatar
-                            :src="friend.image"
-                            :alt="friend.name"
-                            size="lg"
-                        />
-                        <div class="user-item-info">
-                            <div class="name">
-                                {{ friend.name }}
-                            </div>
-                        </div>
-                    </nuxt-link>
-                </div>
-            </template>
-        </UModal>
+        <events-friend-sessions-modal
+            v-model:open="friendsRegistrationsModalOpened"
+            :sessions="friendsSessions"
+            :event="event"
+            v-if="friendsSessions.length > 0 && event.periodic"
+        />
+        <events-friend-sessions-modal-session-modal
+            v-model:open="friendsRegistrationsModalOpened"
+            :session="friendsSessions[0]"
+            :event="event"
+            v-if="friendsSessions.length > 0 && !event.periodic"
+        />
         <UModal
             v-model:open="inviteFriendModalOpened"
             title="Пригласить друга"
@@ -53,7 +35,7 @@
                         ]"
                     >
                         <div
-                            class="user-item"
+                            class="item"
                             v-for="friend in searchFriends"
                             :key="friend.id"
                         >
@@ -94,10 +76,12 @@
                 </div>
             </template>
         </UModal>
+
         <events-users-modal
             v-model:open="showUsersModalOpened"
             :event-id="event.id"
         />
+
         <div class="event-block">
             <div class="event-block-head">
                 <UBreadcrumb :items="sectionsBreadcrumb" class="breadcrumb" />
@@ -149,16 +133,38 @@
                                 Рейтинг: {{ event.rating }}
                                 <Icon name="material-symbols:star" size="16" />
                             </div>
+
                             <div
                                 class="tag date"
                                 @click="showUsersModalOpened = true"
                             >
-                                {{ event.users_count }}
+                                В избранном у {{ event.interested_users_count }}
                                 {{
-                                    usePluralize(event.users_count, [
-                                        "участник",
-                                        "участника",
-                                        "участников",
+                                    usePluralize(event.interested_users_count, [
+                                        "пользователя",
+                                        "пользователя",
+                                        "пользователей",
+                                    ])
+                                }}
+                            </div>
+                            <div
+                                class="tag date date-outline friends"
+                                v-if="friendsCount"
+                                @click="friendsRegistrationsModalOpened = true"
+                            >
+                                {{
+                                    usePluralize(friendsCount, [
+                                        "Идет",
+                                        "Идут",
+                                        "Идут",
+                                    ])
+                                }}
+                                {{ friendsCount }}
+                                {{
+                                    usePluralize(friendsCount, [
+                                        "друг",
+                                        "друга",
+                                        "друзей",
                                     ])
                                 }}
                             </div>
@@ -223,7 +229,7 @@
                 <UAvatarGroup
                     v-if="friendsInterested"
                     :max="3"
-                    @click="interestedFriendsModalOpened = true"
+                    @click="friendsRegistrationsModalOpened = true"
                     class="cursor-pointer mt-auto"
                 >
                     <UAvatar
@@ -285,12 +291,7 @@
     </div>
 </template>
 <script setup>
-import {
-    EventService,
-    UsersService,
-    EventInvitationsService,
-    EventsReviewsService,
-} from "@/client";
+import { EventService } from "@/client";
 import { routesNames } from "@typed-router";
 import { useAuthStore } from "~/stores/auth";
 const authStore = useAuthStore();
@@ -304,6 +305,7 @@ const reviews = ref(
     await EventService.getEventReviewsEventsEventIdReviewsGet(event_id, 1)
 );
 const userReview = ref(null);
+const friendsSessions = ref([]);
 
 const event = await EventService.getEventEventsEventIdGet(event_id);
 const { $toast } = useNuxtApp();
@@ -345,45 +347,26 @@ const toggleFavorite = async () => {
     }
 };
 const inviteFriendModalOpened = ref(false);
-const interestedFriendsModalOpened = ref(false);
-const inviteFriendName = ref("");
-watch(inviteFriendModalOpened, (value) => {
-    if (value) {
-        inviteFriendName.value = "";
-    }
-});
-const inviteFriendNameDebounced = useDebounce(inviteFriendName, 100);
-const invitations = ref([]);
+const friendsRegistrationsModalOpened = ref(false);
 const searchFriends = ref([]);
-const getFilteredFriends = async (value) => {
-    const friends = await UsersService.getFriendsUsersFriendsGet(value, 1);
-    return friends.map((friend) => ({
-        ...friend,
-        already_interested: friendsInterested.value.some(
-            (user) => user.id === friend.id
-        ),
-        invited: invitations.value.some(
-            (user) => user.to_user.id === friend.id
-        ),
-    }));
-};
+
+const friendsCount = ref(0);
+
 watch(
     () => authStore.logined,
     async (value) => {
         if (value) {
-            // invitations.value =
-            //     await EventInvitationsService.getEventInvitationsUsersEventsInvitationsEventIdGet(
-            //         event.id
-            //     );
-            // friendsInterested.value =
-            //     await EventService.getEventFriendsEventsEventIdUsersAcceptedFriendsGet(
-            //         event.id
-            //     );
-            searchFriends.value = await getFilteredFriends(
-                inviteFriendName.value
-            );
+            friendsCount.value =
+                await EventService.getEventRegistrationsFriendsCountEventsEventIdRegistrationsFriendsCountGet(
+                    event.id
+                );
+
             userReview.value =
                 await EventService.getMyEventReviewEventsEventIdReviewsMyGet(
+                    event.id
+                );
+            friendsSessions.value =
+                await EventService.getEventRegistrationsFriendsEventsEventIdSessionsFriendsGet(
                     event.id
                 );
         }
@@ -404,42 +387,8 @@ const showedReviews = computed(() => {
     }
 });
 
-watch(
-    inviteFriendNameDebounced,
-    async (value) => {
-        if (!authStore.logined) return;
-        searchFriends.value = await getFilteredFriends(value);
-    },
-    { immediate: true }
-);
 const contentInviteFriendClass =
     modalUi.modal.variants.fullscreen.false.content + " h-full !max-h-[500px]";
-const toggleInviteFriend = async (friend) => {
-    if (friend.invited) {
-        let invitation_id = invitations.value.find(
-            (invitation) => invitation.to_user.id === friend.id
-        ).id;
-        await EventInvitationsService.deleteEventInvitationEventsInvitationsEventInvitationIdDelete(
-            invitation_id
-        );
-        invitations.value = invitations.value.filter(
-            (invitation) => invitation.id !== invitation_id
-        );
-    } else {
-        const invitation =
-            await EventInvitationsService.createEventInvitationEventsInvitationsPost(
-                event.id,
-                friend.id
-            );
-        invitations.value.push(invitation);
-    }
-    searchFriends.value = searchFriends.value.map((user) => {
-        if (user.id === friend.id) {
-            return { ...user, invited: !friend.invited };
-        }
-        return user;
-    });
-};
 
 const updateComment = (comment) => {
     if (comment.id === userReview.value.id) {
@@ -455,7 +404,7 @@ const updateComment = (comment) => {
 };
 </script>
 <style scoped lang="scss">
-.user-item {
+.item {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -621,7 +570,7 @@ const updateComment = (comment) => {
                 .head-info {
                     display: flex;
                     flex-direction: column;
-                    gap: 5px;
+                    gap: 10px;
 
                     .cartegory {
                         font-size: 14px;
@@ -634,6 +583,7 @@ const updateComment = (comment) => {
                     .name {
                         font-size: 24px;
                         font-weight: bold;
+                        line-height: normal;
                         color: #333;
                     }
 
@@ -650,6 +600,7 @@ const updateComment = (comment) => {
                             color: #555;
                             text-decoration: none;
                             cursor: pointer;
+                            user-select: none;
 
                             &.no-pointer {
                                 cursor: default;
@@ -676,6 +627,19 @@ const updateComment = (comment) => {
                                     background-color: hsl(0, 100%, 60%);
                                     color: #fff;
                                 }
+                            }
+                            &.friends {
+                                background-color: transparent;
+                            }
+                            @include md(true) {
+                                flex-grow: 1;
+                                text-align: center;
+                                display: flex;
+                                justify-content: center;
+                                align-items: center;
+                            }
+                            @include sm(true) {
+                                padding: 10px 15px;
                             }
                         }
                     }

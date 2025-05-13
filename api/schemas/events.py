@@ -146,6 +146,10 @@ class EventSessionRead(EventSessionUpdate):
         from_attributes = True
 
 
+class EventSessionReadFriends(EventSessionRead):
+    friends: List[UserReadShort] | None = None
+
+
 class EventSessionReadFull(EventSessionRead):
     event: EventReadShort
 

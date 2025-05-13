@@ -34,6 +34,26 @@ export class ExpertsService {
         });
     }
     /**
+     * Get Event Expert
+     * @param eventExpertId
+     * @returns EventExpertRead Successful Response
+     * @throws ApiError
+     */
+    public static getEventExpertExpertsEventExpertIdGet(
+        eventExpertId: string,
+    ): CancelablePromise<EventExpertRead> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/experts/{event_expert_id}',
+            path: {
+                'event_expert_id': eventExpertId,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
      * Delete Event Expert
      * @param eventExpertId
      * @returns void

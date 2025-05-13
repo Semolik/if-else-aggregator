@@ -37,3 +37,25 @@ export function getDateString(event) {
         .replace(" г.", "");
     return startString + " - " + endString;
 }
+export function groupEventSessions(sessions) {
+    const grouped = {};
+    sessions.forEach((session) => {
+        const day = new Date(session.start_date).toLocaleDateString();
+        if (!grouped[day]) {
+            grouped[day] = [];
+        }
+        grouped[day].push(session);
+    });
+    return grouped;
+}
+export const getSessionTimeRange = (session) => {
+    const start = new Date(session.start_date);
+    const end = new Date(session.end_date);
+    return `${start.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+    })} - ${end.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+    })}`;
+};

@@ -5,8 +5,9 @@ from utilities.cities import city_name_to_coordinates, coordinates_to_city_name
 from cruds.cities_crud import CitiesCRUD
 from utilities.events import set_event_info
 from schemas.files import ImageInfo
+from schemas.users import UserReadShort
 from cruds.events_cruds import EventsCRUD
-from schemas.events import CreateEventReview, EventRead, EventReadFull, EventSessionCreate, EventSessionRead, EventSessionWithStatus, EventUpdate, InterestedStatus, ReadEventReviewShort
+from schemas.events import CreateEventReview, EventRead, EventReadFull, EventSessionCreate, EventSessionRead, EventSessionReadFriends, EventSessionWithStatus, EventUpdate, InterestedStatus, ReadEventReviewShort
 from utilities.files import save_image, validate_content_length
 from models.user_models import User, UserRole
 import uuid
@@ -417,6 +418,26 @@ async def set_interested_status(
         return InterestedStatus(interested=False)
 
 
+@api_router.get('/{event_id}/interested/users-public', response_model=List[UserReadShort])
+async def get_interested_users(
+    event_id: uuid.UUID,
+    query_string: str = Query(None),
+    page: int = Query(1, ge=1),
+    db=Depends(get_async_session),
+):
+    events_crud = EventsCRUD(db)
+    event = await events_crud.get_event_by_id(event_id, load_relations=True)
+    if not event:
+        raise HTTPException(status_code=404, detail="Мероприятие не найдено")
+    interested_users = await events_crud.get_public_interested_users(
+        event_id=event_id,
+        page=page,
+        query_string=query_string
+
+    )
+    return interested_users
+
+
 @api_router.delete('/{event_id}', status_code=204)
 async def delete_event(
     event_id: uuid.UUID,
@@ -494,4 +515,47 @@ async def get_event_reviews(
     )
     return reviews
 
+
+@api_router.get('/{event_id}/registrations/friends/count', response_model=int)
+async def get_event_registrations_friends_count(
+    event_id: uuid.UUID,
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_user),
+):
+    events_crud = EventsCRUD(db)
+    db_event = await events_crud.get_event_by_id(event_id, load_relations=True)
+    if not db_event:
+        raise HTTPException(status_code=404, detail="Мероприятие не найдено")
+    count = await events_crud.get_event_registrations_friends_count(
+        event_id=event_id,
+        user_id=current_user.id
+    )
+    return count
+
+
+@api_router.get('/{event_id}/sessions/friends', response_model=List[EventSessionReadFriends])
+async def get_event_registrations_friends(
+    event_id: uuid.UUID,
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_user),
+):
+    events_crud = EventsCRUD(db)
+    db_event = await events_crud.get_event_by_id(event_id, load_relations=True)
+    if not db_event:
+        raise HTTPException(status_code=404, detail="Мероприятие не найдено")
+    sessions = await events_crud.get_event_sessions_with_friends(
+        event_id=event_id,
+        user_id=current_user.id
+    )
+    sessions_objects = []
+    for session in sessions:
+        session_object = EventSessionReadFriends.model_validate(
+            session)
+        session_object.friends = [UserReadShort.model_validate(
+            user) for user in (await events_crud.get_event_session_friends(
+                session_id=session.id,
+                user_id=current_user.id
+            ))]
+        sessions_objects.append(session_object)
+    return sessions_objects
 api_router.include_router(event_experts_router)
