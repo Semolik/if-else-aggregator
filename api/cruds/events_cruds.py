@@ -1080,6 +1080,6 @@ class EventsCRUD(BaseCRUD):
                 EventRegistration.status == EventRegistrationStatus.ACCEPTED
             ).options(
                 selectinload(User.image)
-            )
+            ).distinct(User.id)
             result = await self.db.execute(query)
             return result.scalars().all()

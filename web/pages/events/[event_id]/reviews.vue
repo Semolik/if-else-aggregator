@@ -1,26 +1,44 @@
 <template>
     <div class="reviews-block flex gap-[10px] p-[20px] flex-col">
         <UBreadcrumb :items="sectionsBreadcrumb" class="breadcrumb" />
-        <div class="event-name text-3xl flex gap-[20px] text-black font-black">
+        <div
+            class="event-name md:text-3xl flex gap-[20px] text-black font-black sm:text-[24px] text-[20px]"
+        >
             Отзывы о мероприятии: «{{ event.name }}»
         </div>
-        <div class="event-info flex gap-[20px]">
-            <div>
-                {{ event.category.name }}
-            </div>
-            <div>
-                Рейтинг: {{ event.rating }}
-                <Icon name="material-symbols:star" />
-            </div>
-            <div>
-                {{ event.reviews_count }}
-                {{
-                    usePluralize(event.reviews_count, [
-                        "отзыв",
-                        "отзыва",
-                        "отзывов",
-                    ])
-                }}
+        <div class="event-info flex gap-2 flex-col md:flex-row">
+            <app-button
+                active
+                class="!px-[30px]"
+                :to="{
+                    name: routesNames.categoriesCategoryId,
+                    params: { category_id: event.category.id },
+                }"
+            >
+                Категория: {{ event.category.name }}
+            </app-button>
+            <div class="flex gap-2 flex-wrap">
+                <app-button
+                    active
+                    outline
+                    class="!px-[30px] !cursor-default flex-grow"
+                >
+                    Рейтинг: {{ event.rating }}
+                    <Icon name="material-symbols:star" />
+                </app-button>
+                <app-button
+                    active
+                    outline
+                    class="!px-[30px] !cursor-default flex-grow"
+                    >{{ event.reviews_count }}
+                    {{
+                        usePluralize(event.reviews_count, [
+                            "отзыв",
+                            "отзыва",
+                            "отзывов",
+                        ])
+                    }}</app-button
+                >
             </div>
         </div>
         <div class="hr flex flex-col"></div>
