@@ -2,9 +2,10 @@ from datetime import datetime
 from operator import is_
 import uuid
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy import Boolean, Column, DateTime, Enum, Integer, String, ForeignKey, Time, and_, case, func, select
+from sqlalchemy import Boolean, Column, DateTime, Enum, Integer, String, ForeignKey, and_, case, func, select
 from sqlalchemy.orm import column_property
 from sqlalchemy.orm import relationship
+from models.views_models import View
 from models.categories_models import Category
 from db.session import Base
 from geoalchemy2 import Geometry
@@ -51,7 +52,8 @@ class EventTagRelation(Base):
         "tags.id",  ondelete="CASCADE"), primary_key=True)
     tag = relationship(
         "Tag", foreign_keys=[tag_id], overlaps="events_tags_relation,tags", cascade="all, delete-orphan", single_parent=True)
-    created_at = Column(DateTime, server_default=func.now(), nullable=False)
+    created_at = Column(DateTime(timezone=False),
+                        server_default=func.now(), nullable=False)
 
 
 class EventUserInterested(Base):
@@ -78,7 +80,8 @@ class EventReview(Base):
         "users.id", ondelete="CASCADE"), nullable=True)
     text = Column(String(500), nullable=False)
     rating = Column(Integer, nullable=False)
-    created_at = Column(DateTime, server_default=func.now(), nullable=False)
+    created_at = Column(DateTime(timezone=False),
+                        server_default=func.now(), nullable=False)
 
     event = relationship(
         "Event", foreign_keys=[event_id], single_parent=True
@@ -96,7 +99,8 @@ class EventRegistration(Base):
         "event_sessions.id", ondelete="CASCADE"), nullable=False)
     user_id = Column(UUID(as_uuid=True), ForeignKey(
         "users.id", ondelete="CASCADE"), nullable=False)
-    created_at = Column(DateTime, server_default=func.now(), nullable=False)
+    created_at = Column(DateTime(timezone=False),
+                        server_default=func.now(), nullable=False)
     status = Column(Enum(EventRegistrationStatus), nullable=False,
                     default=EventRegistrationStatus.PENDING)
     user = relationship(
@@ -231,6 +235,11 @@ class Event(Base):
         ~select(func.count(EventSession.id) > 0).where(
             EventSession.event_id == id,
             EventSession.start_date < datetime.now()).correlate_except(EventSession).label("is_passed"))
+    views_count = column_property(
+        select(func.count(View.id)).where(
+            View.entity_id == id,
+            View.entity_type == "event").correlate_except(View).label("viewes_count")
+    )
 
 
 class EventInvitation(Base):
@@ -245,8 +254,10 @@ class EventInvitation(Base):
         "users.id", ondelete="CASCADE"), nullable=True)
     status = Column(Enum(EventInviteStatus), nullable=False,
                     default=EventInviteStatus.PENDING)
-    created_at = Column(DateTime, server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime, server_default=func.now(), nullable=False)
+    created_at = Column(DateTime(timezone=False),
+                        server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=False),
+                        server_default=func.now(), nullable=False)
     viewed = Column(Boolean, default=False, nullable=False)
 
     session = relationship(

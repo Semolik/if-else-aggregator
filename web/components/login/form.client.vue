@@ -191,7 +191,9 @@ watch(social, (newValue) => {
                     })
                     .finally(() => {
                         const router = useRouter();
-                        router.push("/");
+                        if (router.currentRoute.value.name === "login") {
+                            router.push("/");
+                        }
                     });
             });
     }

@@ -301,6 +301,9 @@ const showUsersModalOpened = ref(false);
 
 const modalUi = appConfig.ui;
 const { event_id } = useRoute().params;
+onMounted(async () => {
+    await EventService.createEventViewEventsEventIdViewsPost(event_id);
+});
 const reviews = ref(
     await EventService.getEventReviewsEventsEventIdReviewsGet(event_id, 1)
 );
@@ -595,7 +598,7 @@ const updateComment = (comment) => {
                         .tag {
                             background-color: $tertiary-bg;
                             padding: 3px 10px;
-                            border-radius: 15px;
+                            border-radius: 10px;
                             font-size: 14px;
                             color: #555;
                             text-decoration: none;
@@ -639,7 +642,7 @@ const updateComment = (comment) => {
                                 align-items: center;
                             }
                             @include sm(true) {
-                                padding: 10px 15px;
+                                padding: 8px 16px;
                             }
                         }
                     }

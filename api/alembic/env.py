@@ -15,6 +15,7 @@ from models.events_models import *
 from models.categories_models import *
 from models.files_models import *
 from models.notifications_models import *
+from models.views_models import *
 
 from db.session import Base
 # this is the Alembic Config object, which provides

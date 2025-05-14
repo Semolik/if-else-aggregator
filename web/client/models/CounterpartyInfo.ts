@@ -11,5 +11,6 @@ export type CounterpartyInfo = {
     rating: number;
     reviews_count: number;
     is_favorite?: boolean;
+    is_subscribed?: boolean;
 };
 

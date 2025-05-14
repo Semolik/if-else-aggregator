@@ -38,5 +38,6 @@ export type EventReadFull = {
     rating: number;
     experts: Array<EventExpertRead>;
     has_sessions: boolean;
+    views_count: number;
 };
 

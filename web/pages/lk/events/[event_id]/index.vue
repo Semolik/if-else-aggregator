@@ -74,6 +74,12 @@
                     {{ event.users_count }}
                 </div>
             </div>
+            <div class="event-info-item">
+                <div class="item-name">Количество просмотров</div>
+                <div class="item-value">
+                    {{ event.views_count }}
+                </div>
+            </div>
         </div>
 
         <div class="event-page-selections">

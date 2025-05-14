@@ -393,7 +393,9 @@ const sections = props.eventId
       ]
     : null;
 const isoDateToString = (str) => {
-    return new Date(str).toISOString().slice(0, 16);
+    const date = new Date(str);
+    date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
+    return date.toISOString().slice(0, 16);
 };
 const teleportButton = ref(null);
 const event = ref(null);
@@ -423,32 +425,30 @@ const use_marking = ref(false);
 if (now.getMinutes() !== 0) {
     now.setHours(now.getHours() + 1, 0, 0, 0);
 }
-const localTime = isoDateToString(
-    now.getTime() - now.getTimezoneOffset() * 60000
-);
+const localTime = isoDateToString(now.getTime());
 const startDate = ref(localTime);
 const imageUrl = ref("");
 const blobImage = ref(null);
 
 const start = new Date();
-const endDate = ref(isoDateToString(start.getTime()));
+const endDate = ref(isoDateToString(start.getTime() + 3600000));
 const minDate = ref(endDate.value);
 watch(startDate, (value) => {
-    if (new Date(value) > new Date(endDate.value)) {
+    if (new Date(value) >= new Date(endDate.value)) {
         const newEnd = new Date(new Date(value).getTime() + 3600000);
         endDate.value = isoDateToString(newEnd.getTime());
     }
     if (periodic.value) {
         const newEnd = new Date(new Date(value).getTime() + 86400000);
         minDate.value = isoDateToString(newEnd.getTime()).slice(0, 10);
+        if (minDate.value > endDate.value) {
+            endDate.value = minDate.value;
+        }
     } else {
         minDate.value = isoDateToString(
             new Date(value).getTime() -
                 new Date(value).getTimezoneOffset() * 60000
         );
-    }
-    if (minDate.value > endDate.value) {
-        endDate.value = minDate.value;
     }
 });
 const tags = ref([]);

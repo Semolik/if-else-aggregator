@@ -87,5 +87,5 @@ class FriendRelation(Base):
     friend_user_id = Column(UUID(as_uuid=True), ForeignKey(
         User.id, ondelete="CASCADE"), nullable=False)
     accepted = Column(Boolean, default=False, nullable=False)
-    updated_at = Column(DateTime, server_default=func.now(),
+    updated_at = Column(DateTime(timezone=False), server_default=func.now(),
                         onupdate=func.now(), nullable=False)

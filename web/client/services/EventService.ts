@@ -496,6 +496,26 @@ export class EventService {
         });
     }
     /**
+     * Create Event View
+     * @param eventId
+     * @returns any Successful Response
+     * @throws ApiError
+     */
+    public static createEventViewEventsEventIdViewsPost(
+        eventId: string,
+    ): CancelablePromise<any> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/events/{event_id}/views',
+            path: {
+                'event_id': eventId,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
      * Get Event Experts
      * @param eventId
      * @returns EventExpertRead Successful Response

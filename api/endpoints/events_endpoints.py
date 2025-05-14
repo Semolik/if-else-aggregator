@@ -1,5 +1,6 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import List, Literal
+from utilities.views import handle_new_view
 from cruds.tags_crud import TagsCRUD
 from utilities.cities import city_name_to_coordinates, coordinates_to_city_name
 from cruds.cities_crud import CitiesCRUD
@@ -7,11 +8,11 @@ from utilities.events import set_event_info
 from schemas.files import ImageInfo
 from schemas.users import UserReadShort
 from cruds.events_cruds import EventsCRUD
-from schemas.events import CreateEventReview, EventRead, EventReadFull, EventSessionCreate, EventSessionRead, EventSessionReadFriends, EventSessionWithStatus, EventUpdate, InterestedStatus, ReadEventReviewShort
+from schemas.events import CreateEventReview, EventRead, EventReadFull, EventSessionCreate, EventSessionRead, EventSessionReadFriends, EventSessionWithStatus, EventStats, EventStatsDay, EventUpdate, InterestedStatus, ReadEventReviewShort
 from utilities.files import save_image, validate_content_length
 from models.user_models import User, UserRole
 import uuid
-from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, UploadFile
 from core.users_controller import current_user, current_organizer, optional_current_user
 from db.session import get_async_session
 from cruds.category_crud import CategoriesCRUD
@@ -558,4 +559,64 @@ async def get_event_registrations_friends(
             ))]
         sessions_objects.append(session_object)
     return sessions_objects
+
+
+@api_router.post('/{event_id}/views')
+async def create_event_view(
+    event_id: uuid.UUID,
+    request: Request,
+    db=Depends(get_async_session),
+    current_user: User = Depends(optional_current_user),
+):
+    events_crud = EventsCRUD(db)
+    db_event = await events_crud.get_event_by_id(event_id, load_relations=True)
+    if not db_event:
+        raise HTTPException(status_code=404, detail="Мероприятие не найдено")
+    await handle_new_view(
+        db_session=db,
+        user_id=current_user.id if current_user else None,
+        entity_id=db_event.id,
+        entity_type="event",
+        request=request
+    )
+
+
+@api_router.get('/{event_id}/stats/period', response_model=List[EventStatsDay])
+async def get_event_stats_by_period(
+    event_id: uuid.UUID,
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_organizer),
+    period_start: datetime = Query(...),
+    period_end: datetime = Query(...),
+):
+    events_crud = EventsCRUD(db)
+    db_event = await events_crud.get_event_by_id(event_id, load_relations=True)
+    if not db_event:
+        raise HTTPException(status_code=404, detail="Мероприятие не найдено")
+    if db_event.counterparty.user_id != current_user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
+        raise HTTPException(status_code=403, detail="Нет доступа")
+    days = await events_crud.get_event_stats_by_period(
+        event_id=event_id,
+        start_date=period_start.replace(tzinfo=None),
+        end_date=period_end.replace(tzinfo=None)
+    )
+    return days
+
+
+@api_router.get('/{event_id}/stats', response_model=EventStats)
+async def get_event_stats(
+    event_id: uuid.UUID,
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_organizer),
+):
+    events_crud = EventsCRUD(db)
+    db_event = await events_crud.get_event_by_id(event_id, load_relations=True)
+    if not db_event:
+        raise HTTPException(status_code=404, detail="Мероприятие не найдено")
+    if db_event.counterparty.user_id != current_user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
+        raise HTTPException(status_code=403, detail="Нет доступа")
+    stats = await events_crud.get_event_stats(
+        event_id=event_id
+    )
+    return stats
 api_router.include_router(event_experts_router)

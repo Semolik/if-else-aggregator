@@ -176,6 +176,26 @@ export class CounterpartiesService {
         });
     }
     /**
+     * Create Counterparty View
+     * @param id
+     * @returns any Successful Response
+     * @throws ApiError
+     */
+    public static createCounterpartyViewCounterpartiesIdViewsPost(
+        id: string,
+    ): CancelablePromise<any> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/counterparties/{id}/views',
+            path: {
+                'id': id,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
      * Get Counterparty Full Info
      * @param id
      * @returns Counterparty Successful Response
@@ -309,6 +329,26 @@ export class CounterpartiesService {
             },
             query: {
                 'status': status,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Get Counterparty Subscriptions
+     * @param page
+     * @returns Counterparty Successful Response
+     * @throws ApiError
+     */
+    public static getCounterpartySubscriptionsCounterpartiesSubscriptionsGet(
+        page: number = 1,
+    ): CancelablePromise<Array<Counterparty>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/counterparties/subscriptions',
+            query: {
+                'page': page,
             },
             errors: {
                 422: `Validation Error`,

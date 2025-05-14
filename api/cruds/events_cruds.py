@@ -1,11 +1,12 @@
-from sqlalchemy import case, desc, and_, or_
+from sqlalchemy import Date, case, cast, desc, and_, or_
 import uuid
-from datetime import datetime, time
+from datetime import datetime, time, timedelta
 from typing import List, Literal, Optional
 from pydantic import Tag
 from sqlalchemy import delete, select, desc, func, update
 from sqlalchemy.orm import selectinload
 from geoalchemy2.functions import ST_GeomFromText
+from models.views_models import View
 from models.user_models import FriendRelation, User
 from models.categories_models import Category
 from models.files_models import Image
@@ -1060,26 +1061,154 @@ class EventsCRUD(BaseCRUD):
             result = await self.db.execute(query)
             return result.scalars().all()
 
-    async def get_event_session_friends(
+    async def get_event_stats_by_period(
         self,
-        session_id: uuid.UUID,
-        user_id: uuid.UUID
-    ) -> List[User]:
-        with self.db.no_autoflush:
-            query = select(User).join(
-                EventRegistration,
-                EventRegistration.user_id == User.id
-            ).join(
+        start_date: datetime,
+        end_date: datetime,
+        event_id: uuid.UUID | None = None
+    ) -> list[dict]:
+        date_conditions = and_(
+            EventRegistration.created_at >= start_date,
+            EventRegistration.created_at <= end_date
+        )
+        registrations_query = select(
+            cast(EventRegistration.created_at, Date).label("date"),
+            func.count(EventRegistration.id).label("registrations_count")
+        )
+        if event_id:
+            registrations_query = registrations_query.join(
                 EventSession,
-                EventSession.id == EventRegistration.session_id
-            ).join(
-                FriendRelation,
-                self._get_friends_join_condition(user_id)
+                EventRegistration.session_id == EventSession.id
             ).where(
-                EventSession.id == session_id,
-                EventRegistration.status == EventRegistrationStatus.ACCEPTED
-            ).options(
-                selectinload(User.image)
-            ).distinct(User.id)
-            result = await self.db.execute(query)
-            return result.scalars().all()
+                EventSession.event_id == event_id
+            )
+        registrations_subq = registrations_query.where(date_conditions) \
+            .group_by(cast(EventRegistration.created_at, Date)) \
+            .subquery()
+
+        interested_conditions = and_(
+            EventUserInterested.created_at >= start_date,
+            EventUserInterested.created_at <= end_date
+        )
+        if event_id:
+            interested_conditions = and_(
+                interested_conditions,
+                EventUserInterested.event_id == event_id
+            )
+        interested_subq = select(
+            cast(EventUserInterested.created_at, Date).label("date"),
+            func.count(EventUserInterested.user_id).label("interested_count")
+        ).where(interested_conditions) \
+            .group_by(cast(EventUserInterested.created_at, Date)) \
+            .subquery()
+
+        reviews_conditions = and_(
+            EventReview.created_at >= start_date,
+            EventReview.created_at <= end_date
+        )
+        if event_id:
+            reviews_conditions = and_(
+                reviews_conditions,
+                EventReview.event_id == event_id
+            )
+
+        reviews_subq = select(
+            cast(EventReview.created_at, Date).label("date"),
+            func.count(EventReview.id).label("reviews_count")
+        ).where(reviews_conditions) \
+            .group_by(cast(EventReview.created_at, Date)) \
+            .subquery()
+
+        views_conditions = and_(
+            View.created_at >= start_date,
+            View.created_at <= end_date,
+            View.entity_type == "event"
+        )
+        if event_id:
+            views_conditions = and_(
+                views_conditions,
+                View.entity_id == event_id
+            )
+
+        views_subq = select(
+            cast(View.created_at, Date).label("date"),
+            func.count(View.id).label("views_count")
+        ).where(views_conditions) \
+            .group_by(cast(View.created_at, Date)) \
+            .subquery()
+
+        date_series = select(
+            func.generate_series(
+                cast(start_date, Date),
+                cast(end_date, Date),
+                timedelta(days=1)
+            ).cast(Date).label("date")
+        ).alias("date_series")
+
+        query = (
+            select(
+                date_series.c.date,
+                func.coalesce(registrations_subq.c.registrations_count, 0).label(
+                    "registrations_count"),
+                func.coalesce(interested_subq.c.interested_count,
+                              0).label("interested_count"),
+                func.coalesce(reviews_subq.c.reviews_count,
+                              0).label("reviews_count"),
+                func.coalesce(views_subq.c.views_count, 0).label("views_count")
+            )
+            .select_from(date_series)
+            .outerjoin(registrations_subq, date_series.c.date == registrations_subq.c.date)
+            .outerjoin(interested_subq, date_series.c.date == interested_subq.c.date)
+            .outerjoin(reviews_subq, date_series.c.date == reviews_subq.c.date)
+            .outerjoin(views_subq, date_series.c.date == views_subq.c.date)
+            .order_by(date_series.c.date)
+        )
+
+        result = await self.db.execute(query)
+        return result.all()
+
+    async def get_event_total_stats(
+        self,
+        event_id: uuid.UUID | None = None
+    ) -> dict:
+
+        registrations_query = select(func.count(EventRegistration.id))
+
+        if event_id:
+            registrations_query = registrations_query.join(
+                EventSession,
+                EventRegistration.session_id == EventSession.id
+            ).where(
+                EventSession.event_id == event_id
+            )
+
+        interested_query = select(func.count(EventUserInterested.user_id))
+        if event_id:
+            interested_query = interested_query.where(
+                EventUserInterested.event_id == event_id
+            )
+
+        reviews_query = select(func.count(EventReview.id))
+        if event_id:
+            reviews_query = reviews_query.where(
+                EventReview.event_id == event_id
+            )
+
+        views_query = select(func.count(View.id)).where(
+            View.entity_type == "event"
+        )
+        if event_id:
+            views_query = views_query.where(
+                View.entity_id == event_id
+            )
+
+        query = select(
+            registrations_query.scalar_subquery().label("registrations_count"),
+            interested_query.scalar_subquery().label("interested_count"),
+            reviews_query.scalar_subquery().label("reviews_count"),
+            views_query.scalar_subquery().label("views_count")
+        )
+
+        result = await self.db.execute(query)
+        stats = result.mappings().one()
+        return stats

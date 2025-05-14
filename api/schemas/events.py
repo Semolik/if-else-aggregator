@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, date
 from typing import List, Optional
 import uuid
 from geoalchemy2 import WKBElement, WKTElement
@@ -223,6 +223,7 @@ class EventRead(EventReadShort):
 
 
 class EventReadFull(EventRead):
+    views_count: int
 
     class Config:
         from_attributes = True
@@ -245,6 +246,28 @@ class ReadEventReviewShort(CreateEventReview):
 class ReadEventReview(ReadEventReviewShort):
 
     event: EventReadShort
+
+    class Config:
+        from_attributes = True
+
+
+class EventStatsDay(BaseModel):
+    date: date
+    views_count: int
+    registrations_count: int
+    interested_count: int
+    reviews_count: int
+
+    class Config:
+        from_attributes = True
+
+
+class EventStats(BaseModel):
+    views_count: int
+    registrations_count: int
+    interested_count: int
+    reviews_count: int
+    stats: List[EventStatsDay]
 
     class Config:
         from_attributes = True

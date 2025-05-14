@@ -20,5 +20,10 @@ async def set_counterparty_favorite_status(
         )
         if relation:
             is_favorite = True
+        subscription = await CounterpartiesCRUD(session).get_counterparty_notification_subscription(
+            counterparty_id=db_counterparty.id,
+            user_id=current_user.id
+        )
+        event_obj.is_subscribed = True if subscription else False
     event_obj.is_favorite = is_favorite
     return event_obj

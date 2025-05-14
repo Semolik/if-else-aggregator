@@ -514,3 +514,24 @@ class CounterpartiesCRUD(BaseCRUD):
         )
         result = await self.db.execute(query)
         return result.scalars().all()
+
+    async def get_subscribed_counterparties(
+            self,
+            user_id: uuid.UUID,
+            page: int = 1,
+            page_size: int = 10,
+    ) -> list[Counterparty]:
+        end = page * page_size
+        start = end - page_size
+
+        query = select(Counterparty).join(
+            CounterpartyNotificationSubscription,
+            CounterpartyNotificationSubscription.counterparty_id == Counterparty.id,
+        ).where(
+            CounterpartyNotificationSubscription.user_id == user_id,
+        ).distinct()
+        query = query.options(
+            *CounterpartiesCRUD.get_counterparty_load_relations()
+        ).slice(start, end)
+        result = await self.db.execute(query)
+        return result.scalars().all()

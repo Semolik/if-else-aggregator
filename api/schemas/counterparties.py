@@ -170,6 +170,7 @@ class CounterpartyInfo(BaseModel):
     rating: float
     reviews_count: int
     is_favorite: bool = False
+    is_subscribed: bool = False
 
     class Config:
         from_attributes = True

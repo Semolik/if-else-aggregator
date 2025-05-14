@@ -1,6 +1,7 @@
 from datetime import time
 from typing import List, Literal
 from pydantic import BaseModel
+from utilities.views import handle_new_view
 from utilities.html import get_html_link
 from cruds.notifications_crud import NotificationsCRUD
 from utilities.counterparties import set_counterparty_favorite_status
@@ -14,7 +15,7 @@ from utilities.files import save_image
 from utilities.events import get_event_link, set_event_info
 from models.user_models import User, UserRole
 import uuid
-from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, Form
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, UploadFile, Form
 from schemas.counterparties import CounterpartyContactRead, CounterpartyContactsFields, CounterpartyCreate, CounterpartyInfo, Passport, CounterpartyRequestRead, Counterparty
 from core.users_controller import current_admin, current_moderator, current_user, current_organizer, optional_current_user
 from db.session import get_async_session
@@ -160,6 +161,28 @@ async def get_counterparty(
         db_counterparty=db_counterparty,
         session=db,
         current_user=current_user,
+    )
+
+
+@api_router.post('/{id}/views')
+async def create_counterparty_view(
+    id: uuid.UUID,
+    request: Request,
+    db=Depends(get_async_session),
+    current_user: User = Depends(optional_current_user),
+):
+    counterparties_crud = CounterpartiesCRUD(db)
+    db_counterparty = await counterparties_crud.get_counterparty_by_id(id)
+    if not db_counterparty:
+        raise HTTPException(status_code=404, detail="Контрагент не найден")
+    if not db_counterparty.last_accepted_request:
+        raise HTTPException(status_code=403, detail="Контрагент не принят")
+    await handle_new_view(
+        db_session=db,
+        user_id=current_user.id if current_user else None,
+        entity_id=id,
+        entity_type="counterparty",
+        request=request
     )
 
 
@@ -379,3 +402,13 @@ async def update_counterparty_subscription_status(
         await counterparties_crud.create_counterparty_notification_subscription(
             user_id=current_user.id, counterparty_id=counterparty_id)
     return status
+
+
+@api_router.get("/subscriptions", response_model=List[Counterparty])
+async def get_counterparty_subscriptions(
+    db=Depends(get_async_session),
+    page: int = Query(1, ge=1),
+    current_user: User = Depends(current_user),
+):
+    counterparties_crud = CounterpartiesCRUD(db)
+    return await counterparties_crud.get_subscribed_counterparties(user_id=current_user.id, page=page)

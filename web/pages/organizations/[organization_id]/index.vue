@@ -26,7 +26,7 @@
                     </div>
                     <div class="actions">
                         <div
-                            :class="['favorite', { active: is_favorite }]"
+                            :class="['toggle-icon', { active: is_favorite }]"
                             v-click-logined="toggleFavorite"
                         >
                             <div class="incons-wrapper">
@@ -37,6 +37,21 @@
                                 <Icon
                                     name="material-symbols:favorite-outline"
                                     class="inactive"
+                                />
+                            </div>
+                        </div>
+                        <div
+                            :class="['toggle-icon', { active: is_subscribed }]"
+                            v-click-logined="toggleSubscribe"
+                        >
+                            <div class="incons-wrapper">
+                                <Icon
+                                    name="material-symbols:notifications"
+                                    class="inactive"
+                                />
+                                <Icon
+                                    name="material-symbols:notifications-off"
+                                    class="active"
                                 />
                             </div>
                         </div>
@@ -197,7 +212,12 @@ import { routesNames } from "@typed-router";
 import { useAuthStore } from "~/stores/auth";
 const { organization_id } = useRoute().params;
 const authStore = useAuthStore();
-
+const { $toast } = useNuxtApp();
+onMounted(async () => {
+    await CounterpartiesService.createCounterpartyViewCounterpartiesIdViewsPost(
+        organization_id
+    );
+});
 const organization = ref(
     await CounterpartiesService.getCounterpartyCounterpartiesIdGet(
         organization_id
@@ -208,6 +228,23 @@ useSeoMeta({
     title: organization.value.last_accepted_request.name,
 });
 const is_favorite = ref(organization.value.is_favorite);
+const is_subscribed = ref(organization.value.is_subscribed);
+const toggleSubscribe = async () => {
+    try {
+        is_subscribed.value =
+            await CounterpartiesService.updateCounterpartySubscriptionStatusCounterpartiesCounterpartyIdSubscribePut(
+                organization_id,
+                !is_subscribed.value
+            );
+        if (is_subscribed.value) {
+            $toast.success("Вы подписались на уведомления");
+        } else {
+            $toast.warning("Вы отписались от уведомлений");
+        }
+    } catch (error) {
+        $toast.error(HandleOpenApiError(e).message);
+    }
+};
 
 const toggleFavorite = async () => {
     try {
@@ -348,7 +385,7 @@ watch(
                     }
                 }
                 .action,
-                .favorite {
+                .toggle-icon {
                     width: 35px;
                     height: 35px;
                     border-radius: 8px;
