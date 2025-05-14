@@ -1034,7 +1034,7 @@ class EventsCRUD(BaseCRUD):
             ).where(
                 EventSession.event_id == event_id,
                 EventRegistration.status == EventRegistrationStatus.ACCEPTED
-            ).distinct(User.id)
+            ).distinct(EventRegistration.user_id)
             result = await self.db.execute(query)
             return result.scalar() or 0
 
