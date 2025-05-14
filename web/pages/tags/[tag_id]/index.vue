@@ -18,6 +18,18 @@
                     />
                 </div>
             </div>
+            <app-button
+                class="favorite-button"
+                active
+                :outline="!is_favorite"
+                v-click-logined="toggleFavorite"
+            >
+                {{
+                    is_favorite
+                        ? "Удалить из избранного"
+                        : "Добавить в избранное"
+                }}
+            </app-button>
         </div>
         <div class="description">
             {{ tag.description }}
@@ -135,12 +147,22 @@ const toggleFavorite = async () => {
             font-weight: bold;
             color: #333;
         }
-
+        @include md {
+            .favorite-button {
+                display: none;
+            }
+        }
+        @include md(true) {
+            flex-direction: column;
+            gap: 10px;
+            .favorite {
+                display: none !important ;
+            }
+        }
         .favorite {
             width: 35px;
             height: 35px;
             border-radius: 8px;
-
             display: flex;
             justify-content: center;
             align-items: center;
@@ -178,9 +200,6 @@ const toggleFavorite = async () => {
                     height: 100%;
                     color: black;
                     opacity: 0;
-                }
-                @include md(true) {
-                    display: none;
                 }
             }
         }

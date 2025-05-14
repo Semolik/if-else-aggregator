@@ -15,9 +15,9 @@ class FavoriteTagRelation(Base):
         "tags.id", ondelete="CASCADE"), primary_key=True)
     created_at = Column(DateTime, server_default=func.now(), nullable=False)
     tag = relationship("Tag",
-                       foreign_keys=[tag_id], cascade="all, delete-orphan", single_parent=True)
+                       foreign_keys=[tag_id], single_parent=True)
     user = relationship("User",
-                        foreign_keys=[user_id], cascade="all, delete-orphan", single_parent=True)
+                        foreign_keys=[user_id], single_parent=True)
 
 
 class Tag(Base):
