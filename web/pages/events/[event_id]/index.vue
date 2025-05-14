@@ -248,6 +248,7 @@
                         {{ event.location }}
                     </div>
                 </div>
+                <ExpertsBlock/>
                 <EventsMap
                     :coordinates="event.coordinates"
                     v-if="event.coordinates"
@@ -399,7 +400,6 @@ const updateComment = (comment) => {
     }
     reviews.value = reviews.value.map((c) => {
         if (c.id === comment.id) {
-            console.log("update");
             return comment;
         }
         return c;

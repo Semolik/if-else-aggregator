@@ -1,15 +1,15 @@
 <template>
-    <div class="reviews-block flex gap-[10px] p-[20px] flex-col">
+    <div class="comments-block flex gap-[10px] p-[20px] flex-col">
         <UBreadcrumb :items="sectionsBreadcrumb" class="breadcrumb" />
         <div
             class="event-name md:text-3xl flex gap-[20px] text-black font-black sm:text-[24px] text-[20px]"
         >
             Отзывы о мероприятии: «{{ event.name }}»
         </div>
-        <div class="event-info flex gap-2 flex-col md:flex-row">
+        <div class="event-info flex gap-2 flex-col w-full flex-wrap md:flex-row">
             <app-button
                 active
-                class="!px-[30px]"
+                class="lg:flex-none !px-[30px] flex-grow"
                 :to="{
                     name: routesNames.categoriesCategoryId,
                     params: { category_id: event.category.id },
@@ -40,13 +40,23 @@
                     }}</app-button
                 >
             </div>
+            <app-button
+            active v-click-logined="() => (OpenReviewModal = true)" class="lg:flex-none md:ml-auto !px-[30px] flex-grow">
+            Оценить
+            </app-button>
+            <EditReviewModal
+                    v-model:open="OpenReviewModal"
+                    v-model:userReview="userReview"
+                    :event_id="event.id"
+                />
         </div>
         <div class="hr flex flex-col"></div>
         <div class="comments-block">
             <Comment
-                v-model:comment="comments[index]"
+                :comment="comment"
+                @update:comment="(comment) => updateComment(comment)"
                 @delete="() => handleDelete(comment)"
-                v-for="(comment, index) in comments"
+                v-for="comment in showedReviews"
                 :edit="authStore.userData?.id == comment.user.id"
             />
         </div>
@@ -56,6 +66,8 @@
 import { EventService } from "~/client";
 import { useAuthStore } from "~/stores/auth";
 import { routesNames } from "@typed-router";
+const userReview = ref(null);
+const OpenReviewModal = ref(false);
 const { event_id } = useRoute().params;
 const event = await EventService.getEventEventsEventIdGet(event_id);
 const hasMore = ref(true);
@@ -63,7 +75,46 @@ const authStore = useAuthStore();
 const isLoading = ref(false);
 const comments = ref([]);
 const page = ref(1);
+watch(
+    () => authStore.logined,
+    async (value) => {
+        if (value) {
+            userReview.value =
+                await EventService.getMyEventReviewEventsEventIdReviewsMyGet(
+                    event.id
+                );
+        }
+    },
+    { immediate: true }
+);
+const showedReviews = computed(() => {
+    if (!authStore.logined) {
+        return comments.value;
+    } else {
+        let filteredReviews = comments.value.filter(
+            (review) => review.user.id !== authStore.userData.id
+        );
+        if (userReview.value) {
+            filteredReviews.unshift(userReview.value);
+        }
+        return filteredReviews;
+    }
+});
+const updateComment = (comment) => {
+    if (comment.id === userReview.value.id) {
+        userReview.value = comment;
+    }
+    comments.value = comments.value.map((c) => {
+        if (c.id === comment.id) {
+            return comment;
+        }
+        return c;
+    });
+};
 const handleDelete = (comment) => {
+    if (comment.id === userReview.value.id) {
+        userReview.value = null;
+    }
     comments.value = comments.value.filter((item) => item.id !== comment.id);
 };
 const loadMore = async () => {
