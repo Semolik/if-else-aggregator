@@ -129,7 +129,7 @@ const createReview = async () => {
     }
 };
 </script>
-<style lang="scss">
+<style lang="scss" scoped>
 .star {
     position: relative;
     width: 40px;

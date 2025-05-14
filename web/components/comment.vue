@@ -33,11 +33,11 @@
                 <div class="actions" v-if="edit">
                     <div @click="editModalOpened = true" class="action">
                         <Icon name="material-symbols:edit" />
-                        Редактировать
+                        <span class="text">Редактировать</span>
                     </div>
                     <div class="action" @click="deleteModalOpened = true">
                         <Icon name="material-symbols:delete" />
-                        Удалить
+                        <span class="text">Удалить</span>
                     </div>
                 </div>
             </div>
@@ -111,6 +111,14 @@ const editModalOpened = ref(false);
                 font-weight: 600;
                 font-size: 16px;
                 line-height: 24px;
+                max-width: 47vw;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+
+                @include lg {
+                    max-width: 650px;
+                }
             }
 
             .stars {
@@ -152,6 +160,21 @@ const editModalOpened = ref(false);
             &:hover {
                 background: $quinary-bg;
                 color: $text-color;
+            }
+            @include md(true) {
+                border-radius: 10px;
+                height: 40px;
+                width: 40px;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                .text {
+                    display: none;
+                }
+                .iconify {
+                    width: 20px;
+                    height: 20px;
+                }
             }
         }
     }
