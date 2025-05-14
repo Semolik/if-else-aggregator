@@ -18,14 +18,17 @@
         </div>
         <nav>
             <ul v-if="!authStore.logined">
-                <li class="hide-logged">
-                    <div class="link" @click="appStateStore.openLoginModal">
+                <li>
+                    <div
+                        class="link login"
+                        @click="appStateStore.openLoginModal"
+                    >
                         Войти
                     </div>
                 </li>
-                <li class="hide-logged">
+                <li>
                     <div
-                        class="blue link"
+                        class="blue link register"
                         @click="appStateStore.openRegisterModal"
                     >
                         Зарегистрироваться
@@ -34,22 +37,37 @@
             </ul>
             <ul v-else>
                 <div class="logined">
-                    <NuxtLink
-                        class="flex items-center"
-                        :to="{ name: routesNames.lk.userProfile }"
-                    >
-                        <span class="userName">
+                    <div class="flex items-center gap-2">
+                        <nuxt-link
+                            class="userName"
+                            :to="{ name: routesNames.lk.userProfile }"
+                        >
                             {{ authStore.userData?.name }}
-                        </span>
-                        <UAvatar
-                            icon="material-symbols:image"
-                            size="xl"
-                            :src="authStore.userData?.image"
-                            :ui="{
-                                root: 'cursor-pointer inline-flex items-center justify-center shrink-0 select-none overflow-hidden rounded-full align-middle bg-(--ui-bg-elevated)',
-                            }"
-                        />
-                    </NuxtLink>
+                        </nuxt-link>
+                        <div
+                            :class="[
+                                'notifications',
+                                { 'has-notifications': hasUnreadNotifications },
+                            ]"
+                            id="notifications"
+                            v-click-logined="
+                                () =>
+                                    (notificationsOverlayOpen =
+                                        !notificationsOverlayOpen)
+                            "
+                        >
+                            <Icon name="material-symbols:notifications" />
+                        </div>
+                        <nuxt-link :to="{ name: routesNames.lk.userProfile }">
+                            <UAvatar
+                                icon="material-symbols:image"
+                                size="xl"
+                                :src="authStore.userData?.image"
+                                :ui="{
+                                    root: 'cursor-pointer inline-flex items-center justify-center shrink-0 select-none overflow-hidden rounded-full align-middle bg-(--ui-bg-elevated)',
+                                }"
+                        /></nuxt-link>
+                    </div>
                 </div>
             </ul>
         </nav>
@@ -149,19 +167,31 @@
             </div>
         </div>
     </header>
+
+    <Teleport to="#notifications" :disabled="$viewport.isLessOrEquals('sm')">
+        <div
+            :class="[
+                'notifications-overlay',
+                { open: notificationsOverlayOpen },
+            ]"
+        >
+            {{ notifications }}
+        </div>
+    </Teleport>
 </template>
 
 <script setup>
-import { ref } from "vue";
 import { routesNames } from "@typed-router";
 import { useAppStateStore } from "~/stores/app-state";
 import { useAuthStore } from "~/stores/auth";
+import { NotificationsService } from "~/client";
 
 const appStateStore = useAppStateStore();
 const authStore = useAuthStore();
 const { selectCityModalOpen } = storeToRefs(appStateStore);
 const isSidebarOpen = ref(false);
 const isSmScreen = ref(window.innerWidth < 640);
+const notificationsOverlayOpen = ref(false);
 
 window.addEventListener("resize", () => {
     isSmScreen.value = window.innerWidth < 640;
@@ -174,13 +204,24 @@ const toggleSidebar = () => {
 const closeSidebar = () => {
     isSidebarOpen.value = false;
 };
-// watch page location change and close sidebar
+const notifications = ref([]);
 const { $router } = useNuxtApp();
 $router.afterEach(() => {
     if (isSidebarOpen.value) {
         isSidebarOpen.value = false;
     }
 });
+const hasUnreadNotifications = ref(false);
+watch(
+    () => authStore.logined,
+    async (logined) => {
+        if (logined) {
+            notifications.value =
+                await NotificationsService.getNotificationsNotificationsGet();
+        }
+    },
+    { immediate: true }
+);
 </script>
 <style lang="scss" scoped>
 header {
@@ -302,8 +343,36 @@ header {
                 align-items: center;
                 justify-content: center;
                 gap: 10px;
+                .notifications {
+                    height: 40px;
+                    width: 40px;
+                    position: relative;
+                    background-color: var(--ui-bg-elevated);
+                    border-radius: 50%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    cursor: pointer;
+                    color: var(--ui-text-muted);
+                    .iconify {
+                        width: 20px;
+                        height: 20px;
+                    }
+
+                    &.has-notifications {
+                        &::after {
+                            content: "";
+                            position: absolute;
+                            top: 0;
+                            right: 0;
+                            width: 10px;
+                            height: 10px;
+                            background-color: #36f;
+                            border-radius: 50%;
+                        }
+                    }
+                }
                 .userName {
-                    padding-right: 10px;
                     font-size: 14px;
                     display: block;
                     max-width: 250px;
@@ -347,20 +416,20 @@ header {
                     padding-right: 10px;
                     height: 60px;
                     cursor: pointer;
-
+                    border-radius: 8px;
+                    font-size: 14px;
+                    padding: 0 12px;
+                    height: 36px;
+                    line-height: 36px;
+                    text-align: center;
+                    white-space: nowrap;
                     &.blue {
                         transition:
                             box-shadow 0.1s,
                             color 0.1s,
                             background 0.1s;
                         cursor: pointer;
-                        text-align: center;
-                        white-space: nowrap;
-                        border-radius: 8px;
-                        font-size: 14px;
-                        padding: 0 12px;
-                        height: 36px;
-                        line-height: 36px;
+
                         background: #0066ff;
                         color: white;
                         box-shadow:
@@ -374,7 +443,14 @@ header {
                     }
                 }
                 @include sm(true) {
-                    display: none;
+                    display: flex;
+                    .register {
+                        display: none;
+                    }
+                    .login {
+                        background: $text-color;
+                        color: white;
+                    }
                 }
             }
         }
@@ -396,7 +472,36 @@ header {
         }
     }
 }
+.notifications-overlay {
+    position: absolute;
 
+    z-index: 999;
+    background-color: white;
+
+    transition: right 0.3s ease-in-out;
+    &.open {
+        right: 0;
+        top: 60px;
+        @include sm {
+            display: block;
+        }
+    }
+    @include sm(true) {
+        top: 60px;
+        right: 100vw;
+        width: 100%;
+        height: calc(100vh - 60px);
+    }
+    @include sm {
+        display: none;
+        border-radius: 8px;
+        top: calc(100% + 5px);
+        right: 0;
+        padding: 20px;
+        border: 1px solid $border-color;
+        width: 300px;
+    }
+}
 .sidebar {
     position: fixed;
     top: 0px;

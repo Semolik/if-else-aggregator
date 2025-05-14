@@ -1,7 +1,10 @@
 <template>
     <div class="organizations-page">
         <div class="organizations-page-results">
-            <div class="page-head">Избранные организаторы</div>
+            <div class="page-head">
+                Избранные организаторы
+                <Icon name="material-symbols:star" />
+            </div>
             <app-input
                 class="search-input"
                 v-model="searchQuery"
@@ -100,6 +103,9 @@ watch(searchQuery, () => {
     .page-head {
         font-size: 25px;
         font-weight: bold;
+        display: flex;
+        align-items: center;
+        gap: 10px;
     }
     width: 100%;
     @include sm(true) {

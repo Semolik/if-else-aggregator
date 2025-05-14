@@ -64,6 +64,11 @@ const blocks = computed(() => {
                     icon: "material-symbols:bookmark",
                 },
                 {
+                    name: "Подписки",
+                    icon: "material-symbols:notifications-active",
+                    path: routesNames.lk.subscriptions,
+                },
+                {
                     name: "Организаторы",
                     path: routesNames.lk.organizations.favorites,
                     icon: "material-symbols:star",

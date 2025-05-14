@@ -13,7 +13,8 @@ class FavoriteTagRelation(Base):
         "users.id", ondelete="CASCADE"), primary_key=True)
     tag_id = Column(UUID(as_uuid=True), ForeignKey(
         "tags.id", ondelete="CASCADE"), primary_key=True)
-    created_at = Column(DateTime, server_default=func.now(), nullable=False)
+    created_at = Column(DateTime(timezone=False),
+                        server_default=func.now(), nullable=False)
     tag = relationship("Tag",
                        foreign_keys=[tag_id], single_parent=True)
     user = relationship("User",

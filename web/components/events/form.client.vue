@@ -269,7 +269,7 @@
                         }"
                     />
                 </div>
-
+                {{ formIsChanged }} {{ formIsValid }}
                 <LMap
                     v-if="selectedFormat === 'offline'"
                     ref="map"
@@ -598,7 +598,7 @@ const clearMarkers = () => {
         }
     });
 };
-const LinkIsValid = ref(false);
+const LinkIsValid = ref(link.value.length === 0);
 const linkValidator = () => {
     if (!link.value) return true;
     const expression =
@@ -649,6 +649,17 @@ const onSelectUpdate = (value) => {
     map.value.leafletObject.setView([latitude, longitude], 13);
 };
 const formIsValid = computed(() => {
+    console.log({
+        nameIsValid: nameIsValid.value,
+        selectedTags: selectedTags.value,
+        category_id: category_id.value,
+        startDate: startDate.value,
+        endDate: endDate.value,
+        selectedFormat: selectedFormat.value,
+        selectedCity: selectedCity.value,
+        selectedLocation: selectedLocation.value,
+        LinkIsValid: LinkIsValid.value,
+    });
     return !!(
         nameIsValid.value &&
         selectedTags.value.length > 0 &&

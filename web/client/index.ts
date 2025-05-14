@@ -54,6 +54,8 @@ export type { EventSessionRegistrationFull } from './models/EventSessionRegistra
 export type { EventSessionStats } from './models/EventSessionStats';
 export type { EventSessionUpdate } from './models/EventSessionUpdate';
 export type { EventSessionWithStatus } from './models/EventSessionWithStatus';
+export type { EventStats } from './models/EventStats';
+export type { EventStatsDay } from './models/EventStatsDay';
 export type { EventUpdate } from './models/EventUpdate';
 export type { EventUser } from './models/EventUser';
 export type { File } from './models/File';

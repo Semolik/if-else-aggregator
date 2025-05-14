@@ -19,6 +19,18 @@
                             {{ organization.last_accepted_request.sphere.name }}
                         </UBadge>
                     </nuxt-link>
+                    <UBadge
+                        class="whitespace-nowrap"
+                        :color="
+                            organization.rating > 4
+                                ? 'success'
+                                : organization.rating > 2.5
+                                  ? 'warning'
+                                  : 'error'
+                        "
+                    >
+                        Рейтинг: {{ organization.rating }}
+                    </UBadge>
                 </div>
                 <div class="line">
                     <div class="organization-name">
@@ -50,7 +62,7 @@
                                     class="inactive"
                                 />
                                 <Icon
-                                    name="material-symbols:notifications-off"
+                                    name="material-symbols:notifications-active"
                                     class="active"
                                 />
                             </div>

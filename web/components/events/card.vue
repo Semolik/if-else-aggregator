@@ -7,29 +7,37 @@
                 <div :class="['format-badge', { online: event.online }]">
                     {{ event.online ? "Онлайн" : "Офлайн" }}
                 </div>
-                <template v-if="isOrganizer">
-                    <div class="users-count">
-                        {{ event.users_count }}
-                        {{
-                            usePluralize(event.users_count, [
-                                "участник",
-                                "участника",
-                                "участников",
-                            ])
-                        }}
-                    </div>
-                    <div class="added-users" v-if="event.new_users_count">
-                        +{{ event.new_users_count }}
-                        {{
-                            usePluralize(event.new_users_count, [
-                                "новый участник",
-                                "новых участника",
-                                "новых участников",
-                            ])
-                        }}
-                    </div>
-                </template>
-                <template v-else>
+                <div
+                    class="rating"
+                    :class="[
+                        { good: event.rating > 4 },
+                        { bad: event.rating < 2.5 },
+                        { neutral: event.rating >= 2.5 && event.rating <= 4 },
+                        { 'not-rated': event.rating === 0 },
+                    ]"
+                >
+                    <Icon name="material-symbols:star" />
+                    <span>
+                        {{ event.rating }}
+                    </span>
+                </div>
+
+                <div
+                    :class="`user${isOrganizer ? 's' : ''}-count`"
+                    v-if="event.users_count"
+                >
+                    {{ event.users_count }}
+                    {{
+                        usePluralize(event.users_count, [
+                            "участник",
+                            "участника",
+                            "участников",
+                        ])
+                    }}
+
+                    {{ event.periodic ? " на ближайшую сессию" : "" }}
+                </div>
+                <template v-if="!isOrganizer">
                     <div
                         :class="['favorite', { active: is_favorite }]"
                         @click.stop.prevent="toggleFavorite"
@@ -44,16 +52,6 @@
                                 class="inactive"
                             />
                         </div>
-                    </div>
-                    <div class="user-count" v-if="event.users_count">
-                        {{ event.users_count }}
-                        {{
-                            usePluralize(event.users_count, [
-                                "участник",
-                                "участника",
-                                "участников",
-                            ])
-                        }}
                     </div>
                 </template>
             </div>
@@ -169,6 +167,34 @@ const tagsString = computed(() => {
                 padding: 2px 10px;
                 border-radius: 8px;
             }
+            .rating {
+                position: absolute;
+                bottom: 10px;
+                right: 10px;
+                width: 50px;
+                height: 20px;
+                border-radius: 8px;
+
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                color: $text-color;
+                font-size: 14px;
+
+                &.good {
+                    background-color: hsl(101, 100%, 60%);
+                }
+                &.bad {
+                    background-color: hsl(0, 100%, 60%);
+                }
+                &.neutral {
+                    background-color: $accent-warning;
+                }
+                &.not-rated {
+                    background-color: white;
+                    color: $text-color;
+                }
+            }
 
             .format-badge {
                 position: absolute;
@@ -185,16 +211,7 @@ const tagsString = computed(() => {
                     color: #fff;
                 }
             }
-            .added-users {
-                position: absolute;
-                top: 38px;
-                right: 10px;
-                font-size: 14px;
-                background-color: hsl(33, 100%, 50%);
-                color: $text-color;
-                padding: 2px 10px;
-                border-radius: 8px;
-            }
+
             .favorite {
                 position: absolute;
                 top: 10px;

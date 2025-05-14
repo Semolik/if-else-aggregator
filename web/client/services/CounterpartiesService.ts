@@ -156,6 +156,29 @@ export class CounterpartiesService {
         });
     }
     /**
+     * Get Counterparty Subscriptions
+     * @param query
+     * @param page
+     * @returns Counterparty Successful Response
+     * @throws ApiError
+     */
+    public static getCounterpartySubscriptionsCounterpartiesSubscriptionsGet(
+        query?: string,
+        page: number = 1,
+    ): CancelablePromise<Array<Counterparty>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/counterparties/subscriptions',
+            query: {
+                'query': query,
+                'page': page,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
      * Get Counterparty
      * @param id
      * @returns CounterpartyInfo Successful Response
@@ -329,26 +352,6 @@ export class CounterpartiesService {
             },
             query: {
                 'status': status,
-            },
-            errors: {
-                422: `Validation Error`,
-            },
-        });
-    }
-    /**
-     * Get Counterparty Subscriptions
-     * @param page
-     * @returns Counterparty Successful Response
-     * @throws ApiError
-     */
-    public static getCounterpartySubscriptionsCounterpartiesSubscriptionsGet(
-        page: number = 1,
-    ): CancelablePromise<Array<Counterparty>> {
-        return __request(OpenAPI, {
-            method: 'GET',
-            url: '/counterparties/subscriptions',
-            query: {
-                'page': page,
             },
             errors: {
                 422: `Validation Error`,

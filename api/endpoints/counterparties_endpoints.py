@@ -145,6 +145,17 @@ async def get_counterparties(
     return await counterparties_crud.get_counterparties_requests(page=page)
 
 
+@api_router.get("/subscriptions", response_model=List[Counterparty])
+async def get_counterparty_subscriptions(
+    db=Depends(get_async_session),
+    query: str = Query(None),
+    page: int = Query(1, ge=1),
+    current_user: User = Depends(current_user),
+):
+    counterparties_crud = CounterpartiesCRUD(db)
+    return await counterparties_crud.get_subscribed_counterparties(user_id=current_user.id, page=page, query_string=query)
+
+
 @api_router.get("/{id}", response_model=CounterpartyInfo)
 async def get_counterparty(
     id: uuid.UUID,
@@ -402,13 +413,3 @@ async def update_counterparty_subscription_status(
         await counterparties_crud.create_counterparty_notification_subscription(
             user_id=current_user.id, counterparty_id=counterparty_id)
     return status
-
-
-@api_router.get("/subscriptions", response_model=List[Counterparty])
-async def get_counterparty_subscriptions(
-    db=Depends(get_async_session),
-    page: int = Query(1, ge=1),
-    current_user: User = Depends(current_user),
-):
-    counterparties_crud = CounterpartiesCRUD(db)
-    return await counterparties_crud.get_subscribed_counterparties(user_id=current_user.id, page=page)

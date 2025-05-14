@@ -519,19 +519,27 @@ class CounterpartiesCRUD(BaseCRUD):
             self,
             user_id: uuid.UUID,
             page: int = 1,
+            query_string: str = None,
             page_size: int = 10,
     ) -> list[Counterparty]:
         end = page * page_size
         start = end - page_size
 
         query = select(Counterparty).join(
+            CounterpartyRequest,
+            CounterpartyRequest.counterparty_id == Counterparty.id,
+        ).join(
             CounterpartyNotificationSubscription,
             CounterpartyNotificationSubscription.counterparty_id == Counterparty.id,
         ).where(
             CounterpartyNotificationSubscription.user_id == user_id,
+            CounterpartyRequest.accepted == True
         ).distinct()
         query = query.options(
             *CounterpartiesCRUD.get_counterparty_load_relations()
         ).slice(start, end)
+        if query_string:
+            query = query.where(func.lower(Counterparty.last_accepted_request.name).like(
+                f'%{query_string.lower()}%'))
         result = await self.db.execute(query)
         return result.scalars().all()
