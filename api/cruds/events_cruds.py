@@ -1022,7 +1022,7 @@ class EventsCRUD(BaseCRUD):
         user_id: uuid.UUID
     ) -> int:
         with self.db.no_autoflush:
-            query = select(func.count(User.id)).join(
+            query = select(func.count(func.distinct(User.id))).join(
                 EventRegistration,
                 EventRegistration.user_id == User.id
             ).join(
@@ -1034,7 +1034,7 @@ class EventsCRUD(BaseCRUD):
             ).where(
                 EventSession.event_id == event_id,
                 EventRegistration.status == EventRegistrationStatus.ACCEPTED
-            ).distinct(EventRegistration.user_id)
+            )
             result = await self.db.execute(query)
             return result.scalar() or 0
 
