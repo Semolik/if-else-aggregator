@@ -8,9 +8,18 @@
                 <Icon name="i-material-symbols:chevron-right-rounded" @click="swiper.next()">Вперед</Icon>
             </div>
         </div>
-        <swiper-container ref="containerRef" v-if="swiperWidth" :style="{width:swiperWidth}" :slidesPerView="$viewport.isGreaterThan('md')? 3 : 1">
-            <swiper-slide v-for="(slide, idx) in slides" :key="idx">
-                Слайд {{ idx + 1 }}
+        <swiper-container ref="containerRef" class="flex gap-2" v-if="swiperWidth" :style="{width:swiperWidth}">
+            <swiper-slide v-for="(expert, idx) in experts" :key="idx">
+                <div class="relative">
+                    <img class="rounded-3xl aspect-square object-cover w-[170px] h-[170px]" :src="expert.image" alt="">
+                    <div class="expert-name">
+                        {{ expert.name }}
+                        <div>
+                            {{ expert.position }}
+                        </div>
+                    </div>
+                    
+                </div>
             </swiper-slide>
         </swiper-container>
     </div>
@@ -37,7 +46,16 @@ const experts = await EventService.getEventExpertsEventsEventIdExpertsGet(
     display: flex;
     flex-wrap: wrap;
     justify-content: end;
-
+    .expert-name{
+        padding: 5px;
+        background: rgba(255, 255, 255, 0.8); // можно прозрачный фон для читаемости
+        text-align: center;
+        font-weight: bold;
+        z-index: 10;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
     .iconify{
         width: 30px;
         height:30px;
@@ -47,10 +65,13 @@ const experts = await EventService.getEventExpertsEventsEventIdExpertsGet(
         justify-content: center;
         align-items: center;
         font-size: 18px;
-        height: 20vh;
-        font-size: 4rem;
+        width: 170px !important;
+        max-width: 170px;
         font-weight: bold;
-        font-family: 'Roboto', sans-serif;
+        margin-left: 10px;
+        &:not(:first-child){
+            margin-left: 10px;
+        }
     }
 }
 </style>
