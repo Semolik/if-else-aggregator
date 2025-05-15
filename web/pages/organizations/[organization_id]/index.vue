@@ -2,8 +2,8 @@
     <div class="organization-page" ref="scrollContainer">
         <div class="organization-block">
             <div class="organization-head">
-                <div class="flex gap-2">
-                    <UBadge color="success" class="w-min"> Организатор </UBadge>
+                <div class="flex gap-2 flex-wrap">
+                    <UBadge color="success"> Организатор </UBadge>
                     <nuxt-link
                         class="flex"
                         :to="{
@@ -15,7 +15,7 @@
                             },
                         }"
                     >
-                        <UBadge color="neutral" class="w-min">
+                        <UBadge color="neutral">
                             {{ organization.last_accepted_request.sphere.name }}
                         </UBadge>
                     </nuxt-link>

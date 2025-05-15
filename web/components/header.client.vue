@@ -395,6 +395,9 @@ header {
                 font-size: 100%;
                 height: 100%;
                 position: relative;
+                display: flex;
+                align-items: center;
+                justify-content: center;
                 .divider {
                     background: $border-color;
                     display: block;
@@ -435,7 +438,6 @@ header {
                         box-shadow:
                             rgba(255, 255, 255, 0) 0 0 0 3px,
                             rgba(0, 102, 255, 0) 0 0 0 4px;
-                        margin-top: 13px;
 
                         &:hover {
                             background: #005ce6;
@@ -443,7 +445,6 @@ header {
                     }
                 }
                 @include sm(true) {
-                    display: flex;
                     .register {
                         display: none;
                     }

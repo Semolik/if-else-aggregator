@@ -5,9 +5,10 @@ from string import ascii_letters
 import random
 import requests
 import json
+from utilities.cities import city_name_to_coordinates, geocoder_yandex_request
 from models.events_models import EventRegistrationStatus, EventSession
-from utilities.cities import city_name_to_coordinates
-from endpoints.geo_endpoints import coordinates_to_address
+
+from endpoints.geo_endpoints import coordinates_to_address, geocoder_request
 from cruds.counterparties_crud import CounterpartiesCRUD
 from cruds.category_crud import CategoriesCRUD
 from core.users_controller import create_user
@@ -498,12 +499,13 @@ async def generate_mock_data_new(
                         event['city']
                     )
                     if not city:
-                        city_info = city_name_to_coordinates(
+                        info = city_name_to_coordinates(
                             city_name=event['city'])
-                        latitude = city_info[0].latitude if city_info else random.uniform(
+
+                        latitude = info[0].latitude if info else random.uniform(
                             50, 60)
-                        longitude = city_info[0].longitude if city_info else random.uniform(
-                            30, 40)
+                        longitude = info[0].longitude if info else random.uniform(
+                            50, 60)
                         city = await CitiesCRUD(db).create_city(
                             name=event['city'],
                             latitude=latitude,
@@ -575,7 +577,8 @@ async def generate_mock_data_new(
                         )
 
                     for experts in event['experts']:
-                        expert_image_path = experts['image']
+                        expert_image_path = os.path.join(
+                            os.path.dirname(__file__), experts['image'])
                         expert_image_id = None
                         if os.path.exists(expert_image_path):
                             expert_image = PillowImage.open(os.path.join(

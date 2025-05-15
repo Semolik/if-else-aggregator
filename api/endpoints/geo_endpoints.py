@@ -1,5 +1,5 @@
 
-from typing import List, Optional
+from typing import List, Literal, Optional
 import uuid
 from fastapi import APIRouter, Depends, HTTPException, Query
 import requests
@@ -7,7 +7,7 @@ from utilities.events import set_event_info
 from schemas.geo import Coordinates, GeoDecoderResult
 from schemas.events import CityRead, EventRead
 from cruds.cities_crud import CitiesCRUD
-from utilities.cities import city_name_to_coordinates
+from utilities.cities import city_name_to_coordinates, geocoder_yandex_request
 from core.users_controller import current_organizer, optional_current_user
 from models.user_models import User
 from db.session import get_async_session
@@ -92,12 +92,11 @@ async def get_all_cities(
 def geocoder_request(
     name: str,
 ):
-    response = requests.get(
-        f"https://geocode-maps.yandex.ru/v1/?apikey={settings.MAPS_API_KEY}&geocode={name}&format=json")
-    if response.status_code != 200:
-        raise HTTPException(
-            status_code=500, detail="Ошибка получения данных с API Яндекс.Карт")
-    data = response.json()
+
+    data = geocoder_yandex_request(
+        query_string=name,
+        kind=None
+    )
     return [
         GeoDecoderResult(
             name=feature['GeoObject']['metaDataProperty']['GeocoderMetaData']['text'],
@@ -113,13 +112,11 @@ def geocoder_request(
 def coordinates_to_address(
     latitude: float,
     longitude: float,
+
 ):
-    response = requests.get(
-        f"https://geocode-maps.yandex.ru/v1/?apikey={settings.MAPS_API_KEY}&geocode={longitude},{latitude}&format=json")
-    if response.status_code != 200:
-        raise HTTPException(
-            status_code=500, detail="Ошибка получения данных с API Яндекс.Карт")
-    data = response.json()
+    data = geocoder_yandex_request(
+        query_string=f"{longitude},{latitude}",
+    )
     return GeoDecoderResult(
         name=data['response']['GeoObjectCollection']['featureMember'][0]['GeoObject']['metaDataProperty']['GeocoderMetaData']['text'],
         coordinates=Coordinates(latitude=latitude, longitude=longitude)
