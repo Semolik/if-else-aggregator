@@ -1061,6 +1061,25 @@ class EventsCRUD(BaseCRUD):
             result = await self.db.execute(query)
             return result.scalars().all()
 
+    async def get_event_session_friends(
+        self,
+        session_id: uuid.UUID,
+        user_id: uuid.UUID,
+    ):
+        with self.db.no_autoflush:
+            query = select(User).join(
+                EventRegistration,
+                EventRegistration.user_id == User.id
+            ) .join(
+                FriendRelation,
+                self._get_friends_join_condition(user_id)
+            ).where(
+                EventRegistration.session_id == session_id,
+                EventRegistration.status == EventRegistrationStatus.ACCEPTED
+            )
+            result = await self.db.execute(query)
+            return result.scalars().all()
+
     async def get_event_stats_by_period(
         self,
         start_date: datetime,
