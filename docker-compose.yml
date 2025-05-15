@@ -9,6 +9,7 @@ services:
     environment:
       - HOST=http://localhost
       - API_HOST=http://localhost:8000
+      - COOKIE_DOMAIN=localhost
     command: uvicorn main:app --host 0.0.0.0 --reload --port 8000
     depends_on:
       database:
