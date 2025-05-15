@@ -8,6 +8,7 @@ services:
       - .env
     environment:
       - HOST=http://localhost
+      - API_HOST=http://localhost:8000
     command: uvicorn main:app --host 0.0.0.0 --reload --port 8000
     depends_on:
       database:

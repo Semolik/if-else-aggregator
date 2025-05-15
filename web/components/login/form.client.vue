@@ -142,18 +142,18 @@ const { mode } = defineProps({
     },
 });
 const { $toast } = useNuxtApp();
-const coreVerifer =
+const codeVerifier =
     localStorage.getItem("core_verifier") ||
     Math.random().toString(36).substring(2, 128) +
         Math.random().toString(36).substring(2, 128);
-localStorage.setItem("core_verifier", coreVerifer);
+localStorage.setItem("core_verifier", codeVerifier);
 const passwordIsValid = ref(false);
+const runtimeConfig = useRuntimeConfig();
 VKID.Config.init({
-    app: 53531856,
-    // redirectUrl: "https://aggregator.semolik.ru/vk-auth",
+    app: runtimeConfig.public.vkAppId,
     redirectUrl: `${window.location.origin}/vk-auth`,
 
-    codeVerifier: coreVerifer, // Random code verifier string
+    codeVerifier: codeVerifier,
     scope: "email phone vkid.personal_info", // Список прав доступа, которые нужны приложению.
 });
 const forgotPasswordModalOpen = ref(false);
@@ -174,17 +174,9 @@ watch(social, (newValue) => {
                 $toast.error("Ошибка авторизации");
             })
             .on(VKID.OAuthListInternalEvents.LOGIN_SUCCESS, function (payload) {
-                fetch("/api/auth/vk/callback", {
-                    method: "POST",
-                    credentials: "include",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "X-Requested-With": "XMLHttpRequest",
-                    },
-                    body: JSON.stringify({
-                        code_verifier: coreVerifer,
-                        ...payload,
-                    }),
+                AuthService.vkCallbackAuthVkCallbackPost({
+                    code_verifier: codeVerifier,
+                    ...Object.fromEntries(payload.entries()),
                 })
                     .then(async (response) => {
                         await authStore.getUserData();

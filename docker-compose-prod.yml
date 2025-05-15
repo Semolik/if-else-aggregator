@@ -16,6 +16,8 @@ services:
       - ./content/files:/uploads/files
       - ./startup-tags.txt:/root_directory/startup-tags.txt
     restart: always
+    ports:
+      - 8000:8000
   web:
     build:
       context: web

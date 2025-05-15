@@ -6,13 +6,16 @@ export default defineNuxtPlugin((nuxtApp) => {
             Cookie: `fastapiusersauth=${cookie.value}`,
         };
     }
-
-    OpenAPI.BASE =
-        process.env.NODE_ENV === "development"
-            ? "http://localhost/api"
-            : import.meta.server
-              ? "http://api:8000"
-              : "/api";
+    const runtimeConfig = useRuntimeConfig();
+    if (process.env.NODE_ENV === "development") {
+        OpenAPI.BASE = "http://localhost:8000";
+    } else {
+        if (import.meta.server) {
+            OpenAPI.BASE = "http://api:8000";
+        } else {
+            OpenAPI.BASE = `https://${runtimeConfig.public.apiBaseUrl}`;
+        }
+    }
 
     OpenAPI.WITH_CREDENTIALS = true;
 });

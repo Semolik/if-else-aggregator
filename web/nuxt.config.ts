@@ -6,16 +6,16 @@ export default defineNuxtConfig({
         port: 80,
     },
     modules: [
-      "@pinia/nuxt",
-      "@nuxtjs/google-fonts",
-      "@nuxt/icon",
-      "@formkit/auto-animate/nuxt",
-      "@nuxtjs/leaflet",
-      "@vueuse/nuxt",
-      "@nuxt/ui",
-      "nuxt-typed-router",
-      "nuxt-viewport",
-      "nuxt-swiper",
+        "@pinia/nuxt",
+        "@nuxtjs/google-fonts",
+        "@nuxt/icon",
+        "@formkit/auto-animate/nuxt",
+        "@nuxtjs/leaflet",
+        "@vueuse/nuxt",
+        "@nuxt/ui",
+        "nuxt-typed-router",
+        "nuxt-viewport",
+        "nuxt-swiper",
     ],
     ui: {
         colorMode: false,
@@ -28,6 +28,12 @@ export default defineNuxtConfig({
             lg: 992,
             xl: 1200,
             xxl: 1400,
+        },
+    },
+    runtimeConfig: {
+        public: {
+            apiBaseUrl: "",
+            vkAppId: 0,
         },
     },
     icon: {
@@ -60,14 +66,4 @@ export default defineNuxtConfig({
         },
     },
     css: ["@/styles/global.scss", "@/styles/main.css"],
-    routeRules: {
-        "/api/**": {
-            proxy: {
-                to:
-                    process.env.NODE_ENV === "development"
-                        ? "http://localhost:8000/**"
-                        : "http://api:8000/**",
-            },
-        },
-    },
 });

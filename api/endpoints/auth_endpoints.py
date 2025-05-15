@@ -114,11 +114,15 @@ async def vk_callback(
             "client_id": settings.VK_APP,
             "device_id": body.device_id,
             "state": body.state,
-            "redirect_uri": 'https://aggregator.semolik.ru/',
+            "redirect_uri": settings.HOST,
 
 
         })
-
+    if response.json().get('error'):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail='Ошибка авторизации'
+        )
     user_request = requests.post('https://id.vk.com/oauth2/user_info', data={
         "client_id": settings.VK_APP,
         "access_token": response.json()['access_token']

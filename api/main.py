@@ -58,7 +58,7 @@ async def lifespan_wrapper(app):
 app.router.lifespan_context = lifespan_wrapper
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.BACKEND_CORS_ORIGINS,
+    allow_origins=settings.BACKEND_CORS_ORIGINS_LIST,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["Content-Type", "Set-Cookie"]

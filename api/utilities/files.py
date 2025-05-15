@@ -7,6 +7,7 @@ from pathlib import Path
 from models.files_models import Image, File
 from PIL import Image as PillowImage
 from cruds.base_crud import BaseCRUD
+from core.config import settings
 
 CONTENT_FOLDER = '/uploads'
 IMAGES_FOLDER = 'images'
@@ -26,11 +27,11 @@ def get_file_path(file: File) -> str:
 
 
 def get_file_link(file_id: UUID) -> str:
-    return f"/api/files/{file_id}"
+    return f"{settings.API_HOST}/files/{file_id}"
 
 
 def get_image_link(image_id: UUID) -> str:
-    return f"/api/images/{image_id}"
+    return f"{settings.API_HOST}/images/{image_id}"
 
 
 async def save_image(db: AsyncSession, upload_file: UploadFile, resize_image_options=(400, 400),

@@ -248,17 +248,56 @@ $router.afterEach(() => {
         isSidebarOpen.value = false;
     }
 });
+const runtimeConfig = useRuntimeConfig();
 const mounted = ref(false);
 onMounted(() => {
     mounted.value = true;
+    watch(
+        () => authStore.logined,
+        async (logined) => {
+            if (logined) {
+                if (!subscribed.value) {
+                    useWebSocket(
+                        `${process.env.NODE_ENV === "development" ? "ws" : "wss"}://${runtimeConfig.public.apiBaseUrl}/notifications/ws`,
+                        {
+                            immediate: true,
+                            autoReconnect: true,
+                            onMessage: (message) => {
+                                const data = JSON.parse(message.data);
+                                notifications.value.unshift(data);
+                                hasUnreadNotifications.value = true;
+                            },
+                        }
+                    );
+
+                    subscribed.value = true;
+                }
+            }
+        },
+        { immediate: true }
+    );
 });
 const hasUnreadNotifications = ref(false);
+const subscribed = ref(false);
+watch(notificationsOverlayOpen, async (value) => {
+    if (value && hasUnreadNotifications.value) {
+        hasUnreadNotifications.value = false;
+        notifications.value = notifications.value.map((notification) => {
+            notification.is_read = true;
+            return notification;
+        });
+        await NotificationsService.readAllNotificationsNotificationsReadAllPost();
+    }
+});
 watch(
     () => authStore.logined,
     async (logined) => {
         if (logined) {
             notifications.value =
                 await NotificationsService.getNotificationsNotificationsGet();
+            hasUnreadNotifications.value = notifications.value.some(
+                (notification) => !notification.is_read
+            );
         }
     },
     { immediate: true }
@@ -528,14 +567,14 @@ header {
         top: 60px;
 
         @include sm {
-            display: block;
+            display: flex;
         }
     }
     &.active {
         opacity: 1;
     }
     padding: 10px;
-    gap: 10px;
+    gap: 5px;
     display: flex;
     flex-direction: column;
     @include sm(true) {

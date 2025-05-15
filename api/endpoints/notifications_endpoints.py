@@ -9,7 +9,7 @@ from schemas.notifications import NotificationRead
 from core.users_controller import current_user
 from models.user_models import User
 from db.session import get_async_session
-from core.config import settings
+
 
 api_router = APIRouter(prefix="/notifications", tags=["notifications"])
 

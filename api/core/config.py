@@ -20,6 +20,9 @@ class Settings(BaseSettings):
     EMAIL_FROM: EmailStr
     EMAIL_PORT: int
     EMAIL_SERVER: str
+    API_HOST: str
+    HOST: str
+    FIRST_SUPERUSER_EMAIL: EmailStr
 
     @property
     def POSTGRES_URI(self) -> PostgresDsn:
@@ -27,6 +30,7 @@ class Settings(BaseSettings):
 
     @property
     def BACKEND_CORS_ORIGINS_LIST(self) -> List[str]:
+
         return self.BACKEND_CORS_ORIGINS.split(',')
     user_endpoints_users_count: int = 30
 

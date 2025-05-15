@@ -164,7 +164,7 @@ class UserManager(UUIDIDMixin, BaseUserManager[User, uuid.UUID]):
                                 ссылкам.
                             </p>
                             <a
-                                href="{getenv('HOST', '')}/reset-password?token={token}"
+                                href="{settings.HOST}/reset-password?token={token}"
                                 class="btn btn-primary"
                                 target="_blank"
                             >
@@ -193,7 +193,7 @@ class UserManager(UUIDIDMixin, BaseUserManager[User, uuid.UUID]):
                                 Для подтверждения вашей учетной записи, пожалуйста, нажмите на кнопку ниже:
                             </p>
                             <a
-                                href="{getenv('HOST', '')}/verify-email?token={token}"
+                                href="{settings.HOST}/verify-email?token={token}"
                                 class="btn btn-primary"
                                 target="_blank"
                             >

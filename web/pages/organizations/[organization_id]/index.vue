@@ -491,7 +491,11 @@ watch(
                                 color: white;
                             }
                             &:hover {
-                                background-color: darken(#4a76a8, 10%);
+                                background-color: color-mix(
+                                    in srgb,
+                                    #4a76a8,
+                                    black 10%
+                                );
                             }
                         }
 
@@ -501,7 +505,11 @@ watch(
                                 color: white;
                             }
                             &:hover {
-                                background-color: darken(#0088cc, 10%);
+                                background-color: color-mix(
+                                    in srgb,
+                                    #0088cc,
+                                    black 10%
+                                );
                             }
                         }
 
@@ -511,7 +519,11 @@ watch(
                                 color: white;
                             }
                             &:hover {
-                                background-color: darken(#f4731c, 10%);
+                                background-color: color-mix(
+                                    in srgb,
+                                    #f4731c,
+                                    black 10%
+                                );
                             }
                         }
 
@@ -521,7 +533,11 @@ watch(
                                 color: white;
                             }
                             &:hover {
-                                background-color: darken(#25d366, 10%);
+                                background-color: color-mix(
+                                    in srgb,
+                                    #25d366,
+                                    black 10%
+                                );
                             }
                         }
                     }

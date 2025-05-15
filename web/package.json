@@ -4,7 +4,7 @@
     "type": "module",
     "scripts": {
         "build": "nuxt build --dotenv .env",
-        "dev": "nuxt dev --host --dotenv .env",
+        "dev": "NUXT_PUBLIC_API_BASE_URL=localhost:8000 nuxt dev --host --dotenv .env",
         "generate": "nuxt generate",
         "preview": "nuxt preview",
         "postinstall": "nuxt prepare",

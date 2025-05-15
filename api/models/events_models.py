@@ -224,7 +224,7 @@ class Event(Base):
     )
     reviews_count = column_property(
         select(func.count(EventReview.id)).where(
-            EventReview.event_id == id).correlate_except(EventReview).label("reviews_count")
+            EventReview.event_id == id).correlate_except(EventReview).scalar_subquery().label("reviews_count")
     )
     has_sessions = column_property(
         select(func.count(EventSession.id) > 0).where(
@@ -236,14 +236,14 @@ class Event(Base):
             (periodic == True,
              select(~(func.count(EventSession.id) > 0)).where(
                  EventSession.event_id == id,
-                 EventSession.start_date > datetime.now())),
+                 EventSession.start_date > datetime.now()).scalar_subquery()),
             (periodic == False, start_date < datetime.now())
         )).correlate_except(EventSession).label("is_passed")
     )
     views_count = column_property(
         select(func.count(View.id)).where(
             View.entity_id == id,
-            View.entity_type == "event").correlate_except(View).label("viewes_count")
+            View.entity_type == "event").correlate_except(View).scalar_subquery().label("viewes_count")
     )
 
 
