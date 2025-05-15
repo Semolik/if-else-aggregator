@@ -454,7 +454,10 @@ header {
                 }
                 .userName {
                     font-size: 14px;
-                    display: block;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 10px;
                     max-width: 250px;
                     overflow: hidden;
                     text-overflow: ellipsis;
@@ -576,6 +579,7 @@ header {
     padding: 10px;
     gap: 5px;
     display: flex;
+    overflow-y: auto;
     flex-direction: column;
     @include sm(true) {
         top: 60px;
@@ -591,6 +595,7 @@ header {
 
         border: 1px solid $border-color;
         width: 400px;
+        max-height: 50vh;
         box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
     }
 }
