@@ -119,7 +119,9 @@ onMounted(() => {
         font-size: 100px;
     }
     .no-image {
-        background-color: #f0f0f0;
+        .user-image {
+            background-color: #f0f0f0;
+        }
     }
     .icons-block {
         position: absolute;
