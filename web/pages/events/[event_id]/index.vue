@@ -226,19 +226,7 @@
                         </nuxt-link>
                     </div>
                 </div>
-                <UAvatarGroup
-                    v-if="friendsInterested"
-                    :max="3"
-                    @click="friendsRegistrationsModalOpened = true"
-                    class="cursor-pointer mt-auto"
-                >
-                    <UAvatar
-                        v-for="friend in friendsInterested"
-                        :key="friend.id"
-                        :src="friend.image"
-                        :alt="friend.name"
-                    />
-                </UAvatarGroup>
+
                 <div class="description" v-if="event.description">
                     {{ event.description }}
                 </div>
@@ -248,7 +236,10 @@
                         {{ event.location }}
                     </div>
                 </div>
-                <ExpertsBlock/>
+            </div>
+
+            <ExpertsBlock />
+            <div class="event-info">
                 <EventsMap
                     :coordinates="event.coordinates"
                     v-if="event.coordinates"
@@ -338,7 +329,7 @@ const sectionsBreadcrumb = [
     },
 ];
 const is_favorite = ref(event.interested_status.interested);
-const friendsInterested = ref([]);
+
 const toggleFavorite = async () => {
     is_favorite.value = !is_favorite.value;
     try {
