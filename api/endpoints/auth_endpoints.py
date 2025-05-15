@@ -7,7 +7,7 @@ from cruds.base_crud import BaseCRUD
 from core.users_controller import LoginData, MFALogin, auth_backend, fastapi_users, get_jwt_strategy
 from schemas.users import UserCreate, UserRead
 from core.users_controller import create_user, optional_current_user, get_user_manager, UserManager
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, logger
 from cruds.users_crud import UsersCRUD
 from db.session import get_async_session
 from models.user_models import UserRole
@@ -15,6 +15,7 @@ from core.config import settings
 from PIL import Image as PillowImage
 from fastapi import Request
 from fastapi import status
+from fastapi.logger import logger
 
 
 class VKAuthParams(BaseModel):
@@ -115,10 +116,9 @@ async def vk_callback(
             "device_id": body.device_id,
             "state": body.state,
             "redirect_uri": settings.HOST,
-
-
         })
     if response.json().get('error'):
+        logger.error(f"VK auth error: {response.json()}")
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail='Ошибка авторизации'
