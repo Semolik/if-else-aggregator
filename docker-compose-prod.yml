@@ -19,6 +19,8 @@ services:
     ports:
       - 8000:8000
   web:
+    env_file:
+      - ./web/.env
     build:
       context: web
     ports:
