@@ -6,17 +6,14 @@ const {
 const { $toast } = useNuxtApp();
 const router = useRouter();
 
-const { error, request } = await useFetch(`/api/auth/verify`, {
+const request = await useFetch(`/api/auth/verify`, {
     method: "POST",
     body: { token },
 });
-if (error?.value || request?.value?.status !== 200) {
-    let req = error?.value || request;
-    if (req) {
-        $toast.error(HandleAxiosError(req).message);
-    } else {
-        $toast.error("Ошибка при подтверждении почты");
-    }
+
+if (request?.value?.statusCode !== 204) {
+    console.error(request?.value);
+    $toast.error("Ошибка при подтверждении почты");
 } else {
     $toast.success("Почта успешно подтверждена");
 }

@@ -1,3 +1,6 @@
+from fastapi_mail import FastMail, MessageSchema, MessageType
+from mail import conf
+from models.user_models import User
 from schemas.notifications import NotificationRead
 from core.users_controller import get_async_session_context
 from sqlalchemy import event
@@ -36,9 +39,36 @@ def receive_after_delete(mapper, connection, target: File):
     asyncio.create_task(delete_file(target=target))
 
 
+async def send_email(
+    target: MessageSchema,
+):
+    async with get_async_session_context() as session:
+        user = await session.get(User, target.user_id)
+    message = MessageSchema(
+        subject="Уведомление",
+        recipients=[user.email],
+        template_body={
+            'title': "У вас новое уведомление",
+            'text': target.text,
+        },
+        subtype=MessageType.html
+    )
+    try:
+        fm = FastMail(conf)
+        await fm.send_message(message, template_name='default.html')
+    except Exception as e:
+        print(e)
+
+
 @event.listens_for(Notification, "after_insert")
 def receive_after_insert(mapper, connection, target: Notification):
     asyncio.create_task(websocket_manager_instance.send_message(
         user_id=target.user_id,
         message=NotificationRead.model_validate(target).model_dump(mode="json")
+    ))
+    asyncio.create_task(send_email(
+        target=MessageSchema(
+            user_id=target.user_id,
+            text=target.text
+        )
     ))

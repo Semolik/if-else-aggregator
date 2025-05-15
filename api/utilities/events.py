@@ -1,3 +1,4 @@
+from os import getenv
 from cruds.tags_crud import TagsCRUD
 from schemas.events import EventRead
 from models.events_models import Event
@@ -37,8 +38,8 @@ async def set_event_info(
 
 
 def get_event_link(event_id: int) -> str:
-    return f"/events/{event_id}"
+    return f"{getenv('HOST')}/events/{event_id}"
 
 
 def get_session_link(session_id: int) -> str:
-    return f"/lk/sessions/{session_id}/registrations"
+    return f"{getenv('HOST')}/lk/sessions/{session_id}/registrations"

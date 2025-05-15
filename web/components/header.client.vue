@@ -43,6 +43,15 @@
                             :to="{ name: routesNames.lk.userProfile }"
                         >
                             {{ authStore.userData?.name }}
+
+                            <UAvatar
+                                icon="material-symbols:image"
+                                size="xl"
+                                :src="authStore.userData?.image"
+                                :ui="{
+                                    root: 'cursor-pointer inline-flex items-center justify-center shrink-0 select-none overflow-hidden rounded-full align-middle bg-(--ui-bg-elevated)',
+                                }"
+                            />
                         </nuxt-link>
                         <div
                             :class="[
@@ -58,15 +67,6 @@
                         >
                             <Icon name="material-symbols:notifications" />
                         </div>
-                        <nuxt-link :to="{ name: routesNames.lk.userProfile }">
-                            <UAvatar
-                                icon="material-symbols:image"
-                                size="xl"
-                                :src="authStore.userData?.image"
-                                :ui="{
-                                    root: 'cursor-pointer inline-flex items-center justify-center shrink-0 select-none overflow-hidden rounded-full align-middle bg-(--ui-bg-elevated)',
-                                }"
-                        /></nuxt-link>
                     </div>
                 </div>
             </ul>
@@ -168,7 +168,11 @@
         </div>
     </header>
 
-    <Teleport to="#notifications" :disabled="$viewport.isLessOrEquals('sm')">
+    <Teleport
+        to="#notifications"
+        :disabled="$viewport.isLessOrEquals('sm')"
+        v-if="mounted && authStore.logined"
+    >
         <div
             :class="[
                 'notifications-overlay',
@@ -210,6 +214,10 @@ $router.afterEach(() => {
     if (isSidebarOpen.value) {
         isSidebarOpen.value = false;
     }
+});
+const mounted = ref(false);
+onMounted(() => {
+    mounted.value = true;
 });
 const hasUnreadNotifications = ref(false);
 watch(

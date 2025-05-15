@@ -24,7 +24,7 @@
                 />
             </div>
             <LMap
-                v-if="width && !listView"
+                v-if="width && !listView && mounted"
                 ref="map"
                 class="leaflet-wrapper"
                 :zoom="13"
@@ -208,7 +208,10 @@ const { width } = useElementSize(map_block);
 const map = ref(null);
 const listView = ref(false);
 const events = ref([]);
-
+const mounted = ref(false);
+onMounted(() => {
+    mounted.value = true;
+});
 const mapHeight = ref(0);
 const mapHeightString = computed(() => `${mapHeight.value}px`);
 const getPointsClusterGroup = (events) => {
