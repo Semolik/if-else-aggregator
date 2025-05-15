@@ -164,17 +164,17 @@
                 <div class="description" v-if="event.description">
                     {{ event.description }}
                 </div>
+            </div>
+
+            <ExpertsBlock />
+            <div class="event-info">
+                <SessionsBlock :event_id="event_id"></SessionsBlock>
                 <div class="location" v-if="!event.online">
                     <div class="label">Место проведения</div>
                     <div class="value">
                         {{ event.location }}
                     </div>
                 </div>
-            </div>
-
-            <ExpertsBlock />
-            <div class="event-info">
-                <SessionsBlock :event_id="event_id"></SessionsBlock>
                 <EventsMap :coordinates="event.coordinates" v-if="event.coordinates" :popupContent="event.location" />
                 <div class="title-comments">
                     <nuxt-link :to="{

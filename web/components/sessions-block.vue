@@ -2,13 +2,13 @@
     <div class="sessions-block">
         <div class="days" v-auto-animate>
             <div class="day" v-for="(day, dayKey) in sessionsByDay">
-                <div class="text-xs text-[#929292] py-[5px]">{{ day.timeUntilNext }}</div>
-                <div class="day-header text-sm text-black py-[5px]">
+                <div class="text-xs text-[#929292] ">{{ day.timeUntilNext }}</div>
+                <div class="day-header text-sm text-black ">
                     {{ dayKey }}
 
                 </div>
                 <div class="sessions">
-                    <div class="session" v-for="session in day.sessions">
+                    <div  v-click-logined="()=> selectedSession=session" class="session" v-for="session in day.sessions">
                         {{ getTime(session.start_date) }}
                     </div>
                 </div>
@@ -16,10 +16,11 @@
             </div>
         </div>
     </div>
+    <RegistrationSessionModal v-model:session="selectedSession"/>
 </template>
 <script setup>
 import { EventService } from "~/client";
-import { routesNames } from "@typed-router";
+const selectedSession = ref(null);
 const { event_id } = defineProps({
     event_id:
     {
@@ -106,6 +107,9 @@ function calculateTimeDifference(currentDate, targetDate) {
         gap: 10px;
 
         .day {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
             .hr::after {
                 display: flex;
                 margin-top: 10px;
@@ -127,6 +131,7 @@ function calculateTimeDifference(currentDate, targetDate) {
                 .session {
                     padding: 5px 10px;
                     border-radius: 5px;
+                    cursor: pointer;
                     letter-spacing: 3px;
                     background-color: rgb(235, 235, 235);
                     color: #36f;
