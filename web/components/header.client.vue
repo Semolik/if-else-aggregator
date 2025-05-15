@@ -59,11 +59,7 @@
                                 { 'has-notifications': hasUnreadNotifications },
                             ]"
                             id="notifications"
-                            v-click-logined="
-                                () =>
-                                    (notificationsOverlayOpen =
-                                        !notificationsOverlayOpen)
-                            "
+                            v-click-logined="toggleNotificationsOverlay"
                         >
                             <Icon name="material-symbols:notifications" />
                         </div>
@@ -177,9 +173,19 @@
             :class="[
                 'notifications-overlay',
                 { open: notificationsOverlayOpen },
+                { active: notificationsShown },
             ]"
+            ref="notificationsOverlay"
+            @click.stop
         >
-            {{ notifications }}
+            <notification
+                :notification="notification"
+                v-for="notification in notifications"
+                :key="notification.id"
+            />
+            <div v-if="notifications.length === 0" class="no-notifications">
+                Нет уведомлений
+            </div>
         </div>
     </Teleport>
 </template>
@@ -196,6 +202,8 @@ const { selectCityModalOpen } = storeToRefs(appStateStore);
 const isSidebarOpen = ref(false);
 const isSmScreen = ref(window.innerWidth < 640);
 const notificationsOverlayOpen = ref(false);
+const notificationsOverlay = ref(null);
+const notificationsShown = ref(false);
 
 window.addEventListener("resize", () => {
     isSmScreen.value = window.innerWidth < 640;
@@ -204,6 +212,31 @@ window.addEventListener("resize", () => {
 const toggleSidebar = () => {
     isSidebarOpen.value = !isSidebarOpen.value;
 };
+const toggleNotificationsOverlay = () => {
+    if (notificationsOverlayOpen.value) {
+        notificationsShown.value = false;
+        setTimeout(() => {
+            notificationsOverlayOpen.value = false;
+        }, 200);
+    } else {
+        notificationsOverlayOpen.value = true;
+        setTimeout(() => {
+            notificationsShown.value = true;
+        }, 0);
+    }
+};
+onClickOutside(notificationsOverlay, (event) => {
+    let notificationButton = document.getElementById("notifications");
+    if (
+        (notificationButton && notificationButton.contains(event.target)) ||
+        notificationButton === event.target
+    ) {
+        return;
+    }
+    if (notificationsOverlayOpen.value) {
+        toggleNotificationsOverlay();
+    }
+});
 
 const closeSidebar = () => {
     isSidebarOpen.value = false;
@@ -483,18 +516,28 @@ header {
 }
 .notifications-overlay {
     position: absolute;
-
     z-index: 999;
     background-color: white;
-
-    transition: right 0.3s ease-in-out;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.2s ease-in-out;
+    opacity: 0;
     &.open {
+        visibility: visible;
         right: 0;
         top: 60px;
+
         @include sm {
             display: block;
         }
     }
+    &.active {
+        opacity: 1;
+    }
+    padding: 10px;
+    gap: 10px;
+    display: flex;
+    flex-direction: column;
     @include sm(true) {
         top: 60px;
         right: 100vw;
@@ -503,12 +546,13 @@ header {
     }
     @include sm {
         display: none;
-        border-radius: 8px;
+        border-radius: 15px;
         top: calc(100% + 5px);
         right: 0;
-        padding: 20px;
+
         border: 1px solid $border-color;
-        width: 300px;
+        width: 400px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
     }
 }
 .sidebar {

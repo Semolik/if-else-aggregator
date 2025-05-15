@@ -269,7 +269,6 @@
                         }"
                     />
                 </div>
-                {{ formIsChanged }} {{ formIsValid }}
                 <LMap
                     v-if="selectedFormat === 'offline'"
                     ref="map"

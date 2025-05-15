@@ -232,9 +232,14 @@ class Event(Base):
     )
 
     is_passed = column_property(
-        ~select(func.count(EventSession.id) > 0).where(
-            EventSession.event_id == id,
-            EventSession.start_date < datetime.now()).correlate_except(EventSession).label("is_passed"))
+        select(case(
+            (periodic == True,
+             select(~(func.count(EventSession.id) > 0)).where(
+                 EventSession.event_id == id,
+                 EventSession.start_date > datetime.now())),
+            (periodic == False, start_date < datetime.now())
+        )).correlate_except(EventSession).label("is_passed")
+    )
     views_count = column_property(
         select(func.count(View.id)).where(
             View.entity_id == id,

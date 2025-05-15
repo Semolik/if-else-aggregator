@@ -40,10 +40,11 @@ def receive_after_delete(mapper, connection, target: File):
 
 
 async def send_email(
-    target: MessageSchema,
+    target: Notification
 ):
     async with get_async_session_context() as session:
         user = await session.get(User, target.user_id)
+
     message = MessageSchema(
         subject="Уведомление",
         recipients=[user.email],
@@ -67,8 +68,5 @@ def receive_after_insert(mapper, connection, target: Notification):
         message=NotificationRead.model_validate(target).model_dump(mode="json")
     ))
     asyncio.create_task(send_email(
-        target=MessageSchema(
-            user_id=target.user_id,
-            text=target.text
-        )
+        target=target
     ))
