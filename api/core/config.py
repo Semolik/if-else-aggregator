@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     API_HOST: str
     HOST: str
     FIRST_SUPERUSER_EMAIL: EmailStr
+    COOKIE_DOMAIN: str
 
     @property
     def POSTGRES_URI(self) -> PostgresDsn:

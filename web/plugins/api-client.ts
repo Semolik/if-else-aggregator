@@ -2,14 +2,7 @@ import { OpenAPI } from "@/client";
 export default defineNuxtPlugin((nuxtApp) => {
     const runtimeConfig = useRuntimeConfig();
     if (import.meta.server) {
-        let cookieParams = {};
-        if (process.env.NODE_ENV !== "development") {
-            cookieParams = {
-                domain: runtimeConfig.public.apiBaseUrl,
-                sameSite: "lax",
-            };
-        }
-        const cookie = useCookie("fastapiusersauth", cookieParams);
+        const cookie = useCookie("fastapiusersauth");
         OpenAPI.HEADERS = {
             Cookie: `fastapiusersauth=${cookie.value}`,
         };
