@@ -30,12 +30,18 @@
             :style="{ width: swiperWidth }"
         >
             <swiper-slide v-for="(expert, idx) in experts" :key="idx">
-                <div class="relative">
+                <div :class="['relative', { 'no-image': !expert.image }]">
                     <img
                         class="rounded-3xl aspect-square object-cover w-[170px] h-[170px]"
                         :src="expert.image"
-                        alt=""
+                        v-if="expert.image"
                     />
+                    <div
+                        class="icon rounded-3xl aspect-square w-[170px] h-[170px]"
+                        v-else
+                    >
+                        <Icon name="material-symbols:person-outline" />
+                    </div>
                     <div class="expert-name">
                         {{ expert.name }}
                     </div>
@@ -104,7 +110,30 @@ onMounted(() => {
         overflow-x: hidden;
         text-overflow: ellipsis;
     }
+    .icon {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background-color: #f0f0f0;
 
+        font-size: 100px;
+    }
+    .no-image {
+        background-color: #f0f0f0;
+    }
+    .icons-block {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 10;
+
+        &.left {
+            left: 10px;
+        }
+        &.right {
+            right: 10px;
+        }
+    }
     .iconify {
         width: 30px;
         height: 30px;

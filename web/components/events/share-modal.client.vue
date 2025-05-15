@@ -1,49 +1,54 @@
 <template>
     <UModal v-model:open="shareModalOpen" title="Поделиться">
         <template #body>
-            <div class="flex gap-2 align-center justify-center">
-                <a
-                    class="social-button telegram"
-                    :href="`https://telegram.me/share/url&text=${shareTextEncoded}`"
-                    target="_blank"
-                >
-                    <Icon name="i-mdi:telegram" />
-                </a>
-                <a
-                    class="social-button whatsapp"
-                    :href="`https://wa.me/?text=${shareTextEncoded}`"
-                    target="_blank"
-                >
-                    <Icon name="i-mdi:whatsapp" />
-                </a>
-                <a
-                    class="social-button vk"
-                    :href="`https://vk.com/share.php?url=${url}&title=${encodeURIComponent(event.name)}&description=${encodeURIComponent(event.description)}&image=${event.preview_image}`"
-                    target="_blank"
-                >
-                    <Icon name="i-mdi:vk" />
-                </a>
-                <a
-                    class="social-button ok"
-                    :href="`https://connect.ok.ru/offer?url=${url}&title=${encodeURIComponent(event.name)}&description=${encodeURIComponent(event.description)}&imageUrl=${event.preview_image}`"
-                    target="_blank"
-                >
-                    <Icon name="i-mdi:odnoklassniki" />
-                </a>
-                <div
-                    class="social-button action"
-                    @click="copyEvent"
-                    v-if="clipboardSupported"
-                >
-                    <Icon name="material-symbols:content-copy" />
+            <div class="flex flex-col gap-4">
+                <div class="flex gap-2 align-center justify-center">
+                    <a
+                        class="social-button telegram"
+                        :href="`https://telegram.me/share/url&text=${shareTextEncoded}`"
+                        target="_blank"
+                    >
+                        <Icon name="i-mdi:telegram" />
+                    </a>
+                    <a
+                        class="social-button whatsapp"
+                        :href="`https://wa.me/?text=${shareTextEncoded}`"
+                        target="_blank"
+                    >
+                        <Icon name="i-mdi:whatsapp" />
+                    </a>
+                    <a
+                        class="social-button vk"
+                        :href="`https://vk.com/share.php?url=${url}&title=${encodeURIComponent(event.name)}&description=${encodeURIComponent(event.description)}&image=${event.preview_image}`"
+                        target="_blank"
+                    >
+                        <Icon name="i-mdi:vk" />
+                    </a>
+                    <a
+                        class="social-button ok"
+                        :href="`https://connect.ok.ru/offer?url=${url}&title=${encodeURIComponent(event.name)}&description=${encodeURIComponent(event.description)}&imageUrl=${event.preview_image}`"
+                        target="_blank"
+                    >
+                        <Icon name="i-mdi:odnoklassniki" />
+                    </a>
+                    <div
+                        class="social-button action"
+                        v-if="clipboardSupported"
+                        @click="copyLink"
+                    >
+                        <Icon name="material-symbols:link" />
+                    </div>
+                    <div
+                        class="social-button action"
+                        v-if="isSupported"
+                        @click="shareEvent"
+                    >
+                        <Icon name="material-symbols:share" />
+                    </div>
                 </div>
-                <div
-                    class="social-button action"
-                    v-if="isSupported"
-                    @click="shareEvent"
-                >
-                    <Icon name="material-symbols:share" />
-                </div>
+                <app-button @click="copyEvent" active>
+                    Скопировать краткое описание
+                </app-button>
             </div>
         </template>
     </UModal>
@@ -96,6 +101,10 @@ const { copy, isSupported: clipboardSupported } = useClipboard({
 const copyEvent = () => {
     copy(shareText.value);
     $toast.success("Скопировано в буфер обмена");
+};
+const copyLink = () => {
+    copy(url.value);
+    $toast.success("Ссылка скопирована в буфер обмена");
 };
 </script>
 <style lang="scss" scoped>
