@@ -1,21 +1,43 @@
 <template>
     <div class="expert-block" ref="expertBlock">
-        <div class="icons-block gap-2 flex justify-end align-items-right pr-[20px] lg:pr-[10px]" v-if="!hideButtons">
-            <div class="flex justify-center cursor-pointer items-center border rounded-2xl">
-                <Icon name="material-symbols:chevron-left-rounded" @click="swiper.prev()">Назад</Icon>
+        <div
+            class="icons-block gap-2 flex justify-end align-items-right pr-[20px] lg:pr-[10px]"
+            v-if="!hideButtons"
+        >
+            <div
+                class="flex justify-center cursor-pointer items-center border rounded-2xl"
+            >
+                <Icon
+                    name="material-symbols:chevron-left-rounded"
+                    @click="swiper.prev()"
+                    >Назад</Icon
+                >
             </div>
-            <div class="flex justify-center cursor-pointer items-center border rounded-2xl">
-                <Icon name="i-material-symbols:chevron-right-rounded" @click="swiper.next()">Вперед</Icon>
+            <div
+                class="flex justify-center cursor-pointer items-center border rounded-2xl"
+            >
+                <Icon
+                    name="i-material-symbols:chevron-right-rounded"
+                    @click="swiper.next()"
+                    >Вперед</Icon
+                >
             </div>
         </div>
-        <swiper-container ref="containerRef" class="flex gap-2 pt-[10px]" v-if="swiperWidth" :style="{ width: swiperWidth }">
+        <swiper-container
+            ref="containerRef"
+            class="flex gap-2 pt-[10px]"
+            v-if="swiperWidth"
+            :style="{ width: swiperWidth }"
+        >
             <swiper-slide v-for="(expert, idx) in experts" :key="idx">
                 <div class="relative">
-                    <img class="rounded-3xl aspect-square object-cover w-[170px] h-[170px]" :src="expert.image"
-                        alt="" />
+                    <img
+                        class="rounded-3xl aspect-square object-cover w-[170px] h-[170px]"
+                        :src="expert.image"
+                        alt=""
+                    />
                     <div class="expert-name">
                         {{ expert.name }}
-
                     </div>
                     <div class="expert-position">
                         {{ expert.position }}
@@ -44,8 +66,6 @@ onMounted(() => {
         hideButtons.value = 170 * experts.length < swiper.instance.value.size;
     });
 });
-
-const event = await EventService.getEventEventsEventIdGet(event_id);
 </script>
 <style lang="scss" scoped>
 .expert-block {
@@ -56,10 +76,12 @@ const event = await EventService.getEventEventsEventIdGet(event_id);
 
     .expert-name {
         width: 170px;
-        background: rgba(255,
-                255,
-                255,
-                0.8); // можно прозрачный фон для читаемости
+        background: rgba(
+            255,
+            255,
+            255,
+            0.8
+        ); // можно прозрачный фон для читаемости
         text-align: center;
         font-weight: bold;
         z-index: 10;
@@ -67,12 +89,14 @@ const event = await EventService.getEventEventsEventIdGet(event_id);
         overflow-x: hidden;
         text-overflow: ellipsis;
     }
-    .expert-position{
+    .expert-position {
         width: 170px;
-        background: rgba(255,
-                255,
-                255,
-                0.8); // можно прозрачный фон для читаемости
+        background: rgba(
+            255,
+            255,
+            255,
+            0.8
+        ); // можно прозрачный фон для читаемости
         text-align: center;
         z-index: 10;
         font-size: 14px;
