@@ -1,0 +1,148 @@
+<template>
+    <div class="sessions-block">
+        <div class="days" v-auto-animate>
+            <div class="day" v-for="(day, dayKey) in sessionsByDay">
+                <div class="text-xs text-[#929292] py-[5px]">{{ day.timeUntilNext }}</div>
+                <div class="day-header text-sm text-black py-[5px]">
+                    {{ dayKey }}
+
+                </div>
+                <div class="sessions">
+                    <div class="session" v-for="session in day.sessions">
+                        {{ getTime(session.start_date) }}
+                    </div>
+                </div>
+                <div class="hr"></div>
+            </div>
+        </div>
+    </div>
+</template>
+<script setup>
+import { EventService } from "~/client";
+import { routesNames } from "@typed-router";
+const { event_id } = defineProps({
+    event_id:
+    {
+        type: String,
+        required: true
+    }
+})
+const sessions = ref(
+    await EventService.getEventSessionsEventsEventIdSessionsGet(
+        event_id,
+        true
+    )
+);
+const sessionsByDay = computed(() => groupSessions(sessions.value));
+// const sessionsByDay = computed(() => groupEventSessions(sessions.value, false));
+function groupSessions(sessions) {
+    const now = new Date(); // текущее время для расчёта
+    const grouped = {};
+
+    sessions.forEach((session) => {
+        const startDate = new Date(session.start_date);
+        const day = startDate.toLocaleDateString("ru-RU", {
+            day: "2-digit",
+            month: "long",
+        });
+
+        if (!grouped[day]) {
+            grouped[day] = {
+                sessions: [],
+                timeUntilNext: calculateTimeDifference(now, startDate),
+            };
+        }
+
+        grouped[day].sessions.push(session);
+
+        // Если уже есть другие сессии, обновляем timeUntilNext при необходимости
+        if (startDate < new Date(grouped[day].sessions[0].start_date)) {
+            // Новая сессия ближе к настоящему времени
+            grouped[day].timeUntilNext = calculateTimeDifference(now, startDate);
+        }
+    });
+
+    return grouped;
+}
+
+// Вспомогательная функция для расчёта временного интервала
+function calculateTimeDifference(currentDate, targetDate) {
+    const diffMs = targetDate - currentDate;
+    const diffSecs = Math.floor(diffMs / 1000);
+    const diffMins = Math.floor(diffSecs / 60);
+    const diffHours = Math.floor(diffMins / 60);
+    const diffDays = Math.floor(diffHours / 24);
+    const diffWeeks = Math.floor(diffDays / 7);
+    const diffMonths = Math.floor(diffDays / 30); // Приблизительно
+
+    if (diffMs <= 0) {
+        return "Сейчас или прошло";
+    } else if (diffHours < 24) {
+        return `Через ${diffHours} ч`;
+    } else if (diffDays === 1) {
+        return "Завтра";
+    } else if (diffDays < 7) {
+        return `Через ${diffDays} дней`;
+    } else if (diffWeeks === 1) {
+        return "Через неделю";
+    } else if (diffWeeks < 4) {
+        return `Через ${diffWeeks} недели`;
+    } else if (diffMonths === 1) {
+        return "Через месяц";
+    } else if (diffMonths < 12) {
+        return `Через ${diffMonths} месяца`;
+    } else {
+        return `Через ${Math.floor(diffMonths / 12)} лет`;
+    }
+}
+</script>
+<style lang="scss" scoped>
+.sessions-block {
+    padding: 20px 0px 20px 0px;
+
+    .days {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+
+        .day {
+            .hr::after {
+                display: flex;
+                margin-top: 10px;
+                flex-direction: column;
+                width: 100%;
+                height: 1px;
+                content: "";
+                display: block;
+                background: #00000012;
+            }
+
+            .sessions {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 10px;
+
+
+
+                .session {
+                    padding: 5px 10px;
+                    border-radius: 5px;
+                    letter-spacing: 3px;
+                    background-color: rgb(235, 235, 235);
+                    color: #36f;
+
+                    &:hover {
+                        background: $quinary-bg;
+
+                    }
+
+
+                }
+            }
+        }
+
+
+
+    }
+}
+</style>

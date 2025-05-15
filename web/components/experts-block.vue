@@ -1,46 +1,24 @@
 <template>
     <div class="expert-block" ref="expertBlock">
-        <div
-            class="icons-block gap-2 flex justify-end align-items-right pr-[20px] lg:pr-[10px]"
-            v-if="!hideButtons"
-        >
-            <div
-                class="flex justify-center cursor-pointer items-center border rounded-2xl"
-            >
-                <Icon
-                    name="material-symbols:chevron-left-rounded"
-                    @click="swiper.prev()"
-                    >Назад</Icon
-                >
+        <div class="icons-block gap-2 flex justify-end align-items-right pr-[20px] lg:pr-[10px]" v-if="!hideButtons">
+            <div class="flex justify-center cursor-pointer items-center border rounded-2xl">
+                <Icon name="material-symbols:chevron-left-rounded" @click="swiper.prev()">Назад</Icon>
             </div>
-            <div
-                class="flex justify-center cursor-pointer items-center border rounded-2xl"
-            >
-                <Icon
-                    name="i-material-symbols:chevron-right-rounded"
-                    @click="swiper.next()"
-                    >Вперед</Icon
-                >
+            <div class="flex justify-center cursor-pointer items-center border rounded-2xl">
+                <Icon name="i-material-symbols:chevron-right-rounded" @click="swiper.next()">Вперед</Icon>
             </div>
         </div>
-        <swiper-container
-            ref="containerRef"
-            class="flex gap-2"
-            v-if="swiperWidth"
-            :style="{ width: swiperWidth }"
-        >
+        <swiper-container ref="containerRef" class="flex gap-2 pt-[10px]" v-if="swiperWidth" :style="{ width: swiperWidth }">
             <swiper-slide v-for="(expert, idx) in experts" :key="idx">
                 <div class="relative">
-                    <img
-                        class="rounded-3xl aspect-square object-cover w-[170px] h-[170px]"
-                        :src="expert.image"
-                        alt=""
-                    />
+                    <img class="rounded-3xl aspect-square object-cover w-[170px] h-[170px]" :src="expert.image"
+                        alt="" />
                     <div class="expert-name">
                         {{ expert.name }}
-                        <div>
-                            {{ expert.position }}
-                        </div>
+
+                    </div>
+                    <div class="expert-position">
+                        {{ expert.position }}
                     </div>
                 </div>
             </swiper-slide>
@@ -75,25 +53,39 @@ const event = await EventService.getEventEventsEventIdGet(event_id);
     width: 100%;
     flex-wrap: wrap;
     justify-content: end;
+
     .expert-name {
-        padding: 5px;
-        background: rgba(
-            255,
-            255,
-            255,
-            0.8
-        ); // можно прозрачный фон для читаемости
+        width: 170px;
+        background: rgba(255,
+                255,
+                255,
+                0.8); // можно прозрачный фон для читаемости
         text-align: center;
         font-weight: bold;
         z-index: 10;
         white-space: nowrap;
-        overflow: hidden;
+        overflow-x: hidden;
         text-overflow: ellipsis;
     }
+    .expert-position{
+        width: 170px;
+        background: rgba(255,
+                255,
+                255,
+                0.8); // можно прозрачный фон для читаемости
+        text-align: center;
+        z-index: 10;
+        font-size: 14px;
+        white-space: nowrap;
+        overflow-x: hidden;
+        text-overflow: ellipsis;
+    }
+
     .iconify {
         width: 30px;
         height: 30px;
     }
+
     swiper-slide {
         display: flex;
         justify-content: center;
@@ -101,8 +93,8 @@ const event = await EventService.getEventEventsEventIdGet(event_id);
         font-size: 18px;
         width: 170px !important;
         max-width: 170px;
-        font-weight: bold;
         margin-left: 10px;
+
         &:not(:first-child) {
             margin-left: 10px;
         }
