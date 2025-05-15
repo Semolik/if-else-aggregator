@@ -10,7 +10,6 @@ export default defineNuxtPlugin((nuxtApp) => {
             };
         }
         const cookie = useCookie("fastapiusersauth", cookieParams);
-        console.log("cookie", cookie.value);
         OpenAPI.HEADERS = {
             Cookie: `fastapiusersauth=${cookie.value}`,
         };
