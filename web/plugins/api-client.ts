@@ -2,6 +2,7 @@ import { OpenAPI } from "@/client";
 export default defineNuxtPlugin((nuxtApp) => {
     if (import.meta.server) {
         const cookie = useCookie("fastapiusersauth");
+        console.log("cookie", cookie.value);
         OpenAPI.HEADERS = {
             Cookie: `fastapiusersauth=${cookie.value}`,
         };
