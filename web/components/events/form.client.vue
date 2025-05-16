@@ -648,17 +648,6 @@ const onSelectUpdate = (value) => {
     map.value.leafletObject.setView([latitude, longitude], 13);
 };
 const formIsValid = computed(() => {
-    console.log({
-        nameIsValid: nameIsValid.value,
-        selectedTags: selectedTags.value,
-        category_id: category_id.value,
-        startDate: startDate.value,
-        endDate: endDate.value,
-        selectedFormat: selectedFormat.value,
-        selectedCity: selectedCity.value,
-        selectedLocation: selectedLocation.value,
-        LinkIsValid: LinkIsValid.value,
-    });
     return !!(
         nameIsValid.value &&
         selectedTags.value.length > 0 &&
@@ -691,6 +680,120 @@ const formIsChanged = computed(() => {
     }
     const set1 = new Set(selectedTags.value.map((tag) => tag.value));
     const set2 = new Set(event.value.tags.map((tag) => tag.name));
+    console.log(
+        "name",
+        name.value,
+        "!==",
+        event.value.name,
+        "=>",
+        name.value !== event.value.name
+    );
+    console.log(
+        "link",
+        link.value,
+        "!==",
+        event.value.link,
+        "=>",
+        link.value !== event.value.link
+    );
+    console.log(
+        "description",
+        description.value,
+        "!==",
+        event.value.description,
+        "=>",
+        description.value !== event.value.description
+    );
+    console.log(
+        "startDate",
+        startDate.value,
+        "!==",
+        event.value.start_date,
+        "=>",
+        startDate.value !== event.value.start_date
+    );
+    console.log(
+        "endDate",
+        endDate.value,
+        "!==",
+        event.value.end_date,
+        "=>",
+        endDate.value !== event.value.end_date
+    );
+    console.log(
+        "periodic",
+        periodic.value,
+        "!==",
+        event.value.periodic,
+        "=>",
+        periodic.value !== event.value.periodic
+    );
+    console.log(
+        "order",
+        order.value,
+        "!==",
+        event.value.order,
+        "=>",
+        order.value !== event.value.order
+    );
+    console.log(
+        "selectedFormat",
+        selectedFormat.value,
+        "!==",
+        event.value.online ? "online" : "offline",
+        "=>",
+        selectedFormat.value !== (event.value.online ? "online" : "offline")
+    );
+    console.log(
+        "selectedCity",
+        selectedCity.value?.value,
+        "!==",
+        event.value.city?.id,
+        "=>",
+        selectedCity.value?.value !== event.value.city?.id
+    );
+    console.log(
+        "latitude",
+        selectedLocation.value?.value.latitude,
+        "!==",
+        event.value.coordinates?.latitude,
+        "=>",
+        selectedLocation.value?.value.latitude !==
+            event.value.coordinates?.latitude
+    );
+    console.log(
+        "longitude",
+        selectedLocation.value?.value.longitude,
+        "!==",
+        event.value.coordinates?.longitude,
+        "=>",
+        selectedLocation.value?.value.longitude !==
+            event.value.coordinates?.longitude
+    );
+    console.log("tags changed:", !areSetsEqual(set1, set2));
+    console.log("blobImage.value exists:", !!blobImage.value);
+    console.log(
+        "category_id",
+        category_id.value.value,
+        "!==",
+        event.value.category_id,
+        "=>",
+        category_id.value.value !== event.value.category_id
+    );
+    console.log(
+        "use_marking",
+        use_marking.value,
+        "!==",
+        event.value.use_marking,
+        "=>",
+        use_marking.value !== event.value.use_marking
+    );
+    console.log(
+        "files present but no detail image:",
+        files.value.length > 0 && !event.value.detail_image
+    );
+    console.log("deleteDetailImage.value:", deleteDetailImage.value);
+
     return !!(
         name.value !== event.value.name ||
         link.value !== event.value.link ||
@@ -757,6 +860,7 @@ const setEventData = async (event) => {
     link.value = event.link;
     periodic.value = event.periodic;
     order.value = event.order;
+    use_marking.value = event.use_marking;
     if (!event.periodic) {
         if (!session.value) {
             let eventSessions =
@@ -894,16 +998,18 @@ const onMapReady = () => {
         );
     }
 };
-try {
-    mostPopularCity.value =
-        await CounterpartiesService.getMostPopularCityCounterpartiesCounterpartyIdMostPopularCityGet(
-            counterpartyId
-        );
-    selectedCity.value = {
-        label: mostPopularCity.value.name,
-        value: mostPopularCity.value.id,
-    };
-} catch (e) {}
+if (!props.eventId) {
+    try {
+        mostPopularCity.value =
+            await CounterpartiesService.getMostPopularCityCounterpartiesCounterpartyIdMostPopularCityGet(
+                counterpartyId
+            );
+        selectedCity.value = {
+            label: mostPopularCity.value.name,
+            value: mostPopularCity.value.id,
+        };
+    } catch (e) {}
+}
 const buttonActive = computed(() => {
     return formIsValid.value && formIsChanged.value;
 });

@@ -1,4 +1,5 @@
 from typing import List, Literal
+from utilities.events import set_event_info
 from cruds.notifications_crud import NotificationsCRUD
 from models.events_models import EventRegistrationStatus, event_registration_statuses_messages
 from cruds.events_cruds import EventsCRUD
@@ -27,7 +28,16 @@ async def get_me_events_sessions_registrations(
         query_string=query_string,
         status=status
     )
-    return registrations
+    registrations_objects = [EventSessionRegistrationFull.model_validate(
+        registration) for registration in registrations]
+    for index, registration in enumerate(registrations):
+        registrations_objects[index].session.event = await set_event_info(
+            db_event=registration.session.event,
+            session=db,
+            current_user=current_user,
+        )
+
+    return registrations_objects
 
 
 @api_router.put('/{registration_id}', response_model=EventSessionRegistration)

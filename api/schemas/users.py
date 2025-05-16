@@ -54,6 +54,10 @@ class UserReadShort(BaseUserFields):
         from_attributes = True
 
 
+class UserReadShortRegistration(UserReadShort):
+    is_registered: bool
+
+
 class EventUser(UserReadShort):
     email: EmailStr | None
     phone: str

@@ -8,7 +8,7 @@ import type { EventSessionRegistration } from '../models/EventSessionRegistratio
 import type { EventSessionStats } from '../models/EventSessionStats';
 import type { EventSessionUpdate } from '../models/EventSessionUpdate';
 import type { EventSessionWithStatus } from '../models/EventSessionWithStatus';
-import type { UserReadShort } from '../models/UserReadShort';
+import type { UserReadShortRegistration } from '../models/UserReadShortRegistration';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import { OpenAPI } from '../core/OpenAPI';
 import { request as __request } from '../core/request';
@@ -194,18 +194,20 @@ export class EventsSessionsService {
         });
     }
     /**
-     * Get Event Session Accepted Public Friends
+     * Search Friends For Session Invite
      * @param sessionId
      * @param queryString
      * @param page
-     * @returns UserReadShort Successful Response
+     * @param appendNotRegisteredFriends
+     * @returns UserReadShortRegistration Successful Response
      * @throws ApiError
      */
-    public static getEventSessionAcceptedPublicFriendsEventsSessionsSessionIdRegistrationsFriendsGet(
+    public static searchFriendsForSessionInviteEventsSessionsSessionIdRegistrationsFriendsGet(
         sessionId: string,
         queryString?: string,
         page: number = 1,
-    ): CancelablePromise<Array<UserReadShort>> {
+        appendNotRegisteredFriends: boolean = false,
+    ): CancelablePromise<Array<UserReadShortRegistration>> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/events/sessions/{session_id}/registrations/friends',
@@ -215,6 +217,7 @@ export class EventsSessionsService {
             query: {
                 'query_string': queryString,
                 'page': page,
+                'append_not_registered_friends': appendNotRegisteredFriends,
             },
             errors: {
                 422: `Validation Error`,

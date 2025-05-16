@@ -42,7 +42,7 @@ class EventsCRUD(BaseCRUD):
             start_date = start_date.replace(
                 hour=0, minute=0, second=0, microsecond=0)
             end_date = end_date.replace(
-                hour=23, minute=59, second=59, microsecond=999999)
+                hour=23, minute=59, second=0, microsecond=0)
         event = await self.create(Event(
             name=name,
             link=link,
@@ -77,6 +77,11 @@ class EventsCRUD(BaseCRUD):
             start_date: datetime,
             end_date: datetime,
     ):
+
+        start_date = start_date.replace(
+            hour=0, minute=0, second=0, microsecond=0)
+        end_date = end_date.replace(
+            hour=23, minute=59, second=0, microsecond=0)
         return await self.create(EventSession(
             event_id=event_id,
             start_date=start_date,
@@ -113,7 +118,7 @@ class EventsCRUD(BaseCRUD):
             start_date = start_date.replace(
                 hour=0, minute=0, second=0, microsecond=0)
             end_date = end_date.replace(
-                hour=23, minute=59, second=59, microsecond=999999)
+                hour=23, minute=59, second=0, microsecond=0)
         event.name = name
         event.description = description
         event.start_date = start_date
@@ -645,7 +650,7 @@ class EventsCRUD(BaseCRUD):
                 query = query.where(func.date(Event.start_date)
                                     == func.current_date())
             if query_string:
-                query = query.join(Event).where(
+                query = query.where(
                     Event.name.ilike(f'%{query_string}%')
                 )
             query = query.options(
@@ -875,28 +880,10 @@ class EventsCRUD(BaseCRUD):
         event_registration.status = status
         return await self.update(event_registration)
 
-    async def get_event_session_accepted_friends(self, session_id: uuid.UUID, user_id: uuid.UUID, page: int = 1, query_string: str = None, page_size: int = 10):
+    async def get_event_session_registered_friends(self, session_id: uuid.UUID, user_id: uuid.UUID, page: int = 1, query_string: str = None, page_size: int = 10, append_not_registered_friends: bool = False):
+        # ! not implemented
         end = page * page_size
         start = end - page_size
-        query = select(User).join(
-            FriendRelation,
-            self._get_friends_join_condition(user_id)
-        ).join(
-            EventRegistration,
-            EventRegistration.user_id == User.id
-        ).where(
-            EventRegistration.session_id == session_id,
-            EventRegistration.status == EventRegistrationStatus.ACCEPTED
-        )
-        if query_string:
-            query = query.where(
-                User.name.ilike(f'%{query_string}%')
-            )
-        query = query.order_by(desc(EventRegistration.created_at)).options(
-            selectinload(User.image))
-        query = query.slice(start, end)
-        result = await self.db.execute(query)
-        return result.scalars().all()
 
     async def get_event_sessions_out_of_range(
         self,

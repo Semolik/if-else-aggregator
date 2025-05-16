@@ -11,8 +11,8 @@
                 </div>
                 <div class="sessions">
                     <div
-                        v-click-logined="() => (selectedSession = session)"
-                        class="session"
+                        v-click-logined="() => showSessionModal(session.id)"
+                        :class="['session', session.status]"
                         v-for="session in day.sessions"
                     >
                         {{ getTime(session.start_date) }}
@@ -22,27 +22,48 @@
             </div>
         </div>
     </div>
-    <RegistrationSessionModal @submit="(session)=>emit('submit',session)" v-model:session="selectedSession" :event="event" />
+    <RegistrationSessionModal
+        @submit="(session) => emit('submit', session)"
+        v-model:session="selectedSession"
+        :event="event"
+        @cancel="
+            (session) => {
+                canceledSession = session;
+                cancelDialogOpen = true;
+            }
+        "
+    />
+    <RegistrationCancelModal
+        :session="canceledSession"
+        :event="event"
+        v-model:open="cancelDialogOpen"
+        v-if="canceledSession"
+        @deleted="
+            () => {
+                emit('submit', { ...canceledSession, status: null });
+                canceledSession = null;
+                cancelDialogOpen = false;
+                selectedSession = null;
+            }
+        "
+    />
 </template>
 <script setup>
-import { EventService } from "~/client";
 const selectedSession = ref(null);
-const emit = defineEmits(['submit'])
-const { event, sessions } = defineProps({
-    sessions:{
+const emit = defineEmits(["submit"]);
+const props = defineProps({
+    sessions: {
         type: Array,
-        required: true
+        required: true,
     },
     event: {
         type: Object,
         required: true,
     },
 });
-// const sessions = ref(
-//     await EventService.getEventSessionsEventsEventIdSessionsGet(event.id, true)
-// );
-const sessionsByDay = computed(() => groupSessions(sessions));
-// const sessionsByDay = computed(() => groupEventSessions(sessions.value, false));
+const sessionsByDay = computed(() => groupSessions(props.sessions));
+const canceledSession = ref(null);
+const cancelDialogOpen = ref(false);
 function groupSessions(sessions) {
     const now = new Date(); // текущее время для расчёта
     const grouped = {};
@@ -73,7 +94,9 @@ function groupSessions(sessions) {
 
     return grouped;
 }
-
+const showSessionModal = (session_id) => {
+    selectedSession.value = props.sessions.find((s) => s.id === session_id);
+};
 // Вспомогательная функция для расчёта временного интервала
 function calculateTimeDifference(currentDate, targetDate) {
     const diffMs = targetDate - currentDate;
@@ -156,6 +179,20 @@ function calculateTimeDifference(currentDate, targetDate) {
 
                     &:hover {
                         background: $quinary-bg;
+                    }
+                    &.accepted {
+                        background: #d4f8e8;
+                        color: black;
+                    }
+
+                    &.rejected {
+                        background: #f8d4d4;
+                        color: black;
+                    }
+
+                    &.pending {
+                        background: #f8f4d4;
+                        color: black;
                     }
                 }
             }

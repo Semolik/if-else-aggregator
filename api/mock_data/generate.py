@@ -40,7 +40,6 @@ giga = GigaChat(
     # Для авторизации запросов используйте ключ, полученный в проекте GigaChat API
     credentials=os.getenv('GIGACHAT_API_KEY'),
     verify_ssl_certs=False,
-    model="GigaChat-Pro"
 )
 
 
@@ -620,13 +619,14 @@ async def generate_mock_data_new(
                             user = await db.execute(
                                 select(User).order_by(func.random()).limit(1))
                             user = user.scalars().first()
-                        if db_event:
+                        if db_event and user:
+                            user_id = user.id
                             interested_relation = await EventsCRUD(db).get_interested_event_relation(
-                                event_id=db_event.id, user_id=user.id
+                                event_id=db_event.id, user_id=user_id
                             )
                             if not interested_relation and user:
                                 await EventsCRUD(db).create_interested_event_relation(
-                                    event_id=db_event.id, user_id=user.id
+                                    event_id=db_event.id, user_id=user_id
                                 )
                             # select random session and register user
                             session = await db.execute(
@@ -637,7 +637,7 @@ async def generate_mock_data_new(
                             session = session.scalars().first()
                             if session:
                                 registration = await EventsCRUD(db).register_to_event_session(
-                                    user_id=user.id,
+                                    user_id=user_id,
                                     session_id=session.id
                                 )
                                 await EventsCRUD(db).update_event_registration(
@@ -657,7 +657,7 @@ async def generate_mock_data_new(
                                     prompt_for_review, f'Название мероприятия: {db_event.name}, описание мероприятия: {db_event.description}').replace('"', '')
                                 await EventsCRUD(db).create_event_review(
                                     event_id=db_event.id,
-                                    user_id=user.id,
+                                    user_id=user_id,
                                     text=review if len(
                                         review) < 500 else review[:500],
                                     rating=rating
@@ -665,7 +665,7 @@ async def generate_mock_data_new(
                                 for offset in range(random.randint(0, time_range)):
 
                                     await ViewsCRUD(db).create_view(
-                                        user_id=user.id,
+                                        user_id=user_id,
                                         entity_id=db_event.id,
                                         entity_type='event',
                                         user_agent=fake.user_agent(),

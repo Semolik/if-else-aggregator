@@ -259,11 +259,17 @@ onMounted(() => {
         async (logined) => {
             if (logined) {
                 if (!subscribed.value) {
-                    useWebSocket(
+                    const { close } = useWebSocket(
                         `${process.env.NODE_ENV === "development" ? "ws" : "wss"}://${runtimeConfig.public.apiBaseUrl}/notifications/ws`,
                         {
                             immediate: true,
                             autoReconnect: true,
+                            onDisconnected: async () => {
+                                await authStore.getUserData();
+                                if (!authStore.logined) {
+                                    close();
+                                }
+                            },
                             onMessage: (message) => {
                                 const data = JSON.parse(message.data);
                                 notifications.value.unshift(data);

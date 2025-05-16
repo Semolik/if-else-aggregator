@@ -205,7 +205,15 @@ async def update_event(
         for session in out_of_range_sessions:
             await events_crud.delete(session)
 
-    return db_event
+    return await set_event_info(
+        db_event=await events_crud.get_event_by_id(
+            event_id=db_event.id,
+            load_relations=True
+        ),
+        session=db,
+        current_user=current_user,
+        schema=EventRead
+    )
 
 
 @api_router.get('/{event_id}', response_model=EventRead)

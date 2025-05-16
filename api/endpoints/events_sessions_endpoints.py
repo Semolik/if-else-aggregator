@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import List, Literal
 from utilities.events import get_session_link
 from cruds.notifications_crud import NotificationsCRUD
-from schemas.users import UserReadShort
+from schemas.users import UserReadShort, UserReadShortRegistration
 from endpoints.events_invitations_endpoints import build_event_invitation_object
 from cruds.users_crud import UsersCRUD
 from schemas.events_invitations import EventInvitationRead
@@ -249,22 +249,24 @@ async def get_event_session_registrations(
     return registrations
 
 
-@api_router.get('/{session_id}/registrations/friends', response_model=List[UserReadShort])
-async def get_event_session_accepted_public_friends(
+@api_router.get('/{session_id}/registrations/friends', response_model=List[UserReadShortRegistration])
+async def search_friends_for_session_invite(
     session_id: uuid.UUID,
     db=Depends(get_async_session),
     query_string: str = Query(None),
     page: int = Query(1, ge=1),
-    current_user: User = Depends(current_user)
+    current_user: User = Depends(current_user),
+    append_not_registered_friends: bool = Query(False),
 ):
     events_crud = EventsCRUD(db)
     event_session = await events_crud.get_event_session_by_id(session_id)
     if not event_session:
         raise HTTPException(status_code=404, detail="Сессия не найдена")
-    registrations = await events_crud.get_event_session_accepted_friends(
+    registrations = await events_crud.get_event_session_registered_friends(
         session_id=session_id,
         user_id=current_user.id,
         query_string=query_string,
-        page=page
+        page=page,
+        append_not_registered_friends=append_not_registered_friends
     )
     return registrations

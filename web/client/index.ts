@@ -80,6 +80,7 @@ export type { TagUpdate } from './models/TagUpdate';
 export type { UserCreate } from './models/UserCreate';
 export type { UserRead } from './models/UserRead';
 export type { UserReadShort } from './models/UserReadShort';
+export type { UserReadShortRegistration } from './models/UserReadShortRegistration';
 export { UserRole } from './models/UserRole';
 export type { UserUpdate } from './models/UserUpdate';
 export type { ValidationError } from './models/ValidationError';
