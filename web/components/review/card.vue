@@ -1,16 +1,28 @@
 <template>
     <div class="comment-block">
         <div class="user-info">
-            <UAvatar
-                :src="comment.user.image"
-                size="3xl"
-                :alt="comment.user.name"
-            />
+            <nuxt-link
+                :to="{
+                    name: routesNames.usersId,
+                    params: { id: comment.user.id },
+                }"
+            >
+                <UAvatar
+                    :src="comment.user.image"
+                    size="3xl"
+                    :alt="comment.user.name"
+            /></nuxt-link>
             <div class="block w-full">
                 <div class="flex flex-col">
-                    <div class="user-name">
+                    <nuxt-link
+                        class="user-name"
+                        :to="{
+                            name: routesNames.usersId,
+                            params: { id: comment.user.id },
+                        }"
+                    >
                         {{ comment.user.name }}
-                    </div>
+                    </nuxt-link>
                     <div class="stars">
                         <div
                             :class="[
@@ -77,6 +89,7 @@
 </template>
 <script setup>
 import { EventsReviewsService } from "~/client";
+import { routesNames } from "@typed-router";
 const props = defineProps({
     comment: {
         type: Object,
@@ -126,6 +139,10 @@ const editModalOpened = ref(false);
                 white-space: nowrap;
                 overflow: hidden;
                 text-overflow: ellipsis;
+
+                &:hover {
+                    text-decoration: underline;
+                }
 
                 @include lg {
                     max-width: 650px;

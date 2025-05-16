@@ -291,7 +291,24 @@
                 </div>
             </div>
             <ExpertsBlock />
+            <div class="event-info"></div>
+            <div class="divider" v-if="!event.is_passed"></div>
             <div class="event-info">
+                <SessionsBlock
+                    :event="event"
+                    v-if="!event.is_passed"
+                ></SessionsBlock>
+                <div class="location" v-if="!event.online">
+                    <div class="label">Место проведения</div>
+                    <div class="value">
+                        {{ event.location }}
+                    </div>
+                </div>
+                <EventsMap
+                    :coordinates="event.coordinates"
+                    v-if="event.coordinates"
+                    :popupContent="event.location"
+                />
                 <div class="title-comments">
                     <nuxt-link
                         :to="{
@@ -353,11 +370,12 @@ import { EventService } from "@/client";
 import { routesNames } from "@typed-router";
 import { useAuthStore } from "~/stores/auth";
 const authStore = useAuthStore();
-const appConfig = useAppConfig();
 const OpenReviewModal = ref(false);
 const showUsersModalOpened = ref(false);
 const shareModalOpen = ref(false);
+const appConfig = useAppConfig();
 const modalUi = appConfig.ui;
+
 const { event_id } = useRoute().params;
 const mounted = ref(false);
 onMounted(async () => {
@@ -577,7 +595,11 @@ const deleteComment = (comment) => {
             width: 100%;
             height: 15px;
             margin-top: 10px;
-            border-top: 4px solid rgb(0, 0, 0);
+            border-top: 2px solid #333;
+
+            @include md {
+                margin-inline: 10px;
+            }
         }
         .event-block-head {
             display: flex;
@@ -932,7 +954,9 @@ const deleteComment = (comment) => {
 
             .linkCommentPage:hover {
                 color: red;
-
+                p {
+                    color: red;
+                }
                 .iconify {
                     margin-left: 10px;
                     transition: 0.2s;
@@ -941,7 +965,7 @@ const deleteComment = (comment) => {
 
             .iconify {
                 width: 30px;
-                color: $text-color;
+
                 height: 30px;
             }
 
@@ -964,7 +988,6 @@ const deleteComment = (comment) => {
             p {
                 font-size: 24px;
                 font-weight: bolder;
-                color: $text-color;
             }
         }
     }

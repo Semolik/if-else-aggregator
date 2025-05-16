@@ -22,20 +22,11 @@
                     </span>
                 </div>
 
-                <div
-                    :class="`user${isOrganizer ? 's' : ''}-count`"
-                    v-if="event.users_count"
-                >
-                    {{ event.users_count }}
-                    {{
-                        usePluralize(event.users_count, [
-                            "участник",
-                            "участника",
-                            "участников",
-                        ])
-                    }}
-
-                    {{ event.periodic ? " на ближайшую сессию" : "" }}
+                <div class="views-count" v-if="event.views_count">
+                    <Icon name="material-symbols:visibility" size="16" />
+                    <div class="count">
+                        {{ event.views_count }}
+                    </div>
                 </div>
                 <template v-if="!isOrganizer">
                     <div
@@ -261,12 +252,15 @@ const tagsString = computed(() => {
                     }
                 }
             }
-            .user-count {
+            .views-count {
                 position: absolute;
+                display: flex;
+                align-items: center;
                 bottom: 10px;
                 left: 10px;
                 font-size: 12px;
                 height: min-content;
+                gap: 5px;
                 color: #fff;
             }
         }

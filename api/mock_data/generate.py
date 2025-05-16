@@ -40,6 +40,7 @@ giga = GigaChat(
     # Для авторизации запросов используйте ключ, полученный в проекте GigaChat API
     credentials=os.getenv('GIGACHAT_API_KEY'),
     verify_ssl_certs=False,
+    model="GigaChat-Pro"
 )
 
 

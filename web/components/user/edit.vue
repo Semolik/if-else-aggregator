@@ -116,7 +116,7 @@ const emailIsValid = computed(() => {
 });
 const eventsPrivate = ref(userData.value.events_private ? "friends" : "all");
 const name = ref(userData.value.name);
-const email = ref(userData.value.email);
+const email = ref(userData.value.email || "");
 const phone = ref(userData.value.phone);
 const blobImage = ref(null);
 const imageFile = ref(userData.value.image);
@@ -136,7 +136,7 @@ const isFormChanged = computed(() => {
     return (
         blobImage.value !== null ||
         name.value !== userData.value.name ||
-        email.value !== userData.value.email ||
+        email.value !== (userData.value.email || "") ||
         phone.value !== userData.value.phone ||
         eventsPrivate.value !==
             (userData.value.events_private ? "friends" : "all") ||

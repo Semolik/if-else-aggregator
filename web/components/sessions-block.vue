@@ -58,9 +58,7 @@ function groupSessions(sessions) {
 
         grouped[day].sessions.push(session);
 
-        // Если уже есть другие сессии, обновляем timeUntilNext при необходимости
         if (startDate < new Date(grouped[day].sessions[0].start_date)) {
-            // Новая сессия ближе к настоящему времени
             grouped[day].timeUntilNext = calculateTimeDifference(
                 now,
                 startDate

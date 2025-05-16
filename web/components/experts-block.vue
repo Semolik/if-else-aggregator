@@ -60,16 +60,29 @@
                 </div>
             </swiper-slide>
         </swiper-container>
-        <UModal v-model:open="selectedExpertModalOpen">
+        <UModal
+            v-model:open="selectedExpertModalOpen"
+            :ui="{ content: contentModalClass }"
+            title="Эксперт"
+        >
             <template #body v-if="selectedExpert">
-                <div class="flex">
+                <div class="flex flex-col gap-2">
                     <img
-                        class="rounded-3xl aspect-square object-cover w-[170px] h-[170px]"
+                        class="rounded-xl aspect-square object-cover w-full"
                         :src="selectedExpert.image"
                         v-if="selectedExpert.image"
                     />
-                    <div class="icon rounded-3xl aspect-square w-full" v-else>
-                        <Icon name="material-symbols:person-outline" />
+                    <div class="flex flex-col">
+                        <div class="text-sm">Имя</div>
+                        <div class="text-lg font-bold">
+                            {{ selectedExpert.name }}
+                        </div>
+                    </div>
+                    <div class="flex flex-col">
+                        <div class="text-sm">Должность</div>
+                        <div class="text-md font-semibold">
+                            {{ selectedExpert.position }}
+                        </div>
                     </div>
                 </div>
             </template>
@@ -87,6 +100,10 @@ const swiper = useSwiper(containerRef, {
     slidesPerView: "auto",
     spaceBetween: 10,
 });
+const appConfig = useAppConfig();
+const modalUi = appConfig.ui;
+const contentModalClass =
+    modalUi.modal.variants.fullscreen.false.content + " max-w-[300px] p-1";
 const selectedExpert = ref(null);
 const selectedExpertModalOpen = ref(false);
 const experts =
@@ -149,7 +166,7 @@ onMounted(() => {
         font-size: 20px;
         font-weight: bold;
         margin-right: auto;
-        color: $text-color;
+        color: #333;
         @include md(true) {
             font-size: 24px;
             line-height: 28px;

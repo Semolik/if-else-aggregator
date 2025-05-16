@@ -54,9 +54,14 @@ const blocks = computed(() => {
                     icon: "material-symbols:lock-reset",
                 },
                 {
+                    name: "Регистрации",
+                    path: routesNames.lk.userEventsRegistrations,
+                    icon: "material-symbols:event-note",
+                },
+                {
                     name: "Мероприятия",
                     path: routesNames.lk.userEvents,
-                    icon: "material-symbols:event-note",
+                    icon: "material-symbols:favorite",
                 },
                 {
                     name: "Теги",
