@@ -195,6 +195,29 @@ async def register_to_event_session(
     )
 
 
+@api_router.delete('/{session_id}/registrations', status_code=204)
+async def unregister_from_event_session(
+    session_id: uuid.UUID,
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_user),
+):
+    events_crud = EventsCRUD(db)
+    event_session = await events_crud.get_event_session_by_id(session_id)
+    if not event_session:
+        raise HTTPException(status_code=404, detail="Сессия не найдена")
+    if event_session.start_date < datetime.now():
+        raise HTTPException(
+            status_code=400, detail="Нельзя отменить регистрацию на прошедшую сессию")
+    db_registration = await events_crud.get_event_session_registration(
+        session_id=session_id,
+        user_id=current_user.id
+    )
+    if not db_registration:
+        raise HTTPException(
+            status_code=400, detail="Вы не зарегистрированы на эту сессию")
+    await events_crud.delete(db_registration)
+
+
 @api_router.get('/{session_id}/registrations', response_model=List[EventSessionRegistration])
 async def get_event_session_registrations(
     session_id: uuid.UUID,

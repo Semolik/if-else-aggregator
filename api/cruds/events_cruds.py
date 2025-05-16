@@ -635,7 +635,8 @@ class EventsCRUD(BaseCRUD):
         with self.db.no_autoflush:
             query = select(EventRegistration).where(
                 EventRegistration.user_id == user_id
-            ).order_by(desc(EventRegistration.created_at))
+            ).join(
+                EventSession, EventSession.id == EventRegistration.session_id).join(Event, Event.id == EventSession.event_id)
             if status == "upcoming":
                 query = query.where(Event.start_date > datetime.now())
             elif status == "past":
@@ -1231,3 +1232,12 @@ class EventsCRUD(BaseCRUD):
         result = await self.db.execute(query)
         stats = result.mappings().one()
         return stats
+
+    async def get_event_session_registration(self, session_id: uuid.UUID, user_id: uuid.UUID) -> Optional[EventRegistration]:
+        with self.db.no_autoflush:
+            query = select(EventRegistration).where(
+                EventRegistration.session_id == session_id,
+                EventRegistration.user_id == user_id
+            )
+            result = await self.db.execute(query)
+            return result.scalars().first()
