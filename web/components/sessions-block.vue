@@ -22,19 +22,19 @@
             </div>
         </div>
     </div>
-    <RegistrationSessionModal v-model:session="selectedSession" />
+    <RegistrationSessionModal v-model:session="selectedSession" :event="event" />
 </template>
 <script setup>
 import { EventService } from "~/client";
 const selectedSession = ref(null);
-const { event_id } = defineProps({
-    event_id: {
-        type: String,
+const { event } = defineProps({
+    event: {
+        type: Object,
         required: true,
     },
 });
 const sessions = ref(
-    await EventService.getEventSessionsEventsEventIdSessionsGet(event_id, true)
+    await EventService.getEventSessionsEventsEventIdSessionsGet(event.id, true)
 );
 const sessionsByDay = computed(() => groupSessions(sessions.value));
 // const sessionsByDay = computed(() => groupEventSessions(sessions.value, false));

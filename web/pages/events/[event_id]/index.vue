@@ -324,7 +324,7 @@
             <div class="divider" v-if="!event.is_passed"></div>
             <div class="event-info">
                 <SessionsBlock
-                    :event_id="event_id"
+                    :event="event"
                     v-if="!event.is_passed"
                 ></SessionsBlock>
                 <div class="location" v-if="!event.online">
