@@ -22,21 +22,26 @@
             </div>
         </div>
     </div>
-    <RegistrationSessionModal v-model:session="selectedSession" :event="event" />
+    <RegistrationSessionModal @submit="(session)=>emit('submit',session)" v-model:session="selectedSession" :event="event" />
 </template>
 <script setup>
 import { EventService } from "~/client";
 const selectedSession = ref(null);
-const { event } = defineProps({
+const emit = defineEmits(['submit'])
+const { event, sessions } = defineProps({
+    sessions:{
+        type: Array,
+        required: true
+    },
     event: {
         type: Object,
         required: true,
     },
 });
-const sessions = ref(
-    await EventService.getEventSessionsEventsEventIdSessionsGet(event.id, true)
-);
-const sessionsByDay = computed(() => groupSessions(sessions.value));
+// const sessions = ref(
+//     await EventService.getEventSessionsEventsEventIdSessionsGet(event.id, true)
+// );
+const sessionsByDay = computed(() => groupSessions(sessions));
 // const sessionsByDay = computed(() => groupEventSessions(sessions.value, false));
 function groupSessions(sessions) {
     const now = new Date(); // текущее время для расчёта

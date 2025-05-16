@@ -9,7 +9,7 @@ export type EventUser = {
     id: string;
     image?: (string | null);
     events_private: boolean;
-    email: string;
+    email: (string | null);
     phone: string;
 };
 

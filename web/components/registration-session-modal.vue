@@ -4,20 +4,21 @@
         <template #body>
             <div class="">Вы уверены что хотите записаться на мероприятие "{{ event.name }}", которое состоится {{ date }}</div>
             <div class="flex w-full gap-2 pt-[10px]">
-                <app-button class="w-full" active>Да</app-button>
+                <app-button @click="submitModal" class="w-full" active>Да</app-button>
                 <app-button @click="sessionModalOppened=false" class="w-full" active>Нет</app-button>
             </div>
         </template>
     </UModal>
 </template>
 <script setup>
-import { EventService } from "~/client";
+import { EventService,EventRegistrationStatus } from "~/client";
+
 const sessionModalOppened = ref(false);
 const props = defineProps({ 
     session: { type: Object },
     event:{type: Object}
  })
-const emit = defineEmits(["update:session"])
+const emit = defineEmits(["update:session", "submit"])
 const CloseModal = () => { emit('update:session', null) }
 watch(()=>props.session,(value)=>{
     if(value){
@@ -48,6 +49,11 @@ const date = computed(() => {
 
     return `${formattedDate} в ${formattedTime}`;
 });
+const submitModal = () =>{
+    emit('submit',{...props.session,status: EventRegistrationStatus.PENDING});
+    sessionModalOppened.value = false;
+
+};
 
 </script>
 <style lang="scss" scoped>

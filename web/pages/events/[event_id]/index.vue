@@ -1,63 +1,33 @@
 <template>
     <div class="event-page">
-        <events-friend-sessions-modal
-            v-model:open="friendsRegistrationsModalOpened"
-            :sessions="friendsSessions"
-            :event="event"
-            v-if="friendsSessions.length > 0 && event.periodic"
-        />
-        <events-friend-sessions-modal-session-modal
-            v-model:open="friendsRegistrationsModalOpened"
-            :session="friendsSessions[0]"
-            :event="event"
-            v-if="friendsSessions.length > 0 && !event.periodic"
-        />
+        <events-friend-sessions-modal v-model:open="friendsRegistrationsModalOpened" :sessions="friendsSessions"
+            :event="event" v-if="friendsSessions.length > 0 && event.periodic" />
+        <events-friend-sessions-modal-session-modal v-model:open="friendsRegistrationsModalOpened"
+            :session="friendsSessions[0]" :event="event" v-if="friendsSessions.length > 0 && !event.periodic" />
         <events-share-modal v-model:open="shareModalOpen" :event="event" />
-        <UModal
-            v-model:open="inviteFriendModalOpened"
-            title="Пригласить друга"
-            :ui="{ content: contentInviteFriendClass }"
-        >
+        <UModal v-model:open="inviteFriendModalOpened" title="Пригласить друга"
+            :ui="{ content: contentInviteFriendClass }">
             <template #body>
-                <div
-                    :class="[
+                <div :class="[
+                    'flex flex-col gap-2',
+                    { 'h-full': searchFriends.length === 0 },
+                ]">
+                    <app-input v-model="inviteFriendName" placeholder="Введите имя" />
+                    <div :class="[
                         'flex flex-col gap-2',
                         { 'h-full': searchFriends.length === 0 },
-                    ]"
-                >
-                    <app-input
-                        v-model="inviteFriendName"
-                        placeholder="Введите имя"
-                    />
-                    <div
-                        :class="[
-                            'flex flex-col gap-2',
-                            { 'h-full': searchFriends.length === 0 },
-                        ]"
-                    >
-                        <div
-                            class="item"
-                            v-for="friend in searchFriends"
-                            :key="friend.id"
-                        >
-                            <UAvatar
-                                :src="friend.image"
-                                :alt="friend.name"
-                                size="lg"
-                            />
+                    ]">
+                        <div class="item" v-for="friend in searchFriends" :key="friend.id">
+                            <UAvatar :src="friend.image" :alt="friend.name" size="lg" />
                             <div class="user-item-info">
                                 <div class="name">
                                     {{ friend.name }}
                                 </div>
                             </div>
-                            <div
-                                v-if="!friend.already_interested"
-                                :class="[
-                                    'invite-button',
-                                    { invited: friend.invited },
-                                ]"
-                                @click="() => toggleInviteFriend(friend)"
-                            >
+                            <div v-if="!friend.already_interested" :class="[
+                                'invite-button',
+                                { invited: friend.invited },
+                            ]" @click="() => toggleInviteFriend(friend)">
                                 {{
                                     friend.invited ? "Приглашен" : "Пригласить"
                                 }}
@@ -67,10 +37,8 @@
                             </div>
                         </div>
 
-                        <div
-                            class="text-md text-gray-500 text-center h-full flex items-center justify-center"
-                            v-if="searchFriends.length === 0"
-                        >
+                        <div class="text-md text-gray-500 text-center h-full flex items-center justify-center"
+                            v-if="searchFriends.length === 0">
                             Ничего не найдено
                         </div>
                     </div>
@@ -78,18 +46,13 @@
             </template>
         </UModal>
 
-        <events-users-modal
-            v-model:open="showUsersModalOpened"
-            :event-id="event.id"
-        />
+        <events-users-modal v-model:open="showUsersModalOpened" :event-id="event.id" />
 
         <div class="event-block">
             <div class="event-block-head">
                 <UBreadcrumb :items="sectionsBreadcrumb" class="breadcrumb" />
-                <div
-                    :class="['invite-friend', { disabled: event.is_passed }]"
-                    v-click-logined="inviteFriend"
-                >
+                <div :class="['invite-friend', { disabled: event.is_passed }]"
+                    v-if="!event.is_passed && !event.periodic" v-click-logined="inviteFriend">
                     Пригласить друга
                 </div>
             </div>
@@ -99,110 +62,88 @@
             <div class="event-info">
                 <div class="head">
                     <div class="head-info">
-                        <div
-                            class="info-wrapper flex flex-row justify-between items-center"
-                            id="category"
-                        >
-                            <nuxt-link
-                                class="cartegory"
-                                :to="{
-                                    name: routesNames.categoriesCategoryId,
-                                    params: {
-                                        category_id: event.category.id,
-                                    },
-                                }"
-                            >
+                        <div class="info-wrapper flex flex-row justify-between items-center" id="category">
+                            <nuxt-link class="cartegory" :to="{
+                                name: routesNames.categoriesCategoryId,
+                                params: {
+                                    category_id: event.category.id,
+                                },
+                            }">
                                 {{ event.category.name }}
                             </nuxt-link>
 
-                            <Teleport
-                                to="#head-info-teleport"
-                                :disabled="$viewport.isGreaterOrEquals('md')"
-                                v-if="mounted"
-                            >
+                            <Teleport to="#head-info-teleport" :disabled="$viewport.isGreaterOrEquals('md')"
+                                v-if="mounted">
                                 <div class="head-actions ml-auto">
-                                    <div
-                                        :class="[
-                                            'favorite',
-                                            { active: is_favorite },
-                                        ]"
-                                        v-click-logined="toggleFavorite"
-                                    >
+                                    <div :class="[
+                                        'favorite',
+                                        { active: is_favorite },
+                                    ]" v-click-logined="toggleFavorite">
                                         <div class="incons-wrapper">
-                                            <Icon
-                                                name="material-symbols:favorite"
-                                                class="active"
-                                            />
-                                            <Icon
-                                                name="material-symbols:favorite-outline"
-                                                class="inactive"
-                                            />
+                                            <Icon name="material-symbols:favorite" class="active" />
+                                            <Icon name="material-symbols:favorite-outline" class="inactive" />
                                         </div>
                                     </div>
-                                    <div
-                                        class="action"
-                                        @click="
-                                            () => {
-                                                shareModalOpen = true;
-                                            }
-                                        "
-                                    >
+                                    <div class="action" @click="
+                                        () => {
+                                            shareModalOpen = true;
+                                        }
+                                    ">
                                         <div class="incons-wrapper">
-                                            <Icon
-                                                name="material-symbols:share"
-                                            />
+                                            <Icon name="material-symbols:share" />
                                         </div>
                                     </div>
-                                    <a
-                                        class="url action"
-                                        v-if="event.link"
-                                        :href="event.link"
-                                        target="_blank"
-                                    >
+                                    <a class="url action" v-if="event.link" :href="event.link" target="_blank">
                                         <div class="incons-wrapper">
-                                            <Icon
-                                                name="material-symbols:globe"
-                                            />
+                                            <Icon name="material-symbols:globe" />
                                         </div>
                                     </a>
-                                    <nuxt-link
-                                        class="edit action"
-                                        v-if="canEdit"
-                                        :to="{
-                                            name: routesNames.lk.eventId.index,
-                                            params: {
-                                                event_id: event.id,
-                                            },
-                                        }"
-                                    >
+                                    <nuxt-link class="edit action" v-if="canEdit" :to="{
+                                        name: routesNames.lk.eventId.index,
+                                        params: {
+                                            event_id: event.id,
+                                        },
+                                    }">
                                         <div class="incons-wrapper">
-                                            <Icon
-                                                name="material-symbols:edit"
-                                            />
+                                            <Icon name="material-symbols:edit" />
                                         </div>
                                     </nuxt-link>
-                                    <app-button
-                                        class="md:!min-h-[30px] register-button"
-                                        :active="!event.is_passed"
-                                    >
-                                        Я пойду
-                                    </app-button>
+                                    <template v-if="!event.is_passed && !event.periodic">
+                                        <app-button v-if="!sessions[0].status"
+                                            v-click-logined="() => selectedSession = sessions[0]"
+                                            class="md:!min-h-[30px] register-button" active>
+                                            Я пойду
+                                        </app-button>
+                                        <app-button v-else active outline
+                                            @click="deleteEventRegistrationModalOpened = true"
+                                            class="md:!min-h-[30px] register-button">
+                                            Отменить регистрацию
+                                        </app-button>
+                                        <UModal v-model:open="deleteEventRegistrationModalOpened"
+                                            title="Отменить регистрацию">
+                                            <template #body>
+                                                <div class="">Вы уверены что хотите отменить регистрацию?</div>
+                                                <div class="flex w-full gap-2 pt-[10px]">
+                                                    <app-button red
+                                                        @click="() => updateSessionStatus({ ...sessions[0], status: null })"
+                                                        class="w-full" active>Да</app-button>
+                                                    <app-button @click="deleteEventRegistrationModalOpened = false"
+                                                        class="w-full" active>Нет</app-button>
+                                                </div>
+                                            </template>
+                                        </UModal>
+                                    </template>
                                 </div>
                             </Teleport>
+                            <RegistrationSessionModal @submit="updateSessionStatus" :event="event"
+                                v-model:session="selectedSession" />
                         </div>
 
                         <div class="name">
                             <span class="name-text">{{ event.name }}</span>
-                            <Teleport
-                                to="#category"
-                                :disabled="$viewport.isGreaterOrEquals('md')"
-                                v-if="mounted"
-                            >
+                            <Teleport to="#category" :disabled="$viewport.isGreaterOrEquals('md')" v-if="mounted">
                                 <div class="views">
-                                    <Icon
-                                        name="material-symbols:visibility"
-                                        size="16"
-                                    />
+                                    <Icon name="material-symbols:visibility" size="16" />
                                     <div class="count">
                                         {{ event.views_count }}
                                     </div>
@@ -210,33 +151,22 @@
                             </Teleport>
                         </div>
                         <div class="tags">
-                            <div
-                                :class="[
-                                    'tag format',
-                                    { online: event.online },
-                                ]"
-                            >
+                            <div :class="[
+                                'tag format',
+                                { online: event.online },
+                            ]">
                                 {{ event.online ? "Онлайн" : "Оффлайн" }}
                             </div>
 
-                            <div
-                                class="tag format online no-pointer"
-                                v-if="event.online"
-                            >
+                            <div class="tag format online no-pointer" v-if="event.online">
                                 Город: {{ event.city.name }}
                             </div>
-                            <div
-                                class="tag date-outline no-pointer flex items-center gap-1"
-                                v-if="event.rating"
-                            >
+                            <div class="tag date-outline no-pointer flex items-center gap-1" v-if="event.rating">
                                 Рейтинг: {{ event.rating }}
                                 <Icon name="material-symbols:star" size="16" />
                             </div>
 
-                            <div
-                                class="tag date"
-                                @click="showUsersModalOpened = true"
-                            >
+                            <div class="tag date" @click="showUsersModalOpened = true">
                                 В избранном у {{ event.interested_users_count }}
                                 {{
                                     usePluralize(event.interested_users_count, [
@@ -246,11 +176,8 @@
                                     ])
                                 }}
                             </div>
-                            <div
-                                class="tag date date-outline friends"
-                                v-if="friendsCount"
-                                @click="friendsRegistrationsModalOpened = true"
-                            >
+                            <div class="tag date date-outline friends" v-if="friendsCount"
+                                @click="friendsRegistrationsModalOpened = true">
                                 {{
                                     usePluralize(friendsCount, [
                                         "Идет",
@@ -270,15 +197,10 @@
                             <div class="tag date no-pointer">
                                 {{ getDateString(event) }}
                             </div>
-                            <nuxt-link
-                                v-for="tag in event.tags"
-                                :key="tag.id"
-                                class="tag"
-                                :to="{
-                                    name: routesNames.tagsTagId,
-                                    params: { tag_id: tag.id },
-                                }"
-                            >
+                            <nuxt-link v-for="tag in event.tags" :key="tag.id" class="tag" :to="{
+                                name: routesNames.tagsTagId,
+                                params: { tag_id: tag.id },
+                            }">
                                 {{ tag.name }}
                             </nuxt-link>
                         </div>
@@ -292,84 +214,51 @@
             </div>
             <ExpertsBlock />
             <div class="event-info"></div>
-            <div class="divider" v-if="!event.is_passed"></div>
+            <div class="divider" v-if="!event.is_passed && event.periodic"></div>
             <div class="event-info">
-                <SessionsBlock
-                    :event="event"
-                    v-if="!event.is_passed"
-                ></SessionsBlock>
+                <SessionsBlock :sessions="sessions" :event="event" v-if="!event.is_passed && event.periodic">
+                </SessionsBlock>
                 <div class="location" v-if="!event.online">
                     <div class="label">Место проведения</div>
                     <div class="value">
                         {{ event.location }}
                     </div>
                 </div>
-                <EventsMap
-                    :coordinates="event.coordinates"
-                    v-if="event.coordinates"
-                    :popupContent="event.location"
-                />
+                <EventsMap :coordinates="event.coordinates" v-if="event.coordinates" :popupContent="event.location" />
                 <div class="title-comments">
-                    <nuxt-link
-                        :to="{
-                            name: routesNames.eventsEventIdReviews,
-                            params: { event_id },
-                        }"
-                        class="linkCommentPage flex flex-row items-center"
-                    >
+                    <nuxt-link :to="{
+                        name: routesNames.eventsEventIdReviews,
+                        params: { event_id },
+                    }" class="linkCommentPage flex flex-row items-center">
                         <p>Отзывы и оценки</p>
                         <Icon name="material-symbols:chevron-right-rounded" />
                     </nuxt-link>
-                    <div
-                        v-click-logined="() => (OpenReviewModal = true)"
-                        class="evaluate"
-                    >
+                    <div v-click-logined="() => (OpenReviewModal = true)" class="evaluate">
                         Оценить
                     </div>
                 </div>
                 <div class="flex flex-col">
-                    <review-card
-                        :comment="comment"
-                        @update:comment="updateComment"
-                        v-for="comment in showedReviews"
-                        :edit="authStore.userData?.id == comment.user.id"
-                        @delete="() => deleteComment(comment)"
-                        :delete-button="canEdit"
-                    />
+                    <review-card :comment="comment" @update:comment="updateComment" v-for="comment in showedReviews"
+                        :edit="authStore.userData?.id == comment.user.id" @delete="() => deleteComment(comment)"
+                        :delete-button="canEdit" />
                 </div>
             </div>
-            <div class="divider" v-if="!event.is_passed"></div>
+            <div class="divider" v-if="false"></div>
+            {{ sessions }}
             <div class="event-info">
-                <SessionsBlock
-                    :event="event"
-                    v-if="!event.is_passed"
-                ></SessionsBlock>
-                <div class="location" v-if="!event.online">
-                    <div class="label">Место проведения</div>
-                    <div class="value">
-                        {{ event.location }}
-                    </div>
-                </div>
-                <EventsMap
-                    :coordinates="event.coordinates"
-                    v-if="event.coordinates"
-                    :popupContent="event.location"
-                />
-
-                <review-edit-modal
-                    v-model:open="OpenReviewModal"
-                    v-model:userReview="userReview"
-                    :event_id="event.id"
-                />
+                <SessionsBlock :event="event" v-if="false"></SessionsBlock>
+                <review-edit-modal v-model:open="OpenReviewModal" v-model:userReview="userReview"
+                    :event_id="event.id" />
             </div>
         </div>
     </div>
 </template>
 <script setup>
-import { EventService } from "@/client";
+import { EventService, EventRegistrationStatus, EventsSessionsService, EventsSessionsRegistrationsService } from "@/client";
 import { routesNames } from "@typed-router";
 import { useAuthStore } from "~/stores/auth";
 const authStore = useAuthStore();
+const selectedSession = ref(null);
 const OpenReviewModal = ref(false);
 const showUsersModalOpened = ref(false);
 const shareModalOpen = ref(false);
@@ -377,6 +266,26 @@ const appConfig = useAppConfig();
 const modalUi = appConfig.ui;
 
 const { event_id } = useRoute().params;
+const sessions = ref(
+    await EventService.getEventSessionsEventsEventIdSessionsGet(event_id, true)
+);
+const deleteEventRegistrationModalOpened = ref(false)
+const updateSessionStatus = async (session) => {
+    if (session.status == EventRegistrationStatus.PENDING) {
+        await EventsSessionsService.registerToEventSessionEventsSessionsSessionIdRegistrationsPost(session.id);
+
+    }
+    else if (session.status == null) {
+        await EventsSessionsService.unregisterFromEventSessionEventsSessionsSessionIdRegistrationsDelete(session.id);
+    }
+    sessions.value = sessions.value.map((session_) => {
+        if (session_.id === session.id) {
+            return session
+        }
+        return session_
+    })
+    deleteEventRegistrationModalOpened.value = false;
+}
 const mounted = ref(false);
 onMounted(async () => {
     mounted.value = true;
@@ -591,6 +500,7 @@ const deleteComment = (comment) => {
         @include md(true) {
             gap: 0px;
         }
+
         .divider {
             width: 100%;
             height: 15px;
@@ -601,6 +511,7 @@ const deleteComment = (comment) => {
                 margin-inline: 10px;
             }
         }
+
         .event-block-head {
             display: flex;
             gap: 10px;
@@ -678,8 +589,10 @@ const deleteComment = (comment) => {
             @include md(true) {
                 padding: 10px;
             }
+
             &:first-child {
                 margin-top: 5px;
+
                 @include md(true) {
                     padding-top: 20px;
                 }
@@ -694,6 +607,7 @@ const deleteComment = (comment) => {
                     width: 100%;
                     flex-direction: column;
                     gap: 10px;
+
                     .views {
                         display: inline-flex;
                         gap: 5px;
@@ -703,14 +617,17 @@ const deleteComment = (comment) => {
                         color: $text-color-tertiary;
 
                         margin-left: 10px;
+
                         @include md(true) {
                             display: flex;
                         }
+
                         .iconify {
                             width: 13px;
                             height: 13px;
                             display: inline-block;
                         }
+
                         .count {
                             display: inline-block;
                         }
@@ -732,10 +649,12 @@ const deleteComment = (comment) => {
 
                         @include md {
                             display: flex;
+
                             .name-text {
                                 display: flex;
                                 margin-right: auto;
                             }
+
                             .count {
                                 margin-right: 10px;
                             }
@@ -853,10 +772,12 @@ const deleteComment = (comment) => {
                             position: relative;
                             width: 25px;
                             height: 25px;
+
                             @include md {
                                 width: 30px;
                                 height: 30px;
                             }
+
                             .iconify {
                                 position: absolute;
                                 top: 0;
@@ -874,22 +795,28 @@ const deleteComment = (comment) => {
                     flex-direction: column;
 
                     gap: 10px;
+
                     .register-button {
                         grid-row: 3;
                         grid-column: 1 / -1;
                     }
+
                     .head-actions {
                         width: 100%;
+
                         .edit {
                             grid-row: 2;
                             grid-column: 2;
                         }
+
                         &:not(:has(.url)) .edit {
                             grid-column: 1 / -1;
                         }
+
                         &:not(:has(.edit)) .url {
                             grid-column: 1 / -1;
                         }
+
                         .action,
                         .favorite {
                             height: min-content;
@@ -954,9 +881,11 @@ const deleteComment = (comment) => {
 
             .linkCommentPage:hover {
                 color: red;
+
                 p {
                     color: red;
                 }
+
                 .iconify {
                     margin-left: 10px;
                     transition: 0.2s;

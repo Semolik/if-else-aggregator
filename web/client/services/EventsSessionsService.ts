@@ -143,6 +143,26 @@ export class EventsSessionsService {
         });
     }
     /**
+     * Unregister From Event Session
+     * @param sessionId
+     * @returns void
+     * @throws ApiError
+     */
+    public static unregisterFromEventSessionEventsSessionsSessionIdRegistrationsDelete(
+        sessionId: string,
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/events/sessions/{session_id}/registrations',
+            path: {
+                'session_id': sessionId,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
      * Get Event Session Registrations
      * @param sessionId
      * @param queryString
