@@ -5,6 +5,7 @@ from string import ascii_letters
 import random
 import requests
 import json
+from cruds.views_crud import ViewsCRUD
 from utilities.cities import city_name_to_coordinates, geocoder_yandex_request
 from models.events_models import EventRegistrationStatus, EventSession
 
@@ -588,14 +589,19 @@ async def generate_mock_data_new(
                             expert_image_path = get_image_path(image=expert)
                             expert_image.save(expert_image_path)
                             expert_image_id = expert.id
+                        expert_position = generate_event_name_and_description(
+                            system_message="Придумай должность эксперта (Отвечай только на вопрос должностью, отвечай без кавычек) на мепроприятие (я дам название и описание)",
+                            human_message=f"Название: {db_event.name}\nОписание:{db_event.description}"
+                        )
                         expert = await EventsCRUD(db).create_event_expert(
                             event_id=db_event.id,
                             name=experts['name'],
-                            position=fake.job(),
+                            position=expert_position,
                             order=0,
                             image_id=expert_image_id,
 
                         )
+                    rating_type = random.choice(['good', 'normal', 'bad'])
                     for _ in range(random.randint(5, 20)):
                         if random.choice([True, False]):
                             user_name = fake.name()
@@ -639,7 +645,12 @@ async def generate_mock_data_new(
                                 )
                                 if random.choice([True, False, False]):
                                     continue
-                                rating = random.randint(1, 5)
+                                if rating_type == 'good':
+                                    rating = random.randint(4, 5)
+                                if rating_type == 'normal':
+                                    rating = random.randint(3, 5)
+                                if rating_type == 'bad':
+                                    rating = random.randint(1, 3)
                                 prompt_for_review = f"Напиши отзыв о мероприятии на {rating} из 5 (не более 500 символов)"
                                 review = generate_event_name_and_description(
                                     prompt_for_review, f'Название мероприятия: {db_event.name}, описание мероприятия: {db_event.description}').replace('"', '')
@@ -650,3 +661,15 @@ async def generate_mock_data_new(
                                         review) < 500 else review[:500],
                                     rating=rating
                                 )
+                                for offset in range(random.randint(0, time_range)):
+
+                                    await ViewsCRUD(db).create_view(
+                                        user_id=user.id,
+                                        entity_id=db_event.id,
+                                        entity_type='event',
+                                        user_agent=fake.user_agent(),
+                                        ip_address=fake.ipv4(),
+                                        created_at=start_date +
+                                        timedelta(
+                                            days=offset)
+                                    )

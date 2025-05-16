@@ -25,11 +25,20 @@
         </div>
         <swiper-container
             ref="containerRef"
-            class="flex gap-2 pt-[10px]"
+            class="flex gap-2 pt-[10px] cursor-pointer"
             v-if="swiperWidth"
             :style="{ width: swiperWidth }"
         >
-            <swiper-slide v-for="(expert, idx) in experts" :key="idx">
+            <swiper-slide
+                v-for="(expert, idx) in experts"
+                :key="idx"
+                @click="
+                    () => {
+                        selectedExpertModalOpen = true;
+                        selectedExpert = expert;
+                    }
+                "
+            >
                 <div :class="['relative', { 'no-image': !expert.image }]">
                     <img
                         class="rounded-3xl aspect-square object-cover w-[170px] h-[170px]"
@@ -51,6 +60,20 @@
                 </div>
             </swiper-slide>
         </swiper-container>
+        <UModal v-model:open="selectedExpertModalOpen">
+            <template #body v-if="selectedExpert">
+                <div class="flex">
+                    <img
+                        class="rounded-3xl aspect-square object-cover w-[170px] h-[170px]"
+                        :src="selectedExpert.image"
+                        v-if="selectedExpert.image"
+                    />
+                    <div class="icon rounded-3xl aspect-square w-full" v-else>
+                        <Icon name="material-symbols:person-outline" />
+                    </div>
+                </div>
+            </template>
+        </UModal>
     </div>
 </template>
 <script setup>
@@ -64,6 +87,8 @@ const swiper = useSwiper(containerRef, {
     slidesPerView: "auto",
     spaceBetween: 10,
 });
+const selectedExpert = ref(null);
+const selectedExpertModalOpen = ref(false);
 const experts =
     await EventService.getEventExpertsEventsEventIdExpertsGet(event_id);
 onMounted(() => {
@@ -74,6 +99,16 @@ onMounted(() => {
 });
 </script>
 <style lang="scss" scoped>
+.icon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #f0f0f0;
+    font-size: 100px;
+}
+.no-image .user-image {
+    background-color: #f0f0f0;
+}
 .expert-block {
     display: flex;
     width: 100%;
@@ -92,16 +127,7 @@ onMounted(() => {
             font-weight: bold;
         }
     }
-    .icon {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        background-color: #f0f0f0;
-        font-size: 100px;
-    }
-    .no-image .user-image {
-        background-color: #f0f0f0;
-    }
+
     .icons-block {
         display: flex;
         justify-content: space-between;

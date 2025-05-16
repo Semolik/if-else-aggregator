@@ -1,3 +1,4 @@
+from datetime import datetime
 import uuid
 from fastapi import Request
 from sqlalchemy import func, or_, select
@@ -20,13 +21,17 @@ class ViewsCRUD(BaseCRUD):
         result = await self.db.execute(query)
         return result.scalars().first()
 
-    async def create_view(self, user_id: uuid.UUID | None, entity_id: uuid.UUID, entity_type: str, user_agent: str, ip_address: str) -> View:
+    async def create_view(self, user_id: uuid.UUID | None, entity_id: uuid.UUID, entity_type: str, user_agent: str, ip_address: str, created_at: datetime | None = None) -> View:
+        custom_vars = {}
+        if user_id:
+            custom_vars["created_at"] = created_at
         view = await self.create(View(
             user_id=user_id,
             entity_id=entity_id,
             entity_type=entity_type,
             user_agent=user_agent,
-            ip_address=ip_address
+            ip_address=ip_address,
+            ** custom_vars
         ))
         return view
 
