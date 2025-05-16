@@ -13,7 +13,7 @@ class BaseUserFields(BaseModel):
 
 class UserCreate(BaseUserFields):
 
-    email: EmailStr | None
+    email: EmailStr
     password: str
 
     def create_update_dict(self):
