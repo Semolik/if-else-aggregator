@@ -99,16 +99,22 @@
             <div class="event-info">
                 <div class="head">
                     <div class="head-info">
-                        <div class="info-wrapper flex flex-row items-center">
+                        <div
+                            class="info-wrapper flex flex-row justify-between items-center"
+                            id="category"
+                        >
                             <nuxt-link
                                 class="cartegory"
                                 :to="{
                                     name: routesNames.categoriesCategoryId,
-                                    params: { category_id: event.category.id },
+                                    params: {
+                                        category_id: event.category.id,
+                                    },
                                 }"
                             >
                                 {{ event.category.name }}
                             </nuxt-link>
+
                             <Teleport
                                 to="#head-info-teleport"
                                 :disabled="$viewport.isGreaterOrEquals('md')"
@@ -187,15 +193,21 @@
 
                         <div class="name">
                             <span class="name-text">{{ event.name }}</span>
-                            <div class="views">
-                                <Icon
-                                    name="material-symbols:visibility"
-                                    size="16"
-                                />
-                                <div class="count">
-                                    {{ event.views_count }}
+                            <Teleport
+                                to="#category"
+                                :disabled="$viewport.isGreaterOrEquals('md')"
+                                v-if="mounted"
+                            >
+                                <div class="views">
+                                    <Icon
+                                        name="material-symbols:visibility"
+                                        size="16"
+                                    />
+                                    <div class="count">
+                                        {{ event.views_count }}
+                                    </div>
                                 </div>
-                            </div>
+                            </Teleport>
                         </div>
                         <div class="tags">
                             <div
@@ -669,7 +681,9 @@ const deleteComment = (comment) => {
                         color: $text-color-tertiary;
 
                         margin-left: 10px;
-
+                        @include md(true) {
+                            display: flex;
+                        }
                         .iconify {
                             width: 13px;
                             height: 13px;
