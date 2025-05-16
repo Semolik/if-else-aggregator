@@ -13,7 +13,7 @@ class BaseUserFields(BaseModel):
 
 class UserCreate(BaseUserFields):
 
-    email: EmailStr
+    email: EmailStr | None
     password: str
 
     def create_update_dict(self):
@@ -51,7 +51,7 @@ class UserReadShort(BaseUserFields):
 
 
 class EventUser(UserReadShort):
-    email: EmailStr
+    email: EmailStr | None
     phone: str
 
     class Config:

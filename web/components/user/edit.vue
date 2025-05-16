@@ -18,7 +18,12 @@
             Удалить аватар
         </app-button>
         <app-input label="Отображаемое имя" white v-model="name" />
-        <app-input label="Email" white v-model="email" />
+        <app-input
+            label="Email"
+            white
+            v-model="email"
+            :validator="validateEmail"
+        />
 
         <app-input label="Телефон" white v-model="phone" />
 
@@ -101,7 +106,14 @@ if (userId) {
     userData.value = localUserData.value;
 }
 const emailVerified = ref(userData.value.is_verified);
-
+const validateEmail = (email) => {
+    if (!email) return false;
+    const re = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    return re.test(email);
+};
+const emailIsValid = computed(() => {
+    return validateEmail(email.value);
+});
 const eventsPrivate = ref(userData.value.events_private ? "friends" : "all");
 const name = ref(userData.value.name);
 const email = ref(userData.value.email);
@@ -109,6 +121,11 @@ const phone = ref(userData.value.phone);
 const blobImage = ref(null);
 const imageFile = ref(userData.value.image);
 const removeAvatarState = ref(false);
+watch(removeAvatarState, (newValue) => {
+    if (newValue) {
+        imageFile.value = null;
+    }
+});
 const use2fa = ref(userData.value.use_2fa);
 const isFormChanged = computed(() => {
     if (!userData.value) return false;
@@ -129,17 +146,18 @@ const imageChanged = computed(() => {
 });
 
 const isFormValid = computed(() => {
-    return name.value.trim() !== "" && email.value.trim() !== "";
+    return name.value.trim() !== "" && email.value?.trim() !== "";
 });
 
 const formChangedAndValid = computed(() => {
-    return isFormChanged.value && isFormValid.value;
+    return isFormChanged.value && isFormValid.value && emailIsValid.value;
 });
 
 const saveChanges = async () => {
     if (!isFormChanged.value) return;
     if (!isFormValid.value) return;
     let oldEmail = userData.value.email;
+
     if (userId) {
         userData.value = await UsersService.updateUserUsersUserIdPut(userId, {
             ...userData.value,
@@ -162,13 +180,17 @@ const saveChanges = async () => {
             imageFile.value = null;
         }
     } else {
-        await authStore.updateProfile({
+        let error = await authStore.updateProfile({
             name: name.value,
             email: email.value,
             phone: phone.value,
             events_private: eventsPrivate.value === "friends",
             use_2fa: use2fa.value,
         });
+        if (error) {
+            $toast.error(HandleOpenApiError(error).message);
+            return;
+        }
         email.value = email.value.trim();
         if (blobImage.value) {
             imageFile.value =
@@ -192,8 +214,10 @@ const saveChanges = async () => {
         });
         $toast.success("Запрос на подтверждение email отправлен");
     }
+
     emailVerified.value = userData.value.is_verified;
     use2fa.value = userData.value.use_2fa;
+    removeAvatarState.value = false;
 };
 const { $toast } = useNuxtApp();
 const sendEmail = async () => {

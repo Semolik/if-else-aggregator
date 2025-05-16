@@ -34,6 +34,7 @@ class User(SQLAlchemyBaseUserTableUUID, Base):
     # убираем лишние поля, так как идет другая логика работы с ролями пользователей
     is_superuser = None
     is_active = True
+    email = Column(String, nullable=True)
     use_2fa = Column(Boolean, default=False, nullable=False)
     hashed_password: Mapped[str] = mapped_column(
         String(length=1024), nullable=True

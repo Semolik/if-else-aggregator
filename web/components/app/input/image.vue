@@ -47,6 +47,12 @@ const props = defineProps({
     },
 });
 const imageUrl = ref(props.imageUrl);
+watch(
+    () => props.imageUrl,
+    (newValue) => {
+        imageUrl.value = newValue;
+    }
+);
 const maxSizeMB = props.maxSizeMB;
 
 const handleFileChange = (event) => {
