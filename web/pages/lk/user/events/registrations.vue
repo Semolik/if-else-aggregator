@@ -1,6 +1,15 @@
 <template>
     <div class="events-registration-page">
         <div class="events-registration-page-results">
+            <registration-cancel-modal
+                v-if="selectedCancelRegistration"
+                :session="selectedCancelRegistration.session"
+                :event="selectedCancelRegistration.session.event"
+                v-model:open="selectedCancelRegistrationModalOpened"
+                @deleted="
+                    () => filterEventRegistration(selectedCancelRegistration)
+                "
+            />
             <div class="page-head">Регистрации на мероприятия</div>
             <app-input
                 class="search-input"
@@ -11,12 +20,49 @@
             />
             <div id="mobile-filters" class="mobile-filters"></div>
             <div class="results" v-auto-animate>
-                <div v-if="!results.length" class="empty-results">
+                <events-card
+                    :event="registration.session.event"
+                    :to="{
+                        name: routesNames.eventsEventId,
+                        params: {
+                            event_id: registration.session.event.id,
+                        },
+                    }"
+                    coverAsLink
+                    v-for="registration in allResults"
+                >
+                    <template #top>
+                        <div class="session-info">
+                            <div class="time">
+                                {{ getDate(registration.session.start_date) }},
+                                {{ getTime(registration.session.start_date) }}
+                            </div>
+                            <UBadge
+                                :color="statuses[registration.status].color"
+                            >
+                                {{ statuses[registration.status].text }}
+                            </UBadge>
+                        </div>
+                    </template>
+                    <template #bottom>
+                        <app-button
+                            active
+                            @click="
+                                () => {
+                                    selectedCancelRegistration = registration;
+                                    selectedCancelRegistrationModalOpened = true;
+                                }
+                            "
+                        >
+                            Отменить регистрацию
+                        </app-button>
+                    </template>
+                </events-card>
+                <div v-if="!allResults.length" class="empty-results">
                     <div class="text-lg text-gray-500">Ничего не найдено</div>
                 </div>
             </div>
         </div>
-
         <div class="filters-wrapper">
             <ClientOnly>
                 <teleport
@@ -48,20 +94,38 @@
 
 <script setup>
 import { EventsSessionsRegistrationsService } from "@/client";
+import { routesNames } from "@typed-router";
+
 useSeoMeta({
     title: "Регистрации",
     description: "Регистрации на мероприятия",
 });
-const results = ref([]);
+const statuses = {
+    pending: {
+        color: "warning",
+        text: "Ожидает подтверждения",
+    },
+    accepted: {
+        color: "success",
+        text: "Подтверждено",
+    },
+    rejected: {
+        color: "error",
+        text: "Отклонено",
+    },
+};
+const selectedCancelRegistration = ref(null);
+const selectedCancelRegistrationModalOpened = ref(false);
+
 const filters = ref([
     { name: "Все", value: "all" },
-    { name: "Прошло", value: "past" },
-    { name: "Сегодня", value: "now" },
-    { name: "Предстоит", value: "upcoming" },
+    { name: "Предстоящие", value: "upcoming" },
+    { name: "Проходят сегодня", value: "now" },
+    { name: "Прошедшие", value: "past" },
 ]);
 const allResults = ref([]);
 const searchQuery = ref("");
-const selectedFilter = ref(filters.value[3].value);
+const selectedFilter = ref(filters.value[1].value);
 
 const page = ref(1);
 const mounted = ref(false);
@@ -79,6 +143,11 @@ const fetch = async (page, type) => {
 
 const hasMore = ref(true);
 const isLoading = ref(false);
+const filterEventRegistration = (registration) => {
+    allResults.value = allResults.value.filter(
+        (item) => item.session.id !== registration.session.id
+    );
+};
 
 const loadMore = async () => {
     if (!hasMore.value || isLoading.value) return;
@@ -192,6 +261,16 @@ watch(
             height: 100%;
             &:not(:has(.empty-results)) {
                 grid-template-rows: min-content;
+            }
+            .session-info {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 10px;
+                border-radius: 10px;
+                justify-content: space-between;
+
+                border: 1px solid $tertiary-bg;
             }
 
             .empty-results {
