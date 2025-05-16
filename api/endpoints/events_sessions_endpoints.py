@@ -189,9 +189,12 @@ async def register_to_event_session(
         text=f"Пользователь {current_user.name} зарегистрировался на "+get_html_link(
             text=f"мероприятие {event.name}", href=get_session_link(event_session.id))
     )
-    return await events_crud.register_to_event_session(
+    db_registration = await events_crud.register_to_event_session(
         session_id=session_id,
         user_id=current_user.id
+    )
+    return await events_crud.get_event_registration_by_id(
+        event_registration_id=db_registration.id
     )
 
 
