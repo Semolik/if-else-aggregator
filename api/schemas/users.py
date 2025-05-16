@@ -30,6 +30,10 @@ class UserCreate(BaseUserFields):
         return self.model_dump(exclude_unset=True, exclude={"id"})
 
 
+class UserCreateNullableEmail(UserCreate):
+    email: EmailStr | None = None
+
+
 class UserCreateSuperuser(UserCreate):
     is_verified: bool = False
 

@@ -127,6 +127,10 @@ watch(removeAvatarState, (newValue) => {
     }
 });
 const use2fa = ref(userData.value.use_2fa);
+const imageChanged = computed(() => {
+    return blobImage.value || removeAvatarState.value;
+});
+
 const isFormChanged = computed(() => {
     if (!userData.value) return false;
     return (
@@ -139,10 +143,6 @@ const isFormChanged = computed(() => {
         imageChanged.value ||
         use2fa.value !== userData.value.use_2fa
     );
-});
-
-const imageChanged = computed(() => {
-    return blobImage.value || removeAvatarState.value;
 });
 
 const isFormValid = computed(() => {
