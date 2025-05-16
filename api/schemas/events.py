@@ -214,6 +214,7 @@ class EventRead(EventReadShort):
     is_passed: bool
     users_count: int
     interested_users_count: int
+    views_count: int
     rating: float
     experts: List[EventExpertRead]
     has_sessions: bool

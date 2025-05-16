@@ -1,27 +1,27 @@
 <template>
     <div class="expert-block" ref="expertBlock">
-        <div
-            class="icons-block gap-2 flex justify-end align-items-right pr-[20px] lg:pr-[10px]"
-            v-if="!hideButtons"
-        >
-            <div
-                class="flex justify-center cursor-pointer items-center border rounded-2xl"
-            >
-                <Icon
-                    name="material-symbols:chevron-left-rounded"
-                    @click="swiper.prev()"
-                    >Назад</Icon
+        <div class="icons-block">
+            <div class="section-title">Эксперты</div>
+            <template v-if="!hideButtons">
+                <div
+                    class="flex justify-center cursor-pointer items-center border rounded-2xl"
                 >
-            </div>
-            <div
-                class="flex justify-center cursor-pointer items-center border rounded-2xl"
-            >
-                <Icon
-                    name="i-material-symbols:chevron-right-rounded"
-                    @click="swiper.next()"
-                    >Вперед</Icon
+                    <Icon
+                        name="material-symbols:chevron-left-rounded"
+                        @click="swiper.prev()"
+                        >Назад</Icon
+                    >
+                </div>
+                <div
+                    class="flex justify-center cursor-pointer items-center border rounded-2xl ml-1"
                 >
-            </div>
+                    <Icon
+                        name="i-material-symbols:chevron-right-rounded"
+                        @click="swiper.next()"
+                        >Вперед</Icon
+                    >
+                </div>
+            </template>
         </div>
         <swiper-container
             ref="containerRef"
@@ -78,56 +78,35 @@ onMounted(() => {
     display: flex;
     width: 100%;
     flex-wrap: wrap;
-    justify-content: end;
 
-    .expert-name {
-        width: 170px;
-        background: rgba(
-            255,
-            255,
-            255,
-            0.8
-        ); // можно прозрачный фон для читаемости
-        text-align: center;
-        font-weight: bold;
-        z-index: 10;
-        white-space: nowrap;
-        overflow-x: hidden;
-        text-overflow: ellipsis;
-    }
+    .expert-name,
     .expert-position {
         width: 170px;
-        background: rgba(
-            255,
-            255,
-            255,
-            0.8
-        ); // можно прозрачный фон для читаемости
         text-align: center;
-        z-index: 10;
         font-size: 14px;
         white-space: nowrap;
         overflow-x: hidden;
         text-overflow: ellipsis;
+        &.expert-name {
+            font-size: 16px;
+            font-weight: bold;
+        }
     }
     .icon {
         display: flex;
         justify-content: center;
         align-items: center;
         background-color: #f0f0f0;
-
         font-size: 100px;
     }
-    .no-image {
-        .user-image {
-            background-color: #f0f0f0;
-        }
+    .no-image .user-image {
+        background-color: #f0f0f0;
     }
     .icons-block {
-        position: absolute;
-        top: 50%;
-        transform: translateY(-50%);
-        z-index: 10;
+        display: flex;
+        justify-content: space-between;
+        width: 100%;
+        margin-inline: 10px;
 
         &.left {
             left: 10px;
@@ -140,6 +119,16 @@ onMounted(() => {
         width: 30px;
         height: 30px;
     }
+    .section-title {
+        font-size: 20px;
+        font-weight: bold;
+        margin-right: auto;
+        color: $text-color;
+        @include md(true) {
+            font-size: 24px;
+            line-height: 28px;
+        }
+    }
 
     swiper-slide {
         display: flex;
@@ -148,9 +137,16 @@ onMounted(() => {
         font-size: 18px;
         width: 170px !important;
         max-width: 170px;
-        margin-left: 10px;
 
-        &:not(:first-child) {
+        &:last-child {
+            margin-right: 10px;
+        }
+        @include md(true) {
+            &:last-child {
+                margin-right: 20px;
+            }
+        }
+        &:first-child {
             margin-left: 10px;
         }
     }

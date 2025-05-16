@@ -619,4 +619,19 @@ async def get_event_stats(
         event_id=event_id
     )
     return stats
+
+
+@api_router.get('/{event_id}/can-edit', response_model=bool)
+async def can_edit_event(
+    event_id: uuid.UUID,
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_user),
+):
+    events_crud = EventsCRUD(db)
+    db_event = await events_crud.get_event_by_id(event_id, load_relations=True)
+    if not db_event:
+        raise HTTPException(status_code=404, detail="Мероприятие не найдено")
+    if db_event.counterparty.user_id != current_user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
+        return False
+    return True
 api_router.include_router(event_experts_router)

@@ -6,7 +6,9 @@
         >
             Отзывы о мероприятии: «{{ event.name }}»
         </div>
-        <div class="event-info flex gap-2 flex-col w-full flex-wrap md:flex-row">
+        <div
+            class="event-info flex gap-2 flex-col w-full flex-wrap md:flex-row"
+        >
             <app-button
                 active
                 class="lg:flex-none !px-[30px] flex-grow"
@@ -41,23 +43,27 @@
                 >
             </div>
             <app-button
-            active v-click-logined="() => (OpenReviewModal = true)" class="lg:flex-none md:ml-auto !px-[30px] flex-grow">
-            Оценить
+                active
+                v-click-logined="() => (OpenReviewModal = true)"
+                class="lg:flex-none md:ml-auto !px-[30px] flex-grow"
+            >
+                Оценить
             </app-button>
-            <EditReviewModal
-                    v-model:open="OpenReviewModal"
-                    v-model:userReview="userReview"
-                    :event_id="event.id"
-                />
+            <review-edit-modal
+                v-model:open="OpenReviewModal"
+                v-model:userReview="userReview"
+                :event_id="event.id"
+            />
         </div>
         <div class="hr flex flex-col"></div>
         <div class="comments-block">
-            <Comment
+            <review-card
                 :comment="comment"
                 @update:comment="(comment) => updateComment(comment)"
                 @delete="() => handleDelete(comment)"
                 v-for="comment in showedReviews"
                 :edit="authStore.userData?.id == comment.user.id"
+                :deleteButton="canEdit"
             />
         </div>
     </div>
@@ -75,6 +81,7 @@ const authStore = useAuthStore();
 const isLoading = ref(false);
 const comments = ref([]);
 const page = ref(1);
+const canEdit = ref(false);
 watch(
     () => authStore.logined,
     async (value) => {
@@ -82,6 +89,10 @@ watch(
             userReview.value =
                 await EventService.getMyEventReviewEventsEventIdReviewsMyGet(
                     event.id
+                );
+            canEdit.value =
+                await EventService.canEditEventEventsEventIdCanEditGet(
+                    event_id
                 );
         }
     },
@@ -112,7 +123,7 @@ const updateComment = (comment) => {
     });
 };
 const handleDelete = (comment) => {
-    if (comment.id === userReview.value.id) {
+    if (comment.id === userReview.value?.id) {
         userReview.value = null;
     }
     comments.value = comments.value.filter((item) => item.id !== comment.id);

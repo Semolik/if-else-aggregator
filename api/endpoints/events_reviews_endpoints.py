@@ -1,7 +1,7 @@
 from utilities.events import set_event_info
 from cruds.events_cruds import EventsCRUD
 from schemas.events import CreateEventReview, ReadEventReview
-from models.user_models import User
+from models.user_models import User, UserRole
 import uuid
 from fastapi import APIRouter, Depends, HTTPException
 from core.users_controller import current_user, optional_current_user
@@ -57,7 +57,8 @@ async def delete_event_review(
     event_review = await events_crud.get_event_review_by_id(review_id)
     if not event_review:
         raise HTTPException(status_code=404, detail="Отзыв не найден")
-    if event_review.user_id != current_user.id:
+    event = await events_crud.get_event_by_id(event_review.event_id)
+    if event_review.user_id != current_user.id and event.counterparty.user_id != current_user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
         raise HTTPException(
             status_code=403, detail="Нет доступа к этому отзыву")
     await events_crud.delete(event_review)

@@ -30,12 +30,20 @@
                         </div>
                     </div>
                 </div>
-                <div class="actions" v-if="edit">
-                    <div @click="editModalOpened = true" class="action">
+                <div class="actions" v-if="edit || deleteButton">
+                    <div
+                        @click="editModalOpened = true"
+                        class="action"
+                        v-if="edit"
+                    >
                         <Icon name="material-symbols:edit" />
                         <span class="text">Редактировать</span>
                     </div>
-                    <div class="action" @click="deleteModalOpened = true">
+                    <div
+                        class="action"
+                        @click="deleteModalOpened = true"
+                        v-if="edit || deleteButton"
+                    >
                         <Icon name="material-symbols:delete" />
                         <span class="text">Удалить</span>
                     </div>
@@ -45,7 +53,7 @@
         <div class="review">
             {{ comment.text }}
         </div>
-        <EditReviewModal
+        <review-edit-modal
             v-model:open="editModalOpened"
             v-model:userReview="comment"
         />
@@ -75,6 +83,9 @@ const props = defineProps({
         required: true,
     },
     edit: {
+        type: Boolean,
+    },
+    deleteButton: {
         type: Boolean,
     },
 });

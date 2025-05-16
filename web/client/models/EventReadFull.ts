@@ -35,9 +35,9 @@ export type EventReadFull = {
     is_passed: boolean;
     users_count: number;
     interested_users_count: number;
+    views_count: number;
     rating: number;
     experts: Array<EventExpertRead>;
     has_sessions: boolean;
-    views_count: number;
 };
 

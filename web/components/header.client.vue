@@ -42,10 +42,12 @@
                             class="userName"
                             :to="{ name: routesNames.lk.userProfile }"
                         >
-                            {{ authStore.userData?.name }}
+                            <div class="name">
+                                {{ authStore.userData?.name }}
+                            </div>
 
                             <UAvatar
-                                icon="material-symbols:image"
+                                icon="material-symbols:person"
                                 size="xl"
                                 :src="authStore.userData?.image"
                                 :ui="{
@@ -468,7 +470,9 @@ header {
                     }
 
                     @include sm(true) {
-                        display: none;
+                        .name {
+                            display: none;
+                        }
                     }
                 }
             }

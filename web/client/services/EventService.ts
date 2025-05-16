@@ -566,6 +566,26 @@ export class EventService {
         });
     }
     /**
+     * Can Edit Event
+     * @param eventId
+     * @returns boolean Successful Response
+     * @throws ApiError
+     */
+    public static canEditEventEventsEventIdCanEditGet(
+        eventId: string,
+    ): CancelablePromise<boolean> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/events/{event_id}/can-edit',
+            path: {
+                'event_id': eventId,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
      * Get Event Experts
      * @param eventId
      * @returns EventExpertRead Successful Response

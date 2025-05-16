@@ -109,8 +109,12 @@
                             >
                                 {{ event.category.name }}
                             </nuxt-link>
-                            <div class="actions-wrapper ml-[auto]">
-                                <div class="head-actions">
+                            <Teleport
+                                to="#head-info-teleport"
+                                :disabled="$viewport.isGreaterOrEquals('md')"
+                                v-if="mounted"
+                            >
+                                <div class="head-actions ml-auto">
                                     <div
                                         :class="[
                                             'favorite',
@@ -130,7 +134,7 @@
                                         </div>
                                     </div>
                                     <div
-                                        class="share action"
+                                        class="action"
                                         @click="
                                             () => {
                                                 shareModalOpen = true;
@@ -157,7 +161,7 @@
                                     </a>
                                     <nuxt-link
                                         class="edit action"
-                                        v-if="authStore.isModeratorOrAdmin"
+                                        v-if="canEdit"
                                         :to="{
                                             name: routesNames.lk.eventId.index,
                                             params: {
@@ -172,17 +176,26 @@
                                         </div>
                                     </nuxt-link>
                                     <app-button
-                                        class="!min-h-[30px]"
+                                        class="md:!min-h-[30px] register-button"
                                         :active="!event.is_passed"
                                     >
                                         Я пойду
                                     </app-button>
                                 </div>
-                            </div>
+                            </Teleport>
                         </div>
 
                         <div class="name">
-                            {{ event.name }}
+                            <span class="name-text">{{ event.name }}</span>
+                            <div class="views">
+                                <Icon
+                                    name="material-symbols:visibility"
+                                    size="16"
+                                />
+                                <div class="count">
+                                    {{ event.views_count }}
+                                </div>
+                            </div>
                         </div>
                         <div class="tags">
                             <div
@@ -257,6 +270,7 @@
                                 {{ tag.name }}
                             </nuxt-link>
                         </div>
+                        <div id="head-info-teleport"></div>
                     </div>
                 </div>
 
@@ -266,18 +280,6 @@
             </div>
             <ExpertsBlock />
             <div class="event-info">
-                <SessionsBlock :event_id="event_id"></SessionsBlock>
-                <div class="location" v-if="!event.online">
-                    <div class="label">Место проведения</div>
-                    <div class="value">
-                        {{ event.location }}
-                    </div>
-                </div>
-                <EventsMap
-                    :coordinates="event.coordinates"
-                    v-if="event.coordinates"
-                    :popupContent="event.location"
-                />
                 <div class="title-comments">
                     <nuxt-link
                         :to="{
@@ -297,16 +299,35 @@
                     </div>
                 </div>
                 <div class="flex flex-col">
-                    <Comment
+                    <review-card
                         :comment="comment"
                         @update:comment="updateComment"
                         v-for="comment in showedReviews"
                         :edit="authStore.userData?.id == comment.user.id"
-                        @delete="() => (userReview = null)"
+                        @delete="() => deleteComment(comment)"
+                        :delete-button="canEdit"
                     />
                 </div>
+            </div>
+            <div class="divider" v-if="!event.is_passed"></div>
+            <div class="event-info">
+                <SessionsBlock
+                    :event_id="event_id"
+                    v-if="!event.is_passed"
+                ></SessionsBlock>
+                <div class="location" v-if="!event.online">
+                    <div class="label">Место проведения</div>
+                    <div class="value">
+                        {{ event.location }}
+                    </div>
+                </div>
+                <EventsMap
+                    :coordinates="event.coordinates"
+                    v-if="event.coordinates"
+                    :popupContent="event.location"
+                />
 
-                <EditReviewModal
+                <review-edit-modal
                     v-model:open="OpenReviewModal"
                     v-model:userReview="userReview"
                     :event_id="event.id"
@@ -326,7 +347,9 @@ const showUsersModalOpened = ref(false);
 const shareModalOpen = ref(false);
 const modalUi = appConfig.ui;
 const { event_id } = useRoute().params;
+const mounted = ref(false);
 onMounted(async () => {
+    mounted.value = true;
     await EventService.createEventViewEventsEventIdViewsPost(event_id);
 });
 const reviews = ref(
@@ -334,8 +357,29 @@ const reviews = ref(
 );
 const userReview = ref(null);
 const friendsSessions = ref([]);
-
+const canEdit = ref(false);
 const event = await EventService.getEventEventsEventIdGet(event_id);
+useSeoMeta({
+    title: event.name,
+    meta: [
+        {
+            name: "description",
+            content: event.description,
+        },
+        {
+            property: "og:title",
+            content: event.name,
+        },
+        {
+            property: "og:image",
+            content: event.detail_image,
+        },
+        {
+            property: "og:description",
+            content: event.description,
+        },
+    ],
+});
 const { $toast } = useNuxtApp();
 const inviteFriend = () => {
     if (event.is_passed) {
@@ -397,21 +441,26 @@ watch(
                 await EventService.getEventRegistrationsFriendsEventsEventIdSessionsFriendsGet(
                     event.id
                 );
+            canEdit.value =
+                await EventService.canEditEventEventsEventIdCanEditGet(
+                    event_id
+                );
         }
     },
     { immediate: true }
 );
 const showedReviews = computed(() => {
     if (!authStore.logined) {
-        return reviews.value.slice(0, 3);
+        return reviews.value.slice(0, 2);
     } else {
         let filteredReviews = reviews.value.filter(
             (review) => review.user.id !== authStore.userData.id
         );
         if (userReview.value) {
             filteredReviews.unshift(userReview.value);
+            return filteredReviews.slice(0, 3);
         }
-        return filteredReviews.slice(0, 4);
+        return filteredReviews.slice(0, 2);
     }
 });
 
@@ -428,6 +477,12 @@ const updateComment = (comment) => {
         }
         return c;
     });
+};
+const deleteComment = (comment) => {
+    if (comment.id === userReview.value?.id) {
+        userReview.value = null;
+    }
+    reviews.value = reviews.value.filter((item) => item.id !== comment.id);
 };
 </script>
 <style scoped lang="scss">
@@ -506,7 +561,12 @@ const updateComment = (comment) => {
         @include md(true) {
             gap: 0px;
         }
-
+        .divider {
+            width: 100%;
+            height: 15px;
+            margin-top: 10px;
+            border-top: 4px solid rgb(0, 0, 0);
+        }
         .event-block-head {
             display: flex;
             gap: 10px;
@@ -564,11 +624,9 @@ const updateComment = (comment) => {
 
         &:has(.event-image-detail) {
             .event-info {
-                margin-left: 10px;
-            }
-
-            .description {
-                margin-left: 5px;
+                @include md {
+                    margin-left: 10px;
+                }
             }
 
             .breadcrumb {
@@ -581,12 +639,16 @@ const updateComment = (comment) => {
         .event-info {
             display: flex;
             flex-direction: column;
-            margin-top: 5px;
             gap: 5px;
 
             @include md(true) {
                 padding: 10px;
-                padding-top: 20px;
+            }
+            &:first-child {
+                margin-top: 5px;
+                @include md(true) {
+                    padding-top: 20px;
+                }
             }
 
             .head {
@@ -598,6 +660,25 @@ const updateComment = (comment) => {
                     width: 100%;
                     flex-direction: column;
                     gap: 10px;
+                    .views {
+                        display: inline-flex;
+                        gap: 5px;
+                        font-size: 12px;
+
+                        align-items: center;
+                        color: $text-color-tertiary;
+
+                        margin-left: 10px;
+
+                        .iconify {
+                            width: 13px;
+                            height: 13px;
+                            display: inline-block;
+                        }
+                        .count {
+                            display: inline-block;
+                        }
+                    }
 
                     .cartegory {
                         font-size: 14px;
@@ -612,6 +693,17 @@ const updateComment = (comment) => {
                         font-weight: bold;
                         line-height: normal;
                         color: #333;
+
+                        @include md {
+                            display: flex;
+                            .name-text {
+                                display: flex;
+                                margin-right: auto;
+                            }
+                            .count {
+                                margin-right: 10px;
+                            }
+                        }
                     }
 
                     .tags {
@@ -666,9 +758,6 @@ const updateComment = (comment) => {
                                 display: flex;
                                 justify-content: center;
                                 align-items: center;
-                            }
-
-                            @include sm(true) {
                                 padding: 8px 16px;
                             }
                         }
@@ -677,10 +766,14 @@ const updateComment = (comment) => {
 
                 .head-actions {
                     display: flex;
-                    align-items: flex-end;
                     flex-direction: row;
-
+                    align-items: flex-end;
                     gap: 10px;
+
+                    @include md(true) {
+                        display: grid;
+                        grid-template-columns: repeat(2, 1fr);
+                    }
 
                     .action .incons-wrapper .iconify {
                         opacity: 1 !important;
@@ -718,13 +811,16 @@ const updateComment = (comment) => {
                         }
 
                         .incons-wrapper {
-                            width: 100%;
-                            height: 100%;
                             display: flex;
                             justify-content: center;
                             align-items: center;
                             position: relative;
-
+                            width: 25px;
+                            height: 25px;
+                            @include md {
+                                width: 30px;
+                                height: 30px;
+                            }
                             .iconify {
                                 position: absolute;
                                 top: 0;
@@ -734,10 +830,6 @@ const updateComment = (comment) => {
                                 color: black;
                                 opacity: 0;
                             }
-
-                            @include md(true) {
-                                display: none;
-                            }
                         }
                     }
                 }
@@ -746,45 +838,40 @@ const updateComment = (comment) => {
                     flex-direction: column;
 
                     gap: 10px;
-
+                    .register-button {
+                        grid-row: 3;
+                        grid-column: 1 / -1;
+                    }
                     .head-actions {
                         width: 100%;
-
+                        .edit {
+                            grid-row: 2;
+                            grid-column: 2;
+                        }
+                        &:not(:has(.url)) .edit {
+                            grid-column: 1 / -1;
+                        }
+                        &:not(:has(.edit)) .url {
+                            grid-column: 1 / -1;
+                        }
                         .action,
                         .favorite {
                             height: min-content;
                             padding: 8px 10px;
 
-                            &.active::before {
-                                content: "Убрать из избранного";
-                            }
-
-                            &::before {
-                                white-space: nowrap;
-                                content: "Добавить в избранное";
-                            }
-
                             &.active {
                                 background-color: $text-color;
                                 color: white;
+
+                                .iconify {
+                                    color: white;
+                                }
                             }
 
                             width: 100% !important;
                             display: flex;
                             gap: 10px;
                             border: 1px solid $text-color;
-                        }
-
-                        .url {
-                            &::before {
-                                content: "Внешний ресурс";
-                            }
-                        }
-
-                        .edit {
-                            &::before {
-                                content: "Редактировать";
-                            }
                         }
                     }
                 }
@@ -840,6 +927,7 @@ const updateComment = (comment) => {
 
             .iconify {
                 width: 30px;
+                color: $text-color;
                 height: 30px;
             }
 
@@ -862,6 +950,7 @@ const updateComment = (comment) => {
             p {
                 font-size: 24px;
                 font-weight: bolder;
+                color: $text-color;
             }
         }
     }

@@ -1,14 +1,20 @@
 <template>
     <div class="sessions-block">
+        <div class="title">Выберите дату и время</div>
         <div class="days" v-auto-animate>
             <div class="day" v-for="(day, dayKey) in sessionsByDay">
-                <div class="text-xs text-[#929292] ">{{ day.timeUntilNext }}</div>
-                <div class="day-header text-sm text-black ">
+                <div class="text-xs text-[#929292]">
+                    {{ day.timeUntilNext }}
+                </div>
+                <div class="day-header text-sm text-black">
                     {{ dayKey }}
-
                 </div>
                 <div class="sessions">
-                    <div  v-click-logined="()=> selectedSession=session" class="session" v-for="session in day.sessions">
+                    <div
+                        v-click-logined="() => (selectedSession = session)"
+                        class="session"
+                        v-for="session in day.sessions"
+                    >
                         {{ getTime(session.start_date) }}
                     </div>
                 </div>
@@ -16,23 +22,19 @@
             </div>
         </div>
     </div>
-    <RegistrationSessionModal v-model:session="selectedSession"/>
+    <RegistrationSessionModal v-model:session="selectedSession" />
 </template>
 <script setup>
 import { EventService } from "~/client";
 const selectedSession = ref(null);
 const { event_id } = defineProps({
-    event_id:
-    {
+    event_id: {
         type: String,
-        required: true
-    }
-})
+        required: true,
+    },
+});
 const sessions = ref(
-    await EventService.getEventSessionsEventsEventIdSessionsGet(
-        event_id,
-        true
-    )
+    await EventService.getEventSessionsEventsEventIdSessionsGet(event_id, true)
 );
 const sessionsByDay = computed(() => groupSessions(sessions.value));
 // const sessionsByDay = computed(() => groupEventSessions(sessions.value, false));
@@ -59,7 +61,10 @@ function groupSessions(sessions) {
         // Если уже есть другие сессии, обновляем timeUntilNext при необходимости
         if (startDate < new Date(grouped[day].sessions[0].start_date)) {
             // Новая сессия ближе к настоящему времени
-            grouped[day].timeUntilNext = calculateTimeDifference(now, startDate);
+            grouped[day].timeUntilNext = calculateTimeDifference(
+                now,
+                startDate
+            );
         }
     });
 
@@ -99,7 +104,19 @@ function calculateTimeDifference(currentDate, targetDate) {
 </script>
 <style lang="scss" scoped>
 .sessions-block {
-    padding: 20px 0px 20px 0px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    .title {
+        font-size: 20px;
+        font-weight: bold;
+        margin-right: auto;
+        color: $text-color;
+        @include md(true) {
+            font-size: 24px;
+            line-height: 28px;
+        }
+    }
 
     .days {
         display: flex;
@@ -126,8 +143,6 @@ function calculateTimeDifference(currentDate, targetDate) {
                 flex-wrap: wrap;
                 gap: 10px;
 
-
-
                 .session {
                     padding: 5px 10px;
                     border-radius: 5px;
@@ -138,16 +153,10 @@ function calculateTimeDifference(currentDate, targetDate) {
 
                     &:hover {
                         background: $quinary-bg;
-
                     }
-
-
                 }
             }
         }
-
-
-
     }
 }
 </style>

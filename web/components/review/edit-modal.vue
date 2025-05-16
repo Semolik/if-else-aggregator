@@ -92,13 +92,15 @@ watch(OpenReviewModal, () => {
 });
 const reviewButtonActive = computed(
     () =>
-        rating.value > 0 &&
-        ratingSelected.value &&
-        textareaText.value.length &&
-        (userReview.value
-            ? textareaText.value !== userReview.value.text ||
-              rating.value !== userReview.value.rating
-            : true)
+        !!(
+            rating.value > 0 &&
+            ratingSelected.value &&
+            textareaText.value.length &&
+            (userReview.value
+                ? textareaText.value !== userReview.value.text ||
+                  rating.value !== userReview.value.rating
+                : true)
+        )
 );
 const createReview = async () => {
     if (!reviewButtonActive.value) return;
