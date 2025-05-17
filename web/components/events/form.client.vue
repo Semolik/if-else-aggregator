@@ -100,7 +100,10 @@
                         class="mt-auto"
                         v-if="event?.periodic"
                         :active="event?.periodic"
-                        :to="{ name: routesNames.lk.eventId.eventIdSessions }"
+                        :to="{
+                            name: routesNames.lk.eventId.eventIdSessions,
+                            params: { event_id: eventId },
+                        }"
                     >
                         Периодичность
                     </app-button>
@@ -395,7 +398,13 @@
                         </app-button>
                         <app-button
                             active
-                            @click="rejectPendingRegistrations = false"
+                            @click="
+                                () => {
+                                    rejectPendingRegistrations = false;
+                                    rejectPendingRegistrationsModalOpened = false;
+                                    save();
+                                }
+                            "
                         >
                             Нет
                         </app-button>
@@ -439,10 +448,14 @@ const sections = props.eventId
               label: props.eventId
                   ? "Редактировать мероприятие"
                   : "Создать мероприятие",
-              to: {
-                  name: routesNames.lk.eventId.eventIdUsers,
-                  params: { event_id: props.eventId },
-              },
+              to: props.eventId
+                  ? {
+                        name: routesNames.lk.eventId.index,
+                        params: { event_id: props.eventId },
+                    }
+                  : {
+                        name: routesNames.lk.eventsNew,
+                    },
           },
       ]
     : null;
