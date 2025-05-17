@@ -628,6 +628,16 @@ async def generate_mock_data_new(
                                 await EventsCRUD(db).create_interested_event_relation(
                                     event_id=db_event.id, user_id=user_id
                                 )
+                                await ViewsCRUD(db).create_view(
+                                    user_id=user_id,
+                                    entity_id=db_event.id,
+                                    entity_type='event',
+                                    user_agent=fake.user_agent(),
+                                    ip_address=fake.ipv4(),
+                                    created_at=start_date +
+                                    timedelta(
+                                        days=random.randint(0, time_range))
+                                )
                             # select random session and register user
                             session = await db.execute(
                                 select(EventSession).where(
