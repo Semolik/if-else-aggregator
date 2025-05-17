@@ -71,9 +71,6 @@ class EventsCRUD(BaseCRUD):
                 event_id=event.id,
                 tag_id=tag_id
             ))
-        # await update_event_tag_vector(
-        #     session=self.db, event=event, tag_ids=tags_ids
-        # )
         loop = asyncio.get_event_loop()
         await loop.create_task(
             update_event_tag_vector(
@@ -156,7 +153,12 @@ class EventsCRUD(BaseCRUD):
                     EventTagRelation.tag_id.in_(list(tags_to_remove))
                 )
             )
-
+        loop = asyncio.get_event_loop()
+        await loop.create_task(
+            update_event_tag_vector(
+                session=self.db, event=event, tag_ids=tags_ids
+            )
+        )
         return await self.update(event)
 
     @staticmethod

@@ -1,4 +1,5 @@
 from fastapi_mail import FastMail, MessageSchema, MessageType
+from utilities.html import get_html_link, get_user_link
 from models.tags_models import Tag
 from utilities.vectors import update_event_tag_vector
 from mail import conf
@@ -11,6 +12,7 @@ from utilities.files import get_image_path, get_file_path
 import asyncio
 from models.files_models import Image, File
 from models.events_models import Event, EventTagRelation
+from models.user_models import User, FriendRelation
 from models.notifications_models import Notification
 from core.websocket_manager import websocket_manager_instance
 
@@ -73,4 +75,39 @@ def receive_after_insert(mapper, connection, target: Notification):
     ))
     asyncio.create_task(send_email(
         target=target
+    ))
+
+
+async def create_friend_relation_notify(target: FriendRelation, created: bool):
+    async with get_async_session_context() as session:
+        friend_user = await session.get(User, target.friend_user_id)
+        target_user = await session.get(User, target.user_id)
+        if created:
+            text = f"Пользователь {get_user_link(target_user)} отправил вам запрос в друзья"
+        elif target.accepted:
+            text = f"Пользователь {get_user_link(friend_user)} принял ваш запрос в друзья"
+        else:
+            text = f"Пользователь {get_user_link(friend_user)} отклонил ваш запрос в друзья"
+        notification = Notification(
+            user_id=target.friend_user_id if created else target.user_id,
+            text=text,
+        )
+        session.add(notification)
+        await session.commit()
+
+
+@event.listens_for(FriendRelation, "after_insert")
+def receive_after_insert(mapper, connection, target: EventTagRelation):
+
+    asyncio.create_task(create_friend_relation_notify(
+        target=target,
+        created=True
+    ))
+
+
+@event.listens_for(FriendRelation, "after_update")
+def receive_after_update(mapper, connection, target: EventTagRelation):
+    asyncio.create_task(create_friend_relation_notify(
+        target=target,
+        created=False
     ))
