@@ -37,19 +37,6 @@ async def websocket_notifications(
         websocket_manager_instance.remove_connection(websocket)
 
 
-@api_router.post("/send")
-async def send_notification(
-    text: str,
-    current_user: User = Depends(current_user),
-    db=Depends(get_async_session),
-):
-    notifications_crud = NotificationsCRUD(db)
-    await notifications_crud.create_notification(
-        user_id=current_user.id,
-        text=text
-    )
-
-
 @api_router.get("/unread-count", response_model=int)
 async def get_unread_notifications_count(
     db=Depends(get_async_session),

@@ -7,9 +7,10 @@
             </Teleport>
         </client-only>
         <events-recommendations v-if="authStore.logined" />
+        <events-popular v-else />
         <organizations-favorites-events-block v-if="authStore.logined" />
         <spheres-popular />
-        <events-popular />
+
         <tags-popular />
     </div>
 </template>

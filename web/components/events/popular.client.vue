@@ -2,8 +2,8 @@
     <HomePageSection
         :name="
             appStateStore.selectedCity
-                ? `Популярные события в ${appStateStore.selectedCity?.name}`
-                : 'Популярные события'
+                ? `Cобытия в ${appStateStore.selectedCity?.name}`
+                : 'Cобытия по стране'
         "
         no-link
     >

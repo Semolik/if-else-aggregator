@@ -275,7 +275,6 @@ onMounted(() => {
                                 notifications.value.unshift(data);
                                 hasUnreadNotifications.value = true;
                             },
-                            heartbeat: true,
                         }
                     );
 

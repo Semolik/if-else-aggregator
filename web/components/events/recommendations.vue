@@ -22,13 +22,13 @@ import { EventService } from "~/client";
 import { routesNames } from "@typed-router";
 const appStateStore = useAppStateStore();
 const recommendedEvents = ref([]);
+
 watch(
     () => appStateStore.city_id_,
     async () => {
         recommendedEvents.value = (
             await EventService.getPopularEventsEventsRecommendedGet(
                 appStateStore.city_id,
-                null,
                 1
             )
         ).slice(0, 8);

@@ -8,6 +8,7 @@ import type { CreateEventReview } from '../models/CreateEventReview';
 import type { EventExpertRead } from '../models/EventExpertRead';
 import type { EventRead } from '../models/EventRead';
 import type { EventReadFull } from '../models/EventReadFull';
+import type { EventReadWeight } from '../models/EventReadWeight';
 import type { EventSessionCreate } from '../models/EventSessionCreate';
 import type { EventSessionRead } from '../models/EventSessionRead';
 import type { EventSessionReadFriends } from '../models/EventSessionReadFriends';
@@ -107,13 +108,25 @@ export class EventService {
     }
     /**
      * Get Popular Events
-     * @returns any Successful Response
+     * @param cityId
+     * @param page
+     * @returns EventReadWeight Successful Response
      * @throws ApiError
      */
-    public static getPopularEventsEventsRecommendedGet(): CancelablePromise<any> {
+    public static getPopularEventsEventsRecommendedGet(
+        cityId?: string,
+        page: number = 1,
+    ): CancelablePromise<Array<EventReadWeight>> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/events/recommended',
+            query: {
+                'city_id': cityId,
+                'page': page,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
         });
     }
     /**
