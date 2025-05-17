@@ -1,4 +1,5 @@
 <script setup>
+import { AuthService } from "~/client";
 const {
     query: { token },
 } = useRoute();
@@ -6,17 +7,14 @@ const {
 const { $toast } = useNuxtApp();
 const router = useRouter();
 
-const request = await useFetch(`/api/auth/verify`, {
-    method: "POST",
-    body: { token },
-});
-
-if (request?.value?.statusCode !== 204) {
-    console.error(request?.value);
-    $toast.error("Ошибка при подтверждении почты");
-} else {
+try {
+    await AuthService.verifyVerifyAuthVerifyPost({ token });
     $toast.success("Почта успешно подтверждена");
+} catch (error) {
+    console.error(error);
+    $toast.error("Ошибка при подтверждении почты");
 }
+
 router.push("/");
 </script>
 <template></template>
