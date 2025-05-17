@@ -1,5 +1,4 @@
 from datetime import datetime
-from operator import is_
 import uuid
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy import Boolean, Column, DateTime, Enum, Integer, String, ForeignKey, and_, case, func, select
@@ -11,6 +10,8 @@ from db.session import Base
 from geoalchemy2 import Geometry
 from models.files_models import Image
 import enum
+from pgvector.sqlalchemy import Vector
+from core.config import settings
 
 
 class EventInviteStatus(enum.Enum):
@@ -180,8 +181,13 @@ class Event(Base):
         "cities.id", onupdate="CASCADE", ondelete="SET NULL"), nullable=True)
     city = relationship(
         City, foreign_keys=[city_id], overlaps="events")
+
     tags = relationship(
-        "Tag", secondary="events_tags_relation")
+        "Tag",
+        secondary="events_tags_relation",
+        primaryjoin="Event.id == events_tags_relation.c.event_id",
+        secondaryjoin="and_(Tag.id == events_tags_relation.c.tag_id, foreign(Tag.is_active) == True)"
+    )
     preview_image_id = Column(UUID(as_uuid=True), ForeignKey(
         Image.id), nullable=False)
     preview_image = relationship(
@@ -193,6 +199,7 @@ class Event(Base):
     experts = relationship(
         EventExpert, backref="event", cascade="all, delete-orphan", single_parent=True, order_by="EventExpert.order")
     order = Column(Integer, nullable=False, default=0, server_default="0")
+    tag_vector = Column(Vector(settings.MAX_TAGS))
     reviews_count = column_property(
         select(func.count(EventReview.id)).where(
             EventReview.event_id == id).correlate_except(EventReview).label("reviews_count")

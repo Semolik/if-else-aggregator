@@ -1,13 +1,16 @@
 from fastapi_mail import FastMail, MessageSchema, MessageType
+from models.tags_models import Tag
+from utilities.vectors import update_event_tag_vector
 from mail import conf
 from models.user_models import User
 from schemas.notifications import NotificationRead
 from core.users_controller import get_async_session_context
-from sqlalchemy import event
+from sqlalchemy import event, select
 from pathlib import Path
 from utilities.files import get_image_path, get_file_path
 import asyncio
 from models.files_models import Image, File
+from models.events_models import Event, EventTagRelation
 from models.notifications_models import Notification
 from core.websocket_manager import websocket_manager_instance
 

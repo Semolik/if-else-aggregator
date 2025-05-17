@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     HOST: str
     FIRST_SUPERUSER_EMAIL: EmailStr
     COOKIE_DOMAIN: str
+    MAX_TAGS: int = 1000
 
     @property
     def POSTGRES_URI(self) -> PostgresDsn:

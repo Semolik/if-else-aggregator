@@ -1,11 +1,13 @@
-from sqlalchemy import Date, case, cast, desc, and_, or_
+import asyncio
+from sqlalchemy import Date, Float, case, cast, desc, and_, nullslast, or_
 import uuid
 from datetime import datetime, time, timedelta
 from typing import List, Literal, Optional
-from pydantic import Tag
-from sqlalchemy import delete, select, desc, func, update
+from pgvector.sqlalchemy import Vector
+from sqlalchemy import delete, select, desc, func, update, nulls_last
 from sqlalchemy.orm import selectinload
 from geoalchemy2.functions import ST_GeomFromText
+from utilities.vectors import update_event_tag_vector
 from models.views_models import View
 from models.user_models import FriendRelation, User
 from models.categories_models import Category
@@ -13,6 +15,7 @@ from models.files_models import Image
 from cruds.base_crud import BaseCRUD
 from models.events_models import City, Event, EventExpert, EventInvitation, EventInviteStatus, EventRegistration, EventRegistrationStatus, EventReview, EventSession, EventTagRelation, EventUserInterested
 from models.counterparty_models import Counterparty, CounterpartyRequest
+from core.config import settings
 
 
 class EventsCRUD(BaseCRUD):
@@ -68,7 +71,15 @@ class EventsCRUD(BaseCRUD):
                 event_id=event.id,
                 tag_id=tag_id
             ))
-
+        # await update_event_tag_vector(
+        #     session=self.db, event=event, tag_ids=tags_ids
+        # )
+        loop = asyncio.get_event_loop()
+        await loop.create_task(
+            update_event_tag_vector(
+                session=self.db, event=event, tag_ids=tags_ids
+            )
+        )
         return event
 
     async def create_event_session(
@@ -1278,3 +1289,73 @@ class EventsCRUD(BaseCRUD):
             ).values(
                 status=EventRegistrationStatus.REJECTED
             ))
+
+    async def get_recommended_events(self, user_id: uuid.UUID, limit: int = 10):
+
+        # Подзапрос: избранные пользователем события
+        favorite_event_ids_select = (
+            select(EventUserInterested.event_id)
+            .where(EventUserInterested.user_id == user_id)
+        )
+
+        # Средний вектор интересов пользователя
+        avg_vector_query = (
+            select(func.avg(Event.tag_vector).cast(Vector(settings.MAX_TAGS)))
+            .where(Event.id.in_(favorite_event_ids_select))
+            .scalar_subquery()
+        )
+
+        similarity_expr = (
+            1 - Event.tag_vector.cosine_distance(avg_vector_query)
+        ).cast(Float)
+
+        # Подзапрос: считаем, просматривал ли пользователь событие
+        view_subquery = (
+            select(View.entity_id)
+            .where(
+                View.entity_type == "event",
+                View.user_id == user_id,
+                View.entity_id == Event.id
+            )
+            .limit(1)
+            .correlate(Event)
+            .exists()
+            .select()
+        )
+
+        # Флаг: 1 если пользователь смотрел, иначе 0
+        is_viewed_by_user = case(
+            (view_subquery, 1),
+            else_=0
+        ).cast(Float)
+
+        # Популярность: просмотры + заинтересованные пользователи
+        popularity_expr = (
+            func.log(1 + Event.views_count) * 0.5 +
+            func.log(1 + Event.interested_users_count) * 0.5
+        )
+
+        # Веса
+        W_SIMILARITY = 0.6
+        W_POPULARITY = 0.3
+        W_VIEWED = 0.1  # вес, если пользователь уже смотрел событие
+
+        weighted_score_expr = (
+            W_SIMILARITY * similarity_expr +
+            W_POPULARITY * popularity_expr +
+            W_VIEWED * is_viewed_by_user
+        )
+
+        query = (
+            select(Event, weighted_score_expr.label("weighted_score"))
+            .where(~Event.id.in_(favorite_event_ids_select), Event.is_passed == False)
+            .order_by(nulls_last(weighted_score_expr.desc()))
+            .limit(limit)
+        )
+
+        query = query.options(
+            *self.get_load_event_relations()
+        )
+
+        result = await self.db.execute(query)
+        return result.all()

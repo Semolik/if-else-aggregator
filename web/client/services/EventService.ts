@@ -106,6 +106,17 @@ export class EventService {
         });
     }
     /**
+     * Get Popular Events
+     * @returns any Successful Response
+     * @throws ApiError
+     */
+    public static getPopularEventsEventsRecommendedGet(): CancelablePromise<any> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/events/recommended',
+        });
+    }
+    /**
      * Update Event
      * @param eventId
      * @param requestBody

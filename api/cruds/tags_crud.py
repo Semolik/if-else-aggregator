@@ -12,7 +12,7 @@ class TagsCRUD(BaseCRUD):
         return tag
 
     async def get_tag_by_id(self, tag_id: uuid.UUID) -> Tag:
-        query = await self.db.execute(select(Tag).where(Tag.id == tag_id))
+        query = await self.db.execute(select(Tag).where(Tag.id == tag_id, Tag.is_active == True))
         return query.scalars().first()
 
     async def get_tags(self, query_string: str = None, limit: int | None = None) -> list[Tag]:
@@ -34,6 +34,7 @@ class TagsCRUD(BaseCRUD):
                 f'%{query_string.lower()}%'))
         if limit:
             query = query.limit(limit)
+        query = query.where(Tag.is_active == True)
         result = await self.db.execute(query)
         return result.scalars().all()
 
@@ -42,7 +43,8 @@ class TagsCRUD(BaseCRUD):
             FavoriteTagRelation,
             FavoriteTagRelation.tag_id == Tag.id
         ).where(
-            FavoriteTagRelation.user_id == user_id
+            FavoriteTagRelation.user_id == user_id,
+            Tag.is_active == True
         ).order_by(FavoriteTagRelation.created_at.desc())
         if limit:
             query = query.limit(limit)
@@ -54,8 +56,13 @@ class TagsCRUD(BaseCRUD):
         tag = await self.update(tag)
         return tag
 
+    async def deactivate_tag(self, tag: Tag) -> Tag:
+        tag.is_active = False
+        tag = await self.update(tag)
+        return tag
+
     async def get_tag_by_name(self, name: str) -> Tag:
-        result = await self.db.execute(select(Tag).where(func.lower(Tag.name) == func.lower(name)))
+        result = await self.db.execute(select(Tag).where(func.lower(Tag.name) == func.lower(name), Tag.is_active == True))
         return result.scalars().first()
 
     async def create_favorite_tag_relation(
@@ -76,6 +83,11 @@ class TagsCRUD(BaseCRUD):
         query = select(FavoriteTagRelation).where(
             FavoriteTagRelation.user_id == user_id,
             FavoriteTagRelation.tag_id == tag_id
+        ).join(
+            Tag,
+            Tag.id == FavoriteTagRelation.tag_id
+        ).where(
+            Tag.is_active == True
         )
         result = await self.db.execute(query)
         return result.scalars().first()

@@ -99,6 +99,38 @@ async def get_interested_events(
     ) for event in events]
 
 
+class eventmodel(EventRead):
+    weighted_score: float = 0.0
+
+
+@api_router.get('/recommended', response_model=List[eventmodel])
+async def get_popular_events(
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_user),
+    city_id: uuid.UUID = Query(None),
+    page: int = Query(1, ge=1),
+):
+    events_crud = EventsCRUD(db)
+
+    if city_id:
+        db_city = await CitiesCRUD(db).get_city_by_id(city_id)
+        if db_city is None:
+            raise HTTPException(status_code=404, detail="Город не найден")
+    events = await events_crud.get_recommended_events(
+        user_id=current_user.id,
+    )
+
+    events_objects = [await set_event_info(
+        db_event=event[0],
+        session=db,
+        current_user=current_user,
+        schema=eventmodel
+    ) for event in events]
+    for index, event in enumerate(events_objects):
+        event.weighted_score = events[index][1]
+    return events_objects
+
+
 @api_router.put('/{event_id}', response_model=EventRead)
 async def update_event(
     event_id: uuid.UUID,

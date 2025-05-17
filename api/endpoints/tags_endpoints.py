@@ -134,7 +134,7 @@ async def delete_tag(
     db_tag = await tag_crud.get_tag_by_id(tag_id)
     if not db_tag:
         raise HTTPException(status_code=404, detail="Тег не найден")
-    await tag_crud.delete(db_tag)
+    await tag_crud.deactivate_tag(db_tag)
 
 
 @api_router.get("/{tag_id}", response_model=TagRead)

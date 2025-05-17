@@ -1,6 +1,6 @@
 import asyncio
 from logging.config import fileConfig
-
+from pgvector.asyncpg import register_vector
 import asyncpg
 from sqlalchemy import pool
 from sqlalchemy.engine import Connection
@@ -17,7 +17,9 @@ from models.files_models import *
 from models.notifications_models import *
 from models.views_models import *
 
+
 from db.session import Base
+from pgvector.sqlalchemy import Vector
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config
@@ -73,6 +75,7 @@ def run_migrations_offline() -> None:
 
 
 def do_run_migrations(connection: Connection) -> None:
+    connection.dialect.ischema_names['vector'] = Vector
     context.configure(
         connection=connection,
         target_metadata=target_metadata,
@@ -99,6 +102,7 @@ async def run_async_migrations() -> None:
         poolclass=pool.NullPool,
     )
     async with connectable.connect() as connection:
+
         await connection.run_sync(do_run_migrations)
     await connectable.dispose()
 

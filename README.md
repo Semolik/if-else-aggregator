@@ -19,3 +19,9 @@
 ## Создание миграций
 
     docker-compose run api alembic revision --autogenerate -m "<название миграции>"
+
+## PSQL
+
+    docker compose exec  -it database bash
+    psql -h localhost -p 5432 -U postgres
+    \c if_else_db;
