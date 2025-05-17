@@ -300,12 +300,15 @@
             </div>
             <ExpertsBlock />
             <div class="event-info"></div>
-            <div class="divider" v-if="event.periodic"></div>
+            <div
+                class="divider"
+                v-if="event.periodic && event.has_sessions"
+            ></div>
             <div class="event-info">
                 <SessionsBlock
                     :sessions="sessions"
                     :event="event"
-                    v-if="event.periodic"
+                    v-if="event.periodic && event.has_sessions"
                     @submit="updateSessionStatus"
                     v-model:showPassed="showPassedSessions"
                 />

@@ -139,6 +139,7 @@ async def update_event(
 ):
     events_crud = EventsCRUD(db)
     db_event = await events_crud.get_event_by_id(event_id, load_relations=True)
+    is_periodic_before = db_event.periodic
     if not db_event:
         raise HTTPException(status_code=404, detail="Мероприятие не найдено")
     if db_event.counterparty.user_id != current_user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
@@ -206,32 +207,23 @@ async def update_event(
             event=db_event,
             order=event.order
         )
-    sessions_count = await events_crud.get_event_sessions_count(
-        event_id=db_event.id
-    )
-    if not db_event.periodic:
-        if sessions_count > 1:
-            sessions = await events_crud.get_event_sessions(
-                event_id=db_event.id
-            )
-            for session in sessions:
-                await events_crud.delete(session)
-        if sessions_count == 0 or sessions_count > 1:
+    if event.periodic != is_periodic_before:
+        sessions = await events_crud.get_event_sessions(
+            event_id=db_event.id
+        )
+        for session in sessions:
+            await events_crud.delete(session)
+        if not event.periodic:
+            start_date = start_date.replace(
+                hour=0, minute=0, second=0, microsecond=0)
+            end_date = end_date.replace(
+                hour=23, minute=59, second=0, microsecond=0)
             await events_crud.create_event_session(
                 event_id=db_event.id,
                 start_date=db_event.start_date,
                 end_date=db_event.end_date
             )
-        else:
-            sessions = await events_crud.get_event_sessions(
-                event_id=db_event.id
-            )
-            await events_crud.update_event_session(
-                event_session=sessions[0],
-                start_date=db_event.start_date,
-                end_date=db_event.end_date
-            )
-    elif db_event.periodic:
+    elif event.periodic:
         out_of_range_sessions = await events_crud.get_event_sessions_out_of_range(
             event_id=db_event.id,
             start_date=db_event.start_date,

@@ -89,10 +89,6 @@ class EventsCRUD(BaseCRUD):
             end_date: datetime,
     ):
 
-        start_date = start_date.replace(
-            hour=0, minute=0, second=0, microsecond=0)
-        end_date = end_date.replace(
-            hour=23, minute=59, second=0, microsecond=0)
         return await self.create(EventSession(
             event_id=event_id,
             start_date=start_date,

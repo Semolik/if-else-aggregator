@@ -8,7 +8,10 @@
                         : "Выберите дату и время"
                 }}
             </div>
-            <div class="flex gap-2 items-center">
+            <div
+                class="flex gap-2 items-center"
+                v-if="!event.is_passed && event.has_passed_sessions"
+            >
                 <div class="text-sm hidden sm:block">Показать прошедшие</div>
                 <Icon
                     name="material-symbols:calendar-clock"

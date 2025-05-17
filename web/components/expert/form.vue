@@ -22,6 +22,9 @@
                 size="150px"
             />
         </div>
+        <app-button active red v-if="imageUrl" @click="imageUrl = null">
+            Удалить изображение
+        </app-button>
         <app-input
             v-model="name"
             label="Имя эксперта"
@@ -44,6 +47,7 @@
             white
             :validator="(value) => value.length > 0"
         />
+
         <app-button :active="buttonActive" @click="sendForm">
             Сохранить
         </app-button>
@@ -120,7 +124,8 @@ const buttonActive = computed(() => {
             ? name.value !== expert.value.name ||
               position.value !== expert.value.position ||
               order.value !== expert.value.order ||
-              !!blobImage.value
+              !!blobImage.value ||
+              imageUrl.value !== expert.value.image
             : true)
     );
 });
@@ -131,15 +136,23 @@ const sendForm = async () => {
     }
     try {
         if (expert_id) {
-            if (blobImage.value) {
-                expert.value =
-                    await ExpertsService.updateEventExpertImageExpertsEventExpertIdImagePut(
-                        expert_id,
-                        {
-                            image: blobImage.value,
-                        }
-                    );
+            if (
+                imageUrl.value !== expert.value.image &&
+                imageUrl.value === null
+            ) {
+                await ExpertsService.deleteEventExpertImageExpertsEventExpertIdImageDelete(
+                    expert_id
+                );
             }
+            if (blobImage.value) {
+                await ExpertsService.updateEventExpertImageExpertsEventExpertIdImagePut(
+                    expert_id,
+                    {
+                        image: blobImage.value,
+                    }
+                );
+            }
+
             expert.value =
                 await ExpertsService.updateEventExpertExpertsEventExpertIdPut(
                     expert_id,

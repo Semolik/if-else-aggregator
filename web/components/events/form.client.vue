@@ -773,8 +773,9 @@ const isRequireApproveChanges = computedAsync(async () => {
         return true;
     }
     if (
-        event.value.start_date !== startDate.value ||
-        event.value.end_date !== endDate.value
+        (event.value.start_date !== startDate.value ||
+            event.value.end_date !== endDate.value) &&
+        event.value.periodic
     ) {
         let startDateValue = new Date(startDate.value);
         let endDateValue = new Date(endDate.value);

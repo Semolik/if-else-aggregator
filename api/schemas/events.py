@@ -218,6 +218,7 @@ class EventRead(EventReadShort):
     rating: float
     experts: List[EventExpertRead]
     has_sessions: bool
+    has_passed_sessions: bool
 
     class Config:
         from_attributes = True

@@ -237,7 +237,12 @@ class Event(Base):
         select(func.count(EventSession.id) > 0).where(
             EventSession.event_id == id).correlate_except(EventSession).label("has_sessions")
     )
-
+    has_passed_sessions = column_property(
+        select(func.count(EventSession.id) > 0).where(
+            EventSession.event_id == id,
+            EventSession.start_date < datetime.now()
+        ).correlate_except(EventSession).label("has_passed_sessions")
+    )
     is_passed = column_property(
         select(func.count(EventSession.id) == 0).where(
             EventSession.event_id == id,
