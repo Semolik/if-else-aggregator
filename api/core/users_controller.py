@@ -4,7 +4,7 @@ from os import getenv
 import random
 from fastapi_users.authentication import CookieTransport
 from pydantic import BaseModel
-
+from fastapi_users.jwt import generate_jwt
 from cruds.mfa_crud import MFACRUD
 from core.authenticator import CustomAuthenticator
 from schemas.users import UserCreate, UserCreateSuperuser
@@ -18,13 +18,14 @@ from fastapi_users.authentication import (
     AuthenticationBackend,
     JWTStrategy,
 )
-from fastapi_users.exceptions import UserAlreadyExists
+from fastapi_users.exceptions import UserAlreadyExists, UserInactive
 from fastapi_users.db import SQLAlchemyUserDatabase
 from models.user_models import User, UserRole
 from mail.conf import conf
 from fastapi_mail import FastMail, MessageSchema, MessageType
 from db.session import get_async_session, AsyncSession, get_async_session_context
 from core.config import settings
+import secrets
 
 
 class LoginData(BaseModel):
@@ -43,6 +44,25 @@ async def get_user_db(session: AsyncSession = Depends(get_async_session)):
 class UserManager(UUIDIDMixin, BaseUserManager[User, uuid.UUID]):
     reset_password_token_secret = settings.SECRET
     verification_token_secret = settings.SECRET
+
+    async def forgot_password(
+        self,  user: User, request: Optional[Request] = None
+    ) -> None:
+
+        if not user.is_active:
+            raise UserInactive()
+
+        token_data = {
+            "sub": str(user.id),
+            "password_fgpt": self.password_helper.hash(user.hashed_password if user.hashed_password else secrets.token_urlsafe(16)),
+            "aud": self.reset_password_token_audience,
+        }
+        token = generate_jwt(
+            token_data,
+            self.reset_password_token_secret,
+            self.reset_password_token_lifetime_seconds,
+        )
+        await self.on_after_forgot_password(user, token, request)
 
     async def authenticate(self, *args, not_send_2fa=False, **kwargs) -> Optional[User]:
         user = await super().authenticate(*args, **kwargs)
