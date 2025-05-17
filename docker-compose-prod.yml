@@ -42,7 +42,10 @@ services:
       - ./api:/usr/src
 
   database:
-    image: postgis/postgis:17-3.5-alpine
+    build:
+      context: database
+      dockerfile: Dockerfile
+    platform: linux/amd64
     container_name: database
     env_file:
       - .env
