@@ -66,6 +66,7 @@ async def send_email(
 
 @event.listens_for(Notification, "after_insert")
 def receive_after_insert(mapper, connection, target: Notification):
+    print("Notification created:", target)
     asyncio.create_task(websocket_manager_instance.send_message(
         user_id=target.user_id,
         message=NotificationRead.model_validate(target).model_dump(mode="json")

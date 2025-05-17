@@ -223,6 +223,10 @@ class EventRead(EventReadShort):
         from_attributes = True
 
 
+class EventReadWeight(EventRead):
+    weighted_score: float = 0.0
+
+
 class EventReadFull(EventRead):
     views_count: int
 

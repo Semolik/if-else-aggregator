@@ -8,7 +8,7 @@ from utilities.events import set_event_info
 from schemas.files import ImageInfo
 from schemas.users import UserReadShort
 from cruds.events_cruds import EventsCRUD
-from schemas.events import CreateEventReview, EventRead, EventReadFull, EventSessionCreate, EventSessionRead, EventSessionReadFriends, EventSessionWithStatus, EventStats, EventStatsDay, EventUpdate, InterestedStatus, ReadEventReviewShort
+from schemas.events import CreateEventReview, EventRead, EventReadFull, EventReadWeight, EventSessionCreate, EventSessionRead, EventSessionReadFriends, EventSessionWithStatus, EventStats, EventStatsDay, EventUpdate, InterestedStatus, ReadEventReviewShort
 from utilities.files import save_image, validate_content_length
 from models.user_models import User, UserRole
 import uuid
@@ -17,7 +17,7 @@ from core.users_controller import current_user, current_organizer, optional_curr
 from db.session import get_async_session
 from cruds.category_crud import CategoriesCRUD
 from endpoints.event_experts_endpoints import api_router as event_experts_router
-
+from core.config import settings
 
 api_router = APIRouter(
     prefix="/events", tags=["event"])
@@ -99,11 +99,7 @@ async def get_interested_events(
     ) for event in events]
 
 
-class eventmodel(EventRead):
-    weighted_score: float = 0.0
-
-
-@api_router.get('/recommended', response_model=List[eventmodel])
+@api_router.get('/recommended', response_model=List[EventReadWeight])
 async def get_popular_events(
     db=Depends(get_async_session),
     current_user: User = Depends(current_user),
@@ -116,15 +112,18 @@ async def get_popular_events(
         db_city = await CitiesCRUD(db).get_city_by_id(city_id)
         if db_city is None:
             raise HTTPException(status_code=404, detail="Город не найден")
+
     events = await events_crud.get_recommended_events(
         user_id=current_user.id,
+        city_id=city_id,
+        page=page
     )
 
     events_objects = [await set_event_info(
         db_event=event[0],
         session=db,
         current_user=current_user,
-        schema=eventmodel
+        schema=EventReadWeight
     ) for event in events]
     for index, event in enumerate(events_objects):
         event.weighted_score = events[index][1]
@@ -176,6 +175,10 @@ async def update_event(
                     )
                     event.city_id = city.id
     tags_ids = []
+    all_tags_count = await TagsCRUD(db).all_tags_count()
+    if all_tags_count + len(event.tags) > settings.MAX_TAGS:
+        raise HTTPException(
+            status_code=400, detail="Невозможно создать теги, обратитесь к администратору")
     for tag in event.tags:
         db_tag = await TagsCRUD(db).get_tag_by_name(tag)
         if not db_tag:

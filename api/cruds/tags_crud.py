@@ -56,6 +56,11 @@ class TagsCRUD(BaseCRUD):
         tag = await self.update(tag)
         return tag
 
+    async def all_tags_count(self) -> int:
+        query = select(func.count(Tag.id))
+        result = await self.db.execute(query)
+        return result.scalar()
+
     async def deactivate_tag(self, tag: Tag) -> Tag:
         tag.is_active = False
         tag = await self.update(tag)

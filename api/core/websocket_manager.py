@@ -20,7 +20,10 @@ class WebsocketManager:
     async def send_message(self, user_id: uuid.UUID, message: str | dict):
         for conn in self.active_connections:
             if conn["user_id"] == user_id:
-                await conn["websocket"].send_text(str(message))
+                if isinstance(message, str):
+                    await conn["websocket"].send_text(str(message))
+                else:
+                    await conn["websocket"].send_json(message)
 
 
 websocket_manager_instance = WebsocketManager()

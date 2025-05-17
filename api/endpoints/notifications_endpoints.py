@@ -1,7 +1,6 @@
 
-from typing import List, Optional
-import uuid
-from fastapi import APIRouter, Depends, HTTPException, Query, WebSocket, WebSocketDisconnect
+from typing import List
+from fastapi import APIRouter, Depends, WebSocket, WebSocketDisconnect
 from utilities.auth import get_user_from_cookie
 from core.websocket_manager import websocket_manager_instance
 from cruds.notifications_crud import NotificationsCRUD
@@ -36,6 +35,19 @@ async def websocket_notifications(
             await websocket.receive_text()
     except WebSocketDisconnect:
         websocket_manager_instance.remove_connection(websocket)
+
+
+@api_router.post("/send")
+async def send_notification(
+    text: str,
+    current_user: User = Depends(current_user),
+    db=Depends(get_async_session),
+):
+    notifications_crud = NotificationsCRUD(db)
+    await notifications_crud.create_notification(
+        user_id=current_user.id,
+        text=text
+    )
 
 
 @api_router.get("/unread-count", response_model=int)

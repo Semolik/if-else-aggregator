@@ -1,5 +1,8 @@
 <template>
-    <HomePageSection name="Рекомендации" no-link>
+    <HomePageSection
+        name="Рекомендации"
+        :to="{ name: routesNames.eventsRecommendations }"
+    >
         <div class="results" v-auto-animate>
             <events-card
                 v-for="event in recommendedEvents"

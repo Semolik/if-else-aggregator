@@ -3,14 +3,14 @@ from pydantic import BaseModel
 from schemas.files import ImageLink
 from utilities.files import save_image
 from cruds.events_cruds import EventsCRUD
-from schemas.events import EventRead, EventReadShort, InterestedStatus
+from schemas.events import EventRead, InterestedStatus
 from models.user_models import User, UserRole
-from typing import List, Literal, Union
+from typing import List, Literal
 import uuid
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from cruds.users_crud import UsersCRUD
 from schemas.users import FriendStatusResponse, FriendUser, FriendUserModerator, UserReadShortRegistration, UserUpdate, UserRead, UserReadShort
-from core.users_controller import current_admin, current_moderator, current_user, get_user_manager, optional_current_user
+from core.users_controller import current_moderator, current_user, get_user_manager, optional_current_user
 from db.session import get_async_session
 
 

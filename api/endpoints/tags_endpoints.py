@@ -1,17 +1,16 @@
 import uuid
 from typing import List
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import select
 
 from utilities.tags import set_tag_favorite_status
 from utilities.events import set_event_info
 from cruds.events_cruds import EventsCRUD
-from schemas.events import EventRead, EventReadShort
+from schemas.events import EventRead
 from cruds.tags_crud import TagsCRUD
 from core.users_controller import current_user, current_moderator, current_organizer, optional_current_user
 from db.session import get_async_session
-from models.tags_models import Tag
 from models.user_models import User
+from core.config import settings
 
 from schemas.tags import TagCreate, TagRead, TagUpdate
 
@@ -30,6 +29,10 @@ async def create_tag(
     if db_tag:
         raise HTTPException(
             status_code=400, detail="Тег с таким именем уже существует")
+    all_tags_count = await TagsCRUD(db).all_tags_count()
+    if all_tags_count >= settings.MAX_TAGS:
+        raise HTTPException(
+            status_code=400, detail="Достигнуто максимальное количество тегов")
     db_tag = await tag_crud.create_tag(name=tag.name)
     return await tag_crud.get_tag_by_id(db_tag.id)
 

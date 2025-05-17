@@ -1290,7 +1290,7 @@ class EventsCRUD(BaseCRUD):
                 status=EventRegistrationStatus.REJECTED
             ))
 
-    async def get_recommended_events(self, user_id: uuid.UUID, limit: int = 10):
+    async def get_recommended_events(self, user_id: uuid.UUID, page: int, city_id: uuid.UUID | None = None,  page_size: int = 10):
 
         # Подзапрос: избранные пользователем события
         favorite_event_ids_select = (
@@ -1350,10 +1350,14 @@ class EventsCRUD(BaseCRUD):
             select(Event, weighted_score_expr.label("weighted_score"))
             .where(~Event.id.in_(favorite_event_ids_select), Event.is_passed == False)
             .order_by(nulls_last(weighted_score_expr.desc()))
-            .limit(limit)
-        )
 
-        query = query.options(
+        )
+        if city_id:
+            query = query.where(Event.city_id == city_id)
+
+        end = page_size * page
+        start = end - page_size
+        query = query.slice(start, end).options(
             *self.get_load_event_relations()
         )
 

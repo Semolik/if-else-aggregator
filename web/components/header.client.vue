@@ -270,11 +270,12 @@ onMounted(() => {
                                     close();
                                 }
                             },
-                            onMessage: (message) => {
-                                const data = JSON.parse(message.data);
+                            onMessage: (message, event) => {
+                                const data = JSON.parse(event.data);
                                 notifications.value.unshift(data);
                                 hasUnreadNotifications.value = true;
                             },
+                            heartbeat: true,
                         }
                     );
 
