@@ -1,13 +1,10 @@
 <template>
     <div class="main">
-        <div
-            :class="[
-                'map_block',
-                { 'not-selected': !selectedCity },
-                { listView },
-            ]"
-            ref="map_block"
-        >
+        <div :class="[
+            'map_block',
+            { 'not-selected': !selectedCity },
+            { listView },
+        ]" ref="map_block">
             <div class="not-selected-overlay" v-if="!selectedCity">
                 <div class="not-selected-text">
                     Выберите город, чтобы увидеть мероприятия
@@ -17,78 +14,50 @@
                 <span>Мероприятия в городе </span>{{ selectedCity?.name }}
             </div>
             <div class="view-toggle-container" v-if="selectedCity">
-                <USwitch
-                    color="neutral"
-                    label="Показать списком"
-                    v-model="listView"
-                />
+                <USwitch color="neutral" label="Показать списком" v-model="listView" />
             </div>
-            <LMap
-                v-if="width && !listView && mounted"
-                ref="map"
-                class="leaflet-wrapper"
-                :zoom="13"
-                :center="
-                    selectedCity
-                        ? [
-                              selectedCity.coordinates.latitude,
-                              selectedCity.coordinates.longitude,
-                          ]
-                        : [55.7558, 37.6173]
-                "
-                :use-global-leaflet="true"
-                @ready="onMapReady"
-                :key="selectedCity ? selectedCity.id : 'default'"
-                @moveend="onMove"
-            >
-                <LTileLayer
-                    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            <LMap v-if="width && !listView && mounted" ref="map" class="leaflet-wrapper" :zoom="13" :center="selectedCity
+                ? [
+                    selectedCity.coordinates.latitude,
+                    selectedCity.coordinates.longitude,
+                ]
+                : [55.7558, 37.6173]
+                " :use-global-leaflet="true" @ready="onMapReady" :key="selectedCity ? selectedCity.id : 'default'"
+                @moveend="onMove">
+                <LTileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                     attribution='&amp;copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors'
-                    layer-type="base"
-                    name="OpenStreetMap"
-                />
+                    layer-type="base" name="OpenStreetMap" />
             </LMap>
             <div class="list-view" v-if="listView">
                 <div class="list-view-content">
-                    <nuxt-link
-                        :to="{
-                            name: routesNames.eventsEventId,
-                            params: {
-                                event_id: event.id,
-                            },
-                        }"
-                        v-for="event in events"
-                        :key="event.id"
-                        class="event-item"
-                    >
+                    <nuxt-link :to="{
+                        name: routesNames.eventsEventId,
+                        params: {
+                            event_id: event.id,
+                        },
+                    }" v-for="event in events" :key="event.id" class="event-item">
+                        <div v-if="event.use_marking" class="is-marking"></div>
                         <div class="event-name">
                             {{ event.name }}
                         </div>
                         <div class="tags">
-                            <div
-                                :class="[
-                                    'tag format',
-                                    { online: event.online },
-                                ]"
-                            >
+                            <div :class="[
+                                'tag format',
+                                { online: event.online },
+                            ]">
                                 {{ event.online ? "Онлайн" : "Оффлайн" }}
                             </div>
-                            <div
-                                :to="{
-                                    name: routesNames.tagsTagId,
-                                    params: {
-                                        tag_id: tag.id,
-                                    },
-                                }"
-                                :class="[
-                                    'tag',
-                                    {
-                                        is_favorite: tag.is_favorite,
-                                    },
-                                ]"
-                                v-for="tag in event.tags"
-                                :key="tag.id"
-                            >
+                            <div :to="{
+                                name: routesNames.tagsTagId,
+                                params: {
+                                    tag_id: tag.id,
+                                },
+                            }" :class="[
+                                'tag',
+                                {
+                                    is_favorite: tag.is_favorite,
+                                },
+                            ]" v-for="tag in event.tags" :key="tag.id">
                                 {{ tag.name }}
                             </div>
                             <div class="tag">
@@ -102,32 +71,22 @@
                 </div>
             </div>
         </div>
-        <UModal
-            v-model:open="showPopup"
-            title="Информация о мероприятии"
-            :ui="{
-                content:
-                    'top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100vw-2rem)] max-w-lg max-h-[calc(90dvh-2rem)] sm:max-h-[calc(90dvh-4rem)] rounded-lg shadow-lg ring ring-(--ui-border) max-w-[400px]',
-            }"
-        >
+        <UModal v-model:open="showPopup" title="Информация о мероприятии" :ui="{
+            content:
+                'top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100vw-2rem)] max-w-lg max-h-[calc(90dvh-2rem)] sm:max-h-[calc(90dvh-4rem)] rounded-lg shadow-lg ring ring-(--ui-border) max-w-[400px]',
+        }">
             <template #body>
                 <div class="event-info">
                     <template v-if="currentEvent">
-                        <img
-                            :src="currentEvent.preview_image"
-                            :alt="currentEvent.name"
-                            class="image"
-                        />
+                        <img :src="currentEvent.preview_image" :alt="currentEvent.name" class="image" />
 
                         <div class="popup-header">
                             <div class="name">{{ currentEvent.name }}</div>
                             <div class="tags">
-                                <div
-                                    :class="[
-                                        'tag format',
-                                        { online: currentEvent.online },
-                                    ]"
-                                >
+                                <div :class="[
+                                    'tag format',
+                                    { online: currentEvent.online },
+                                ]">
                                     {{
                                         currentEvent.online
                                             ? "Онлайн"
@@ -137,23 +96,17 @@
                                 <div class="tag">
                                     {{ getDateString(currentEvent) }}
                                 </div>
-                                <nuxt-link
-                                    :class="[
-                                        'tag',
-                                        {
-                                            is_favorite: tag.is_favorite,
-                                        },
-                                    ]"
-                                    v-for="tag in currentEvent.tags"
-                                    :key="tag.id"
-                                    @click="closePopup"
-                                    :to="{
-                                        name: routesNames.tagsTagId,
-                                        params: {
-                                            tag_id: tag.id,
-                                        },
-                                    }"
-                                >
+                                <nuxt-link :class="[
+                                    'tag',
+                                    {
+                                        is_favorite: tag.is_favorite,
+                                    },
+                                ]" v-for="tag in currentEvent.tags" :key="tag.id" @click="closePopup" :to="{
+                                    name: routesNames.tagsTagId,
+                                    params: {
+                                        tag_id: tag.id,
+                                    },
+                                }">
                                     {{ tag.name }}
                                 </nuxt-link>
                             </div>
@@ -164,17 +117,12 @@
                                 {{ currentEvent.location }}
                             </p>
                         </div>
-                        <app-button
-                            class="event-button"
-                            active
-                            :to="{
-                                name: routesNames.eventsEventId,
-                                params: {
-                                    event_id: currentEvent.id,
-                                },
-                            }"
-                            @click="closePopup"
-                        >
+                        <app-button class="event-button" active :to="{
+                            name: routesNames.eventsEventId,
+                            params: {
+                                event_id: currentEvent.id,
+                            },
+                        }" @click="closePopup">
                             Открыть
                         </app-button>
                     </template>
@@ -223,16 +171,16 @@ const getPointsClusterGroup = (events) => {
             event.coordinates
                 ? [event.coordinates.latitude, event.coordinates.longitude]
                 : [
-                      event.city.coordinates.latitude,
-                      event.city.coordinates.longitude,
-                  ],
+                    event.city.coordinates.latitude,
+                    event.city.coordinates.longitude,
+                ],
 
             {
                 icon: event.use_marking
                     ? createAnimatedMarkerIcon()
                     : event.tags.some((tag) => tag.is_favorite)
-                      ? createColoredMarkerIcon("blue")
-                      : createColoredMarkerIcon("red"),
+                        ? createColoredMarkerIcon("blue")
+                        : createColoredMarkerIcon("red"),
             }
         );
 
@@ -343,18 +291,23 @@ function closePopup() {
         isolation: isolate;
         width: 100%;
         min-height: 200px;
+
         .leaflet-wrapper {
             @include md(true) {
                 aspect-ratio: 1;
             }
+
             @include md {
                 min-height: 500px;
             }
         }
+
         &.listView {
             height: v-bind(mapHeightString);
+
             @include sm(true) {
                 height: 70vh;
+
                 .leaflet-wrapper {
                     aspect-ratio: none;
                 }
@@ -363,6 +316,7 @@ function closePopup() {
             .list-view-label {
                 display: block;
             }
+
             .list-view {
                 max-height: 100%;
                 position: absolute;
@@ -381,10 +335,8 @@ function closePopup() {
 
                 .list-view-content {
                     display: grid;
-                    grid-template-columns: repeat(
-                        auto-fill,
-                        minmax(250px, 1fr)
-                    );
+                    grid-template-columns: repeat(auto-fill,
+                            minmax(250px, 1fr));
                     gap: 10px;
 
                     max-height: calc(100% - 10px);
@@ -392,21 +344,36 @@ function closePopup() {
 
                     margin: 5px;
                     padding: 10px;
+
                     @include md(true) {
                         padding: 5px;
                     }
 
                     .event-item {
                         display: flex;
+                        position: relative;
                         flex-direction: column;
                         gap: 5px;
                         padding: 10px;
                         border-radius: 10px;
                         border: 1px solid $text-color;
                         cursor: pointer;
+
+                        .is-marking {
+                            width: 10px;
+                            height: 10px;
+                            border-radius: 50%;
+                            background-color: black;
+                            animation: pulse 1s infinite ease-in-out;
+                            position: absolute;
+                            top: 5px;
+                            right: 5px;
+                        }
+
                         .tag {
                             padding: 0px 10px;
                             border: 1px solid transparent;
+
                             &.format {
                                 cursor: pointer;
                             }
@@ -415,16 +382,40 @@ function closePopup() {
                         &:hover {
                             background-color: $text-color;
                             color: white;
+
                             .tag {
                                 background-color: black;
                                 border-color: white;
                                 color: white;
                             }
+                            .is-marking{
+                                background-color: #00ffcc;
+                            }
+                        }
+                    }
+
+
+
+                    @keyframes pulse {
+                        0% {
+                            transform: scale(1);
+                            opacity: 0.4;
+                        }
+
+                        50% {
+                            transform: scale(1.3);
+                            opacity: 1;
+                        }
+
+                        100% {
+                            transform: scale(1);
+                            opacity: 0.4;
                         }
                     }
                 }
             }
         }
+
         .view-toggle-container {
             position: absolute;
             border: 1px solid $text-color;
@@ -436,6 +427,7 @@ function closePopup() {
             padding: 5px;
             padding-right: 10px;
         }
+
         .list-view-label {
             display: none;
             position: absolute;
@@ -451,13 +443,16 @@ function closePopup() {
                 }
             }
         }
+
         .leaflet-wrapper {
             z-index: 1;
         }
+
         &.not-selected {
             .leaflet-wrapper {
                 filter: blur(8px);
             }
+
             .not-selected-overlay {
                 position: absolute;
                 inset: 0;
@@ -466,6 +461,7 @@ function closePopup() {
                 justify-content: center;
                 align-items: center;
                 z-index: 2;
+
                 .not-selected-text {
                     color: white;
 
@@ -476,10 +472,12 @@ function closePopup() {
         }
     }
 }
+
 .tags {
     display: flex;
     flex-wrap: wrap;
     gap: 5px;
+
     .tag {
         background-color: $tertiary-bg;
         padding: 3px 10px;
@@ -498,6 +496,7 @@ function closePopup() {
             background-color: $text-color;
             color: white;
         }
+
         &.format {
             cursor: default;
             background-color: hsl(101, 100%, 60%);
@@ -510,10 +509,12 @@ function closePopup() {
         }
     }
 }
+
 .event-info {
     display: flex;
     flex-direction: column;
     gap: 10px;
+
     .image {
         aspect-ratio: 16/9;
         width: 100%;
@@ -525,11 +526,13 @@ function closePopup() {
         display: flex;
         flex-direction: column;
         gap: 5px;
+
         .name {
             font-size: 20px;
             font-weight: bold;
         }
     }
+
     .popup-body {
         p {
             margin-bottom: 10px;

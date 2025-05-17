@@ -5,14 +5,14 @@
                 <div class="flex gap-2 align-center justify-center">
                     <a
                         class="social-button telegram"
-                        :href="`https://telegram.me/share/url&text=${shareTextEncoded}`"
+                        :href="`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${shareTextEncoded}`"
                         target="_blank"
                     >
                         <Icon name="i-mdi:telegram" />
                     </a>
                     <a
                         class="social-button whatsapp"
-                        :href="`https://wa.me/?text=${shareTextEncoded}`"
+                        :href="`https://wa.me/?text=${encodeURIComponent(shareTextWhatsApp)}`"
                         target="_blank"
                     >
                         <Icon name="i-mdi:whatsapp" />
@@ -75,8 +75,11 @@ const shareText = computed(() => {
     return `${props.event.name}\n\n${props.event.description.substring(
         0,
         100
-    )}...\n\n${url.value}`;
+    )}...`;
 });
+const shareTextWhatsApp = computed(()=>{
+    return shareText.value + `\n\n${url.value}`
+})
 const shareTextEncoded = computed(() => {
     return encodeURIComponent(shareText.value);
 });

@@ -7,15 +7,12 @@
                 <div :class="['format-badge', { online: event.online }]">
                     {{ event.online ? "Онлайн" : "Офлайн" }}
                 </div>
-                <div
-                    class="rating"
-                    :class="[
-                        { good: event.rating > 4 },
-                        { bad: event.rating < 2.5 },
-                        { neutral: event.rating >= 2.5 && event.rating <= 4 },
-                        { 'not-rated': event.rating === 0 },
-                    ]"
-                >
+                <div class="rating" :class="[
+                    { good: event.rating > 4 },
+                    { bad: event.rating < 2.5 },
+                    { neutral: event.rating >= 2.5 && event.rating <= 4 },
+                    { 'not-rated': event.rating === 0 },
+                ]">
                     <Icon name="material-symbols:star" />
                     <span>
                         {{ event.rating }}
@@ -29,26 +26,19 @@
                     </div>
                 </div>
                 <template v-if="!isOrganizer">
-                    <div
-                        :class="['favorite', { active: is_favorite }]"
-                        @click.stop.prevent="toggleFavorite"
-                    >
+                    <div :class="['favorite', { active: is_favorite }]" @click.stop.prevent="toggleFavorite">
                         <div class="incons-wrapper">
-                            <Icon
-                                name="material-symbols:favorite"
-                                class="active"
-                            />
-                            <Icon
-                                name="material-symbols:favorite-outline"
-                                class="inactive"
-                            />
+                            <Icon name="material-symbols:favorite" class="active" />
+                            <Icon name="material-symbols:favorite-outline" class="inactive" />
                         </div>
                     </div>
                 </template>
             </div>
         </component>
-        <div class="event-info">
+        <div class="event-info" :data-has-marking="event.use_marking ? 'true' : null">
+
             <div class="name">
+                <div v-if="event.use_marking" class="is-marking"></div>
                 {{ event.name }}
             </div>
             <div class="line">
@@ -129,6 +119,7 @@ const tagsString = computed(() => {
     flex-direction: column;
     gap: 8px;
     cursor: pointer;
+
     .cover {
         width: 100%;
         aspect-ratio: 16 / 9;
@@ -139,12 +130,10 @@ const tagsString = computed(() => {
         .overlay {
             position: absolute;
             inset: 0;
-            background: linear-gradient(
-                0deg,
-                rgba(0, 0, 0, 0.5) 0%,
-                rgba(0, 0, 0, 0.2) 30%,
-                rgba(0, 0, 0, 0.2) 100%
-            );
+            background: linear-gradient(0deg,
+                    rgba(0, 0, 0, 0.5) 0%,
+                    rgba(0, 0, 0, 0.2) 30%,
+                    rgba(0, 0, 0, 0.2) 100%);
 
             .users-count {
                 position: absolute;
@@ -158,6 +147,7 @@ const tagsString = computed(() => {
                 padding: 2px 10px;
                 border-radius: 8px;
             }
+
             .rating {
                 position: absolute;
                 bottom: 10px;
@@ -175,12 +165,15 @@ const tagsString = computed(() => {
                 &.good {
                     background-color: hsl(101, 100%, 60%);
                 }
+
                 &.bad {
                     background-color: hsl(0, 100%, 60%);
                 }
+
                 &.neutral {
                     background-color: $accent-warning;
                 }
+
                 &.not-rated {
                     background-color: white;
                     color: $text-color;
@@ -220,14 +213,17 @@ const tagsString = computed(() => {
                     .active {
                         opacity: 1;
                     }
+
                     .inactive {
                         opacity: 0;
                     }
                 }
+
                 &:not(.active) .incons-wrapper {
                     .active {
                         opacity: 0;
                     }
+
                     .inactive {
                         opacity: 1;
                     }
@@ -240,6 +236,7 @@ const tagsString = computed(() => {
                     justify-content: center;
                     align-items: center;
                     position: relative;
+
                     .inactive,
                     .active {
                         position: absolute;
@@ -252,6 +249,7 @@ const tagsString = computed(() => {
                     }
                 }
             }
+
             .views-count {
                 position: absolute;
                 display: flex;
@@ -264,6 +262,7 @@ const tagsString = computed(() => {
                 color: #fff;
             }
         }
+
         img {
             width: 100%;
             height: 100%;
@@ -272,15 +271,18 @@ const tagsString = computed(() => {
             transition: transform 0.3s ease;
         }
     }
+
     .cover:hover img {
         transform: scale(1.04);
     }
+
     .event-info {
         display: flex;
         flex-direction: column;
         padding-left: 8px;
 
         .name {
+            position: relative;
             font-size: 16px;
             font-weight: 600;
             color: $text-color;
@@ -288,6 +290,8 @@ const tagsString = computed(() => {
             overflow: hidden;
             white-space: nowrap;
         }
+
+
 
         .line {
             display: flex;
@@ -306,6 +310,7 @@ const tagsString = computed(() => {
                 color: $text-color-tertiary;
                 text-overflow: ellipsis;
             }
+
             .tags {
                 color: $text-color-secondary;
                 font-weight: 600;
@@ -313,6 +318,41 @@ const tagsString = computed(() => {
                 overflow: hidden;
                 white-space: nowrap;
             }
+        }
+
+        .is-marking {
+            position: absolute;
+            left: 4px;
+            top: 7px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            
+            animation: pulse 1s infinite;
+        }
+    }
+
+    .event-info[data-has-marking] .name {
+        padding-left: 15px;
+    }
+
+    @keyframes pulse {
+        0% {
+            transform: scale(0.7);
+            background-color: #00ffcc;
+            opacity: 0.4;
+        }
+
+        50% {
+            transform: scale(1);
+            background: black;
+            opacity: 1;
+        }
+
+        100% {
+            transform: scale(0.7);
+            background-color: #00ffcc;
+            opacity: 0.4;
         }
     }
 }

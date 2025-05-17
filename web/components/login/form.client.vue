@@ -74,7 +74,7 @@
                 style="min-height: 44px"
                 outline
                 active
-                @click="forgotPasswordModalOpen = true"
+                @click="openForgotPasswordModal"
             >
                 Забыли пароль?
             </app-button>
@@ -88,9 +88,10 @@
                         type="text"
                         placeholder="Введите email"
                         label="Email"
+                        :error="!forgotPasswordEmail || !email_regex.test(forgotPasswordEmail)"
                     />
                     <app-button
-                        :active="login.length > 0"
+                        :active="!!forgotPasswordEmail && email_regex.test(forgotPasswordEmail)"
                         @click="forgotPasswordRequest"
                         style="min-height: 44px"
                     >
@@ -293,6 +294,10 @@ const MfaCodeResend = async () => {
         $toast.error(HandleOpenApiError(e).message);
         return;
     }
+};
+const openForgotPasswordModal = () => {
+    forgotPasswordEmail.value = ""; // Очищаем поле
+    forgotPasswordModalOpen.value = true;
 };
 </script>
 <style lang="scss" scoped>
