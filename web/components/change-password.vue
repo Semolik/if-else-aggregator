@@ -11,11 +11,12 @@
             label="Подтверждение пароля"
             white
             v-model="confirmPassword"
-        /><password-strength
+            type="password"
+        />
+        <password-strength
             :password="newPassword"
             v-model:password-is-valid="passwordIsValid"
         />
-
         <app-button :active="formChangedAndValid" @click="saveChanges">
             Сохранить
         </app-button>
