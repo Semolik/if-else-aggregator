@@ -217,7 +217,8 @@ class EventsCRUD(BaseCRUD):
                         (Event.coordinates != None, Event.coordinates),
                         (Event.coordinates == None, City.coordinates)
                     )
-                )
+                ),
+                Event.is_passed == False
             ).order_by(desc(Event.order), desc(Event.start_date))
 
             query = query.options(
