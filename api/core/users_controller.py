@@ -4,7 +4,7 @@ from os import getenv
 import random
 from fastapi_users.authentication import CookieTransport
 from pydantic import BaseModel
-from fastapi_users.jwt import generate_jwt
+from fastapi_users.jwt import generate_jwt, decode_jwt
 from cruds.mfa_crud import MFACRUD
 from core.authenticator import CustomAuthenticator
 from schemas.users import UserCreate, UserCreateSuperuser
@@ -18,7 +18,8 @@ from fastapi_users.authentication import (
     AuthenticationBackend,
     JWTStrategy,
 )
-from fastapi_users.exceptions import UserAlreadyExists, UserInactive
+import jwt
+from fastapi_users.exceptions import UserAlreadyExists, UserInactive, InvalidID, InvalidResetPasswordToken
 from fastapi_users.db import SQLAlchemyUserDatabase
 from models.user_models import User, UserRole
 from mail.conf import conf
@@ -63,6 +64,47 @@ class UserManager(UUIDIDMixin, BaseUserManager[User, uuid.UUID]):
             self.reset_password_token_lifetime_seconds,
         )
         await self.on_after_forgot_password(user, token, request)
+
+    async def reset_password(
+        self, token: str, password: str, request: Optional[Request] = None
+    ):
+
+        try:
+            data = decode_jwt(
+                token,
+                self.reset_password_token_secret,
+                [self.reset_password_token_audience],
+            )
+        except jwt.PyJWTError:
+            raise InvalidResetPasswordToken()
+
+        try:
+            user_id = data["sub"]
+            password_fingerprint = data["password_fgpt"]
+        except KeyError:
+            raise InvalidResetPasswordToken()
+
+        try:
+            parsed_id = self.parse_id(user_id)
+        except InvalidID:
+            raise InvalidResetPasswordToken()
+
+        user = await self.get(parsed_id)
+        if user.hashed_password:
+            valid_password_fingerprint, _ = self.password_helper.verify_and_update(
+                user.hashed_password, password_fingerprint
+            )
+            if not valid_password_fingerprint:
+                raise InvalidResetPasswordToken()
+
+        if not user.is_active:
+            raise UserInactive()
+
+        updated_user = await self._update(user, {"password": password})
+
+        await self.on_after_reset_password(user, request)
+
+        return updated_user
 
     async def authenticate(self, *args, not_send_2fa=False, **kwargs) -> Optional[User]:
         user = await super().authenticate(*args, **kwargs)
