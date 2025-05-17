@@ -40,7 +40,7 @@ const props = defineProps({
     },
 });
 const emit = defineEmits(["deleted", "update:open"]);
-const deleteEventRegistrationModalOpened = ref(false);
+
 const open = computed({
     get: () => props.open,
     set: (value) => {

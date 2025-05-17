@@ -5,10 +5,10 @@
 import type { EventInvitationRead } from '../models/EventInvitationRead';
 import type { EventSessionRead } from '../models/EventSessionRead';
 import type { EventSessionRegistration } from '../models/EventSessionRegistration';
+import type { EventSessionRegistrationFull } from '../models/EventSessionRegistrationFull';
 import type { EventSessionStats } from '../models/EventSessionStats';
 import type { EventSessionUpdate } from '../models/EventSessionUpdate';
 import type { EventSessionWithStatus } from '../models/EventSessionWithStatus';
-import type { UserReadShortRegistration } from '../models/UserReadShortRegistration';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import { OpenAPI } from '../core/OpenAPI';
 import { request as __request } from '../core/request';
@@ -194,30 +194,39 @@ export class EventsSessionsService {
         });
     }
     /**
-     * Search Friends For Session Invite
+     * Get My Event Session Registration
      * @param sessionId
-     * @param queryString
-     * @param page
-     * @param appendNotRegisteredFriends
-     * @returns UserReadShortRegistration Successful Response
+     * @returns any Successful Response
      * @throws ApiError
      */
-    public static searchFriendsForSessionInviteEventsSessionsSessionIdRegistrationsFriendsGet(
+    public static getMyEventSessionRegistrationEventsSessionsSessionIdRegistrationsMeGet(
         sessionId: string,
-        queryString?: string,
-        page: number = 1,
-        appendNotRegisteredFriends: boolean = false,
-    ): CancelablePromise<Array<UserReadShortRegistration>> {
+    ): CancelablePromise<(EventSessionRegistrationFull | null)> {
         return __request(OpenAPI, {
             method: 'GET',
-            url: '/events/sessions/{session_id}/registrations/friends',
+            url: '/events/sessions/{session_id}/registrations/me',
             path: {
                 'session_id': sessionId,
             },
-            query: {
-                'query_string': queryString,
-                'page': page,
-                'append_not_registered_friends': appendNotRegisteredFriends,
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Reject Pending Event Session Registration
+     * @param sessionId
+     * @returns void
+     * @throws ApiError
+     */
+    public static rejectPendingEventSessionRegistrationEventsSessionsSessionIdRegistrationsRejectPendingPost(
+        sessionId: string,
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/events/sessions/{session_id}/registrations/reject-pending',
+            path: {
+                'session_id': sessionId,
             },
             errors: {
                 422: `Validation Error`,

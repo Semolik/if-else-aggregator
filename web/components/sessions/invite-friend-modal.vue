@@ -2,7 +2,7 @@
     <UModal
         v-model:open="userModalOpened"
         :ui="{ content: contentInviteFriendClass }"
-        title="Участники мероприятия"
+        title="Пригласить друга"
     >
         <template #body>
             <div
@@ -17,7 +17,7 @@
                     ref="scrollContainer"
                     v-auto-animate
                 >
-                    <nuxt-link
+                    <div
                         :to="{
                             name: routesNames.usersId,
                             params: { id: user.id },
@@ -32,7 +32,22 @@
                                 {{ user.name }}
                             </div>
                         </div>
-                    </nuxt-link>
+                        <div
+                            v-if="!user.is_registered"
+                            :class="[
+                                'invite-button',
+                                { invited: user.invitation_id },
+                            ]"
+                            @click="() => toggleInviteFriend(user)"
+                        >
+                            {{
+                                user.invitation_id ? "Приглашен" : "Пригласить"
+                            }}
+                        </div>
+                        <div v-else class="invite-button invited">
+                            Зарегистрирован
+                        </div>
+                    </div>
 
                     <div
                         class="text-md text-gray-500 text-center h-full flex items-center justify-center"
@@ -47,7 +62,11 @@
 </template>
 <script setup>
 import { routesNames } from "@typed-router";
-import { EventsSessionsService } from "~/client";
+import {
+    UsersService,
+    EventInvitationsService,
+    EventsSessionsService,
+} from "~/client";
 const appConfig = useAppConfig();
 const modalUi = appConfig.ui;
 const contentInviteFriendClass =
@@ -73,17 +92,37 @@ const hasMore = ref(true);
 const isLoading = ref(false);
 const page = ref(1);
 const resetedState = ref(false);
+const toggleInviteFriend = async (user) => {
+    if (user.invitation_id) {
+        await EventInvitationsService.deleteEventInvitationEventsInvitationsEventInvitationIdDelete(
+            user.invitation_id
+        );
+        var invitation_id = null;
+    } else {
+        let invitation =
+            await EventsSessionsService.createEventInvitationEventsSessionsSessionIdInvitationsPost(
+                props.sessionId,
+                user.id
+            );
+        var invitation_id = invitation.id;
+    }
+    searchUsers.value = searchUsers.value.map((u) => {
+        if (u.id === user.id) {
+            u.invitation_id = invitation_id;
+        }
+        return u;
+    });
+};
 const loadMore = async (replace) => {
     if (!hasMore.value || isLoading.value) return;
 
     try {
         isLoading.value = true;
         const data =
-            await EventsSessionsService.searchFriendsForSessionInviteEventsSessionsSessionIdRegistrationsFriendsGet(
+            await UsersService.getFriendsSessionStatusUsersFriendsSessionStatusSessionIdGet(
                 props.sessionId,
                 searchUserName.value,
-                page.value,
-                true
+                page.value
             );
 
         if (!data || data.length === 0) {
@@ -160,6 +199,27 @@ watch(searchUserName, (newValue) => {
             text-overflow: ellipsis;
 
             display: block;
+        }
+    }
+    .invite-button {
+        font-size: 14px;
+        color: white;
+        margin-left: auto;
+        cursor: pointer;
+        padding: 3px 10px;
+        background-color: $text-color;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        white-space: nowrap;
+
+        &:hover {
+            background-color: $text-color-secondary;
+        }
+
+        &.invited {
+            background-color: transparent;
+            color: $text-color-secondary;
+            border-color: $text-color-secondary;
         }
     }
 }

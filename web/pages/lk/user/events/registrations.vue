@@ -33,18 +33,19 @@
                 >
                     <template #top>
                         <div class="session-info">
-                            <div class="time">
+                            <div class="text-sm">
                                 {{ getDate(registration.session.start_date) }},
                                 {{ getTime(registration.session.start_date) }}
                             </div>
                             <UBadge
                                 :color="statuses[registration.status].color"
+                                class="whitespace-nowrap"
                             >
                                 {{ statuses[registration.status].text }}
                             </UBadge>
                         </div>
                     </template>
-                    <template #bottom>
+                    <template #bottom v-if="!registration.session.is_passed">
                         <app-button
                             active
                             @click="

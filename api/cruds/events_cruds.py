@@ -880,10 +880,48 @@ class EventsCRUD(BaseCRUD):
         event_registration.status = status
         return await self.update(event_registration)
 
-    async def get_event_session_registered_friends(self, session_id: uuid.UUID, user_id: uuid.UUID, page: int = 1, query_string: str = None, page_size: int = 10, append_not_registered_friends: bool = False):
-        # ! not implemented
+    async def get_event_session_registered_friends(
+        self,
+        session_id: uuid.UUID,
+        user_id: uuid.UUID,
+        page: int = 1,
+        query_string: str = None,
+        page_size: int = 10
+    ):
         end = page * page_size
         start = end - page_size
+        with self.db.no_autoflush:
+            is_registered_subquery = select(func.count(EventRegistration.id)).where(
+                EventRegistration.session_id == session_id,
+                EventRegistration.user_id == User.id
+            ).correlate(User).scalar_subquery()
+            invitation_id = select(EventInvitation.id).where(
+                EventInvitation.session_id == session_id,
+                EventInvitation.to_user_id == User.id
+            ).correlate(User)
+            query = select(
+                *[getattr(User, col.name).label(col.name)
+                  for col in User.__table__.columns],
+                is_registered_subquery.label("is_registered"),
+                invitation_id.label("invitation_id")
+            ).select_from(User).join(
+                FriendRelation,
+                self._get_friends_join_condition(user_id)
+            ).outerjoin(
+                EventRegistration,
+                (EventRegistration.user_id == User.id) &
+                (EventRegistration.session_id == session_id)
+            ).where(
+                User.id != user_id
+            )
+            if query_string:
+                query = query.where(
+                    User.name.ilike(f'%{query_string}%')
+                )
+            query = query.order_by(
+                is_registered_subquery.desc(), User.name).slice(start, end)
+            result = await self.db.execute(query)
+            return result.all()
 
     async def get_event_sessions_out_of_range(
         self,
@@ -994,7 +1032,7 @@ class EventsCRUD(BaseCRUD):
 
     def _get_friends_join_condition(self, user_id: uuid.UUID):
 
-        return or_(
+        return and_(or_(
             and_(
                 FriendRelation.friend_user_id == user_id,
                 FriendRelation.user_id == User.id
@@ -1002,8 +1040,8 @@ class EventsCRUD(BaseCRUD):
             and_(
                 FriendRelation.friend_user_id == User.id,
                 FriendRelation.user_id == user_id
-            )
-        )
+            ),
+        ), FriendRelation.accepted == True)
 
     async def get_event_registrations_friends_count(
         self,
@@ -1228,3 +1266,15 @@ class EventsCRUD(BaseCRUD):
             )
             result = await self.db.execute(query)
             return result.scalars().first()
+
+    async def reject_pending_event_session_registrations(
+        self,
+        session_id: uuid.UUID
+    ) -> None:
+        with self.db.no_autoflush:
+            await self.db.execute(update(EventRegistration).where(
+                EventRegistration.session_id == session_id,
+                EventRegistration.status == EventRegistrationStatus.PENDING
+            ).values(
+                status=EventRegistrationStatus.REJECTED
+            ))

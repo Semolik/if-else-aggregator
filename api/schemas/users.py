@@ -56,6 +56,7 @@ class UserReadShort(BaseUserFields):
 
 class UserReadShortRegistration(UserReadShort):
     is_registered: bool
+    invitation_id: uuid.UUID | None
 
 
 class EventUser(UserReadShort):

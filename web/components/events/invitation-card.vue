@@ -1,10 +1,10 @@
 <template>
     <events-card
-        :event="invitation.event"
+        :event="invitation.session.event"
         :to="{
             name: routesNames.eventsEventId,
             params: {
-                event_id: invitation.event.id,
+                event_id: invitation.session.event.id,
             },
         }"
         coverAsLink
@@ -60,7 +60,7 @@
 </template>
 <script setup>
 import { routesNames } from "@typed-router";
-import { EventInvitationsService } from "~/client";
+import { EventInvitationsService, EventsSessionsService } from "~/client";
 const { invitation, incoming } = defineProps({
     invitation: {
         type: Object,
@@ -99,8 +99,8 @@ watch(removed, async (value) => {
                 );
             } else {
                 invitation_id.value = (
-                    await EventInvitationsService.createEventInvitationEventsInvitationsPost(
-                        invitation.event.id,
+                    await EventsSessionsService.createEventInvitationEventsSessionsSessionIdInvitationsPost(
+                        invitation.session.id,
                         invitation.to_user.id
                     )
                 ).id;

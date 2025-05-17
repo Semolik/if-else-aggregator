@@ -1,83 +1,24 @@
 <template>
     <div class="event-page">
-        <events-friend-sessions-modal
+        <events-friends-sessions-modal
             v-model:open="friendsRegistrationsModalOpened"
             :sessions="friendsSessions"
             :event="event"
             v-if="friendsSessions.length > 0 && event.periodic"
         />
-        <events-friend-sessions-modal-session-modal
+        <events-friends-session-modal
             v-model:open="friendsRegistrationsModalOpened"
             :session="friendsSessions[0]"
             :event="event"
             v-if="friendsSessions.length > 0 && !event.periodic"
         />
         <events-share-modal v-model:open="shareModalOpen" :event="event" />
-        <UModal
+        <sessions-invite-friend-modal
             v-model:open="inviteFriendModalOpened"
-            title="Пригласить друга"
-            :ui="{ content: contentInviteFriendClass }"
-        >
-            <template #body>
-                <div
-                    :class="[
-                        'flex flex-col gap-2',
-                        { 'h-full': searchFriends.length === 0 },
-                    ]"
-                >
-                    <app-input
-                        v-model="inviteFriendName"
-                        placeholder="Введите имя"
-                    />
-                    <div
-                        :class="[
-                            'flex flex-col gap-2',
-                            { 'h-full': searchFriends.length === 0 },
-                        ]"
-                    >
-                        <div
-                            class="item"
-                            v-for="friend in searchFriends"
-                            :key="friend.id"
-                        >
-                            <UAvatar
-                                :src="friend.image"
-                                :alt="friend.name"
-                                size="lg"
-                            />
-                            <div class="user-item-info">
-                                <div class="name">
-                                    {{ friend.name }}
-                                </div>
-                            </div>
-                            <div
-                                v-if="!friend.already_interested"
-                                :class="[
-                                    'invite-button',
-                                    { invited: friend.invited },
-                                ]"
-                                @click="() => toggleInviteFriend(friend)"
-                            >
-                                {{
-                                    friend.invited ? "Приглашен" : "Пригласить"
-                                }}
-                            </div>
-                            <div v-else class="invite-button invited">
-                                Уже идет
-                            </div>
-                        </div>
-
-                        <div
-                            class="text-md text-gray-500 text-center h-full flex items-center justify-center"
-                            v-if="searchFriends.length === 0"
-                        >
-                            Ничего не найдено
-                        </div>
-                    </div>
-                </div>
-            </template>
-        </UModal>
-
+            :friends="searchFriends"
+            :session-id="sessions[0].id"
+            v-if="sessions.length"
+        />
         <events-users-modal
             v-model:open="showUsersModalOpened"
             :event-id="event.id"
@@ -87,7 +28,16 @@
             <div class="event-block-head">
                 <UBreadcrumb :items="sectionsBreadcrumb" class="breadcrumb" />
                 <div
-                    :class="['invite-friend', { disabled: event.is_passed }]"
+                    :class="[
+                        'invite-friend',
+                        {
+                            disabled:
+                                event.is_passed ||
+                                (sessions.length && !event.periodic
+                                    ? sessions[0].registration_closed
+                                    : false),
+                        },
+                    ]"
                     v-if="!event.is_passed && !event.periodic"
                     v-click-logined="inviteFriend"
                 >
@@ -184,20 +134,34 @@
                                     </nuxt-link>
                                     <template
                                         v-if="
-                                            !event.is_passed && !event.periodic
+                                            !event.is_passed &&
+                                            !event.periodic &&
+                                            sessions.length
                                         "
                                     >
                                         <app-button
                                             v-if="!sessions[0].status"
                                             v-click-logined="
-                                                () =>
-                                                    (selectedSession =
-                                                        sessions[0])
+                                                () => {
+                                                    if (
+                                                        !sessions[0]
+                                                            .registration_closed
+                                                    ) {
+                                                        selectedSession =
+                                                            sessions[0];
+                                                    }
+                                                }
                                             "
                                             class="md:!min-h-[30px] register-button"
-                                            active
+                                            :active="
+                                                !sessions[0].registration_closed
+                                            "
                                         >
-                                            Я пойду
+                                            {{
+                                                sessions[0].registration_closed
+                                                    ? "Регистрация закрыта"
+                                                    : "Зарегистрироваться"
+                                            }}
                                         </app-button>
                                         <app-button
                                             v-else
@@ -231,6 +195,7 @@
                                 @submit="updateSessionStatus"
                                 :event="event"
                                 v-model:session="selectedSession"
+                                :hide-invite-friend="!event.periodic"
                             />
                         </div>
 
@@ -335,18 +300,16 @@
             </div>
             <ExpertsBlock />
             <div class="event-info"></div>
-            <div
-                class="divider"
-                v-if="!event.is_passed && event.periodic"
-            ></div>
+            <div class="divider" v-if="event.periodic"></div>
             <div class="event-info">
                 <SessionsBlock
                     :sessions="sessions"
                     :event="event"
-                    v-if="!event.is_passed && event.periodic"
+                    v-if="event.periodic"
                     @submit="updateSessionStatus"
-                >
-                </SessionsBlock>
+                    v-model:showPassed="showPassedSessions"
+                />
+
                 <div class="location" v-if="!event.online">
                     <div class="label">Место проведения</div>
                     <div class="value">
@@ -387,15 +350,12 @@
                     />
                 </div>
             </div>
-            <div class="divider" v-if="false"></div>
 
-            <div class="event-info">
-                <review-edit-modal
-                    v-model:open="OpenReviewModal"
-                    v-model:userReview="userReview"
-                    :event_id="event.id"
-                />
-            </div>
+            <review-edit-modal
+                v-model:open="OpenReviewModal"
+                v-model:userReview="userReview"
+                :event_id="event.id"
+            />
         </div>
     </div>
 </template>
@@ -417,9 +377,7 @@ const appConfig = useAppConfig();
 const modalUi = appConfig.ui;
 
 const { event_id } = useRoute().params;
-const sessions = ref(
-    await EventService.getEventSessionsEventsEventIdSessionsGet(event_id, true)
-);
+
 const deleteEventRegistrationModalOpened = ref(false);
 const updateSessionStatus = async (session) => {
     if (session.status == EventRegistrationStatus.PENDING) {
@@ -440,6 +398,7 @@ const mounted = ref(false);
 onMounted(async () => {
     mounted.value = true;
     await EventService.createEventViewEventsEventIdViewsPost(event_id);
+    window.scrollTo(0, 0);
 });
 const reviews = ref(
     await EventService.getEventReviewsEventsEventIdReviewsGet(event_id, 1)
@@ -448,6 +407,20 @@ const userReview = ref(null);
 const friendsSessions = ref([]);
 const canEdit = ref(false);
 const event = await EventService.getEventEventsEventIdGet(event_id);
+const showPassedSessions = ref(event.is_passed ? true : false);
+const sessions = ref([]);
+watch(
+    showPassedSessions,
+    async (value) => {
+        sessions.value =
+            await EventService.getEventSessionsEventsEventIdSessionsGet(
+                event_id,
+                !value
+            );
+    },
+    { immediate: true }
+);
+
 useSeoMeta({
     title: event.name,
     meta: [
@@ -605,27 +578,6 @@ const deleteComment = (comment) => {
             display: block;
         }
     }
-
-    .invite-button {
-        font-size: 14px;
-        color: white;
-        margin-left: auto;
-        cursor: pointer;
-        padding: 3px 10px;
-        background-color: $text-color;
-        border-radius: 8px;
-        border: 1px solid transparent;
-
-        &:hover {
-            background-color: $text-color-secondary;
-        }
-
-        &.invited {
-            background-color: transparent;
-            color: $text-color-secondary;
-            border-color: $text-color-secondary;
-        }
-    }
 }
 
 .event-page {
@@ -689,6 +641,7 @@ const deleteComment = (comment) => {
                 &.disabled {
                     background-color: $accent-light;
                     color: $text-color-secondary;
+                    cursor: default;
                 }
             }
         }
@@ -1024,7 +977,7 @@ const deleteComment = (comment) => {
 
         .title-comments {
             display: flex;
-            margin-top: 20px;
+            margin-top: 10px;
             flex-direction: row;
             align-items: center;
             cursor: pointer;
@@ -1039,6 +992,7 @@ const deleteComment = (comment) => {
                 .iconify {
                     margin-left: 10px;
                     transition: 0.2s;
+                    color: red;
                 }
             }
 
@@ -1046,6 +1000,7 @@ const deleteComment = (comment) => {
                 width: 30px;
 
                 height: 30px;
+                color: $text-color;
             }
 
             .evaluate {
@@ -1065,8 +1020,9 @@ const deleteComment = (comment) => {
             }
 
             p {
-                font-size: 24px;
+                font-size: 20px;
                 font-weight: bolder;
+                color: $text-color;
             }
         }
     }

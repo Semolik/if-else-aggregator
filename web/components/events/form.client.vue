@@ -67,7 +67,6 @@
                     label="Дата начала мероприятия"
                     :type="periodic ? 'date' : 'datetime-local'"
                     white
-                    :min="localTime"
                 />
 
                 <app-input
@@ -347,6 +346,62 @@
                     </div>
                 </template>
             </UModal>
+            <UModal
+                v-model:open="approveChangesModalOpen"
+                title="Подтвердите изменения"
+                ><template #body>
+                    <div class="flex flex-col gap-4">
+                        <div>{{ approveChangesModalText }}</div>
+                        <div class="grid gap-4 grid-cols-2">
+                            <app-button
+                                red
+                                active
+                                @click="
+                                    approveChanges = true;
+                                    approveChangesModalOpen = false;
+                                    save();
+                                "
+                            >
+                                Да
+                            </app-button>
+                            <app-button
+                                active
+                                @click="approveChangesModalOpen = false"
+                            >
+                                Нет
+                            </app-button>
+                        </div>
+                    </div>
+                </template>
+            </UModal>
+            <UModal
+                v-model:open="rejectPendingRegistrationsModalOpened"
+                title="Отклонить не рассмотренные заявки?"
+            >
+                <template #body>
+                    <div class="grid gap-4 grid-cols-2">
+                        <app-button
+                            red
+                            active
+                            @click="
+                                () => {
+                                    rejectPendingRegistrations = true;
+                                    rejectPendingRegistrationsModalOpened = false;
+                                    save();
+                                }
+                            "
+                        >
+                            Да
+                        </app-button>
+                        <app-button
+                            active
+                            @click="rejectPendingRegistrations = false"
+                        >
+                            Нет
+                        </app-button>
+                    </div>
+                </template>
+            </UModal>
         </div>
     </app-form>
 </template>
@@ -396,6 +451,8 @@ const isoDateToString = (str) => {
     date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
     return date.toISOString().slice(0, 16);
 };
+const rejectPendingRegistrations = ref(null);
+const rejectPendingRegistrationsModalOpened = ref(false);
 const teleportButton = ref(null);
 const event = ref(null);
 const deleteEventModalOpen = ref(false);
@@ -436,6 +493,7 @@ watch(startDate, (value) => {
     if (new Date(value) >= new Date(endDate.value)) {
         const newEnd = new Date(new Date(value).getTime() + 3600000);
         endDate.value = isoDateToString(newEnd.getTime());
+        console.log(new Date(value) >= new Date(endDate.value));
     }
     if (periodic.value) {
         const newEnd = new Date(new Date(value).getTime() + 86400000);
@@ -680,119 +738,6 @@ const formIsChanged = computed(() => {
     }
     const set1 = new Set(selectedTags.value.map((tag) => tag.value));
     const set2 = new Set(event.value.tags.map((tag) => tag.name));
-    console.log(
-        "name",
-        name.value,
-        "!==",
-        event.value.name,
-        "=>",
-        name.value !== event.value.name
-    );
-    console.log(
-        "link",
-        link.value,
-        "!==",
-        event.value.link,
-        "=>",
-        link.value !== event.value.link
-    );
-    console.log(
-        "description",
-        description.value,
-        "!==",
-        event.value.description,
-        "=>",
-        description.value !== event.value.description
-    );
-    console.log(
-        "startDate",
-        startDate.value,
-        "!==",
-        event.value.start_date,
-        "=>",
-        startDate.value !== event.value.start_date
-    );
-    console.log(
-        "endDate",
-        endDate.value,
-        "!==",
-        event.value.end_date,
-        "=>",
-        endDate.value !== event.value.end_date
-    );
-    console.log(
-        "periodic",
-        periodic.value,
-        "!==",
-        event.value.periodic,
-        "=>",
-        periodic.value !== event.value.periodic
-    );
-    console.log(
-        "order",
-        order.value,
-        "!==",
-        event.value.order,
-        "=>",
-        order.value !== event.value.order
-    );
-    console.log(
-        "selectedFormat",
-        selectedFormat.value,
-        "!==",
-        event.value.online ? "online" : "offline",
-        "=>",
-        selectedFormat.value !== (event.value.online ? "online" : "offline")
-    );
-    console.log(
-        "selectedCity",
-        selectedCity.value?.value,
-        "!==",
-        event.value.city?.id,
-        "=>",
-        selectedCity.value?.value !== event.value.city?.id
-    );
-    console.log(
-        "latitude",
-        selectedLocation.value?.value.latitude,
-        "!==",
-        event.value.coordinates?.latitude,
-        "=>",
-        selectedLocation.value?.value.latitude !==
-            event.value.coordinates?.latitude
-    );
-    console.log(
-        "longitude",
-        selectedLocation.value?.value.longitude,
-        "!==",
-        event.value.coordinates?.longitude,
-        "=>",
-        selectedLocation.value?.value.longitude !==
-            event.value.coordinates?.longitude
-    );
-    console.log("tags changed:", !areSetsEqual(set1, set2));
-    console.log("blobImage.value exists:", !!blobImage.value);
-    console.log(
-        "category_id",
-        category_id.value.value,
-        "!==",
-        event.value.category_id,
-        "=>",
-        category_id.value.value !== event.value.category_id
-    );
-    console.log(
-        "use_marking",
-        use_marking.value,
-        "!==",
-        event.value.use_marking,
-        "=>",
-        use_marking.value !== event.value.use_marking
-    );
-    console.log(
-        "files present but no detail image:",
-        files.value.length > 0 && !event.value.detail_image
-    );
-    console.log("deleteDetailImage.value:", deleteDetailImage.value);
 
     return !!(
         name.value !== event.value.name ||
@@ -818,6 +763,7 @@ const formIsChanged = computed(() => {
             registrationClosed.value !== session.value.registration_closed)
     );
 });
+
 const isRequireApproveChanges = computedAsync(async () => {
     if (event.value.periodic !== periodic.value) {
         approveChangesModalText.value = `Вы изменили тип мероприятия ${
@@ -1021,6 +967,23 @@ const save = async () => {
     if (isRequireApproveChanges.value && !approveChanges.value) {
         approveChangesModalOpen.value = true;
         return;
+    }
+    if (
+        session.value &&
+        !session.value.registration_closed &&
+        session.value.registration_closed !== registrationClosed.value &&
+        rejectPendingRegistrations.value == null
+    ) {
+        rejectPendingRegistrationsModalOpened.value = true;
+        return;
+    }
+    if (rejectPendingRegistrations.value !== null) {
+        if (rejectPendingRegistrations.value) {
+            await EventsSessionsService.rejectPendingEventSessionRegistrationEventsSessionsSessionIdRegistrationsRejectPendingPost(
+                session.value.id
+            );
+        }
+        rejectPendingRegistrations.value = null;
     }
     if (approveChanges.value) {
         approveChangesModalOpen.value = false;

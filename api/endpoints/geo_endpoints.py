@@ -116,6 +116,7 @@ def coordinates_to_address(
 ):
     data = geocoder_yandex_request(
         query_string=f"{longitude},{latitude}",
+        kind=None
     )
     return GeoDecoderResult(
         name=data['response']['GeoObjectCollection']['featureMember'][0]['GeoObject']['metaDataProperty']['GeocoderMetaData']['text'],

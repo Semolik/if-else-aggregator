@@ -1,6 +1,27 @@
 <template>
     <div class="sessions-block">
-        <div class="title">Выберите дату и время</div>
+        <div class="flex sm:justify-between items-center flex-row gap-2">
+            <div class="title">
+                {{
+                    event.is_passed
+                        ? "Даты проведения мероприятия"
+                        : "Выберите дату и время"
+                }}
+            </div>
+            <div class="flex gap-2 items-center">
+                <div class="text-sm hidden sm:block">Показать прошедшие</div>
+                <Icon
+                    name="material-symbols:calendar-clock"
+                    size="25"
+                    class="block sm:!hidden"
+                />
+                <USwitch
+                    :checked="event.is_passed"
+                    color="neutral"
+                    v-model="showPassed"
+                />
+            </div>
+        </div>
         <div class="days" v-auto-animate>
             <div class="day" v-for="(day, dayKey) in sessionsByDay">
                 <div class="text-xs text-[#929292]">
@@ -11,14 +32,25 @@
                 </div>
                 <div class="sessions">
                     <div
-                        v-click-logined="() => showSessionModal(session.id)"
-                        :class="['session', session.status]"
+                        v-click-logined="
+                            () => {
+                                if (session.is_passed) {
+                                    return;
+                                }
+                                showSessionModal(session.id);
+                            }
+                        "
+                        :key="session.id"
+                        :class="[
+                            'session',
+                            session.is_passed ? '' : session.status,
+                            { disabled: session.is_passed },
+                        ]"
                         v-for="session in day.sessions"
                     >
                         {{ getTime(session.start_date) }}
                     </div>
                 </div>
-                <div class="hr"></div>
             </div>
         </div>
     </div>
@@ -50,7 +82,7 @@
 </template>
 <script setup>
 const selectedSession = ref(null);
-const emit = defineEmits(["submit"]);
+const emit = defineEmits(["submit", "update:showPassed"]);
 const props = defineProps({
     sessions: {
         type: Array,
@@ -60,6 +92,14 @@ const props = defineProps({
         type: Object,
         required: true,
     },
+    showPassed: {
+        type: Boolean,
+        default: false,
+    },
+});
+const showPassed = computed({
+    get: () => props.showPassed,
+    set: (value) => emit("update:showPassed", value),
 });
 const sessionsByDay = computed(() => groupSessions(props.sessions));
 const canceledSession = ref(null);
@@ -97,34 +137,42 @@ function groupSessions(sessions) {
 const showSessionModal = (session_id) => {
     selectedSession.value = props.sessions.find((s) => s.id === session_id);
 };
-// Вспомогательная функция для расчёта временного интервала
+
 function calculateTimeDifference(currentDate, targetDate) {
     const diffMs = targetDate - currentDate;
-    const diffSecs = Math.floor(diffMs / 1000);
+    const absDiffMs = Math.abs(diffMs);
+    const diffSecs = Math.floor(absDiffMs / 1000);
     const diffMins = Math.floor(diffSecs / 60);
     const diffHours = Math.floor(diffMins / 60);
     const diffDays = Math.floor(diffHours / 24);
     const diffWeeks = Math.floor(diffDays / 7);
-    const diffMonths = Math.floor(diffDays / 30); // Приблизительно
+    const diffMonths = Math.floor(diffDays / 30);
+    const diffYears = Math.floor(diffMonths / 12);
 
-    if (diffMs <= 0) {
-        return "Сейчас или прошло";
+    const isPast = diffMs < 0;
+
+    if (absDiffMs < 60 * 1000) {
+        return isPast ? "Только что прошло" : "Сейчас";
     } else if (diffHours < 24) {
-        return `Через ${diffHours} ч`;
+        return isPast ? `${diffHours} ч назад` : `Через ${diffHours} ч`;
     } else if (diffDays === 1) {
-        return "Завтра";
+        return isPast ? "Вчера" : "Завтра";
     } else if (diffDays < 7) {
-        return `Через ${diffDays} дней`;
+        return isPast ? `${diffDays} дней назад` : `Через ${diffDays} дней`;
     } else if (diffWeeks === 1) {
-        return "Через неделю";
+        return isPast ? "Неделю назад" : "Через неделю";
     } else if (diffWeeks < 4) {
-        return `Через ${diffWeeks} недели`;
+        return isPast
+            ? `${diffWeeks} недели назад`
+            : `Через ${diffWeeks} недели`;
     } else if (diffMonths === 1) {
-        return "Через месяц";
+        return isPast ? "Месяц назад" : "Через месяц";
     } else if (diffMonths < 12) {
-        return `Через ${diffMonths} месяца`;
+        return isPast
+            ? `${diffMonths} месяца назад`
+            : `Через ${diffMonths} месяца`;
     } else {
-        return `Через ${Math.floor(diffMonths / 12)} лет`;
+        return isPast ? `${diffYears} лет назад` : `Через ${diffYears} лет`;
     }
 }
 </script>
@@ -141,6 +189,10 @@ function calculateTimeDifference(currentDate, targetDate) {
         @include md(true) {
             font-size: 24px;
             line-height: 28px;
+        }
+        @include sm(true) {
+            font-size: 18px;
+            line-height: 24px;
         }
     }
 
@@ -176,6 +228,13 @@ function calculateTimeDifference(currentDate, targetDate) {
                     letter-spacing: 3px;
                     background-color: rgb(235, 235, 235);
                     color: #36f;
+                    user-select: none;
+
+                    &.disabled {
+                        background: #00000012;
+                        color: #929292;
+                        cursor: default;
+                    }
 
                     &:hover {
                         background: $quinary-bg;

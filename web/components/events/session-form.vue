@@ -1,4 +1,29 @@
 <template>
+    <UModal
+        v-model:open="rejectPendingRegistrationsModalOpened"
+        title="Отклонить не рассмотренные заявки?"
+    >
+        <template #body>
+            <div class="grid gap-4 grid-cols-2">
+                <app-button
+                    red
+                    active
+                    @click="
+                        () => {
+                            rejectPendingRegistrations = true;
+                            rejectPendingRegistrationsModalOpened = false;
+                            sendForm();
+                        }
+                    "
+                >
+                    Да
+                </app-button>
+                <app-button active @click="rejectPendingRegistrations = false">
+                    Нет
+                </app-button>
+            </div>
+        </template>
+    </UModal>
     <app-form
         fullHeight
         :headline="session_id ? 'Редактирование сессии' : 'Создание сессии'"
@@ -222,9 +247,28 @@ watch([date, timeStart, timeEnd], ([date, timeStartValue, timeEndValue]) => {
         timeStart.value = `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}`;
     }
 });
+const rejectPendingRegistrationsModalOpened = ref(false);
+const rejectPendingRegistrations = ref(null);
 const sendForm = async () => {
     if (!buttonActive.value) {
         return;
+    }
+    if (
+        session.value &&
+        !session.value.registration_closed &&
+        session.value.registration_closed !== registrationClosed.value &&
+        rejectPendingRegistrations.value == null
+    ) {
+        rejectPendingRegistrationsModalOpened.value = true;
+        return;
+    }
+    if (rejectPendingRegistrations.value !== null) {
+        if (rejectPendingRegistrations.value) {
+            await EventsSessionsService.rejectPendingEventSessionRegistrationEventsSessionsSessionIdRegistrationsRejectPendingPost(
+                session.value.id
+            );
+        }
+        rejectPendingRegistrations.value = null;
     }
     const sessionData = {
         start_date: `${date.value}T${timeStart.value}`,

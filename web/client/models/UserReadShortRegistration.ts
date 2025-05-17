@@ -10,5 +10,6 @@ export type UserReadShortRegistration = {
     image?: (string | null);
     events_private: boolean;
     is_registered: boolean;
+    invitation_id: (string | null);
 };
 

@@ -9,7 +9,7 @@ from typing import List, Literal, Union
 import uuid
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from cruds.users_crud import UsersCRUD
-from schemas.users import FriendStatusResponse, FriendUser, FriendUserModerator, UserUpdate, UserRead, UserReadShort
+from schemas.users import FriendStatusResponse, FriendUser, FriendUserModerator, UserReadShortRegistration, UserUpdate, UserRead, UserReadShort
 from core.users_controller import current_admin, current_moderator, current_user, get_user_manager, optional_current_user
 from db.session import get_async_session
 
@@ -221,6 +221,27 @@ async def get_friends(
     users_crud = UsersCRUD(db)
     friends = await users_crud.get_friends(user_id=current_user.id, page=page, query_string=query)
     return [await build_friend_object(friend, current_user, db) for friend in friends]
+
+
+@api_router.get('/friends/session-status/{session_id}', response_model=List[UserReadShortRegistration])
+async def get_friends_session_status(
+    session_id: uuid.UUID,
+    db=Depends(get_async_session),
+    query_string: str = Query(None),
+    page: int = Query(1, ge=1),
+    current_user: User = Depends(current_user),
+):
+    events_crud = EventsCRUD(db)
+    event_session = await events_crud.get_event_session_by_id(session_id)
+    if not event_session:
+        raise HTTPException(status_code=404, detail="Сессия не найдена")
+    registrations = await events_crud.get_event_session_registered_friends(
+        session_id=session_id,
+        user_id=current_user.id,
+        query_string=query_string,
+        page=page,
+    )
+    return registrations
 
 
 @api_router.get('/friends/invitations', response_model=List[FriendUser])

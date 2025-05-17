@@ -10,6 +10,7 @@ import type { FriendUser } from '../models/FriendUser';
 import type { FriendUserModerator } from '../models/FriendUserModerator';
 import type { UserRead } from '../models/UserRead';
 import type { UserReadShort } from '../models/UserReadShort';
+import type { UserReadShortRegistration } from '../models/UserReadShortRegistration';
 import type { UserUpdate } from '../models/UserUpdate';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import { OpenAPI } from '../core/OpenAPI';
@@ -225,6 +226,34 @@ export class UsersService {
             url: '/users/friends',
             query: {
                 'query': query,
+                'page': page,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Get Friends Session Status
+     * @param sessionId
+     * @param queryString
+     * @param page
+     * @returns UserReadShortRegistration Successful Response
+     * @throws ApiError
+     */
+    public static getFriendsSessionStatusUsersFriendsSessionStatusSessionIdGet(
+        sessionId: string,
+        queryString?: string,
+        page: number = 1,
+    ): CancelablePromise<Array<UserReadShortRegistration>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/users/friends/session-status/{session_id}',
+            path: {
+                'session_id': sessionId,
+            },
+            query: {
+                'query_string': queryString,
                 'page': page,
             },
             errors: {

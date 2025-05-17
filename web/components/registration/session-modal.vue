@@ -5,59 +5,68 @@
         :title="title"
     >
         <template #body>
-            <template v-if="!isShowStatus">
-                <div>
-                    Вы уверены что хотите записаться на мероприятие "{{
-                        event.name
-                    }}", которое состоится {{ date }}
-                </div>
-                <div class="flex w-full gap-2 pt-[10px]">
-                    <app-button @click="submitModal" class="w-full" active
-                        >Да</app-button
-                    >
-                    <app-button
-                        @click="sessionModalOppened = false"
-                        class="w-full"
-                        active
-                        >Нет</app-button
-                    >
-                </div>
-            </template>
-            <template v-else>
-                <div class="flex flex-col gap-2">
-                    <div class="flex flex-col">
-                        <div class="text-md font-semibold">Мероприятие</div>
-                        <div class="text-sm text-[#929292]">
-                            {{ event.name }}
-                        </div>
+            <div class="flex gap-2 flex-col">
+                <template v-if="!isShowStatus">
+                    <div>
+                        Вы уверены что хотите записаться на мероприятие "{{
+                            event.name
+                        }}", которое состоится {{ date }}
                     </div>
-                    <div class="flex flex-col">
-                        <div class="text-md font-semibold">Дата и время</div>
-                        <div class="text-sm text-[#929292]">
-                            {{ date }}
-                        </div>
-                    </div>
-                    <div class="flex flex-col gap-1">
-                        <div class="text-md font-semibold">Статус</div>
-                        <UBadge
-                            :color="statuses[session.status].color"
-                            class="w-fit"
+                    <div class="flex w-full gap-2 pt-[10px]">
+                        <app-button @click="submitModal" class="w-full" active
+                            >Да</app-button
                         >
-                            {{ statuses[session.status].text }}
-                        </UBadge>
+                        <app-button
+                            @click="sessionModalOppened = false"
+                            class="w-full"
+                            active
+                            >Нет</app-button
+                        >
                     </div>
-                    <app-button
-                        active
-                        red
-                        @click="() => emit('cancel', session)"
-                    >
-                        Отменить регистрацию
-                    </app-button>
-                    <app-button active @click="inviteFriendModalOpened = true">
-                        Пригласить друга
-                    </app-button>
-                </div>
-            </template>
+                </template>
+                <template v-else>
+                    <div class="flex flex-col gap-2">
+                        <div class="flex flex-col">
+                            <div class="text-md font-semibold">Мероприятие</div>
+                            <div class="text-sm text-[#929292]">
+                                {{ event.name }}
+                            </div>
+                        </div>
+                        <div class="flex flex-col">
+                            <div class="text-md font-semibold">
+                                Дата и время
+                            </div>
+                            <div class="text-sm text-[#929292]">
+                                {{ date }}
+                            </div>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <div class="text-md font-semibold">Статус</div>
+                            <UBadge
+                                :color="statuses[session.status].color"
+                                class="w-fit"
+                            >
+                                {{ statuses[session.status].text }}
+                            </UBadge>
+                        </div>
+                        <app-button
+                            active
+                            red
+                            @click="() => emit('cancel', session)"
+                        >
+                            Отменить регистрацию
+                        </app-button>
+                    </div>
+                </template>
+                <app-button
+                    active
+                    @click="inviteFriendModalOpened = true"
+                    outline
+                    v-if="!hideInviteFriend"
+                >
+                    Пригласить друга
+                </app-button>
+            </div>
         </template>
     </UModal>
     <sessions-invite-friend-modal
@@ -89,6 +98,7 @@ const inviteFriendModalOpened = ref(false);
 const props = defineProps({
     session: { type: Object },
     event: { type: Object },
+    hideInviteFriend: { type: Boolean, default: false },
 });
 const isShowStatus = computed(() => {
     if (!props.session) {

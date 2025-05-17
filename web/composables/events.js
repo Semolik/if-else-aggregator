@@ -37,10 +37,14 @@ export function getDateString(event) {
         .replace(" г.", "");
     return startString + " - " + endString;
 }
-export function groupEventSessions(sessions,year=true) {
+export function groupEventSessions(sessions, year = true) {
     const grouped = {};
     sessions.forEach((session) => {
-        const day = new Date(session.start_date).toLocaleDateString("ru-RU",{day: "2-digit",month: "long",year: year ?"2-digit":undefined});
+        const day = new Date(session.start_date).toLocaleDateString("ru-RU", {
+            day: "2-digit",
+            month: "long",
+            year: year ? "numeric" : undefined,
+        });
         if (!grouped[day]) {
             grouped[day] = [];
         }
@@ -63,11 +67,9 @@ export const getTime = (date) =>
     new Date(date).toLocaleString("ru-RU", {
         hour: "2-digit",
         minute: "2-digit",
-    })
+    });
 export const getDate = (date) =>
-    new Date(date).toLocaleString("ru-RU",{
+    new Date(date).toLocaleString("ru-RU", {
         day: "2-digit",
-        month: "long"
-    }); 
-    
-
+        month: "long",
+    });

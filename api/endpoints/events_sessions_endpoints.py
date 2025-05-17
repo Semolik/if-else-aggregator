@@ -249,24 +249,38 @@ async def get_event_session_registrations(
     return registrations
 
 
-@api_router.get('/{session_id}/registrations/friends', response_model=List[UserReadShortRegistration])
-async def search_friends_for_session_invite(
+@api_router.get('/{session_id}/registrations/me', response_model=EventSessionRegistrationFull | None)
+async def get_my_event_session_registration(
     session_id: uuid.UUID,
     db=Depends(get_async_session),
-    query_string: str = Query(None),
-    page: int = Query(1, ge=1),
-    current_user: User = Depends(current_user),
-    append_not_registered_friends: bool = Query(False),
+    current_user: User = Depends(current_user)
 ):
     events_crud = EventsCRUD(db)
     event_session = await events_crud.get_event_session_by_id(session_id)
     if not event_session:
         raise HTTPException(status_code=404, detail="Сессия не найдена")
-    registrations = await events_crud.get_event_session_registered_friends(
+    db_registration = await events_crud.get_event_session_registration(
         session_id=session_id,
-        user_id=current_user.id,
-        query_string=query_string,
-        page=page,
-        append_not_registered_friends=append_not_registered_friends
+        user_id=current_user.id
     )
-    return registrations
+    if not db_registration:
+        return None
+    return db_registration
+
+
+@api_router.post('/{session_id}/registrations/reject-pending', status_code=204)
+async def reject_pending_event_session_registration(
+    session_id: uuid.UUID,
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_organizer)
+):
+    events_crud = EventsCRUD(db)
+    event_session = await events_crud.get_event_session_by_id(session_id)
+    if not event_session:
+        raise HTTPException(status_code=404, detail="Сессия не найдена")
+    if event_session.event.counterparty.user_id != current_user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
+        raise HTTPException(
+            status_code=403, detail="Нет доступа к этой сессии")
+    await events_crud.reject_pending_event_session_registrations(
+        session_id=session_id
+    )
