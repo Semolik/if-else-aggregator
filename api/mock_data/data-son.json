@@ -16,7 +16,7 @@
                         "duration": 4320,
                         "image-preview": "events-images/Phusiks.jpg",
                         "detail-image": "events-images/Phusiks.jpg",
-                        "link-resourse": "",
+                        "link-resourse": "https://festivalnauki.ru/program/archive/interaktivnaya-lektsiya-fizika-vokrug-nas-231011181015/",
                         "description": "Интерактивный фестиваль для школьников и студентов, демонстрирующий основные законы физики через опыты, лабораторные практикумы и науч-шоу.",
                         "city": "Москва",
                         "coordinates": "55.649823, 37.664364",
@@ -34,13 +34,128 @@
                           }
                         ]
                     },
+                   {
+                      "name": "Фестиваль науки 'Электричество и магнетизм'",
+                      "periodic": false,
+                      "duration": 3600,
+                      "image-preview": "events-images/dajdka.jpg",
+                      "detail-image": "events-images/dajdka.jpg",
+                      "link-resourse": "https://www.asu.ru/science/nirs/fn/",
+                      "description": "Интерактивный фестиваль, посвящённый основам электромагнетизма, где участники смогут провести опыты с током, магнитами и электронными схемами.",
+                      "city": "Москва",
+                      "coordinates": "55.763116, 37.675536",
+                      "tags": ["физика", "электричество", "наука", "детям"],
+                      "experts": [
+                        {
+                          "name": "Дмитрий Волков",
+                          "image": "events-images/2022_09_dmitrij-volkov-l_png.png",
+                          "isPopular": false
+                        },
+                        {
+                          "name": "Елена Ксенофонтова",
+                          "image": "events-images/fmt_97_24_efb5ced113edbafc0e75cb3025704451.webp",
+                          "isPopular": true
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Мастер-класс 'Квантовая физика для начинающих'",
+                      "periodic": true,
+                      "duration": 180,
+                      "image-preview": "events-images/dadsasdadsa.jpg",
+                      "detail-image": "events-images/dadsasdadsa.jpg",
+                      "link-resourse": "https://nonfiction.ru/stream/kvantovaya-fizika-za-5-minut-glavnyie-voprosyi-i-idei",
+                      "description": "Практический мастер-класс, знакомящий с основами квантовой физики через простые эксперименты и моделирование.",
+                      "city": "Москва",
+                      "coordinates": "55.750853, 37.986684",
+                      "tags": ["физика", "квантовая физика", "образование", "школьники"],
+                      "experts": [
+                        {
+                          "name": "Алексей Смирнов",
+                          "image": "events-images/aleksey-kolosov.jpg",
+                          "isPopular": false
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Лекция 'Тайны Вселенной: от Большого взрыва до черных дыр'",
+                      "periodic": false,
+                      "duration": 240,
+                      "image-preview": "events-images/dadaasdfaaa.jpg",
+                      "detail-image": "events-images/dadaasdfaaa.jpg",
+                      "link-resourse": "https://dzen.ru/a/ZdBzXdywnzYZyVms",
+                      "description": "Лекция для любителей астрономии и физики, раскрывающая основные теории о происхождении и структуре Вселенной.",
+                      "city": "Москва",
+                      "coordinates": "55.701014, 37.542803",
+                      "tags": ["физика", "астрономия", "космос", "наука"],
+                      "experts": [
+                        {
+                          "name": "Ольга Петрова",
+                          "image": "events-images/1390872.jpg",
+                          "isPopular": false
+                        },
+                        {
+                          "name": "Сергей Иванов",
+                          "image": "events-images/Sergey_Sergeevich_Ivanov.jpg",
+                          "isPopular": false
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Конференция 'Новые технологии в физике'",
+                      "periodic": false,
+                      "duration": 240,
+                      "image-preview": "events-images/4hezFSoe7No.jpg",
+                      "detail-image": "events-images/4hezFSoe7No.jpg",
+                      "link-resourse": "https://fizteh.urfu.ru/ru/conference/",
+                      "description": "Научная конференция для специалистов и студентов, посвящённая последним достижениям в области физических исследований и технологий.",
+                      "city": "Москва",
+                      "coordinates": "55.929448, 37.519076",
+                      "tags": ["физика", "технологии", "наука", "исследования"],
+                      "experts": [
+                        {
+                          "name": "Максим Григорьев",
+                          "image": "events-images/07ef1ef0951dd803ddc41958bc4ce003.jpg",
+                          "isPopular": false
+                        },
+                        {
+                          "name": "Екатерина Михайлова",
+                          "image": "events-images/dadadadafafa.jpg",
+                          "isPopular": true
+                        },
+                        {
+                          "name": "Андрей Тарасов",
+                          "image": "events-images/medium-yh4.jpg",
+                          "isPopular": false
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Мастер-класс 'Физика в повседневной жизни'",
+                      "periodic": true,
+                      "duration": 180,
+                      "image-preview": "events-images/2a8663da62d24a9e095fe504e5a0a145.jpg",
+                      "detail-image": "events-images/2a8663da62d24a9e095fe504e5a0a145.jpg",
+                      "link-resourse": "https://nsportal.ru/shkola/fizika/library/2015/12/08/master-klass-po-fizike-na-temu-fizika-vokrug-nas",
+                      "description": "Практический мастер-класс, показывающий, как законы физики проявляются в обычных ситуациях — от движения автомобиля до работы бытовой техники.",
+                      "city": "Москва",
+                      "coordinates": "55.697996, 37.556392",
+                      "tags": ["физика", "повседневность", "образование", "школьники"],
+                      "experts": [
+                        {
+                          "name": "Ирина Новикова",
+                          "image": "events-images/1d8221a0-72eb-49c2-a392-4b9ee6fc9394.jpg",
+                          "isPopular": false
+                        }
+                      ]
+                    },
                     {
                         "name": "Конференция молодых физиков 'Перспективы науки'",
                         "periodic": false,
                         "duration": 180,
                         "image-preview": "events-images/PerspektNauki.png",
                         "detail-image": "events-images/PerspektNauki.png",
-                        "link-resourse": "",
+                        "link-resourse": "https://mzit.org/news/razvitie-nauki-i-perspektivi-ftiziatrii/",
                         "description": "Научная конференция для студентов и аспирантов, где участники представляют свои исследования в области теоретической и прикладной физики.",
                         "city": "Санкт-Петербург",
                         "coordinates": "55.906567, 37.566332",
@@ -59,7 +174,7 @@
                         "duration": 4320,
                         "image-preview": "events-images/StartNauku.jpg",
                         "detail-image": "events-images/StartNauku.jpg",
-                        "link-resourse": "",
+                        "link-resourse": "https://study.sevastopol.su/2024/03/22/programma-fizika-start-v-nauku/",
                         "description": "Образовательный лагерь для школьников 8–11 классов. Участники погрузятся в мир физических экспериментов, узнают о современных технологиях и примут участие в мини-олимпиадах.",
                         "city": "Ярославль",
                         "coordinates": "57.626689, 39.889504",
@@ -93,7 +208,7 @@
                         "duration": 120,
                         "image-preview": "events-images/FizikaSvoimi.png",
                         "detail-image": "events-images/FizikaSvoimi.png",
-                        "link-resourse": "",
+                        "link-resourse": "https://www.maam.ru/detskijsad/master-klas-po-izgotovleniyu-modeli-solnechnoi-sistemy-svoimi-rukami.html",
                         "description": "Интерактивный мастер-класс для школьников 6–9 классов, где участники собирают простейшие физические приборы и проводят опыты под руководством инженеров-физиков.",
                         "city": "Москва",
                         "coordinates": "55.805097, 37.469959",
@@ -117,7 +232,7 @@
                         "duration": 240,
                         "image-preview": "events-images/Kvant.png",
                         "detail-image": "events-images/Kvant.png",
-                        "link-resourse": "",
+                        "link-resourse": "https://intc-nn.ru/events/10",
                         "description": "Открытая лекция от специалистов ООО 'ФизЛаборатория' о современных достижениях в области квантовой физики и их применении в реальной жизни.",
                         "city": "Москва",
                         "coordinates": "55.702999, 37.530883",
@@ -136,7 +251,7 @@
                         "duration": 4320,
                         "image-preview": "events-images/Hakatons.jpg",
                         "detail-image": "events-images/Hakatons.jpg",
-                        "link-resourse": "",
+                        "link-resourse": "https://khakaton.polyprofi.ru/",
                         "description": "Трехдневный хакатон для студентов технических специальностей, направленный на разработку программных решений для моделирования физических процессов.",
                         "city": "Москва",
                         "coordinates": "55.652142, 37.499570",
@@ -168,7 +283,7 @@
                         "duration": 180,
                         "image-preview": "events-images/Experementarium.jpeg",
                         "detail-image": "events-images/Experementarium.jpeg",
-                        "link-resourse": "",
+                        "link-resourse": "https://old.mccme.ru//circles//spivak/phys.htm",
                         "description": "Еженедельные занятия для школьников 7–9 классов, направленные на изучение основ физики через эксперименты, моделирование явлений и решение практических задач.",
                         "city": "Санкт-Петербург",
                         "coordinates": "59.941633, 30.299293",
@@ -192,7 +307,7 @@
                         "duration": 180,
                         "image-preview": "events-images/TemnMat.jpg",
                         "detail-image": "events-images/TemnMat.jpg",
-                        "link-resourse": "",
+                        "link-resourse": "https://researchpark.spbu.ru/information/news?start=185",
                         "description": "Популярная лекция о современных представлениях о Вселенной, устройстве звезд, гравитации и экзотических объектах — черных дырах, нейтронных звездах и других.",
                         "city": "Санкт-Петербург",
                         "coordinates": "59.929625, 30.296842",
@@ -211,7 +326,7 @@
                         "duration": 10080,
                         "image-preview": "events-images/Fizika.jpg",
                         "detail-image": "events-images/Fizika.jpg",
-                        "link-resourse": "",
+                        "link-resourse": "https://kalmnlib.ru/articles/1832-nedelja-nauki-i-tehnologii.html",
                         "description": "Цикл лекций и мастер-классов для старшеклассников и студентов, посвящённый применению физических принципов в современных технологиях: от квантовых компьютеров до робототехники.",
                         "city": "Санкт-Петербург",
                         "coordinates": "60.007194, 30.372921",
@@ -249,7 +364,7 @@
                     "duration": 120,
                     "image-preview": "events-images/HimiyaSvoimi.jpg",
                     "detail-image": "events-images/HimiyaSvoimi.jpg",
-                    "link-resourse": "",
+                    "link-resourse": "https://archishow.ru/mk/master-klass-khimicheskie-opyty/",
                     "description": "Интерактивный мастер-класс для школьников 7–9 классов, где участники проводят простые химические опыты под руководством профессиональных химиков.",
                     "city": "Москва",
                     "coordinates": "59.944465, 30.303736",
@@ -273,7 +388,7 @@
                     "duration": 2880,
                     "image-preview": "events-images/HimiyaBudushego.png",
                     "detail-image": "events-images/HimiyaBudushego.png",
-                    "link-resourse": "",
+                    "link-resourse": "https://zioc.ru/events/news-announcements/pub-30163042",
                     "description": "Конференция для студентов и аспирантов, посвящённая современным исследованиям в области органической и неорганической химии.",
                     "city": "Москва",
                     "coordinates": "59.931998, 30.321491",
@@ -292,7 +407,7 @@
                     "duration": 180,
                     "image-preview": "events-images/GreenHimiya.jpg",
                     "detail-image": "events-images/GreenHimiya.jpg",
-                    "link-resourse": "",
+                    "link-resourse": "https://www.chemanalytica.ru/zelenaya-himiya-principy-zelenoj-himii",
                     "description": "Образовательный курс о принципах зелёной химии, устойчивом производстве и экологически безопасных технологиях.",
                     "city": "Москва",
                     "coordinates": "59.917580, 30.318926",
@@ -324,7 +439,7 @@
                     "duration": 120,
                     "image-preview": "events-images/HimiyaLife.jpg",
                     "detail-image": "events-images/HimiyaLife.jpg",
-                    "link-resourse": "",
+                    "link-resourse": "https://obrazovaka.ru/himiya/himiya-v-zhizni-cheloveka-rol.html",
                     "description": "Популярная лекция о том, как химические процессы влияют на нашу жизнь — от бытовой химии до продуктов питания.",
                     "city": "Санкт-Петербург",
                     "coordinates": "59.906510, 30.268522",
@@ -343,7 +458,7 @@
                     "duration": 300,
                     "image-preview": "events-images/KaBoom.png",
                     "detail-image": "events-images/KaBoom.png",
-                    "link-resourse": "",
+                    "link-resourse": "https://sitetest.ssau.ru/index.php/news/19630-finalisty-konkursa-desyat-v-minus-devyatoy-shkolnym-urokam-khimii-ne-khvataet-praktiki",
                     "description": "Увлекательное науч-шоу с эффектными опытами, демонстрирующими различные химические реакции и явления.",
                     "city": "Санкт-Петербург",
                     "coordinates": "59.983254, 30.432663",
@@ -367,7 +482,7 @@
                     "duration": 120,
                     "image-preview": "events-images/OsnoviHimii.jpg",
                     "detail-image": "events-images/OsnoviHimii.jpg",
-                    "link-resourse": "",
+                    "link-resourse": "https://ppt-online.org/865614",
                     "description": "Образовательная лекция для старшеклассников и первокурсников, посвящённый базовым методам анализа веществ и работе в химической лаборатории.",
                     "city": "Санкт-Петербург",
                     "coordinates": "60.006616, 30.376380",
@@ -394,7 +509,7 @@
                     "duration": 4320,
                     "image-preview": "events-images/HimiaVokrugNas.jpg",
                     "detail-image": "events-images/HimiaVokrugNas.jpg",
-                    "link-resourse": "",
+                    "link-resourse": "https://festivalnauki.ru/program/nauka-vokrug-na/",
                     "description": "Интерактивный фестиваль для школьников и студентов, демонстрирующий основные законы химии через опыты, лабораторные практикумы и науч-шоу.",
                     "city": "Ярославль",
                     "coordinates": "57.587130, 39.855366",
@@ -418,7 +533,7 @@
                     "duration": 480,
                     "image-preview": "events-images/YoungXimik.jpg",
                     "detail-image": "events-images/YoungXimik.jpg",
-                    "link-resourse": "",
+                    "link-resourse": "https://reahimpribor.ru/blog/yunyj-himik.html",
                     "description": "Однодневное образовательное мероприятие для школьников 8–11 классов, посвящённое основам химии. Участники познакомятся с безопасной работой в лаборатории, проведут мини-эксперименты и узнают о применении химии в повседневной жизни.",
                     "city": "Ярославль",
                     "coordinates": "57.574014, 39.857343",
@@ -442,7 +557,7 @@
                     "duration": 180,
                     "image-preview": "events-images/XimiyaKosmetik.jpg",
                     "detail-image": "events-images/XimiyaKosmetik.jpg",
-                    "link-resourse": "",
+                    "link-resourse": "https://mirk.msk.ru/kosmetika-kosmeticheskaya-himiya-8-chasov-distancionno",
                     "description": "Интерактивный мастер-класс о том, как работают ингредиенты косметики, и как создавать средства своими руками на основе химических процессов.",
                     "city": "Ярославль",
                     "coordinates": "57.656031, 39.845369",
@@ -474,6 +589,7 @@
                     "duration": 120,
                     "image-preview": "events-images/OsnoviBiologii.jpg",
                     "detail-image": "events-images/OsnoviBiologii.jpg",
+                    "link-resourse": "https://altairdonso.ru/2023/07/30/master-klass-molekuly-2/",
                     "description": "Образовательный мастер-класс для студентов и школьников старших классов, посвящённый базовым методам работы с ДНК и РНК.",
                     "city": "Москва",
                     "coordinates": "55.764368, 37.571530",
@@ -497,6 +613,7 @@
                     "duration": 120,
                     "image-preview": "events-images/GennayaIngeneria.jpg",
                     "detail-image": "events-images/GennayaIngeneria.jpg",
+                    "link-resourse": "https://aphy.net/ru/articles/1041",
                     "description": "Научно-популярная лекция о современных технологиях редактирования генома и этических вопросах их применения.",
                     "city": "Москва",
                     "coordinates": "55.703719, 37.521815",
@@ -515,6 +632,7 @@
                     "duration": 180,
                     "image-preview": "events-images/LabPraktikum.jpg",
                     "detail-image": "events-images/LabPraktikum.jpg",
+                    "link-resourse": "https://znanio.ru/media/laboratornyj-praktikum-po-biologii-dlya-7-klassa-2788669",
                     "description": "Практическое занятие, где участники научатся готовить препараты и изучать структуру растительных и животных клеток.",
                     "city": "Москва",
                     "coordinates": "55.704974, 37.520853",
@@ -546,6 +664,7 @@
                       "duration": 420,
                       "image-preview": "events-images/PolevExkurs.jpg",
                       "detail-image": "events-images/PolevExkurs.jpg",
+                      "link-resourse": "https://ibpc.ysn.ru/2018/11/15/%D0%B8%D0%B7%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D0%B5-%D0%B1%D0%B8%D0%BE%D1%80%D0%B0%D0%B7%D0%BD%D0%BE%D0%BE%D0%B1%D1%80%D0%B0%D0%B7%D0%B8%D1%8F-%D0%BF%D1%80%D0%B8%D1%80%D0%BE%D0%B4%D0%BD%D0%BE%D0%B3%D0%BE/",
                       "description": "Образовательная однодневная экскурсия для школьников и студентов, посвящённая изучению флоры и фауны природных зон Санкт-Петербурга. Участники узнают о местных экосистемах и научатся определять растения и животных.",
                       "city": "Санкт-Петербург",
                       "coordinates": "59.941571, 30.299258",
@@ -569,6 +688,7 @@
                     "duration": 180,
                     "image-preview": "events-images/Bioinformatics.jpg",
                     "detail-image": "events-images/Bioinformatics.jpg",
+                    "link-resourse": "https://vk.com/@dl_club_urfu-bioinformatika-dlya-novichkov",
                     "description": "Образовательный семинар о том, как анализировать биологические данные с помощью программного обеспечения и баз данных.",
                     "city": "Санкт-Петербург",
                     "coordinates": "59.969723, 30.252158",
@@ -587,6 +707,7 @@
                     "duration": 120,
                     "image-preview": "events-images/KakJobVak.jpg",
                     "detail-image": "events-images/KakJobVak.jpg",
+                    "link-resourse": "https://www.who.int/ru/news-room/feature-stories/detail/how-do-vaccines-work",
                     "description": "Популярная лекция о механизмах действия вакцин и роли иммунной системы в защите организма от инфекций.",
                     "city": "Санкт-Петербург",
                     "coordinates": "59.970957, 30.310292",
@@ -618,6 +739,7 @@
                     "duration": 4320,
                     "image-preview": "events-images/LifePodMirkoskop.jpg",
                     "detail-image": "events-images/LifePodMirkoskop.jpg",
+                    "link-resourse": "https://festivalnauki.ru/program/laboratoriya-zhizn-pod-mikroskopom-240930114910/",
                     "description": "Интерактивный фестиваль для школьников и молодежи, демонстрирующий разнообразие микроорганизмов и роль биологии в повседневной жизни.",
                     "city": "Ярославль",
                     "coordinates": "57.632709, 39.887434",
@@ -641,6 +763,7 @@
                     "duration": 7200,
                     "image-preview": "events-images/BiologDlaNa4in.jpg",
                     "detail-image": "events-images/BiologDlaNa4in.jpg",
+                    "link-resourse": "https://itgen.io/shkolnye-predmety/biologiya",
                     "description": "Образовательный курс для школьников 6–9 классов, погружающий в основы цитологии, зоологии и ботаники.",
                     "city": "Ярославль",
                     "coordinates": "57.641435, 39.851311",
@@ -659,6 +782,7 @@
                     "duration": 120,
                     "image-preview": "events-images/BiologiAndLife.png",
                     "detail-image": "events-images/BiologiAndLife.png",
+                    "link-resourse": "https://infourok.ru/master-klass-po-biologii-na-temu-zdorovyj-obraz-zhizni-6646569.html",
                     "description": "Практический мастер-класс о связи между биологическими процессами в организме и состоянием здоровья.",
                     "city": "Ярославль",
                     "coordinates": "57.621752, 39.926047",
@@ -1045,6 +1169,88 @@
               ]
             },
             {
+              "name": "Фестиваль инновационных проектов ВУЗов",
+              "periodic": true,
+              "duration": 120,
+              "image-preview": "events-images/dadafaghjkjlhjghgfd.jpg",
+              "detail-image": "events-images/dadafaghjkjlhjghgfd.jpg",
+              "link-resourse": "https://fest.hse.ru/",
+              "description": "Фестиваль, на котором студенты и аспиранты представляют свои инновационные проекты и разработки.",
+              "city": "Москва",
+              "coordinates": "55.665168, 37.478536",
+              "tags": ["инновации", "студенты", "образование", "проекты"],
+              "experts": [
+                { "name": "Александр Панайтов", "image": "events-images/9b431f2c5680b83eca6b136cd2211f96.jpg", "isPopular": true },
+                { "name": "Елена Петрова", "image": "events-images/medium-1ark.jpg", "isPopular": false },
+                { "name": "Иван Смирнов", "image": "events-images/123582l5v9.jpg", "isPopular": false }
+              ]
+            },
+            {
+              "name": "Мастер-класс по цифровой трансформации в образовании",
+              "periodic": true,
+              "duration": 180,
+              "image-preview": "events-images/1Leonardo_Phoenix_a_breathtakingly_detailed_ultrahighresolution_0.jpg",
+              "detail-image": "events-images/1Leonardo_Phoenix_a_breathtakingly_detailed_ultrahighresolution_0.jpg",
+              "link-resourse": "https://fip.kursksu.ru/2023/03/09/master-klass-ispolzovanie-sovremennyh-tsifrovyh-instrumentov-dlya-organizatsii-obrazovatelnogo-protsessa-v-shkole-fgis-moya-shkola/",
+              "description": "Практическое занятие для преподавателей и студентов по внедрению цифровых технологий в учебный процесс.",
+              "city": "Москва",
+              "coordinates": "55.700339, 37.655150",
+              "tags": ["цифровизация", "образование", "преподавание", "методика"],
+              "experts": [
+                { "name": "Нина Иванова", "image": "events-images/Irina-Hakamada-v-molodosti.jpg", "isPopular": false },
+                { "name": "Мария Ковалева", "image": "events-images/5aa475f165a4d8cb3acb0924cf5d21f4-360x460-crop.jpg", "isPopular": false }
+              ]
+            },
+            {
+              "name": "Конференция по актуальным вопросам высшего образования",
+              "periodic": false,
+              "duration": 3600,
+              "image-preview": "events-images/070620231543.jpg",
+              "detail-image": "events-images/070620231543.jpg",
+              "link-resourse": "https://sgugit.ru/science-and-innovations/konferentsii-i-nauchnye-meropriyatiya/nnmk-aktualnye-voprosy-obrazovaniya/",
+              "description": "Научная конференция, посвящённая современным вызовам и перспективам развития системы высшего образования.",
+              "city": "Москва",
+              "coordinates": "55.770446, 37.740758",
+              "tags": ["образование", "конференция", "наука", "вуз"],
+              "experts": [
+                { "name": "Дмитрий Назаров", "image": "events-images/dskajldka.webp", "isPopular": false },
+                { "name": "Ольга Соколова", "image": "events-images/ndahjsgjfaj.jpeg", "isPopular": false },
+                { "name": "Андрей Лебедев", "image": "events-images/kjdahsgjfhdahj.webp", "isPopular": false }
+              ]
+            },
+            {
+              "name": "Семинар по карьерному росту для выпускников",
+              "periodic": false,
+              "duration": 240,
+              "image-preview": "events-images/mdjhaksgjfg.webp",
+              "detail-image": "events-images/mdjhaksgjfg.webp",
+              "link-resourse": "https://icareer.ru/blog/visualize_career_plan",
+              "description": "Семинар для студентов последних курсов и выпускников о том, как успешно начать карьеру после вуза.",
+              "city": "Москва",
+              "coordinates": "55.702832, 37.736736",
+              "tags": ["карьера", "обучение", "выпускники", "трудоустройство"],
+              "experts": [
+                { "name": "Алексей Чадов", "image": "events-images/1e8da43f28b68f209c7a94d70a9a1e.jpg", "isPopular": false },
+                { "name": "Екатерина Морозова", "image": "events-images/mdkjlahskgjfag.jpg", "isPopular": false }
+              ]
+            },
+            {
+              "name": "Лекция о будущем профессий в эпоху искусственного интеллекта",
+              "periodic": false,
+              "duration": 120,
+              "image-preview": "events-images/800_0_1741885417-2145.webp",
+              "detail-image": "events-images/800_0_1741885417-2145.webp",
+              "link-resourse": "https://trends.rbc.ru/trends/industry/cmrm/680872489a79472be717f8d0",
+              "description": "Лекция эксперта о том, какие профессии исчезнут и какие появятся в ближайшие годы из-за развития ИИ.",
+              "city": "Москва",
+              "coordinates": "55.739807, 37.408046",
+              "tags": ["ИИ", "будущее", "профессии", "технологии"],
+              "experts": [
+                { "name": "Нина Кравиц", "image": "events-images/jdkasljdhadkak.jpg", "isPopular": false },
+                { "name": "Анна Смирнова", "image": "events-images/91318ea13b8569ef22c502ca05d137bc11zon-cropped-6-.jpeg", "isPopular": false }
+              ]
+            },
+            {
               "name": "Мастер-класс 'Как писать научные статьи?'",
               "periodic": true,
               "duration": 180,
@@ -1151,7 +1357,7 @@
             {
               "name": "Научная конференция 'Перспективы развития науки'",
               "periodic": false,
-              "duration": 4320,
+              "duration": 300,
               "image-preview": "events-images/konferentsiya.jpg",
               "detail-image": "events-images/konferentsiya.jpg",
               "description": "Ежегодная международная конференция для ученых, аспирантов и студентов, посвящённая перспективным направлениям науки.",
@@ -1209,6 +1415,85 @@
               "experts": [
                 { "name": "Егор Савельев", "image": "events-images/photo_2025-03-04_11-53-26.webp", "isPopular": false },
                 { "name": "Карина Орлова", "image": "events-images/dasdasdadaadsada.webp", "isPopular": false }
+              ]
+            },
+            {
+              "name": "Фестиваль 'BigData: Будущее аналитики'",
+              "periodic": true,
+              "duration": 180,
+              "image-preview": "events-images/pljjst3l0mpxzh6wfxwe7vxj5gkasol2.jpg",
+              "detail-image": "events-images/pljjst3l0mpxzh6wfxwe7vxj5gkasol2.jpg",
+              "link-resourse": "https://festivalnauki.ru/program/bolshie-dannye-big-data-nastoyashchee-i-budushchee50752/",
+              "description": "Фестиваль по BigData с участием экспертов и компаниями-лидерами отрасли.",
+              "city": "Москва",
+              "coordinates": "55.707687, 37.830208",
+              "tags": ["bigdata", "анализ данных", "инновации", "фестиваль"],
+              "experts": [
+                { "name": "Алексей Пиманов", "image": "events-images/jdhaksgg.jpg", "isPopular": false },
+                { "name": "Елена Мизулина", "image": "events-images/251342326_0_0_0_0_650x0_80_0_0_fb037a416bf701c8019d95cf7c073e2c.jpg", "isPopular": true }
+              ]
+            },
+            {
+              "name": "Мастер-класс 'Работа с Apache Spark'",
+              "periodic": true,
+              "duration": 180,
+              "image-preview": "events-images/kjdlahsgdashkjk.jpg",
+              "detail-image": "events-images/kjdlahsgdashkjk.jpg",
+              "link-resourse": "https://courses.arenadata.tech/courses/osnovy-raboty-s-apache-spark-v-ekosisteme-arenadata-hadoop/",
+              "description": "Практический мастер-класс по работе с Apache Spark для обработки больших данных.",
+              "city": "Москва",
+              "coordinates": "55.710313, 37.879052",
+              "tags": ["bigdata", "spark", "практика", "IT"],
+              "experts": [
+                { "name": "Егор Матешук", "image": "events-images/dajkshkgfjja.jpg", "isPopular": false },
+                { "name": "Ольга Кузнецова", "image": "events-images/dmasnjkhgjfa.webp", "isPopular": false }
+              ]
+            },
+            {
+              "name": "Лекция 'Будущее BigData в бизнесе'",
+              "periodic": false,
+              "duration": 120,
+              "image-preview": "events-images/6367c9_a1e30ee90b7d4.jpg",
+              "detail-image": "events-images/6367c9_a1e30ee90b7d4.jpg",
+              "link-resourse": "https://trends.rbc.ru/trends/innovation/5d6c020b9a7947a740fea65c",
+              "description": "Лекция о том, как BigData меняет подходы к принятию решений в современных компаниях.",
+              "city": "Москва",
+              "coordinates": "55.892954, 37.725312",
+              "tags": ["bigdata", "бизнес", "анализ", "лекция"],
+              "experts": [
+                { "name": "Дмитрий Власкин", "image": "events-images/fnjabhafa.jpg", "isPopular": false }
+              ]
+            },
+            {
+              "name": "Конференция 'Технологии обработки данных'",
+              "periodic": false,
+              "duration": 300,
+              "image-preview": "events-images/digital-reality-conf.jpg",
+              "detail-image": "events-images/digital-reality-conf.jpg",
+              "link-resourse": "https://data-fusion.ru/",
+              "description": "Конференция с докладами о последних трендах и технологиях в сфере BigData.",
+              "city": "Москва",
+              "coordinates": "55.983420, 37.208111",
+              "tags": ["bigdata", "конференция", "технологии", "IT"],
+              "experts": [
+                { "name": "Анна Иванова", "image": "events-images/djlahfksgakj.jpg", "isPopular": false },
+                { "name": "Сергей Новиков", "image": "events-images/1058317967_0_0_2309_2309_1920x0_80_0_0_884ead3f9f3dd90cbf2168e06c133c86.jpg", "isPopular": false }
+              ]
+            },
+            {
+              "name": "Хакатон 'BigData Challenge'",
+              "periodic": false,
+              "duration": 420,
+              "image-preview": "events-images/_a2t8pp0yqn1elqz9lorygjde-s.jpeg",
+              "detail-image": "events-images/_a2t8pp0yqn1elqz9lorygjde-s.jpeg",
+              "link-resourse": "https://www.xn--80aa3anexr8c.xn--p1ai/",
+              "description": "Хакатон для разработчиков и аналитиков, направленный на решение реальных задач с использованием BigData.",
+              "city": "Москва",
+              "coordinates": "55.370549, 37.743238",
+              "tags": ["bigdata", "хакатон", "разработка", "IT"],
+              "experts": [
+                { "name": "Александра Петрова", "image": "events-images/Aleksandra-Petrova--Miss-Rossija-1996--Miss-Model-International-1997.-Foto--2-.jpg", "isPopular": false },
+                { "name": "Максим Сидоров", "image": "events-images/person840859834.jpg", "isPopular": false }
               ]
             },
             {
@@ -1372,6 +1657,87 @@
               "tags": ["нейросети", "искусственный интеллект", "лекция", "образование"],
               "experts": [
                 { "name": "Антон Белов", "image": "events-images/regular_photo.jpg", "isPopular": false }
+              ]
+            },
+            {
+              "name": "Фестиваль 'Искусственный интеллект будущего'",
+              "periodic": true,
+              "duration": 240,
+              "image-preview": "events-images/ai-nuclear-energy-background-future-innovation-disruptive-technology-scaled-optimized.webp",
+              "detail-image": "events-images/ai-nuclear-energy-background-future-innovation-disruptive-technology-scaled-optimized.webp",
+              "link-resourse": "https://aiappforum.com/",
+              "description": "Фестиваль, посвящённый последним достижениям в области искусственного интеллекта и их влиянию на будущее технологий.",
+              "city": "Москва",
+              "coordinates": "55.693083, 37.471789",
+              "tags": ["искусственный интеллект", "технологии", "фестиваль"],
+              "experts": [
+                { "name": "Елена Михайлова", "image": "events-images/jalhshdajdkajda.jpg", "isPopular": true },
+                { "name": "Дмитрий Смирнов", "image": "events-images/smirnov_dmitry2018.jpg", "isPopular": false },
+                { "name": "Алина Петрова", "image": "events-images/9304197966fe401eb72ee052a6d5.jpg", "isPopular": false }
+              ]
+            },
+            {
+              "name": "Мастер-класс 'Создание нейросети для обработки текста'",
+              "periodic": true,
+              "duration": 240,
+              "image-preview": "events-images/djkashdaa.jpg",
+              "detail-image": "events-images/djkashdaa.jpg",
+              "link-resourse": "https://navigator.krao.ru/activity/2164/?date=2024-01-17",
+              "description": "Практический мастер-класс по созданию нейросети для анализа и генерации текста с использованием Python и TensorFlow.",
+              "city": "Москва",
+              "coordinates": "55.649724, 37.541909",
+              "tags": ["нейросети", "Python", "машинное обучение", "мастер-класс"],
+              "experts": [
+                { "name": "Олег Волков", "image": "events-images/784947e1c231cc964569156dc11283bf.webp", "isPopular": false },
+                { "name": "Ксения Иванова", "image": "events-images/dkjaldjhakjdhak.webp", "isPopular": false }
+              ]
+            },
+            {
+              "name": "Конференция 'Этика искусственного интеллекта'",
+              "periodic": false,
+              "duration": 180,
+              "image-preview": "events-images/photo_2024-08-27_22-56-28.jpg",
+              "detail-image": "events-images/photo_2024-08-27_22-56-28.jpg",
+              "link-resourse": "https://www.comnews.ru/content/234934/2024-08-28/2024-w35/1008/etika-iskusstvennogo-intellekta-trebuet-konkretizacii-sferam-primeneniya",
+              "description": "Обсуждение этических аспектов применения искусственного интеллекта в обществе, бизнесе и государстве.",
+              "city": "Москва",
+              "coordinates": "55.776191, 37.633429",
+              "tags": ["этика", "искусственный интеллект", "конференция"],
+              "experts": [
+                { "name": "Алексей Нилов", "image": "events-images/afisha-467x697.jpg", "isPopular": false },
+                { "name": "Наталья Соколова", "image": "events-images/1835812325_0_43_1260_752_1920x0_80_0_0_d5d546ae7c50872de1bf734e2bf6d06a.jpg", "isPopular": false }
+              ]
+            },
+            {
+              "name": "Хакатон 'Решение реальных задач с помощью ИИ'",
+              "periodic": false,
+              "duration": 480,
+              "image-preview": "events-images/756710226790978.jpg",
+              "detail-image": "events-images/756710226790978.jpg",
+              "link-resourse": "https://trends.rbc.ru/trends/education/6399c78a9a79476c9b9aecce",
+              "description": "Хакатон, где участники решают реальные задачи с применением искусственного интеллекта и машинного обучения.",
+              "city": "Москва",
+              "coordinates": "55.746209, 37.580435",
+              "tags": ["хакатон", "ИИ", "машинное обучение", "программирование"],
+              "experts": [
+                { "name": "Максим Тарасов", "image": "events-images/63ce0d1d38fea165674930_360.jpeg", "isPopular": false },
+                { "name": "Ирина Лебедева", "image": "events-images/dkjahdhjada.jpg", "isPopular": false }
+              ]
+            },
+            {
+              "name": "Семинар 'Безопасность данных в эпоху ИИ'",
+              "periodic": false,
+              "duration": 240,
+              "image-preview": "events-images/pic_291123_01.jpg",
+              "detail-image": "events-images/pic_291123_01.jpg",
+              "link-resourse": "https://falcongaze.com/ru/pressroom/publications/osnovy-ib/sistema-zashchity-informacii-principy-metody-preimushchestva.html",
+              "description": "Семинар о важности защиты данных при работе с искусственным интеллектом и современных методах обеспечения безопасности.",
+              "city": "Москва",
+              "coordinates": "55.682565, 37.469282",
+              "tags": ["безопасность", "данные", "ИИ", "семинар"],
+              "experts": [
+                { "name": "Андрей Кузнецов", "image": "events-images/73fabf477617e561c06efa789393d13b.jpeg", "isPopular": false },
+                { "name": "Светлана Петрова", "image": "events-images/7.-petrova-e1589342283936.jpg", "isPopular": false }
               ]
             },
             {
