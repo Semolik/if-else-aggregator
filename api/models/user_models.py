@@ -78,6 +78,7 @@ class VkOauthAccount(Base):
     user_id = Column(UUID(as_uuid=True), ForeignKey(
         User.id, ondelete="CASCADE"), nullable=False)
     vk_user_id = Column(Integer, nullable=False)
+    сreated_at = Column(DateTime, server_default=func.now(), nullable=False)
 
 
 class FriendRelation(Base):

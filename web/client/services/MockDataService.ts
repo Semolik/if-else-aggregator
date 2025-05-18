@@ -32,17 +32,6 @@ export class MockDataService {
         });
     }
     /**
-     * Generate Mock Data
-     * @returns any Successful Response
-     * @throws ApiError
-     */
-    public static generateMockDataMockDataGeneratePost(): CancelablePromise<any> {
-        return __request(OpenAPI, {
-            method: 'POST',
-            url: '/mock-data/generate',
-        });
-    }
-    /**
      * Generate Mock Data New
      * @returns any Successful Response
      * @throws ApiError

@@ -133,6 +133,11 @@ const blocks = computed(() => {
             name: "Кабинет администрирования",
             items: [
                 {
+                    name: "Cтатистика",
+                    icon: "material-symbols:bar-chart-4-bars-rounded",
+                    path: routesNames.lk.statistics,
+                },
+                {
                     name: "Сферы",
                     icon: "material-symbols:list",
                     path: routesNames.lk.categories,

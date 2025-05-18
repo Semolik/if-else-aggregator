@@ -1,11 +1,13 @@
 import uuid
 
-from sqlalchemy import Date, Text, and_, cast, desc, func, literal_column, select, union, union_all
+from sqlalchemy import Date, Text, and_, case, cast, desc, distinct, exists, func, literal_column, or_, select, union, union_all
 from sqlalchemy.orm import selectinload
 
+from models.categories_models import Category
+from models.user_models import User, UserRole, VkOauthAccount
 from cruds.base_crud import BaseCRUD
 from models.tags_models import Tag, FavoriteTagRelation
-from models.counterparty_models import Counterparty, CounterpartyFavoritesRelation, CounterpartyNotificationSubscription, CounterpartyRequest
+from models.counterparty_models import Counterparty, CounterpartyFavoritesRelation, CounterpartyNotificationSubscription, CounterpartyRequest, CounterpartyType
 from models.events_models import EventUserInterested, EventTagRelation, Event, EventRegistration, EventSession, EventReview
 from models.views_models import View
 from datetime import date, datetime, timedelta
@@ -447,3 +449,121 @@ class StatsCRUD(BaseCRUD):
                      for row in min_dates_result.all() if row[0] is not None]
 
         return min(min_dates) if min_dates else (datetime.now() - timedelta(days=7)).date()
+
+    async def get_statistics(self):
+        # Подзапрос для подсчета тегов
+        tags_subquery = select(func.count(Tag.id)).scalar_subquery()
+
+        # Подзапрос для подсчета категорий с родителем
+        categories_with_parent_subquery = select(
+            func.count(Category.id)
+        ).where(
+            Category.parent_id.is_not(None)
+        ).scalar_subquery()
+
+        # Подзапрос для подсчета сфер (категорий без родителя)
+        spheres_subquery = select(
+            func.count(Category.id)
+        ).where(
+            Category.parent_id.is_(None)
+        ).scalar_subquery()
+
+        stmt = select(
+            # Модераторы
+            func.sum(
+                case((User.role == UserRole.MODERATOR, 1), else_=0)
+            ).label("total_moderators"),
+
+            # Админы
+            func.sum(
+                case((User.role == UserRole.ADMIN, 1), else_=0)
+            ).label("total_admins"),
+
+            # Пользователи через email
+            func.sum(
+                case((
+                    and_(
+                        User.role == UserRole.USER,
+                        or_(
+                            ~exists().where(VkOauthAccount.user_id == User.id),
+                            exists().where(
+                                and_(
+                                    VkOauthAccount.user_id == User.id,
+                                    VkOauthAccount.сreated_at > User.created_at +
+                                    timedelta(minutes=1)
+                                )
+                            )
+                        )
+                    ), 1),
+                    else_=0
+                )
+            ).label("users_from_email"),
+
+            # Пользователи через соцсети
+            func.sum(
+                case((
+                    and_(
+                        User.role == UserRole.USER,
+                        exists().where(
+                            and_(
+                                VkOauthAccount.user_id == User.id,
+                                VkOauthAccount.сreated_at <= User.created_at +
+                                timedelta(minutes=1)
+                            )
+                        )
+                    ), 1),
+                    else_=0
+                )
+            ).label("users_from_social"),
+
+            # Индивидуальные предприниматели
+            func.count(
+                distinct(
+                    case((
+                        and_(
+                            CounterpartyRequest.counterparty_id.is_not(None),
+                            CounterpartyRequest.accepted == True,
+                            CounterpartyRequest.counterparty_type == CounterpartyType.IndividualEntrepreneur
+                        ),
+                        CounterpartyRequest.counterparty_id
+                    ))
+                )
+            ).label("total_individual_entrepreneurs"),
+
+            # Юридические лица и организации
+            func.count(
+                distinct(
+                    case((
+                        and_(
+                            CounterpartyRequest.counterparty_id.is_not(None),
+                            CounterpartyRequest.accepted == True,
+                            CounterpartyRequest.counterparty_type == CounterpartyType.LegalEntityAndOrganization
+                        ),
+                        CounterpartyRequest.counterparty_id
+                    ))
+                )
+            ).label("total_legal_entities"),
+
+            # Количество тегов
+            tags_subquery.label("total_tags"),
+
+            # Количество категорий с родителем
+            categories_with_parent_subquery.label(
+                "total_categories"),
+
+            # Количество сфер (категорий без родителя)
+            spheres_subquery.label("total_spheres")
+        ).select_from(
+            User
+        ).outerjoin(
+            Counterparty, Counterparty.user_id == User.id
+        ).outerjoin(
+            CounterpartyRequest,
+            and_(
+                CounterpartyRequest.counterparty_id == Counterparty.id,
+                CounterpartyRequest.accepted == True
+            )
+        )
+
+        result = await self.db.execute(stmt)
+        return result.mappings().first()
