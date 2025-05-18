@@ -1,8 +1,9 @@
-from datetime import datetime, timedelta
+from datetime import date, datetime
 from typing import List, Literal
+from cruds.stats_crud import StatsCRUD
 from utilities.views import handle_new_view
 from cruds.tags_crud import TagsCRUD
-from utilities.cities import city_name_to_coordinates, coordinates_to_city_name
+from utilities.cities import city_name_to_coordinates, coordinates_to_city_name, geocoder_yandex_request, prepare_coordinates_to_get_city
 from cruds.cities_crud import CitiesCRUD
 from utilities.events import set_event_info
 from schemas.files import ImageInfo
@@ -157,24 +158,11 @@ async def update_event(
         if not city:
             raise HTTPException(status_code=404, detail="Город не найден")
     elif event.latitude and event.longitude:
-        found_city_name = coordinates_to_city_name(
-            event.latitude,
-            event.longitude
+        event.city_id = await prepare_coordinates_to_get_city(
+            latitude=event.latitude,
+            longitude=event.longitude,
+            db=db
         )
-        if found_city_name:
-            city = await cities_crud.get_city_by_name(found_city_name)
-            if city:
-                event.city_id = city.id
-            else:
-                info = city_name_to_coordinates(
-                    found_city_name)
-                if info:
-                    city = await cities_crud.create_city(
-                        name=found_city_name,
-                        latitude=info[0].latitude,
-                        longitude=info[0].longitude
-                    )
-                    event.city_id = city.id
     tags_ids = []
     all_tags_count = await TagsCRUD(db).all_tags_count()
     if all_tags_count + len(event.tags) > settings.MAX_TAGS:
@@ -621,8 +609,8 @@ async def get_event_stats_by_period(
     event_id: uuid.UUID,
     db=Depends(get_async_session),
     current_user: User = Depends(current_organizer),
-    period_start: datetime = Query(...),
-    period_end: datetime = Query(...),
+    period_start: date = Query(...),
+    period_end: date = Query(...),
 ):
     events_crud = EventsCRUD(db)
     db_event = await events_crud.get_event_by_id(event_id, load_relations=True)
@@ -630,16 +618,16 @@ async def get_event_stats_by_period(
         raise HTTPException(status_code=404, detail="Мероприятие не найдено")
     if db_event.counterparty.user_id != current_user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
         raise HTTPException(status_code=403, detail="Нет доступа")
-    days = await events_crud.get_event_stats_by_period(
+    days = await StatsCRUD(db).get_event_stats_by_period(
         event_id=event_id,
-        start_date=period_start.replace(tzinfo=None),
-        end_date=period_end.replace(tzinfo=None)
+        start_date=period_start,
+        end_date=period_end
     )
     return days
 
 
-@api_router.get('/{event_id}/stats', response_model=EventStats)
-async def get_event_stats(
+@api_router.get('/{event_id}/stats/period/min-date', response_model=date)
+async def get_event_stats_min_date(
     event_id: uuid.UUID,
     db=Depends(get_async_session),
     current_user: User = Depends(current_organizer),
@@ -650,10 +638,29 @@ async def get_event_stats(
         raise HTTPException(status_code=404, detail="Мероприятие не найдено")
     if db_event.counterparty.user_id != current_user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
         raise HTTPException(status_code=403, detail="Нет доступа")
-    stats = await events_crud.get_event_stats(
+    min_date = await StatsCRUD(db).get_event_stats_min_date(
+        event_id=event_id,
+    )
+    return min_date
+
+
+@api_router.get('/{event_id}/stats', response_model=EventStats)
+async def get_event_total_stats(
+    event_id: uuid.UUID,
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_organizer),
+
+):
+    events_crud = EventsCRUD(db)
+    db_event = await events_crud.get_event_by_id(event_id, load_relations=True)
+    if not db_event:
+        raise HTTPException(status_code=404, detail="Мероприятие не найдено")
+    if db_event.counterparty.user_id != current_user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
+        raise HTTPException(status_code=403, detail="Нет доступа")
+    days = await StatsCRUD(db).get_event_total_stats(
         event_id=event_id
     )
-    return stats
+    return days
 
 
 @api_router.get('/{event_id}/can-edit', response_model=bool)

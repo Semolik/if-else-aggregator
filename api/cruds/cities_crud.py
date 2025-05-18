@@ -63,9 +63,8 @@ class CitiesCRUD(BaseCRUD):
             )
             .options(*EventsCRUD.get_load_event_relations())
             .order_by(
-                (Event.order > 0).desc(),  # Сначала те, у кого order > 0
-                Event.order.desc(),         # Среди них — по убыванию order
-                desc(Event.start_date)      # Потом по дате
+                Event.order.desc(),
+                desc(Event.start_date)
             )
         )
         result = await self.db.execute(query)
@@ -96,8 +95,8 @@ class CitiesCRUD(BaseCRUD):
             .join(Counterparty, Event.counterparty_id == Counterparty.id)
             .outerjoin(popularity_subquery, Event.id == popularity_subquery.c.event_id)
             .where(
-
-                Counterparty.id.in_(accepted_counterparty_subquery),
+                Counterparty.id.in_(
+                    select(accepted_counterparty_subquery.c.counterparty_id)),
                 Event.start_date >= func.current_timestamp()
             )
 
@@ -108,14 +107,16 @@ class CitiesCRUD(BaseCRUD):
         if query_string:
             query = query.where(func.lower(
                 Event.name).contains(func.lower(query_string)))
+
         query = query.order_by(
-            popularity_subquery.c.popularity.desc().nullslast(),
+            popularity_subquery.c.popularity.desc().nulls_last(),
             Event.start_date
         )
         end = page * page_size
         start = end - page_size
-        query = query.slice(start, end)
-        query = query.options(*EventsCRUD.get_load_event_relations())
+
+        query = query.slice(start, end).options(
+            *EventsCRUD.get_load_event_relations())
 
         result = await self.db.execute(query)
         return result.scalars().all()

@@ -9,6 +9,8 @@ import type { CounterpartyContactRead } from '../models/CounterpartyContactRead'
 import type { CounterpartyContactsFields } from '../models/CounterpartyContactsFields';
 import type { CounterpartyInfo } from '../models/CounterpartyInfo';
 import type { CounterpartyRequestRead } from '../models/CounterpartyRequestRead';
+import type { CounterpartyStats } from '../models/CounterpartyStats';
+import type { CounterpartyStatsDay } from '../models/CounterpartyStatsDay';
 import type { EventRead } from '../models/EventRead';
 import type { EventReadFull } from '../models/EventReadFull';
 import type { CancelablePromise } from '../core/CancelablePromise';
@@ -352,6 +354,74 @@ export class CounterpartiesService {
             },
             query: {
                 'status': status,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Get Counterparty Stats
+     * @param id
+     * @returns CounterpartyStats Successful Response
+     * @throws ApiError
+     */
+    public static getCounterpartyStatsCounterpartiesIdStatsGet(
+        id: string,
+    ): CancelablePromise<CounterpartyStats> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/counterparties/{id}/stats',
+            path: {
+                'id': id,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Get Counterparty Min Date
+     * @param id
+     * @returns string Successful Response
+     * @throws ApiError
+     */
+    public static getCounterpartyMinDateCounterpartiesIdStatsPeriodMinDateGet(
+        id: string,
+    ): CancelablePromise<string> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/counterparties/{id}/stats/period/min-date',
+            path: {
+                'id': id,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Get Counterparty Stats Period
+     * @param id
+     * @param startDate
+     * @param endDate
+     * @returns CounterpartyStatsDay Successful Response
+     * @throws ApiError
+     */
+    public static getCounterpartyStatsPeriodCounterpartiesIdStatsPeriodGet(
+        id: string,
+        startDate: string,
+        endDate: string,
+    ): CancelablePromise<Array<CounterpartyStatsDay>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/counterparties/{id}/stats/period',
+            path: {
+                'id': id,
+            },
+            query: {
+                'start_date': startDate,
+                'end_date': endDate,
             },
             errors: {
                 422: `Validation Error`,

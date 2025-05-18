@@ -570,12 +570,32 @@ export class EventService {
         });
     }
     /**
-     * Get Event Stats
+     * Get Event Stats Min Date
+     * @param eventId
+     * @returns string Successful Response
+     * @throws ApiError
+     */
+    public static getEventStatsMinDateEventsEventIdStatsPeriodMinDateGet(
+        eventId: string,
+    ): CancelablePromise<string> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/events/{event_id}/stats/period/min-date',
+            path: {
+                'event_id': eventId,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Get Event Total Stats
      * @param eventId
      * @returns EventStats Successful Response
      * @throws ApiError
      */
-    public static getEventStatsEventsEventIdStatsGet(
+    public static getEventTotalStatsEventsEventIdStatsGet(
         eventId: string,
     ): CancelablePromise<EventStats> {
         return __request(OpenAPI, {

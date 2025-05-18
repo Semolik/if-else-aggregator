@@ -1,12 +1,13 @@
-from datetime import time
+from datetime import date, time
 from typing import List, Literal
 from pydantic import BaseModel
+from cruds.stats_crud import StatsCRUD
 from utilities.views import handle_new_view
 from utilities.html import get_html_link
 from cruds.notifications_crud import NotificationsCRUD
 from utilities.counterparties import set_counterparty_favorite_status
 from cruds.tags_crud import TagsCRUD
-from utilities.cities import city_name_to_coordinates, coordinates_to_city_name
+from utilities.cities import city_name_to_coordinates, coordinates_to_city_name, prepare_coordinates_to_get_city
 from cruds.cities_crud import CitiesCRUD
 from cruds.events_cruds import EventsCRUD
 from schemas.events import CityRead, EventRead, EventCreate, EventReadFull, InterestedStatus
@@ -16,7 +17,7 @@ from utilities.events import get_event_link, set_event_info
 from models.user_models import User, UserRole
 import uuid
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, UploadFile, Form
-from schemas.counterparties import CounterpartyContactRead, CounterpartyContactsFields, CounterpartyCreate, CounterpartyInfo, Passport, CounterpartyRequestRead, Counterparty
+from schemas.counterparties import CounterpartyContactRead, CounterpartyContactsFields, CounterpartyCreate, CounterpartyInfo, CounterpartyStats, CounterpartyStatsDay, Passport, CounterpartyRequestRead, Counterparty
 from core.users_controller import current_admin, current_moderator, current_user, current_organizer, optional_current_user
 from db.session import get_async_session
 from cruds.counterparties_crud import CounterpartiesCRUD
@@ -246,25 +247,11 @@ async def create_event(
         if not city:
             raise HTTPException(status_code=404, detail="Город не найден")
     elif event.latitude and event.longitude:
-        found_city_name = coordinates_to_city_name(
-            event.latitude,
-            event.longitude
-        )
-        if found_city_name:
-            city = await cities_crud.get_city_by_name(found_city_name)
-            if city:
-                city_id = city.id
-            else:
-                info = city_name_to_coordinates(
-                    found_city_name)
-
-                if info:
-                    city = await cities_crud.create_city(
-                        name=found_city_name,
-                        latitude=info[0].latitude,
-                        longitude=info[0].longitude
-                    )
-                    city_id = city.id
+        city_id = (await prepare_coordinates_to_get_city(
+            latitude=event.latitude,
+            longitude=event.longitude,
+            db=db
+        )).id
 
     preview_image_id = (await save_image(
         db=db,
@@ -413,3 +400,50 @@ async def update_counterparty_subscription_status(
         await counterparties_crud.create_counterparty_notification_subscription(
             user_id=current_user.id, counterparty_id=counterparty_id)
     return status
+
+
+@api_router.get("/{id}/stats", response_model=CounterpartyStats)
+async def get_counterparty_stats(
+    id: uuid.UUID,
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_organizer),
+):
+    counterparties_crud = CounterpartiesCRUD(db)
+    db_counterparty = await counterparties_crud.get_counterparty_by_id(id)
+    if not db_counterparty:
+        raise HTTPException(status_code=404, detail="Контрагент не найден")
+    if db_counterparty.user_id != current_user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
+        raise HTTPException(status_code=403, detail="Нет доступа")
+    return await StatsCRUD(db).get_counterparty_stats(counterparty_id=id)
+
+
+@api_router.get("/{id}/stats/period/min-date", response_model=date)
+async def get_counterparty_min_date(
+    id: uuid.UUID,
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_organizer),
+):
+    counterparties_crud = CounterpartiesCRUD(db)
+    db_counterparty = await counterparties_crud.get_counterparty_by_id(id)
+    if not db_counterparty:
+        raise HTTPException(status_code=404, detail="Контрагент не найден")
+    if db_counterparty.user_id != current_user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
+        raise HTTPException(status_code=403, detail="Нет доступа")
+    return await StatsCRUD(db).get_counterparty_stats_min_date(counterparty_id=id)
+
+
+@api_router.get("/{id}/stats/period", response_model=List[CounterpartyStatsDay])
+async def get_counterparty_stats_period(
+    id: uuid.UUID,
+    start_date: date,
+    end_date: date,
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_organizer),
+):
+    counterparties_crud = CounterpartiesCRUD(db)
+    db_counterparty = await counterparties_crud.get_counterparty_by_id(id)
+    if not db_counterparty:
+        raise HTTPException(status_code=404, detail="Контрагент не найден")
+    if db_counterparty.user_id != current_user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
+        raise HTTPException(status_code=403, detail="Нет доступа")
+    return await StatsCRUD(db).get_counterparty_stats_by_period(counterparty_id=id, start_date=start_date, end_date=end_date)

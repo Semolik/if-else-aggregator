@@ -1,8 +1,11 @@
 from OSMPythonTools.nominatim import Nominatim
 import requests
+from models.events_models import City
+from cruds.cities_crud import CitiesCRUD
 from schemas.events import Coordinates
 from fastapi import HTTPException
 from core.config import settings
+from db.session import AsyncSession
 
 
 def city_name_to_coordinates(
@@ -52,5 +55,38 @@ def coordinates_to_city_name(
         query_string=f"{longitude},{latitude}",
         kind="locality"
     )
+
     return request_data['response']['GeoObjectCollection']['featureMember'][
         0]['GeoObject']['metaDataProperty']['GeocoderMetaData']['text']
+
+
+async def prepare_coordinates_to_get_city(latitude: float, longitude: float, db: AsyncSession) -> City:
+    cities_crud = CitiesCRUD(db)
+    request_data = geocoder_yandex_request(
+        query_string=f"{latitude},{longitude}",
+        kind="locality"
+    )
+    text_city = request_data['response']['GeoObjectCollection']['featureMember'][
+        0]['GeoObject']['metaDataProperty']['GeocoderMetaData']['text']
+    for location in request_data['response']['GeoObjectCollection']['featureMember'][
+            0]['GeoObject']['metaDataProperty']['GeocoderMetaData']['Address']['Components']:
+        city = await cities_crud.get_city_by_name(location['name'])
+        if city:
+            return city
+    else:
+        for location in request_data['response']['GeoObjectCollection']['featureMember'][
+                0]['GeoObject']['metaDataProperty']['GeocoderMetaData']['Address']['Components']:
+            if location['name'] in text_city:
+                coordinates = city_name_to_coordinates(location['name'])
+                return await cities_crud.create_city(
+                    name=location['name'],
+                    latitude=coordinates[0].latitude,
+                    longitude=coordinates[0].longitude
+                )
+        else:
+            coordinates = city_name_to_coordinates(location['name'])
+            return await cities_crud.create_city(
+                name=text_city,
+                latitude=coordinates[0].latitude,
+                longitude=coordinates[0].longitude
+            )

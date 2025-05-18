@@ -273,7 +273,6 @@ class EventStats(BaseModel):
     registrations_count: int
     interested_count: int
     reviews_count: int
-    stats: List[EventStatsDay]
 
     class Config:
         from_attributes = True

@@ -33,6 +33,8 @@ export type { CounterpartyFieldsShortAccepted } from './models/CounterpartyField
 export type { CounterpartyInfo } from './models/CounterpartyInfo';
 export type { CounterpartyInfoPublic } from './models/CounterpartyInfoPublic';
 export type { CounterpartyRequestRead } from './models/CounterpartyRequestRead';
+export type { CounterpartyStats } from './models/CounterpartyStats';
+export type { CounterpartyStatsDay } from './models/CounterpartyStatsDay';
 export { CounterpartyType } from './models/CounterpartyType';
 export type { CounterpartyUpdate } from './models/CounterpartyUpdate';
 export type { CreateEventReview } from './models/CreateEventReview';

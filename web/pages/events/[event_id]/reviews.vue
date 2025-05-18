@@ -1,5 +1,5 @@
 <template>
-    <div class="comments-block flex gap-[10px] p-[20px] flex-col">
+    <div class="comments-block flex gap-[10px] p-[10px] md:p-[20px] flex-col">
         <UBreadcrumb :items="sectionsBreadcrumb" class="breadcrumb" />
         <div
             class="event-name md:text-3xl flex gap-[20px] text-black font-black sm:text-[24px] text-[20px]"
@@ -25,8 +25,10 @@
                     outline
                     class="!px-[30px] !cursor-default flex-grow"
                 >
-                    Рейтинг: {{ event.rating }}
-                    <Icon name="material-symbols:star" />
+                    <div class="flex gap-2 items-center">
+                        Рейтинг: {{ event.rating }}
+                        <Icon name="material-symbols:star" />
+                    </div>
                 </app-button>
                 <app-button
                     active

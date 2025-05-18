@@ -124,6 +124,15 @@
             <nuxt-link
                 class="selection-link"
                 :to="{
+                    name: routesNames.lk.eventId.eventIdStats,
+                    params: { event_id },
+                }"
+            >
+                Статистика мероприятия
+            </nuxt-link>
+            <nuxt-link
+                class="selection-link"
+                :to="{
                     name: routesNames.eventsEventId,
                     params: { event_id },
                 }"
@@ -317,8 +326,13 @@ if (!event.periodic) {
             display: flex;
             flex-direction: column;
             gap: 10px;
-            max-width: 300px;
+
             width: 100%;
+
+            @include sm {
+                flex-direction: column;
+                max-width: 300px;
+            }
             .name {
                 font-size: 14px;
                 font-weight: 500;

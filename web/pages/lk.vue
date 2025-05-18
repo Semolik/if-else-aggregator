@@ -18,7 +18,7 @@
 </template>
 <script setup>
 import { routesNames } from "@typed-router";
-import { CounterpartiesRequestsService, UserRole } from "~/client";
+import { CounterpartiesService, UserRole } from "~/client";
 import { useAuthStore } from "~/stores/auth";
 const mounted = ref(false);
 onMounted(() => {
@@ -36,8 +36,8 @@ const logout = async () => {
     });
 };
 provide("sections", []);
-const has_accepted_counterparties =
-    await CounterpartiesRequestsService.hasAcceptedCounterpartiesCounterpartiesRequestsHasAcceptedCounterpartiesGet();
+const acceptedOrganizations =
+    await CounterpartiesService.getMyAcceptedCounterpartiesCounterpartiesMyAcceptedGet();
 const blocks = computed(() => {
     var user_blocks = [
         {
@@ -93,12 +93,31 @@ const blocks = computed(() => {
     ];
     if (authStore.isOrganizer) {
         var organizer_items = [];
-        if (has_accepted_counterparties) {
-            organizer_items.push({
-                name: "Мои мероприятия",
-                path: routesNames.lk.eventsSelectOrganization,
-                icon: "material-symbols:event-note",
-            });
+        if (acceptedOrganizations.length > 0) {
+            if (acceptedOrganizations.length == 1) {
+                organizer_items.push({
+                    name: "Мои мероприятия",
+                    icon: "material-symbols:event-note",
+                    path: routesNames.lk.events,
+                    query: {
+                        counterpartyId: acceptedOrganizations[0].id,
+                    },
+                });
+                organizer_items.push({
+                    name: "Статистика",
+                    icon: "material-symbols:bar-chart-4-bars-rounded",
+                    path: routesNames.lk.organizations.id.stats,
+                    params: {
+                        id: acceptedOrganizations[0].id,
+                    },
+                });
+            } else {
+                organizer_items.push({
+                    name: "Мои мероприятия",
+                    path: routesNames.lk.eventsSelectOrganization,
+                    icon: "material-symbols:event-note",
+                });
+            }
         }
         organizer_items.push({
             name: "Организации",

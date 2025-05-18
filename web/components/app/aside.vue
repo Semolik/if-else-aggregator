@@ -18,6 +18,8 @@
                         :key="item.path"
                         :to="{
                             name: item.path,
+                            params: item.params ?? {},
+                            query: item.query ?? {},
                         }"
                     >
                         <Icon :name="item.icon" />

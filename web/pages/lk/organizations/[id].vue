@@ -29,7 +29,9 @@ useSeoMeta({
 .organization-page {
     display: flex;
     flex-direction: column;
-    padding: 10px;
+    @include md {
+        padding: 10px;
+    }
     width: 100%;
     gap: 20px;
 }

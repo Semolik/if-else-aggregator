@@ -52,26 +52,35 @@
             >
                 Заявки на аккредитацию/обновление данных
             </nuxt-link>
-            <nuxt-link
-                class="selection-link"
-                v-if="actualAcceptedStatus == true"
-                :to="{
-                    name: routesNames.lk.events,
-                    query: { counterpartyId: id },
-                }"
-            >
-                Мероприятия
-            </nuxt-link>
-            <nuxt-link
-                class="selection-link"
-                v-if="actualAcceptedStatus == true"
-                :to="{
-                    name: routesNames.organizationsOrganizationId,
-                    params: { organization_id: id },
-                }"
-            >
-                Страница организации
-            </nuxt-link>
+            <template v-if="actualAcceptedStatus == true">
+                <nuxt-link
+                    class="selection-link"
+                    :to="{
+                        name: routesNames.lk.events,
+                        query: { counterpartyId: id },
+                    }"
+                >
+                    Мероприятия
+                </nuxt-link>
+                <nuxt-link
+                    class="selection-link"
+                    :to="{
+                        name: routesNames.lk.organizations.id.stats,
+                        params: { id: id },
+                    }"
+                >
+                    Статистика по организации
+                </nuxt-link>
+                <nuxt-link
+                    class="selection-link"
+                    :to="{
+                        name: routesNames.organizationsOrganizationId,
+                        params: { organization_id: id },
+                    }"
+                >
+                    Страница организации
+                </nuxt-link>
+            </template>
         </div>
     </div>
 </template>

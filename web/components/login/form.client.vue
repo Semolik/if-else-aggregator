@@ -80,11 +80,16 @@
                     }
                 "
             >
-                Подтвердить вход
-                <div
-                    :class="['text-xs w-full', { 'text-gray-300': formValid }]"
-                >
-                    (используя текущие логин и пароль)
+                <div class="flex flex-col">
+                    Подтвердить вход
+                    <div
+                        :class="[
+                            'text-xs w-full',
+                            { 'text-gray-300': formValid },
+                        ]"
+                    >
+                        (используя текущие логин и пароль)
+                    </div>
                 </div>
             </app-button>
             <app-button

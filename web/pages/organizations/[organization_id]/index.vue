@@ -165,7 +165,7 @@
                         </a>
                         <a
                             v-if="organization.contacts.whatsapp"
-                            :href="organization.contacts.whatsapp"
+                            :href="`https://wa.me/${organization.contacts.whatsapp}`"
                             class="social-circle whatsapp"
                             target="_blank"
                             title="WhatsApp"
@@ -360,6 +360,10 @@ watch(
     width: 100%;
     align-items: center;
 
+    @include md(true) {
+        padding: 10px;
+    }
+
     .organization-block {
         display: flex;
         flex-direction: column;
@@ -383,6 +387,11 @@ watch(
                 align-items: center;
                 gap: 10px;
                 justify-content: space-between;
+
+                @include sm(true) {
+                    flex-direction: column;
+                    align-items: flex-start;
+                }
 
                 .organization-name {
                     font-size: 24px;

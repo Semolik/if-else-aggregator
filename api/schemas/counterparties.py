@@ -5,6 +5,7 @@ from pydantic import BaseModel, field_validator, model_validator
 from schemas.categories import CategoryRead
 from schemas.files import File
 from schemas.helpers import ValidateJsonWithFormBody
+from datetime import date
 from models.counterparty_models import CounterpartyType
 
 
@@ -171,6 +172,30 @@ class CounterpartyInfo(BaseModel):
     reviews_count: int
     is_favorite: bool = False
     is_subscribed: bool = False
+
+    class Config:
+        from_attributes = True
+
+
+class CounterpartyStats(BaseModel):
+    reviews_count: int
+    notifications_subscriptions_count: int
+    favorites_count: int
+    events_count: int
+    rating: float
+
+    class Config:
+        from_attributes = True
+
+
+class CounterpartyStatsDay(BaseModel):
+    date: date
+    events_views_count: int
+    events_favorites_count: int
+    notifications_subscriptions_count: int
+    counterparty_favorites_count: int
+    counterparty_views_count: int
+    reviews_count: int
 
     class Config:
         from_attributes = True
