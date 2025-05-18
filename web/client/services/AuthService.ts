@@ -7,7 +7,6 @@ import type { Body_reset_forgot_password_auth_forgot_password_post } from '../mo
 import type { Body_reset_reset_password_auth_reset_password_post } from '../models/Body_reset_reset_password_auth_reset_password_post';
 import type { Body_verify_request_token_auth_request_verify_token_post } from '../models/Body_verify_request_token_auth_request_verify_token_post';
 import type { Body_verify_verify_auth_verify_post } from '../models/Body_verify_verify_auth_verify_post';
-import type { LoginData } from '../models/LoginData';
 import type { MFALogin } from '../models/MFALogin';
 import type { UserCreate } from '../models/UserCreate';
 import type { UserRead } from '../models/UserRead';
@@ -70,7 +69,6 @@ export class AuthService {
             formData: formData,
             mediaType: 'application/x-www-form-urlencoded',
             errors: {
-                400: `Bad Request`,
                 422: `Validation Error`,
             },
         });
@@ -84,9 +82,6 @@ export class AuthService {
         return __request(OpenAPI, {
             method: 'POST',
             url: '/auth/jwt/logout',
-            errors: {
-                401: `Missing token or inactive user.`,
-            },
         });
     }
     /**
@@ -168,18 +163,19 @@ export class AuthService {
     }
     /**
      * Request Mfa
-     * @param requestBody
+     * @param email
      * @returns void
      * @throws ApiError
      */
     public static requestMfaAuthRequestMfaPost(
-        requestBody: LoginData,
+        email: string,
     ): CancelablePromise<void> {
         return __request(OpenAPI, {
             method: 'POST',
             url: '/auth/request_mfa',
-            body: requestBody,
-            mediaType: 'application/json',
+            query: {
+                'email': email,
+            },
             errors: {
                 422: `Validation Error`,
             },

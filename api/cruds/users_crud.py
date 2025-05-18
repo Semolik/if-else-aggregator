@@ -1,8 +1,9 @@
+from datetime import datetime, timedelta
 import uuid
 from sqlalchemy import and_, delete, func, or_, select
 from models.files_models import Image
 from cruds.base_crud import BaseCRUD
-from models.user_models import MFACode, User
+from models.user_models import FailedLoginAttempt, FingerprintBlock, LoginBlock, MFACode, User
 from schemas.users import FriendStatusResponse, UserUpdate
 from core.users_controller import get_user_manager_context
 from models.user_models import UserRole, User, FriendRelation, VkOauthAccount
@@ -334,3 +335,146 @@ class UsersCRUD(BaseCRUD):
             await self.db.commit()
             return True
         return False
+
+    async def create_failed_login_attempt(self, user_id: uuid.UUID | None, ip: str, user_agent: str) -> FailedLoginAttempt:
+        await self.create(FailedLoginAttempt(
+            user_id=user_id,
+            ip_address=ip,
+            user_agent=user_agent
+        ))
+
+    async def get_failed_login_attempts_count(
+        self,  ip: str, user_agent: str,  time_delta_minutes: int = 5
+    ) -> int:
+        time_threshold = datetime.now() - timedelta(minutes=time_delta_minutes)
+        query = await self.db.execute(
+            select(func.count(FailedLoginAttempt.id)).where(
+                FailedLoginAttempt.ip_address == ip,
+                FailedLoginAttempt.user_agent == user_agent,
+                FailedLoginAttempt.created_at >= time_threshold
+            )
+        )
+        return query.scalar()
+
+    async def get_fingerprint_block(
+        self, ip: str, user_agent: str
+    ) -> FingerprintBlock:
+        query = await self.db.execute(
+            select(FingerprintBlock).where(
+                FingerprintBlock.ip_address == ip,
+                FingerprintBlock.user_agent == user_agent,
+                FingerprintBlock.expiration_date >= datetime.now()
+            )
+        )
+        return query.scalars().first()
+
+    async def get_last_fingerprint_block(
+        self, ip: str, user_agent: str
+    ) -> FingerprintBlock:
+        query = await self.db.execute(
+            select(FingerprintBlock).where(
+                FingerprintBlock.ip_address == ip,
+                FingerprintBlock.user_agent == user_agent,
+            )
+        )
+        return query.scalars().first()
+
+    async def get_last_login_block(
+        self, user_id: uuid.UUID
+    ) -> LoginBlock:
+        query = await self.db.execute(
+            select(LoginBlock).where(
+                LoginBlock.user_id == user_id,
+            )
+        )
+        return query.scalars().first()
+
+    async def get_login_block(
+            self, user_id: uuid.UUID):
+        query = await self.db.execute(
+            select(LoginBlock).where(
+                LoginBlock.user_id == user_id,
+                LoginBlock.expiration_date >= datetime.now()
+            )
+        )
+        return query.scalars().first()
+
+    async def add_to_blacklist(self, ip: str, user_agent: str, user_id: uuid.UUID) -> int:
+        fingerprint_block = await self.get_last_fingerprint_block(
+            ip=ip,
+            user_agent=user_agent
+        )
+        login_block = await self.get_last_login_block(
+            user_id=user_id
+        )
+        new_duration = 0
+        if fingerprint_block or login_block:
+            new_duration = (
+                fingerprint_block or login_block).duration_minutes * settings.BAN_MINUTES_MULTIPLIER
+            if fingerprint_block:
+                new_minutes = fingerprint_block.duration_minutes * settings.BAN_MINUTES_MULTIPLIER
+                fingerprint_block.duration_minutes = new_minutes
+                fingerprint_block.expiration_date = datetime.now() + timedelta(minutes=new_minutes)
+                await self.db.commit()
+            else:
+                new_fingerprint_block = LoginBlock(
+                    user_id=user_id,
+                    duration_minutes=new_duration,
+                    expiration_date=datetime.now() + timedelta(minutes=new_duration)
+                )
+                await self.create(new_fingerprint_block)
+            if login_block:
+                login_block.duration_minutes = new_duration
+                login_block.expiration_date = datetime.now() + timedelta(minutes=new_duration)
+                await self.db.commit()
+            else:
+                new_block = LoginBlock(
+                    user_id=user_id,
+                    duration_minutes=new_duration,
+                    expiration_date=datetime.now() + timedelta(minutes=new_duration)
+                )
+                await self.create(new_block)
+        else:
+            new_duration = settings.BAN_MINUTES
+            new_fingerprint_block = FingerprintBlock(
+                ip_address=ip,
+                user_agent=user_agent,
+                duration_minutes=settings.BAN_MINUTES,
+                expiration_date=datetime.now() + timedelta(minutes=settings.BAN_MINUTES)
+            )
+            await self.create(new_fingerprint_block)
+            if user_id:
+                new_login_block = LoginBlock(
+                    user_id=user_id,
+                    duration_minutes=settings.BAN_MINUTES,
+                    expiration_date=datetime.now() + timedelta(minutes=settings.BAN_MINUTES)
+                )
+                await self.create(new_login_block)
+        await self.db.commit()
+        return new_duration
+
+    async def remove_fingerprint_block(self, ip: str, user_agent: str):
+        await self.db.execute(
+            delete(FingerprintBlock).where(
+                FingerprintBlock.ip_address == ip,
+                FingerprintBlock.user_agent == user_agent
+            )
+        )
+        await self.db.commit()
+
+    async def remove_login_block(self, user_id: uuid.UUID):
+        await self.db.execute(
+            delete(LoginBlock).where(
+                LoginBlock.user_id == user_id
+            )
+        )
+        await self.db.commit()
+
+    async def remove_failed_login_attempts(self, ip: str, user_agent: str):
+        await self.db.execute(
+            delete(FailedLoginAttempt).where(
+                FailedLoginAttempt.ip_address == ip,
+                FailedLoginAttempt.user_agent == user_agent
+            )
+        )
+        await self.db.commit()

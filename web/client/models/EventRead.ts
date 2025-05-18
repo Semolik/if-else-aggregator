@@ -39,5 +39,6 @@ export type EventRead = {
     rating: number;
     experts: Array<EventExpertRead>;
     has_sessions: boolean;
+    has_passed_sessions: boolean;
 };
 

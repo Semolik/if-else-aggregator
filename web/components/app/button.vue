@@ -145,6 +145,7 @@ a.app-button.light.router-link-exact-active {
 
     .button-content {
         @include flex-center;
+        flex-direction: column;
         opacity: 1;
         transition: opacity 0.2s ease-in-out;
         transition-delay: 0.2s;

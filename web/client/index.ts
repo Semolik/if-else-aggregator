@@ -68,7 +68,6 @@ export type { HTTPValidationError } from './models/HTTPValidationError';
 export type { ImageInfo } from './models/ImageInfo';
 export type { InterestedStatus } from './models/InterestedStatus';
 export type { LegalEntityOrOrganization } from './models/LegalEntityOrOrganization';
-export type { LoginData } from './models/LoginData';
 export type { MFALogin } from './models/MFALogin';
 export type { NotificationRead } from './models/NotificationRead';
 export type { Passport } from './models/Passport';

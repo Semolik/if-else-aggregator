@@ -24,6 +24,27 @@ const { loginModalOpen, loginModalMode } = storeToRefs(appStateStore);
                 :mode="loginModalMode"
                 @logined="appStateStore.closeModal"
             />
+            <div class="flex gap-1 mt-2 w-full justify-center">
+                <span
+                    class="text-sm text-gray-500 text-center hover:text-gray-700 hover:underline cursor-pointer"
+                    @click="
+                        () => {
+                            appStateStore.closeModal();
+                            if (loginModalMode == LoginModalType.LOGIN) {
+                                appStateStore.openRegisterModal();
+                            } else {
+                                appStateStore.openLoginModal();
+                            }
+                        }
+                    "
+                >
+                    {{
+                        loginModalMode == LoginModalType.LOGIN
+                            ? "Нет аккаунта?"
+                            : "Уже есть аккаунт?"
+                    }}
+                </span>
+            </div>
         </template>
     </UModal>
 </template>

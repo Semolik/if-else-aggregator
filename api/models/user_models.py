@@ -90,3 +90,32 @@ class FriendRelation(Base):
     accepted = Column(Boolean, default=False, nullable=False)
     updated_at = Column(DateTime(timezone=False), server_default=func.now(),
                         onupdate=func.now(), nullable=False)
+
+
+class FailedLoginAttempt(Base):
+    __tablename__ = "failed_login_attempts"
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id = Column(UUID(as_uuid=True), ForeignKey(
+        User.id, ondelete="CASCADE"), nullable=True)
+    ip_address = Column(String, nullable=False)
+    user_agent = Column(String, nullable=False)
+    timestamp = Column(DateTime, server_default=func.now(), nullable=False)
+    created_at = Column(DateTime, server_default=func.now(), nullable=False)
+
+
+class FingerprintBlock(Base):
+    __tablename__ = "fingerprint_blocks"
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    ip_address = Column(String, nullable=False)
+    user_agent = Column(String, nullable=False)
+    duration_minutes = Column(Integer, nullable=False)
+    expiration_date = Column(DateTime, nullable=False)
+
+
+class LoginBlock(Base):
+    __tablename__ = "login_blocks"
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id = Column(UUID(as_uuid=True), ForeignKey(
+        User.id, ondelete="CASCADE"), nullable=True)
+    duration_minutes = Column(Integer, nullable=False)
+    expiration_date = Column(DateTime, nullable=False)

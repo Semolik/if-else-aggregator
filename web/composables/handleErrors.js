@@ -31,7 +31,7 @@ const HandleAxiosError = (error, errorText) => {
     }
 };
 const HandleOpenApiError = (error, errorText) => {
-    if (error.body) {
+    if (error?.body) {
         let message = error.body?.detail || errorText;
         if (message) {
             return {
@@ -39,13 +39,8 @@ const HandleOpenApiError = (error, errorText) => {
                 status: error.status,
             };
         }
-    } else if (error.request) {
-        return {
-            message: "Сервер не ответил на запрос",
-            status: null,
-        };
-    } else if (error.request) {
-        if (error.request.errors) {
+    } else if (error?.request) {
+        if (error.request?.errors) {
             const statusCodes = Object.keys(error.request.errors);
             if (statusCodes.includes("401")) {
                 return {

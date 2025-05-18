@@ -1,4 +1,7 @@
 import io
+from typing import Tuple
+import uuid
+from fastapi.security import OAuth2PasswordRequestForm
 from pydantic import BaseModel
 import requests
 from models.files_models import Image
@@ -10,12 +13,16 @@ from core.users_controller import create_user, optional_current_user, get_user_m
 from fastapi import APIRouter, Depends, HTTPException, Query, logger
 from cruds.users_crud import UsersCRUD
 from db.session import get_async_session
-from models.user_models import UserRole
+from models.user_models import User, UserRole
 from core.config import settings
 from PIL import Image as PillowImage
 from fastapi import Request
 from fastapi import status
 from fastapi.logger import logger
+from core.users_controller import auth_backend as backend, fastapi_users
+from fastapi_users.authentication import Strategy
+from fastapi_users.router.common import ErrorCode, ErrorModel
+from datetime import datetime, timezone
 
 
 class VKAuthParams(BaseModel):
@@ -29,9 +36,113 @@ api_router = APIRouter(prefix="/auth", tags=["auth"])
 api_router.include_router(
     fastapi_users.get_reset_password_router(),
 )
-api_router.include_router(
-    fastapi_users.get_auth_router(auth_backend), prefix="/jwt"
+get_current_user_token = fastapi_users.authenticator.current_user_token(
+    active=True, verified=False
 )
+
+
+@api_router.post(
+    "/jwt/login",
+    name=f"auth:{backend.name}.login",
+)
+async def login(
+    request: Request,
+    credentials: OAuth2PasswordRequestForm = Depends(),
+    user_manager=Depends(get_user_manager),
+    strategy: Strategy[User, uuid.UUID] = Depends(backend.get_strategy),
+    db=Depends(get_async_session),
+):
+    users_crud = UsersCRUD(db)
+    user_agent = request.headers.get("user-agent")
+    ip_address = request.client.host
+    finger_print_block = await users_crud.get_fingerprint_block(
+        ip=ip_address,
+        user_agent=user_agent,
+    )
+    now = datetime.now()
+
+    if finger_print_block:
+        delta = finger_print_block.expiration_date - now
+        minutes_left = int(delta.total_seconds() // 60) + \
+            1 if delta.total_seconds() > 0 else 0
+
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=f"Попробуйте авторизоваться через {minutes_left} мин."
+        )
+    login_user = await users_crud.get_user_by_email(
+        email=credentials.username)
+
+    login_block = await users_crud.get_login_block(
+        user_id=login_user.id) if login_user else None
+    if login_block:
+        delta = login_block.expiration_date - now
+        minutes_left = int(delta.total_seconds() // 60) + \
+            1 if delta.total_seconds() > 0 else 0
+
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=f"Попробуйте авторизоваться через {minutes_left} мин."
+        )
+    user = await user_manager.authenticate(credentials)
+    if user is None or not user.is_active:
+
+        await users_crud.create_failed_login_attempt(
+            user_id=login_user.id if login_user else None,
+            ip=ip_address,
+            user_agent=user_agent,
+        )
+        last_fingerprint_block = await users_crud.get_last_fingerprint_block(
+            ip=ip_address,
+            user_agent=user_agent,
+        )
+        last_login_block = await users_crud.get_last_login_block(
+            user_id=login_user.id if login_user else None)
+        login_attempts_count = await users_crud.get_failed_login_attempts_count(
+            ip=ip_address,
+            user_agent=user_agent,
+        )
+        if login_attempts_count > settings.MAX_FAILED_LOGIN_ATTEMPTS or last_fingerprint_block or last_login_block:
+            new_duration = await users_crud.add_to_blacklist(
+                ip=ip_address,
+                user_agent=user_agent,
+                user_id=login_user.id if login_user else None,
+            )
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=f"Авторизация заблокирована на {new_duration} мин."
+            )
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=ErrorCode.LOGIN_BAD_CREDENTIALS,
+        )
+    if user:
+        await users_crud.remove_failed_login_attempts(
+            ip=ip_address,
+            user_agent=user_agent,
+        )
+        await users_crud.remove_fingerprint_block(
+            ip=ip_address,
+            user_agent=user_agent,
+        )
+        await users_crud.remove_login_block(
+            user_id=user.id
+        )
+    response = await backend.login(strategy, user)
+    await user_manager.on_after_login(user, request, response)
+    return response
+
+
+@api_router.post(
+    "/jwt/logout", name=f"auth:{backend.name}.logout"
+)
+async def logout(
+    user_token: Tuple[User, str] = Depends(get_current_user_token),
+    strategy: Strategy[User, uuid.UUID] = Depends(backend.get_strategy),
+):
+    user, token = user_token
+    return await backend.logout(strategy, user, token)
+
 
 api_router.include_router(
     fastapi_users.get_verify_router(UserRead)
@@ -79,26 +190,23 @@ async def login_mfa(
     status_code=204,
 )
 async def request_mfa(
-    login_data: LoginData,
+    email: str = Query(...),
     user_manager: UserManager = Depends(get_user_manager),
     current_user=Depends(optional_current_user),
+    db=Depends(get_async_session),
+
 ):
     if current_user:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Вы уже авторизованы",
         )
-    user = await user_manager.authenticate(
-        login_data,
-        not_send_2fa=True,
-    )
-    user = await user_manager.request_2fa(
-        user=user,
-    )
-    if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Неверный логин или пароль",
+
+    users_crud = UsersCRUD(db)
+    user = await users_crud.get_user_by_email(email=email)
+    if user:
+        await user_manager.request_2fa(
+            user=user,
         )
 
 

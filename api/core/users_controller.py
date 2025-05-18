@@ -1,10 +1,12 @@
 
 from datetime import datetime, timedelta
-from os import getenv
+
 import random
 from fastapi_users.authentication import CookieTransport
 from pydantic import BaseModel
 from fastapi_users.jwt import generate_jwt, decode_jwt
+from sqlalchemy import select
+
 from cruds.mfa_crud import MFACRUD
 from core.authenticator import CustomAuthenticator
 from schemas.users import UserCreate, UserCreateSuperuser
@@ -27,6 +29,7 @@ from fastapi_mail import FastMail, MessageSchema, MessageType
 from db.session import get_async_session, AsyncSession, get_async_session_context
 from core.config import settings
 import secrets
+from fastapi.logger import logger
 
 
 class LoginData(BaseModel):
@@ -107,7 +110,9 @@ class UserManager(UUIDIDMixin, BaseUserManager[User, uuid.UUID]):
         return updated_user
 
     async def authenticate(self, *args, not_send_2fa=False, **kwargs) -> Optional[User]:
+
         user = await super().authenticate(*args, **kwargs)
+
         if user and user.use_2fa:
             async with get_async_session_context() as session:
                 mfa_crud = MFACRUD(session)
@@ -127,38 +132,42 @@ class UserManager(UUIDIDMixin, BaseUserManager[User, uuid.UUID]):
         loginData: MFALogin,
         **kwargs,
     ):
-
-        user = await super().authenticate(loginData, **kwargs)
-        if not user.is_verified:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Невозможно выполнить 2FA, так как пользователь не верифицирован",
-            )
-        if not user.use_2fa:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="MFA_REQUIRED",
-            )
         async with get_async_session_context() as session:
             mfa_crud = MFACRUD(session)
             await mfa_crud.clear_expired_mfa_codes()
+            user = (await session.execute(
+                select(User).where(
+                    User.email == loginData.username
+                )
+            )).scalars().first()
+            if not user:
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail="Неверный логин или пароль"
+                )
             code = await mfa_crud.get_mfa_code(user=user, code=loginData.mfa_token)
             if code:
                 await mfa_crud.delete(code)
-                print(f"User {user.id} has successfully logged in with MFA.")
-                return user
+                user = await super().authenticate(loginData, **kwargs)
+                if user:
+                    print(
+                        f"User {user.id} has successfully logged in with MFA.")
+                    return user
+                else:
+                    raise HTTPException(
+                        status_code=status.HTTP_401_UNAUTHORIZED,
+                        detail="Неверный логин или пароль"
+                    )
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Неверный код 2FA"
             )
 
-    async def request_2fa(self, user: User):
-        print(f"User {user.id} has requested 2FA.")
+    async def request_2fa(self, user: User) -> int | None:
+        print(
+            f"User {user.id} has requested 2FA. Is {'' if user.is_verified else 'not'} verified")
         if not user.is_verified:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Невозможно выполнить 2FA, так как пользователь не верифицирован",
-            )
+            return
         async with get_async_session_context() as session:
             mfa_code = random.randint(100000, 999999)
             mfa_code_expires = datetime.now() + timedelta(minutes=5)

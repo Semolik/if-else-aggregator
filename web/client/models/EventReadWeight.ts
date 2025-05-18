@@ -39,6 +39,7 @@ export type EventReadWeight = {
     rating: number;
     experts: Array<EventExpertRead>;
     has_sessions: boolean;
+    has_passed_sessions: boolean;
     weighted_score?: number;
 };
 

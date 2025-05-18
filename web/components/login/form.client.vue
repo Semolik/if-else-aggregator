@@ -69,6 +69,25 @@
                 }}
             </app-button>
             <app-button
+                :active="formValid"
+                style="min-height: 44px"
+                v-if="show2FAButton"
+                class="text-center"
+                @click="
+                    async () => {
+                        await MfaCodeResend();
+                        mfaModalOpen = true;
+                    }
+                "
+            >
+                Подтвердить вход
+                <div
+                    :class="['text-xs w-full', { 'text-gray-300': formValid }]"
+                >
+                    (используя текущие логин и пароль)
+                </div>
+            </app-button>
+            <app-button
                 v-if="mode === LoginModalType.LOGIN"
                 :active="formValid"
                 style="min-height: 44px"
@@ -88,10 +107,16 @@
                         type="text"
                         placeholder="Введите email"
                         label="Email"
-                        :error="!forgotPasswordEmail || !email_regex.test(forgotPasswordEmail)"
+                        :error="
+                            !forgotPasswordEmail ||
+                            !email_regex.test(forgotPasswordEmail)
+                        "
                     />
                     <app-button
-                        :active="!!forgotPasswordEmail && email_regex.test(forgotPasswordEmail)"
+                        :active="
+                            !!forgotPasswordEmail &&
+                            email_regex.test(forgotPasswordEmail)
+                        "
                         @click="forgotPasswordRequest"
                         style="min-height: 44px"
                     >
@@ -107,6 +132,10 @@
         >
             <template #body>
                 <div class="flex flex-col gap-2">
+                    <div v-if="show2FAButton">
+                        Если вы ранее подтверждали свою почту, на неё будет
+                        отправлен код для входа.
+                    </div>
                     <code-input
                         :fields="6"
                         :fieldWidth="53"
@@ -117,8 +146,24 @@
                                 code = new_val;
                             }
                         "
-                        @complete="MfaLogin"
+                        @complete="
+                            (is_complete) => {
+                                if (!is_complete) {
+                                    return;
+                                }
+                                MfaLogin();
+                            }
+                        "
                     />
+                    <app-button
+                        :active="resendCodeFormButtonActive"
+                        :loading="loading"
+                        with-loader
+                        @click="MfaLogin"
+                        style="min-height: 44px"
+                    >
+                        Подтвердить
+                    </app-button>
                     <app-button
                         style="min-height: 44px"
                         active
@@ -243,6 +288,13 @@ const forgotPasswordRequest = async () => {
 };
 const mfaModalOpen = ref(false);
 const loading = ref(false);
+const show2FAButton = ref(false);
+watch(
+    () => mode,
+    () => {
+        show2FAButton.value = false;
+    }
+);
 const handleSubmit = async () => {
     if (!formValid.value) {
         return;
@@ -257,20 +309,33 @@ const handleSubmit = async () => {
                   name.value,
                   role.value
               );
+
     if (
         mode === LoginModalType.LOGIN &&
         error?.body?.detail?.error == "MFA_REQUIRED"
     ) {
         mfaModalOpen.value = true;
     } else {
+        let openApiError = HandleOpenApiError(error);
+        if (mode === LoginModalType.LOGIN && openApiError.status === 403) {
+            show2FAButton.value = true;
+        }
         if (error) {
-            $toast.error(HandleOpenApiError(error).message);
+            $toast.error(openApiError.message);
         } else {
             emit("logined");
         }
     }
     loading.value = false;
 };
+const last_code = ref("");
+const resendCodeFormButtonActive = computed(() => {
+    return (
+        !!last_code.value &&
+        last_code.value !== code.value &&
+        code.value.length == 6
+    );
+});
 const MfaLogin = async () => {
     var error = await authStore.mfaLogin(
         login.value,
@@ -278,6 +343,7 @@ const MfaLogin = async () => {
         parseInt(code.value)
     );
     if (error) {
+        last_code.value = code.value;
         $toast.error(HandleOpenApiError(error).message);
         return;
     } else {
@@ -286,17 +352,14 @@ const MfaLogin = async () => {
 };
 const MfaCodeResend = async () => {
     try {
-        await AuthService.requestMfaAuthRequestMfaPost({
-            username: login.value,
-            password: password.value,
-        });
+        await AuthService.requestMfaAuthRequestMfaPost(login.value);
     } catch (e) {
         $toast.error(HandleOpenApiError(e).message);
         return;
     }
 };
 const openForgotPasswordModal = () => {
-    forgotPasswordEmail.value = ""; // Очищаем поле
+    forgotPasswordEmail.value = "";
     forgotPasswordModalOpen.value = true;
 };
 </script>

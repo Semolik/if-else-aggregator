@@ -557,6 +557,7 @@ async def generate_mock_data_new(
                             end_date = startDate + \
                                 timedelta(
                                     days=i, hours=startTime.hour+session_duration)
+
                             await EventsCRUD(db).create_event_session(
                                 event_id=db_event.id,
                                 start_date=start_date,
@@ -571,6 +572,7 @@ async def generate_mock_data_new(
                             timedelta(hours=startTime.hour)
                         end_date = startDate + \
                             timedelta(hours=startTime.hour+time_range)
+
                         await EventsCRUD(db).create_event_session(
                             event_id=db_event.id,
                             start_date=start_date,

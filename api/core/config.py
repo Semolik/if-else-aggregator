@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     FIRST_SUPERUSER_EMAIL: EmailStr
     COOKIE_DOMAIN: str
     MAX_TAGS: int = 1000
+    MAX_FAILED_LOGIN_ATTEMPTS: int = 5
+    BAN_MINUTES: int = 1
+    BAN_MINUTES_MULTIPLIER: int = 2
 
     @property
     def POSTGRES_URI(self) -> PostgresDsn:
