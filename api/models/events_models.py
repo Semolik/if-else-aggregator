@@ -246,7 +246,7 @@ class Event(Base):
     is_passed = column_property(
         select(func.count(EventSession.id) == 0).where(
             EventSession.event_id == id,
-            EventSession.start_date > datetime.now()
+            EventSession.start_date > func.now()
         ).correlate_except(EventSession).scalar_subquery().label("is_passed")
     )
 

@@ -10,8 +10,8 @@ export function getDateString(event) {
     const options = {
         day: "2-digit",
         month: "long",
-        hour: "2-digit",
-        minute: "2-digit",
+        hour: event.periodic ? undefined : "2-digit",
+        minute: event.periodic ? undefined : "2-digit",
     };
     if (startDate.getFullYear() !== now.getFullYear()) {
         options.year = "numeric";

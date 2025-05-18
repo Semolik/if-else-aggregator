@@ -97,7 +97,7 @@ class CitiesCRUD(BaseCRUD):
             .where(
                 Counterparty.id.in_(
                     select(accepted_counterparty_subquery.c.counterparty_id)),
-                Event.start_date >= func.current_timestamp()
+                Event.is_passed == False,
             )
 
         )

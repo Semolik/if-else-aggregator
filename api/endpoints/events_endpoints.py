@@ -158,11 +158,11 @@ async def update_event(
         if not city:
             raise HTTPException(status_code=404, detail="Город не найден")
     elif event.latitude and event.longitude:
-        event.city_id = await prepare_coordinates_to_get_city(
+        event.city_id = (await prepare_coordinates_to_get_city(
             latitude=event.latitude,
             longitude=event.longitude,
             db=db
-        )
+        )).id
     tags_ids = []
     all_tags_count = await TagsCRUD(db).all_tags_count()
     if all_tags_count + len(event.tags) > settings.MAX_TAGS:

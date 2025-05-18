@@ -7,12 +7,15 @@
                 <div :class="['format-badge', { online: event.online }]">
                     {{ event.online ? "Онлайн" : "Офлайн" }}
                 </div>
-                <div class="rating" :class="[
-                    { good: event.rating > 4 },
-                    { bad: event.rating < 2.5 },
-                    { neutral: event.rating >= 2.5 && event.rating <= 4 },
-                    { 'not-rated': event.rating === 0 },
-                ]">
+                <div
+                    class="rating"
+                    :class="[
+                        { good: event.rating > 4 },
+                        { bad: event.rating < 2.5 },
+                        { neutral: event.rating >= 2.5 && event.rating <= 4 },
+                        { 'not-rated': event.rating === 0 },
+                    ]"
+                >
                     <Icon name="material-symbols:star" />
                     <span>
                         {{ event.rating }}
@@ -26,17 +29,28 @@
                     </div>
                 </div>
                 <template v-if="!isOrganizer">
-                    <div :class="['favorite', { active: is_favorite }]" @click.stop.prevent="toggleFavorite">
+                    <div
+                        :class="['favorite', { active: is_favorite }]"
+                        @click.stop.prevent="toggleFavorite"
+                    >
                         <div class="incons-wrapper">
-                            <Icon name="material-symbols:favorite" class="active" />
-                            <Icon name="material-symbols:favorite-outline" class="inactive" />
+                            <Icon
+                                name="material-symbols:favorite"
+                                class="active"
+                            />
+                            <Icon
+                                name="material-symbols:favorite-outline"
+                                class="inactive"
+                            />
                         </div>
                     </div>
                 </template>
             </div>
         </component>
-        <div class="event-info" :data-has-marking="event.use_marking ? 'true' : null">
-
+        <div
+            class="event-info"
+            :data-has-marking="event.use_marking ? 'true' : null"
+        >
             <div class="name">
                 <div v-if="event.use_marking" class="is-marking"></div>
                 {{ event.name }}
@@ -101,8 +115,8 @@ const dateString = computed(() => {
     const options = {
         day: "2-digit",
         month: "long",
-        hour: "2-digit",
-        minute: "2-digit",
+        hour: event.periodic ? undefined : "2-digit",
+        minute: event.periodic ? undefined : "2-digit",
     };
     if (date.getFullYear() !== now.getFullYear()) {
         options.year = "numeric";
@@ -130,10 +144,12 @@ const tagsString = computed(() => {
         .overlay {
             position: absolute;
             inset: 0;
-            background: linear-gradient(0deg,
-                    rgba(0, 0, 0, 0.5) 0%,
-                    rgba(0, 0, 0, 0.2) 30%,
-                    rgba(0, 0, 0, 0.2) 100%);
+            background: linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.5) 0%,
+                rgba(0, 0, 0, 0.2) 30%,
+                rgba(0, 0, 0, 0.2) 100%
+            );
 
             .users-count {
                 position: absolute;
@@ -291,8 +307,6 @@ const tagsString = computed(() => {
             white-space: nowrap;
         }
 
-
-
         .line {
             display: flex;
             gap: 10px;
@@ -327,7 +341,7 @@ const tagsString = computed(() => {
             width: 8px;
             height: 8px;
             border-radius: 50%;
-            
+
             animation: pulse 1s infinite;
         }
     }

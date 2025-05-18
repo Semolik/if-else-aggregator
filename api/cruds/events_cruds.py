@@ -118,6 +118,7 @@ class EventsCRUD(BaseCRUD):
         tags_ids: List[uuid.UUID],
         use_marking: bool,
     ) -> Event:
+
         if periodic:
             start_date = start_date.replace(
                 hour=0, minute=0, second=0, microsecond=0)
