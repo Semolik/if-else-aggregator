@@ -63,7 +63,7 @@ def coordinates_to_city_name(
 async def prepare_coordinates_to_get_city(latitude: float, longitude: float, db: AsyncSession) -> City:
     cities_crud = CitiesCRUD(db)
     request_data = geocoder_yandex_request(
-        query_string=f"{latitude},{longitude}",
+        query_string=f"{longitude},{latitude}",
         kind="locality"
     )
     text_city = request_data['response']['GeoObjectCollection']['featureMember'][
