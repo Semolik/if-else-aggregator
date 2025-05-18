@@ -1,13 +1,10 @@
 <template>
     <div class="main">
-        <div
-            :class="[
-                'map_block',
-                { 'not-selected': !selectedCity },
-                { listView },
-            ]"
-            ref="map_block"
-        >
+        <div :class="[
+            'map_block',
+            { 'not-selected': !selectedCity },
+            { listView },
+        ]" ref="map_block">
             <div class="not-selected-overlay" v-if="!selectedCity">
                 <div class="not-selected-text">
                     Выберите город, чтобы увидеть мероприятия
@@ -18,94 +15,57 @@
             </div>
 
             <div class="view-toggles-container" v-if="selectedCity">
-                <div
-                    class="view-toggle area-toggle"
-                    @click.prevent="showInArea = !showInArea"
-                >
-                    <USwitch
-                        color="neutral"
-                        label="Из выбранной на карте области"
-                        class="switch"
-                        :model-value="showInArea"
-                    />
+                <div class="view-toggle area-toggle" @click.prevent="showInArea = !showInArea">
+                    <USwitch color="neutral" label="Из выбранной на карте области" class="switch"
+                        :model-value="showInArea" />
                 </div>
                 <div class="view-toggle" @click.prevent="listView = !listView">
-                    <USwitch
-                        color="neutral"
-                        label="Показать списком"
-                        class="switch"
-                        :model-value="listView"
-                    />
+                    <USwitch color="neutral" label="Показать списком" class="switch" :model-value="listView" />
                 </div>
             </div>
 
-            <LMap
-                v-if="width && !listView && mounted"
-                ref="map"
-                class="leaflet-wrapper"
-                :zoom="13"
-                :center="
-                    selectedCity
-                        ? [
-                              selectedCity.coordinates.latitude,
-                              selectedCity.coordinates.longitude,
-                          ]
-                        : [55.7558, 37.6173]
-                "
-                :use-global-leaflet="true"
-                @ready="onMapReady"
-                :key="selectedCity ? selectedCity.id : 'default'"
-                @moveend="onMove"
-            >
-                <LTileLayer
-                    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            <LMap v-if="width && !listView && mounted" ref="map" class="leaflet-wrapper" :zoom="13" :center="selectedCity
+                ? [
+                    selectedCity.coordinates.latitude,
+                    selectedCity.coordinates.longitude,
+                ]
+                : [55.7558, 37.6173]
+                " :use-global-leaflet="true" @ready="onMapReady" :key="selectedCity ? selectedCity.id : 'default'"
+                @moveend="onMove">
+                <LTileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                     attribution='&amp;copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors'
-                    layer-type="base"
-                    name="OpenStreetMap"
-                />
+                    layer-type="base" name="OpenStreetMap" />
             </LMap>
             <div class="list-view" v-if="listView" id="list-view">
                 <div class="list-view-content">
-                    <nuxt-link
-                        :to="{
-                            name: routesNames.eventsEventId,
-                            params: {
-                                event_id: event.id,
-                            },
-                        }"
-                        v-for="event in events"
-                        :key="event.id"
-                        class="event-item"
-                    >
+                    <nuxt-link :to="{
+                        name: routesNames.eventsEventId,
+                        params: {
+                            event_id: event.id,
+                        },
+                    }" v-for="event in events" :key="event.id" class="event-item">
                         <div v-if="event.use_marking" class="is-marking"></div>
                         <div class="event-name">
                             {{ event.name }}
                         </div>
                         <div class="tags">
-                            <div
-                                :class="[
-                                    'tag format',
-                                    { online: event.online },
-                                ]"
-                            >
+                            <div :class="[
+                                'tag format',
+                                { online: event.online },
+                            ]">
                                 {{ event.online ? "Онлайн" : "Оффлайн" }}
                             </div>
-                            <div
-                                :to="{
-                                    name: routesNames.tagsTagId,
-                                    params: {
-                                        tag_id: tag.id,
-                                    },
-                                }"
-                                :class="[
-                                    'tag',
-                                    {
-                                        is_favorite: tag.is_favorite,
-                                    },
-                                ]"
-                                v-for="tag in event.tags"
-                                :key="tag.id"
-                            >
+                            <div :to="{
+                                name: routesNames.tagsTagId,
+                                params: {
+                                    tag_id: tag.id,
+                                },
+                            }" :class="[
+                                'tag',
+                                {
+                                    is_favorite: tag.is_favorite,
+                                },
+                            ]" v-for="tag in event.tags" :key="tag.id">
                                 {{ tag.name }}
                             </div>
                             <div class="tag">
@@ -119,32 +79,25 @@
                 </div>
             </div>
         </div>
-        <UModal
-            v-model:open="showPopup"
-            title="Информация о мероприятии"
-            :ui="{
-                content:
-                    'top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100vw-2rem)] max-w-lg max-h-[calc(90dvh-2rem)] sm:max-h-[calc(90dvh-4rem)] rounded-lg shadow-lg ring ring-(--ui-border) max-w-[400px]',
-            }"
-        >
+        <UModal v-model:open="showPopup" title="Информация о мероприятии" :ui="{
+            content:
+                'top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100vw-2rem)] max-w-lg max-h-[calc(90dvh-2rem)] sm:max-h-[calc(90dvh-4rem)] rounded-lg shadow-lg ring ring-(--ui-border) max-w-[400px]',
+        }">
             <template #body>
                 <div class="event-info">
                     <template v-if="currentEvent">
-                        <img
-                            :src="currentEvent.preview_image"
-                            :alt="currentEvent.name"
-                            class="image"
-                        />
+                        <img :src="currentEvent.preview_image" :alt="currentEvent.name" class="image" />
 
                         <div class="popup-header">
-                            <div class="name">{{ currentEvent.name }}</div>
+
+                            <div class="name">{{ currentEvent.name }}
+                                <div v-if="currentEvent.use_marking" class="is-marking"></div>
+                            </div>
                             <div class="tags">
-                                <div
-                                    :class="[
-                                        'tag format',
-                                        { online: currentEvent.online },
-                                    ]"
-                                >
+                                <div :class="[
+                                    'tag format',
+                                    { online: currentEvent.online },
+                                ]">
                                     {{
                                         currentEvent.online
                                             ? "Онлайн"
@@ -154,23 +107,17 @@
                                 <div class="tag">
                                     {{ getDateString(currentEvent) }}
                                 </div>
-                                <nuxt-link
-                                    :class="[
-                                        'tag',
-                                        {
-                                            is_favorite: tag.is_favorite,
-                                        },
-                                    ]"
-                                    v-for="tag in currentEvent.tags"
-                                    :key="tag.id"
-                                    @click="closePopup"
-                                    :to="{
-                                        name: routesNames.tagsTagId,
-                                        params: {
-                                            tag_id: tag.id,
-                                        },
-                                    }"
-                                >
+                                <nuxt-link :class="[
+                                    'tag',
+                                    {
+                                        is_favorite: tag.is_favorite,
+                                    },
+                                ]" v-for="tag in currentEvent.tags" :key="tag.id" @click="closePopup" :to="{
+                                    name: routesNames.tagsTagId,
+                                    params: {
+                                        tag_id: tag.id,
+                                    },
+                                }">
                                     {{ tag.name }}
                                 </nuxt-link>
                             </div>
@@ -181,17 +128,12 @@
                                 {{ currentEvent.location }}
                             </p>
                         </div>
-                        <app-button
-                            class="event-button"
-                            active
-                            :to="{
-                                name: routesNames.eventsEventId,
-                                params: {
-                                    event_id: currentEvent.id,
-                                },
-                            }"
-                            @click="closePopup"
-                        >
+                        <app-button class="event-button" active :to="{
+                            name: routesNames.eventsEventId,
+                            params: {
+                                event_id: currentEvent.id,
+                            },
+                        }" @click="closePopup">
                             Открыть
                         </app-button>
                     </template>
@@ -241,16 +183,16 @@ const getPointsClusterGroup = (events) => {
             event.coordinates
                 ? [event.coordinates.latitude, event.coordinates.longitude]
                 : [
-                      event.city.coordinates.latitude,
-                      event.city.coordinates.longitude,
-                  ],
+                    event.city.coordinates.latitude,
+                    event.city.coordinates.longitude,
+                ],
 
             {
                 icon: event.use_marking
                     ? createAnimatedMarkerIcon()
                     : event.tags.some((tag) => tag.is_favorite)
-                      ? createColoredMarkerIcon("blue")
-                      : createColoredMarkerIcon("red"),
+                        ? createColoredMarkerIcon("blue")
+                        : createColoredMarkerIcon("red"),
             }
         );
 
@@ -404,6 +346,7 @@ function closePopup() {
     .listView .view-toggles-container {
         .switch {
             width: 100%;
+
             .ms-2.text-sm {
                 width: 100%;
                 text-align: center;
@@ -413,6 +356,17 @@ function closePopup() {
 }
 </style>
 <style lang="scss" scoped>
+.is-marking {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: black;
+    animation: pulse 1s infinite ease-in-out;
+    position: absolute;
+    top: 5px;
+    right: 5px;
+}
+
 .main {
     display: flex;
     flex-direction: column;
@@ -427,10 +381,12 @@ function closePopup() {
         isolation: isolate;
         width: 100%;
         min-height: 200px;
+
         @include md(true) {
             display: flex;
             flex-direction: column;
         }
+
         .leaflet-wrapper {
             @include md(true) {
                 aspect-ratio: 1;
@@ -440,6 +396,7 @@ function closePopup() {
                 min-height: 500px;
             }
         }
+
         &.listView {
             height: v-bind(mapHeightString);
 
@@ -463,27 +420,29 @@ function closePopup() {
                 z-index: 2;
                 overflow: hidden;
                 border-radius: 15px;
+
                 @include md {
                     position: absolute;
                     top: 50px;
                     left: 0;
                     right: 0;
                 }
+
                 @include md(true) {
                     max-height: calc(100% - 10px);
                     overflow-y: auto;
                 }
+
                 ::-webkit-scrollbar {
                     width: 6px;
                 }
 
                 .list-view-content {
                     display: grid;
-                    grid-template-columns: repeat(
-                        auto-fill,
-                        minmax(250px, 1fr)
-                    );
+                    grid-template-columns: repeat(auto-fill,
+                            minmax(250px, 1fr));
                     gap: 10px;
+
                     @include md {
                         max-height: calc(100% - 10px);
                         overflow-y: auto;
@@ -507,17 +466,6 @@ function closePopup() {
                         border: 1px solid $text-color;
                         cursor: pointer;
 
-                        .is-marking {
-                            width: 10px;
-                            height: 10px;
-                            border-radius: 50%;
-                            background-color: black;
-                            animation: pulse 1s infinite ease-in-out;
-                            position: absolute;
-                            top: 5px;
-                            right: 5px;
-                        }
-
                         .tag {
                             padding: 0px 10px;
                             border: 1px solid transparent;
@@ -536,6 +484,7 @@ function closePopup() {
                                 border-color: white;
                                 color: white;
                             }
+
                             .is-marking {
                                 background-color: #00ffcc;
                             }
@@ -561,9 +510,11 @@ function closePopup() {
                 }
             }
         }
+
         &:not(.listView) .view-toggles-container .area-toggle {
             display: none;
         }
+
         &.listView .view-toggles-container {
             @include md(true) {
                 position: static;
@@ -573,17 +524,21 @@ function closePopup() {
                 .view-toggle {
                     flex-grow: 1;
                 }
+
                 .switch {
                     width: 100%;
+
                     label {
                         width: 100%;
                     }
                 }
             }
+
             @include sm(true) {
                 flex-direction: column-reverse;
             }
         }
+
         .view-toggles-container {
             position: absolute;
             top: 10px;
@@ -609,6 +564,7 @@ function closePopup() {
             padding: 10px;
             text-align: center;
             font-size: 16px;
+
             @include md {
                 position: absolute;
                 top: 10px;
@@ -704,6 +660,7 @@ function closePopup() {
         .name {
             font-size: 20px;
             font-weight: bold;
+            position: relative;
         }
     }
 
