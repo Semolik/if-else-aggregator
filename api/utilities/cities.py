@@ -76,7 +76,7 @@ async def prepare_coordinates_to_get_city(latitude: float, longitude: float, db:
     else:
         for location in request_data['response']['GeoObjectCollection']['featureMember'][
                 0]['GeoObject']['metaDataProperty']['GeocoderMetaData']['Address']['Components']:
-            if location['name'] in text_city:
+            if location['name'] in text_city and location['kind'] == 'province':
                 coordinates = city_name_to_coordinates(location['name'])
                 return await cities_crud.create_city(
                     name=location['name'],
