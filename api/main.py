@@ -15,6 +15,7 @@ from endpoints.events_sessions_endpoints import api_router as events_sessions_ro
 from endpoints.experts_endpoints import api_router as experts_router
 from endpoints.event_sessions_registrations_endpoints import api_router as event_sessions_registrations_router
 from endpoints.notifications_endpoints import api_router as notifications_router
+from endpoints.statistics_endpoints import api_router as statistics_router
 from mock_data.generate import api_router as mock_data_router
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
@@ -26,6 +27,7 @@ from fastapi.middleware.cors import CORSMiddleware
 app = FastAPI()
 
 app.include_router(mock_data_router)
+app.include_router(statistics_router)
 app.include_router(auth_router)
 app.include_router(users_router)
 app.include_router(files_router)

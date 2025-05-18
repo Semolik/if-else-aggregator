@@ -175,7 +175,7 @@ const getLink = (item) => {
             name: routesNames.eventsEventId,
             params: { event_id: item.id },
         };
-    } else if (item.entity_type === "organization") {
+    } else if (item.entity_type === "counterparty") {
         return {
             name: routesNames.organizationsOrganizationId,
             params: { organization_id: item.id },
@@ -226,7 +226,7 @@ watch(startDate, (value) => {
     }
 });
 const entityLabels = {
-    organization: "Организация",
+    counterparty: "Организация",
     event: "Мероприятие",
     tag: "Тег",
 };
@@ -562,7 +562,7 @@ watch(
                     background-color: hsl(281, 100%, 60%);
                 }
 
-                &.organization::before {
+                &.counterparty::before {
                     background-color: hsl(204, 100%, 60%);
                 }
             }
