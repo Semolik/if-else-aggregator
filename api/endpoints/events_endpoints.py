@@ -224,9 +224,9 @@ async def update_event(
             event_id=db_event.id
         )
         if sessions:
-            start_date = start_date.replace(
+            start_date = event.start_date.replace(
                 hour=0, minute=0, second=0, microsecond=0)
-            end_date = end_date.replace(
+            end_date = event.end_date.replace(
                 hour=23, minute=59, second=0, microsecond=0)
             await events_crud.update_event_session(
                 event_session=sessions[0],
