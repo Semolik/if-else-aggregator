@@ -790,7 +790,7 @@ class EventsCRUD(BaseCRUD):
             ).order_by(EventSession.start_date)
             if filter_past:
                 query = query.where(
-                    func.date(EventSession.start_date) >= func.current_date())
+                    EventSession.start_date > func.now())
             result = await self.db.execute(query)
             return result.scalars().all()
 
