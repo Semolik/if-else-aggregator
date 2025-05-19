@@ -144,6 +144,12 @@ async def create_event_invitation(
     if event_invitation:
         raise HTTPException(
             status_code=400, detail="Приглашение уже отправлено")
+    await NotificationsCRUD(db).create_notification(
+        user_id=to_user_id,
+        text=f"Пользователь {current_user.name} пригласил вас на "+get_html_link(
+            text=f"мероприятие {session.event.name}", href=get_session_link(session.id))
+
+    )
     event_invitation = await events_crud.create_event_invitation(
         from_user_id=current_user.id,
         to_user_id=to_user_id,
