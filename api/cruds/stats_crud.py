@@ -52,7 +52,8 @@ class StatsCRUD(BaseCRUD):
         min_dates = [row[0]
                      for row in min_dates_result.all() if row[0] is not None]
 
-        return min(min_dates) if min_dates else (datetime.now() - timedelta(days=7)).date()
+        min_date_point = (datetime.now() - timedelta(days=7)).date()
+        return min([min(min_dates), min_date_point]) if min_dates else min_date_point
 
     async def get_event_stats_by_period(
         self,
@@ -254,11 +255,20 @@ class StatsCRUD(BaseCRUD):
         self,
         start_date: date,
         end_date: date,
-        counterparty_id: uuid.UUID
+        counterparty_id: uuid.UUID | None = None
     ) -> list[dict]:
         def date_condition(col): return and_(
             func.date(col) >= start_date,
             func.date(col) <= end_date
+        )
+
+        counterparty_condition = Event.counterparty_id == counterparty_id if counterparty_id is not None else True
+
+        approved_counterparty_condition = exists().where(
+            and_(
+                CounterpartyRequest.counterparty_id == Event.counterparty_id,
+                CounterpartyRequest.accepted == True
+            )
         )
 
         event_views_subq = select(
@@ -268,7 +278,8 @@ class StatsCRUD(BaseCRUD):
             and_(
                 date_condition(View.created_at),
                 View.entity_type == "event",
-                Event.counterparty_id == counterparty_id
+                counterparty_condition,
+                approved_counterparty_condition
             )
         ).join(
             Event, View.entity_id == Event.id
@@ -283,7 +294,8 @@ class StatsCRUD(BaseCRUD):
         ).where(
             and_(
                 date_condition(EventUserInterested.created_at),
-                Event.counterparty_id == counterparty_id
+                counterparty_condition,
+                approved_counterparty_condition
             )
         ).join(
             Event, EventUserInterested.event_id == Event.id
@@ -300,8 +312,12 @@ class StatsCRUD(BaseCRUD):
             and_(
                 date_condition(
                     CounterpartyNotificationSubscription.created_at),
-                CounterpartyNotificationSubscription.counterparty_id == counterparty_id
+                (CounterpartyNotificationSubscription.counterparty_id ==
+                 counterparty_id) if counterparty_id is not None else True,
+                approved_counterparty_condition
             )
+        ).join(
+            Counterparty, CounterpartyNotificationSubscription.counterparty_id == Counterparty.id
         ).group_by(
             func.date(CounterpartyNotificationSubscription.created_at)
         ).subquery()
@@ -313,8 +329,12 @@ class StatsCRUD(BaseCRUD):
         ).where(
             and_(
                 date_condition(CounterpartyFavoritesRelation.created_at),
-                CounterpartyFavoritesRelation.counterparty_id == counterparty_id
+                (CounterpartyFavoritesRelation.counterparty_id ==
+                 counterparty_id) if counterparty_id is not None else True,
+                approved_counterparty_condition
             )
+        ).join(
+            Counterparty, CounterpartyFavoritesRelation.counterparty_id == Counterparty.id
         ).group_by(
             func.date(CounterpartyFavoritesRelation.created_at)
         ).subquery()
@@ -326,8 +346,11 @@ class StatsCRUD(BaseCRUD):
             and_(
                 date_condition(View.created_at),
                 View.entity_type == "counterparty",
-                View.entity_id == counterparty_id
+                (View.entity_id == counterparty_id) if counterparty_id is not None else True,
+                approved_counterparty_condition
             )
+        ).join(
+            Counterparty, View.entity_id == Counterparty.id
         ).group_by(
             func.date(View.created_at)
         ).subquery()
@@ -338,7 +361,8 @@ class StatsCRUD(BaseCRUD):
         ).where(
             and_(
                 date_condition(EventReview.created_at),
-                Event.counterparty_id == counterparty_id
+                counterparty_condition,
+                approved_counterparty_condition
             )
         ).join(
             Event, EventReview.event_id == Event.id
@@ -384,62 +408,93 @@ class StatsCRUD(BaseCRUD):
         result = await self.db.execute(query)
         return result.all()
 
-    async def get_counterparty_stats_min_date(
-        self, counterparty_id: uuid.UUID | None = None
+    async def get_counterparties_stats_min_date(
+        self,
+        counterparty_id: uuid.UUID | None = None
     ) -> date | None:
         min_date_queries = []
 
+        # Условие для фильтрации только контрагентов с одобренными запросами
+        approved_counterparty_condition = exists().where(
+            and_(
+                CounterpartyRequest.counterparty_id == Event.counterparty_id,
+                CounterpartyRequest.accepted == True
+            )
+        )
+
+        # Базовое условие для фильтрации по counterparty_id
+        counterparty_condition = Event.counterparty_id == counterparty_id if counterparty_id is not None else True
+
+        # Event views
         event_views_query = select(
             func.min(func.date(View.created_at))
         ).where(
-            View.entity_type == "event"
+            and_(
+                View.entity_type == "event",
+                counterparty_condition,
+                approved_counterparty_condition
+            )
         ).join(
             Event, View.entity_id == Event.id
         )
-        if counterparty_id:
-            event_views_query = event_views_query.where(
-                Event.counterparty_id == counterparty_id
-            )
         min_date_queries.append(event_views_query)
 
+        # Event favorites
         event_favorites_query = select(
             func.min(func.date(EventUserInterested.created_at))
+        ).where(
+            and_(
+                counterparty_condition,
+                approved_counterparty_condition
+            )
         ).join(
             Event, EventUserInterested.event_id == Event.id
         )
-        if counterparty_id:
-            event_favorites_query = event_favorites_query.where(
-                Event.counterparty_id == counterparty_id
-            )
         min_date_queries.append(event_favorites_query)
 
+        # Notifications
         notifications_query = select(
             func.min(func.date(CounterpartyNotificationSubscription.created_at))
-        )
-        if counterparty_id:
-            notifications_query = notifications_query.where(
-                CounterpartyNotificationSubscription.counterparty_id == counterparty_id
+        ).where(
+            and_(
+                (CounterpartyNotificationSubscription.counterparty_id == counterparty_id)
+                if counterparty_id is not None else True,
+                approved_counterparty_condition
             )
+        ).join(
+            Counterparty,
+            CounterpartyNotificationSubscription.counterparty_id == Counterparty.id
+        )
         min_date_queries.append(notifications_query)
 
+        # Counterparty favorites
         counterparty_favorites_query = select(
             func.min(func.date(CounterpartyFavoritesRelation.created_at))
-        )
-        if counterparty_id:
-            counterparty_favorites_query = counterparty_favorites_query.where(
-                CounterpartyFavoritesRelation.counterparty_id == counterparty_id
+        ).where(
+            and_(
+                (CounterpartyFavoritesRelation.counterparty_id == counterparty_id)
+                if counterparty_id is not None else True,
+                approved_counterparty_condition
             )
+        ).join(
+            Counterparty,
+            CounterpartyFavoritesRelation.counterparty_id == Counterparty.id
+        )
         min_date_queries.append(counterparty_favorites_query)
 
+        # Profile views
         profile_views_query = select(
             func.min(func.date(View.created_at))
         ).where(
-            View.entity_type == "counterparty"
-        )
-        if counterparty_id:
-            profile_views_query = profile_views_query.where(
-                View.entity_id == counterparty_id
+            and_(
+                View.entity_type == "counterparty",
+                (View.entity_id == counterparty_id) if counterparty_id is not None else True,
+                approved_counterparty_condition
             )
+        ).join(
+            Counterparty,
+            View.entity_id == Counterparty.id
+        )
         min_date_queries.append(profile_views_query)
 
         union_query = union(*[q.limit(1) for q in min_date_queries])
@@ -447,8 +502,8 @@ class StatsCRUD(BaseCRUD):
         min_dates_result = await self.db.execute(union_query)
         min_dates = [row[0]
                      for row in min_dates_result.all() if row[0] is not None]
-
-        return min(min_dates) if min_dates else (datetime.now() - timedelta(days=7)).date()
+        min_date_point = (datetime.now() - timedelta(days=7)).date()
+        return min([min(min_dates), min_date_point]) if min_dates else min_date_point
 
     async def get_statistics(self):
         # Подзапрос для подсчета тегов

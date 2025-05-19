@@ -17,7 +17,8 @@ from utilities.events import get_event_link, set_event_info
 from models.user_models import User, UserRole
 import uuid
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, UploadFile, Form
-from schemas.counterparties import CounterpartyContactRead, CounterpartyContactsFields, CounterpartyCreate, CounterpartyInfo, CounterpartyStats, CounterpartyStatsDay, Passport, CounterpartyRequestRead, Counterparty
+from schemas.counterparties import CounterpartyContactRead, CounterpartyContactsFields, CounterpartyInfo,  CounterpartyRequestRead, Counterparty
+from schemas.statistics import CounterpartyStats, CounterpartyStatsDay
 from core.users_controller import current_admin, current_moderator, current_user, current_organizer, optional_current_user
 from db.session import get_async_session
 from cruds.counterparties_crud import CounterpartiesCRUD
@@ -429,7 +430,7 @@ async def get_counterparty_min_date(
         raise HTTPException(status_code=404, detail="Контрагент не найден")
     if db_counterparty.user_id != current_user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
         raise HTTPException(status_code=403, detail="Нет доступа")
-    return await StatsCRUD(db).get_counterparty_stats_min_date(counterparty_id=id)
+    return await StatsCRUD(db).get_counterparties_stats_min_date(counterparty_id=id)
 
 
 @api_router.get("/{id}/stats/period", response_model=List[CounterpartyStatsDay])

@@ -1179,13 +1179,13 @@ class EventsCRUD(BaseCRUD):
 
         # Популярность: просмотры + заинтересованные пользователи
         popularity_expr = (
-            func.log(1 + Event.views_count) * 0.5 +
+            func.log(1 + Event.views_count) * 0.1 +
             func.log(1 + Event.interested_users_count) * 0.5
         )
 
         # Веса
-        W_SIMILARITY = 0.6
-        W_POPULARITY = 0.3
+        W_SIMILARITY = 0.7
+        W_POPULARITY = 0.2
         W_VIEWED = 0.1  # вес, если пользователь уже смотрел событие
 
         weighted_score_expr = (

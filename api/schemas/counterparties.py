@@ -175,27 +175,3 @@ class CounterpartyInfo(BaseModel):
 
     class Config:
         from_attributes = True
-
-
-class CounterpartyStats(BaseModel):
-    reviews_count: int
-    notifications_subscriptions_count: int
-    favorites_count: int
-    events_count: int
-    rating: float
-
-    class Config:
-        from_attributes = True
-
-
-class CounterpartyStatsDay(BaseModel):
-    date: date
-    events_views_count: int
-    events_favorites_count: int
-    notifications_subscriptions_count: int
-    counterparty_favorites_count: int
-    counterparty_views_count: int
-    reviews_count: int
-
-    class Config:
-        from_attributes = True

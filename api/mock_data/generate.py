@@ -384,24 +384,37 @@ async def generate_mock_data_new(
                         user_email = fake.email()
                         user_password = ''.join([random.choice(ascii_letters)
                                                  for _ in range(10)])
+                        user_create_date = datetime.now() - timedelta(days=random.randint(10, 40))
                         user_view = await create_user(
                             email=user_email,
                             password=user_password,
                             name=user_name,
                             role=UserRole.USER,
                             is_verified=True,
-                            creation_date=datetime.now() - timedelta(days=random.randint(1, 30))
+                            creation_date=user_create_date
                         )
+
                         await ViewsCRUD(db).create_view(
                             user_id=user_view.id,
                             entity_id=db_event.id,
                             entity_type='event',
                             user_agent=fake.user_agent(),
                             ip_address=fake.ipv4(),
-                            created_at=start_date +
+                            created_at=user_create_date +
                             timedelta(
                                 days=random.randint(0, time_range) if event['periodic'] else 0)
                         )
+                        if random.randint(0, 2) == 0:
+                            await ViewsCRUD(db).create_view(
+                                user_id=user_view.id,
+                                entity_id=counterparty_id,
+                                entity_type='counterparty',
+                                user_agent=fake.user_agent(),
+                                ip_address=fake.ipv4(),
+                                created_at=user_create_date +
+                                timedelta(
+                                    days=random.randint(0, time_range) if event['periodic'] else 0)
+                            )
                     for _ in range(random.randint(5, 20)):
                         if random.choice([True, False]):
                             user_name = fake.name()
@@ -414,12 +427,22 @@ async def generate_mock_data_new(
                                 name=user_name,
                                 role=UserRole.USER,
                                 is_verified=True,
-                                creation_date=datetime.now() - timedelta(days=random.randint(1, 30))
+                                creation_date=datetime.now() - timedelta(days=random.randint(10, 40))
                             )
                         else:
                             user = await db.execute(
                                 select(User).order_by(func.random()).limit(1))
                             user = user.scalars().first()
+                        if random.randint(0, 2) == 0:
+                            await ViewsCRUD(db).create_view(
+                                user_id=user.id,
+                                entity_id=db_event.id,
+                                entity_type='event',
+                                user_agent=fake.user_agent(),
+                                ip_address=fake.ipv4(),
+                                created_at=datetime.now() -
+                                timedelta(days=random.randint(0, 30))
+                            )
                         if db_event and user:
                             user_id = user.id
                             interested_relation = await EventsCRUD(db).get_interested_event_relation(
@@ -429,7 +452,7 @@ async def generate_mock_data_new(
                                 view = await EventsCRUD(db).create(EventUserInterested(
                                     event_id=db_event.id,
                                     user_id=user_id,
-                                    created_at=start_date +
+                                    created_at=user.created_at +
                                     timedelta(
                                         days=random.randint(0, time_range))
                                 ))
@@ -494,3 +517,13 @@ async def generate_mock_data_new(
                                         timedelta(
                                             days=offset)
                                     )
+                                await ViewsCRUD(db).create_view(
+                                    user_id=user_id,
+                                    entity_id=counterparty_id,
+                                    entity_type='counterparty',
+                                    user_agent=fake.user_agent(),
+                                    ip_address=fake.ipv4(),
+                                    created_at=start_date +
+                                    timedelta(
+                                        days=offset)
+                                )
