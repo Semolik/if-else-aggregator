@@ -12,13 +12,25 @@
         <template #top>
             <div class="invitation-info">
                 <UAvatar
-                    :src="invitation.to_user.image"
-                    :alt="invitation.to_user.name"
+                    :src="
+                        incoming
+                            ? invitation.from_user.avatar
+                            : invitation.to_user.avatar
+                    "
+                    :alt="
+                        incoming
+                            ? invitation.from_user.name
+                            : invitation.to_user.name
+                    "
                     size="lg"
                 />
                 <div class="user-item-info">
                     <div class="name">
-                        {{ invitation.to_user.name }}
+                        {{
+                            incoming
+                                ? invitation.from_user.name
+                                : invitation.to_user.name
+                        }}
                     </div>
                 </div>
             </div>
