@@ -252,7 +252,7 @@ class Event(Base):
                  EventSession.event_id == id,
                  EventSession.start_date > func.now()
              ).correlate_except(EventSession).scalar_subquery()),
-            else_=start_date > func.now()
+            else_=start_date < func.now()
         )
     )
 

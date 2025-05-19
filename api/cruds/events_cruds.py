@@ -124,6 +124,7 @@ class EventsCRUD(BaseCRUD):
                 hour=0, minute=0, second=0, microsecond=0)
             end_date = end_date.replace(
                 hour=23, minute=59, second=0, microsecond=0)
+
         event.name = name
         event.description = description
         event.start_date = start_date
