@@ -1143,28 +1143,58 @@ class EventsCRUD(BaseCRUD):
                 status=EventRegistrationStatus.REJECTED
             ))
 
-    async def get_recommended_events(self, user_id: uuid.UUID, page: int, city_id: uuid.UUID | None = None,  page_size: int = 10):
-
+    async def get_recommended_events(self, user_id: uuid.UUID, page: int, city_id: uuid.UUID | None = None, page_size: int = 10):
         favorite_event_ids_select = (
             select(EventUserInterested.event_id)
             .where(EventUserInterested.user_id == user_id)
         )
 
-        avg_vector_query = (
-            select(func.avg(Event.tag_vector).cast(Vector(settings.MAX_TAGS)))
-            .where(Event.id.in_(favorite_event_ids_select))
-            .scalar_subquery()
+        # Проверяем, есть ли у пользователя избранные события
+        has_favorites = await self.db.execute(
+            select(func.count()).select_from(favorite_event_ids_select)
         )
+        has_favorites = has_favorites.scalar() > 0
 
-        similarity_expr = (
-            1 - Event.tag_vector.cosine_distance(avg_vector_query)
-        ).cast(Float)
+        if has_favorites:
+            #  логика с рекомендациями на основе тегов
+            avg_vector_query = (
+                select(func.avg(Event.tag_vector).cast(
+                    Vector(settings.MAX_TAGS)))
+                .where(Event.id.in_(favorite_event_ids_select))
+                .scalar_subquery()
+            )
 
-        weighted_score_expr = similarity_expr
+            similarity_expr = (
+                1 - Event.tag_vector.cosine_distance(avg_vector_query)
+            ).cast(Float)
+
+            normalized_views = func.log(Event.views_count + 1).cast(Float)
+            normalized_likes = func.log(
+                Event.interested_users_count + 1).cast(Float)
+
+            weighted_score_expr = (
+                (0.75 * similarity_expr) +
+                (0.15 * normalized_likes) +
+                (0.10 * normalized_views)
+            )
+        else:
+            # Fallback: популярные события (комбинация лайков и просмотров)
+            normalized_views = func.log(Event.views_count + 1).cast(Float)
+            normalized_likes = func.log(
+                Event.interested_users_count + 1).cast(Float)
+
+            # Формула для популярности
+            weighted_score_expr = (
+                (0.7 * normalized_likes) +
+                (0.3 * normalized_views)
+            )
 
         query = (
             select(Event, weighted_score_expr.label("weighted_score"))
-            .where(~Event.id.in_(favorite_event_ids_select), Event.is_passed == False)
+            .where(
+                ~Event.id.in_(favorite_event_ids_select),
+                Event.is_passed == False
+            )
             .order_by(nulls_last(weighted_score_expr.desc()))
         )
 
@@ -1179,3 +1209,53 @@ class EventsCRUD(BaseCRUD):
 
         result = await self.db.execute(query)
         return result.all()
+
+    async def get_similar_events_by_tags(
+        self,
+        event_id: uuid.UUID,
+        page: int = 1,
+        city_id: uuid.UUID | None = None,
+        page_size: int = 10,
+        exclude_passed: bool = True
+    ) -> List[Event]:
+        # Get the target event's tag vector
+        target_event_query = select(
+            Event.tag_vector).where(Event.id == event_id)
+        target_vector = await self.db.execute(target_event_query)
+        target_vector = target_vector.scalar()
+
+        # Check if the vector exists (None or empty array)
+        if target_vector is None or (hasattr(target_vector, "__len__") and len(target_vector) == 0):
+            return []
+
+        # Compute cosine similarity (1 - distance)
+        similarity_expr = (
+            1 - Event.tag_vector.cosine_distance(target_vector)).cast(Float)
+
+        # Build the query
+        query = (
+            select(
+                Event
+            )
+            .where(Event.id != event_id)  # Exclude the original event
+            # Sort by similarity (highest first)
+            .order_by(similarity_expr.desc())
+        )
+
+        # Optional filters
+        if exclude_passed:
+            query = query.where(Event.is_passed == False)
+
+        if city_id:
+            query = query.where(Event.city_id == city_id)
+
+        # Pagination
+        end = page_size * page
+        start = end - page_size
+        query = (
+            query.slice(start, end)
+            .options(*self.get_load_event_relations())
+        )
+
+        result = await self.db.execute(query)
+        return result.scalars().all()

@@ -2,7 +2,7 @@
 import uuid
 from datetime import datetime
 from typing import List, Optional
-from sqlalchemy import asc, select, desc, func
+from sqlalchemy import asc, case, select, desc, func
 from sqlalchemy.orm import selectinload
 from geoalchemy2.functions import ST_GeomFromText
 from cruds.events_cruds import EventsCRUD
@@ -63,8 +63,8 @@ class CitiesCRUD(BaseCRUD):
             )
             .options(*EventsCRUD.get_load_event_relations())
             .order_by(
-                Event.order.desc(),
-                desc(Event.start_date)
+                case((Event.order != 0, 0), else_=1).asc(),
+                Event.order.desc().nulls_last(),
             )
         )
         result = await self.db.execute(query)

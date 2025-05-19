@@ -630,6 +630,31 @@ export class EventService {
         });
     }
     /**
+     * Get Similar Events
+     * @param eventId
+     * @param cityId
+     * @returns EventRead Successful Response
+     * @throws ApiError
+     */
+    public static getSimilarEventsEventsEventIdSimilarGet(
+        eventId: string,
+        cityId?: string,
+    ): CancelablePromise<Array<EventRead>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/events/{event_id}/similar',
+            path: {
+                'event_id': eventId,
+            },
+            query: {
+                'city_id': cityId,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
      * Get Event Experts
      * @param eventId
      * @returns EventExpertRead Successful Response

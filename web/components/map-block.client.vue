@@ -115,6 +115,13 @@
                                 {{ event.location }}
                             </div>
                         </div>
+                        <UAvatarGroup :max="2" class="mt-2" size="sm">
+                            <UAvatar
+                                :src="expert.image"
+                                :alt="expert.name"
+                                v-for="expert in event.experts"
+                            />
+                        </UAvatarGroup>
                     </nuxt-link>
                 </div>
             </div>
@@ -187,6 +194,16 @@
                                 {{ currentEvent.location }}
                             </p>
                         </div>
+                        <p class="flex-col flex gap-2">
+                            <strong>Эксперты</strong>
+                            <UAvatarGroup :max="2" size="xl">
+                                <UAvatar
+                                    :src="expert.image"
+                                    :alt="expert.name"
+                                    v-for="expert in currentEvent.experts"
+                                />
+                            </UAvatarGroup>
+                        </p>
                         <app-button
                             class="event-button"
                             active

@@ -102,6 +102,8 @@ class FailedLoginAttempt(Base):
     user_agent = Column(String, nullable=False)
     timestamp = Column(DateTime, server_default=func.now(), nullable=False)
     created_at = Column(DateTime, server_default=func.now(), nullable=False)
+    active = Column(Boolean, default=True,
+                    nullable=False, server_default="true")
 
 
 class FingerprintBlock(Base):
@@ -111,6 +113,8 @@ class FingerprintBlock(Base):
     user_agent = Column(String, nullable=False)
     duration_minutes = Column(Integer, nullable=False)
     expiration_date = Column(DateTime, nullable=False)
+    active = Column(Boolean, default=True, nullable=False,
+                    server_default="true")
 
 
 class LoginBlock(Base):
@@ -120,3 +124,5 @@ class LoginBlock(Base):
         User.id, ondelete="CASCADE"), nullable=True)
     duration_minutes = Column(Integer, nullable=False)
     expiration_date = Column(DateTime, nullable=False)
+    active = Column(Boolean, default=True, nullable=False,
+                    server_default="true")

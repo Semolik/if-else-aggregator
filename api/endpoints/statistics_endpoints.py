@@ -1,7 +1,7 @@
 from datetime import date
 from fastapi import APIRouter, Depends, Query
 
-from schemas.statistics import RegistrationsDay, Statistics, CounterpartyStatsDay
+from schemas.statistics import CityStats, RegistrationsDay, Statistics, CounterpartyStatsDay, UsersStatsDay
 from core.users_controller import current_moderator
 from db.session import get_async_session
 from cruds.stats_crud import StatsCRUD
@@ -50,4 +50,25 @@ async def get_registrations_min_date(
 ):
     return await StatsCRUD(session).get_registrations_stats_min_date()
 
-# @api_router.get("/users/period", response_model=list[UsersStatsDay])
+
+@api_router.get("/auth/period", response_model=list[UsersStatsDay])
+async def get_users_statistics(
+    start_date: date = Query(...),
+    end_date: date = Query(...),
+    session=Depends(get_async_session),
+):
+    return await StatsCRUD(session).get_auth_stats_by_period(start_date, end_date)
+
+
+@api_router.get("/auth/period/min-date", response_model=date)
+async def get_auth_min_date(
+    session=Depends(get_async_session),
+):
+    return await StatsCRUD(session).get_auth_stats_min_date()
+
+
+@api_router.get("/cities", response_model=list[CityStats])
+async def get_cities_statistics(
+    session=Depends(get_async_session),
+):
+    return await StatsCRUD(session).get_active_events_stats_by_cities()

@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta
 import uuid
-from sqlalchemy import and_, delete, func, or_, select
+from sqlalchemy import and_, delete, func, or_, select, update
 from models.files_models import Image
 from cruds.base_crud import BaseCRUD
 from models.user_models import FailedLoginAttempt, FingerprintBlock, LoginBlock, MFACode, User
@@ -351,7 +351,8 @@ class UsersCRUD(BaseCRUD):
             select(func.count(FailedLoginAttempt.id)).where(
                 FailedLoginAttempt.ip_address == ip,
                 FailedLoginAttempt.user_agent == user_agent,
-                FailedLoginAttempt.created_at >= time_threshold
+                FailedLoginAttempt.created_at >= time_threshold,
+                FailedLoginAttempt.active == True,
             )
         )
         return query.scalar()
@@ -363,7 +364,8 @@ class UsersCRUD(BaseCRUD):
             select(FingerprintBlock).where(
                 FingerprintBlock.ip_address == ip,
                 FingerprintBlock.user_agent == user_agent,
-                FingerprintBlock.expiration_date >= datetime.now()
+                FingerprintBlock.expiration_date >= datetime.now(),
+                FingerprintBlock.active == True,
             )
         )
         return query.scalars().first()
@@ -375,6 +377,7 @@ class UsersCRUD(BaseCRUD):
             select(FingerprintBlock).where(
                 FingerprintBlock.ip_address == ip,
                 FingerprintBlock.user_agent == user_agent,
+                FingerprintBlock.active == True,
             )
         )
         return query.scalars().first()
@@ -385,6 +388,7 @@ class UsersCRUD(BaseCRUD):
         query = await self.db.execute(
             select(LoginBlock).where(
                 LoginBlock.user_id == user_id,
+                LoginBlock.active == True,
             )
         )
         return query.scalars().first()
@@ -394,7 +398,8 @@ class UsersCRUD(BaseCRUD):
         query = await self.db.execute(
             select(LoginBlock).where(
                 LoginBlock.user_id == user_id,
-                LoginBlock.expiration_date >= datetime.now()
+                LoginBlock.expiration_date >= datetime.now(),
+                LoginBlock.active == True
             )
         )
         return query.scalars().first()
@@ -455,26 +460,33 @@ class UsersCRUD(BaseCRUD):
 
     async def remove_fingerprint_block(self, ip: str, user_agent: str):
         await self.db.execute(
-            delete(FingerprintBlock).where(
+            update(FingerprintBlock).where(
                 FingerprintBlock.ip_address == ip,
-                FingerprintBlock.user_agent == user_agent
+                FingerprintBlock.user_agent == user_agent,
+            ).values(
+                active=False
             )
         )
         await self.db.commit()
 
     async def remove_login_block(self, user_id: uuid.UUID):
         await self.db.execute(
-            delete(LoginBlock).where(
+            update(LoginBlock).where(
                 LoginBlock.user_id == user_id
+            ).values(
+                active=False
             )
         )
         await self.db.commit()
 
     async def remove_failed_login_attempts(self, ip: str, user_agent: str):
+
         await self.db.execute(
-            delete(FailedLoginAttempt).where(
+            update(FailedLoginAttempt).where(
                 FailedLoginAttempt.ip_address == ip,
                 FailedLoginAttempt.user_agent == user_agent
+            ).values(
+                active=False
             )
         )
         await self.db.commit()

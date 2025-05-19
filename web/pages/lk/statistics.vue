@@ -139,7 +139,7 @@
                             :min="minTimestamp"
                             :max="maxTimestamp"
                             :step="86400000"
-                            @update:modelValue="handleDateRangeChange"
+                            @update:modelValue="debouncedHandleDateRangeChange"
                             :min-steps-between-thumbs="2"
                             color="neutral"
                         />
@@ -158,8 +158,12 @@
                 <template #footer>
                     <div class="flex flex-col gap-2 mb-2">
                         <div class="flex justify-between text-sm text-gray-500">
-                            <span>{{ formatDate(dateRange[0]) }}</span>
-                            <span>{{ formatDate(dateRange[1]) }}</span>
+                            <span>{{
+                                formatDate(registrationsDateRange[0])
+                            }}</span>
+                            <span>{{
+                                formatDate(registrationsDateRange[1])
+                            }}</span>
                         </div>
                         <USlider
                             v-model="registrationsDateRange"
@@ -167,7 +171,7 @@
                             :max="registrationsMaxTimestamp"
                             :step="86400000"
                             @update:modelValue="
-                                registrationsHandleDateRangeChange
+                                debouncedRegistrationsHandleDateRangeChange
                             "
                             :min-steps-between-thumbs="2"
                             color="neutral"
@@ -175,44 +179,95 @@
                     </div>
                 </template>
             </UCard>
+            <UCard class="!bg-(--ui-bg)">
+                <template #header>
+                    <div class="flex flex-col gap-4">
+                        <h2 class="text-xl font-semibold">
+                            Регистрации и блокировки
+                        </h2>
+                    </div>
+                </template>
+                <auth-stats-chart :data="authStatsDays" />
+                <template #footer>
+                    <div class="flex flex-col gap-2 mb-2">
+                        <div class="flex justify-between text-sm text-gray-500">
+                            <span>{{ formatDate(authStatsDateRange[0]) }}</span>
+                            <span>{{ formatDate(authStatsDateRange[1]) }}</span>
+                        </div>
+                        <USlider
+                            v-model="authStatsDateRange"
+                            :min="authStatsMinTimestamp"
+                            :max="authStatsMaxTimestamp"
+                            :step="86400000"
+                            @update:modelValue="
+                                debouncedAuthStatsHandleDateRangeChange
+                            "
+                            :min-steps-between-thumbs="2"
+                            color="neutral"
+                        />
+                    </div>
+                </template>
+            </UCard>
+            <UCard class="!bg-(--ui-bg)">
+                <template #header>
+                    <div class="flex flex-col gap-4">
+                        <h2 class="text-xl font-semibold">
+                            Статистика по городам
+                        </h2>
+                    </div>
+                </template>
+                <UTable
+                    style="max-width: 80vw"
+                    :data="citiesStats"
+                    :columns="[
+                        { accessorKey: 'city_name', header: 'Город' },
+                        {
+                            accessorKey: 'online_events_count',
+                            header: 'Онлайн-мероприятия',
+                        },
+                        {
+                            accessorKey: 'offline_events_count',
+                            header: 'Оффлайн-мероприятия',
+                        },
+                        {
+                            accessorKey: 'total_events_count',
+                            header: 'Всего мероприятий',
+                        },
+                    ]"
+            /></UCard>
         </div>
     </div>
 </template>
+
 <script setup>
 import { StatisticsService } from "~/client";
 useSeoMeta({
     title: "Статистика",
 });
+
 const totalStats = await StatisticsService.getUsersStatisticsStatisticsGet();
 const organizersLabels = [
     { name: "Организации", color: "#3b82f6" },
     { name: "Индивидуальные предприниматели", color: "#14b8a6" },
 ];
-const periodMin = new Date(
-    await StatisticsService.getMinDateStatisticsPeriodMinDateGet()
-);
-const registrationsMinDate = new Date(
-    await StatisticsService.getRegistrationsMinDateStatisticsRegistrationsPeriodMinDateGet()
-);
 
-const maxDate = new Date();
-const minTimestamp = periodMin.getTime();
-const maxTimestamp = maxDate.getTime();
-const dateRange = ref([minTimestamp, maxTimestamp]);
-const registrationsMinTimestamp = registrationsMinDate.getTime();
-const registrationsMaxTimestamp = maxDate.getTime();
-const registrationsDateRange = ref([
-    registrationsMinTimestamp,
-    registrationsMaxTimestamp,
-]);
 const formatDate = (timestamp) => {
     return new Date(timestamp).toLocaleDateString("ru-RU", {
         day: "numeric",
         month: "short",
     });
 };
+
+const periodMin = new Date(
+    await StatisticsService.getMinDateStatisticsPeriodMinDateGet()
+);
+const maxDate = new Date();
+const minTimestamp = periodMin.getTime();
+const maxTimestamp = maxDate.getTime();
+const dateRange = ref([minTimestamp, maxTimestamp]);
 const days = ref([]);
-const handleDateRangeChange = async ([start, end]) => {
+
+const fetchOrganizationStats = async ([start, end]) => {
     days.value =
         await StatisticsService.getCounterpartyStatisticsStatisticsPeriodGet(
             new Date(start).toISOString().split("T")[0],
@@ -220,15 +275,60 @@ const handleDateRangeChange = async ([start, end]) => {
         );
 };
 
-handleDateRangeChange(dateRange.value);
+const debouncedHandleDateRangeChange = useDebounceFn(
+    fetchOrganizationStats,
+    500
+);
 
+const registrationsMinDate = new Date(
+    await StatisticsService.getRegistrationsMinDateStatisticsRegistrationsPeriodMinDateGet()
+);
+const registrationsMinTimestamp = registrationsMinDate.getTime();
+const registrationsMaxTimestamp = maxDate.getTime();
+const registrationsDateRange = ref([
+    registrationsMinTimestamp,
+    registrationsMaxTimestamp,
+]);
 const registrationDays = ref([]);
-const registrationsHandleDateRangeChange = async ([start, end]) => {
+
+const fetchRegistrationStats = async ([start, end]) => {
     registrationDays.value =
         await StatisticsService.getRegistrationsStatisticsStatisticsRegistrationsPeriodGet(
             new Date(start).toISOString().split("T")[0],
             new Date(end).toISOString().split("T")[0]
         );
 };
-registrationsHandleDateRangeChange(registrationsDateRange.value);
+
+const debouncedRegistrationsHandleDateRangeChange = useDebounceFn(
+    fetchRegistrationStats,
+    500
+);
+const authStatsMinDate = new Date(
+    await StatisticsService.getAuthMinDateStatisticsAuthPeriodMinDateGet()
+);
+const authStatsMinTimestamp = authStatsMinDate.getTime();
+const authStatsMaxTimestamp = maxDate.getTime();
+const authStatsDateRange = ref([authStatsMinTimestamp, authStatsMaxTimestamp]);
+const authStatsDays = ref([]);
+const fetchAuthStats = async ([start, end]) => {
+    authStatsDays.value =
+        await StatisticsService.getUsersStatisticsStatisticsAuthPeriodGet(
+            new Date(start).toISOString().split("T")[0],
+            new Date(end).toISOString().split("T")[0]
+        );
+};
+const citiesStats =
+    await StatisticsService.getCitiesStatisticsStatisticsCitiesGet();
+
+const debouncedAuthStatsHandleDateRangeChange = useDebounceFn(
+    fetchAuthStats,
+    500
+);
+onMounted(async () => {
+    await Promise.all([
+        fetchOrganizationStats(dateRange.value),
+        fetchRegistrationStats(registrationsDateRange.value),
+        fetchAuthStats(authStatsDateRange.value),
+    ]);
+});
 </script>

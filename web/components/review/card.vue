@@ -135,7 +135,7 @@ const editModalOpened = ref(false);
                 font-weight: 600;
                 font-size: 16px;
                 line-height: 24px;
-                max-width: 47vw;
+                max-width: 80vw;
                 white-space: nowrap;
                 overflow: hidden;
                 text-overflow: ellipsis;

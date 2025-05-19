@@ -1,3 +1,4 @@
+import uuid
 from pydantic import BaseModel
 from datetime import date
 
@@ -54,9 +55,19 @@ class RegistrationsDay(BaseModel):
 
 
 class UsersStatsDay(BaseModel):
+    date: date
 
     registered_from_email: int
     registered_from_social: int
 
     fingerprint_bans_count: int
     user_bans_count: int
+    failed_login_attempts: int
+
+
+class CityStats(BaseModel):
+    city_id: uuid.UUID
+    city_name: str
+    online_events_count: int
+    offline_events_count: int
+    total_events_count: int

@@ -1,14 +1,14 @@
 import uuid
 
-from sqlalchemy import Date, Text, and_, case, cast, desc, distinct, exists, func, literal_column, or_, select, union, union_all
+from sqlalchemy import Date, Text, and_, case, cast, desc, distinct, exists, func, literal, literal_column, or_, select, union, union_all
 from sqlalchemy.orm import selectinload
 
 from models.categories_models import Category
-from models.user_models import User, UserRole, VkOauthAccount
+from models.user_models import FailedLoginAttempt, FingerprintBlock, LoginBlock, User, UserRole, VkOauthAccount
 from cruds.base_crud import BaseCRUD
 from models.tags_models import Tag, FavoriteTagRelation
 from models.counterparty_models import Counterparty, CounterpartyFavoritesRelation, CounterpartyNotificationSubscription, CounterpartyRequest, CounterpartyType
-from models.events_models import EventRegistrationStatus, EventUserInterested, EventTagRelation, Event, EventRegistration, EventSession, EventReview
+from models.events_models import City, EventRegistrationStatus, EventUserInterested, EventTagRelation, Event, EventRegistration, EventSession, EventReview
 from models.views_models import View
 from datetime import date, datetime, timedelta
 
@@ -414,7 +414,6 @@ class StatsCRUD(BaseCRUD):
     ) -> date | None:
         min_date_queries = []
 
-        # Условие для фильтрации только контрагентов с одобренными запросами
         approved_counterparty_condition = exists().where(
             and_(
                 CounterpartyRequest.counterparty_id == Event.counterparty_id,
@@ -422,10 +421,8 @@ class StatsCRUD(BaseCRUD):
             )
         )
 
-        # Базовое условие для фильтрации по counterparty_id
         counterparty_condition = Event.counterparty_id == counterparty_id if counterparty_id is not None else True
 
-        # Event views
         event_views_query = select(
             func.min(func.date(View.created_at))
         ).where(
@@ -439,7 +436,6 @@ class StatsCRUD(BaseCRUD):
         )
         min_date_queries.append(event_views_query)
 
-        # Event favorites
         event_favorites_query = select(
             func.min(func.date(EventUserInterested.created_at))
         ).where(
@@ -452,7 +448,6 @@ class StatsCRUD(BaseCRUD):
         )
         min_date_queries.append(event_favorites_query)
 
-        # Notifications
         notifications_query = select(
             func.min(func.date(CounterpartyNotificationSubscription.created_at))
         ).where(
@@ -467,7 +462,6 @@ class StatsCRUD(BaseCRUD):
         )
         min_date_queries.append(notifications_query)
 
-        # Counterparty favorites
         counterparty_favorites_query = select(
             func.min(func.date(CounterpartyFavoritesRelation.created_at))
         ).where(
@@ -482,7 +476,6 @@ class StatsCRUD(BaseCRUD):
         )
         min_date_queries.append(counterparty_favorites_query)
 
-        # Profile views
         profile_views_query = select(
             func.min(func.date(View.created_at))
         ).where(
@@ -613,7 +606,6 @@ class StatsCRUD(BaseCRUD):
                 func.date(col) <= end_date
             )
 
-        # Подзапрос для всех регистраций (используем created_at)
         all_registrations_subq = select(
             func.date(EventRegistration.created_at).label("date"),
             func.count(EventRegistration.id).label("registrations_count")
@@ -623,7 +615,6 @@ class StatsCRUD(BaseCRUD):
             func.date(EventRegistration.created_at)
         ).subquery()
 
-        # Подзапрос для принятых регистраций (используем updated_at)
         accepted_registrations_subq = select(
             func.date(EventRegistration.updated_at).label("date"),
             func.count(EventRegistration.id).label(
@@ -632,13 +623,12 @@ class StatsCRUD(BaseCRUD):
             and_(
                 date_condition(EventRegistration.updated_at),
                 EventRegistration.status == EventRegistrationStatus.ACCEPTED,
-                EventRegistration.updated_at != None  # Гарантируем, что updated_at есть
+                EventRegistration.updated_at != None
             )
         ).group_by(
             func.date(EventRegistration.updated_at)
         ).subquery()
 
-        # Подзапрос для отклоненных регистраций (используем updated_at)
         rejected_registrations_subq = select(
             func.date(EventRegistration.updated_at).label("date"),
             func.count(EventRegistration.id).label(
@@ -647,13 +637,12 @@ class StatsCRUD(BaseCRUD):
             and_(
                 date_condition(EventRegistration.updated_at),
                 EventRegistration.status == EventRegistrationStatus.REJECTED,
-                EventRegistration.updated_at != None  # Гарантируем, что updated_at есть
+                EventRegistration.updated_at != None
             )
         ).group_by(
             func.date(EventRegistration.updated_at)
         ).subquery()
 
-        # Генерация ряда дат
         date_series = select(
             func.generate_series(
                 cast(start_date, Date),
@@ -685,9 +674,198 @@ class StatsCRUD(BaseCRUD):
     async def get_registrations_stats_min_date(
         self
     ) -> date:
-        # Минимальная дата для создания регистрации
 
         min_date_registrations_query = select(
             func.min(func.date(EventRegistration.created_at))
         )
         return (await self.db.execute(min_date_registrations_query)).scalar() or (datetime.now() - timedelta(days=7)).date()
+
+    async def get_auth_stats_by_period(
+        self,
+        start_date: date,
+        end_date: date
+    ) -> list[dict]:
+        def date_condition(col):
+            return and_(
+                func.date(col) >= start_date,
+                func.date(col) <= end_date
+            )
+
+        email_registrations_subq = select(
+            func.date(User.created_at).label("date"),
+            func.count(User.id).label("registered_from_email")
+        ).where(
+            and_(
+                date_condition(User.created_at),
+                or_(
+                    ~exists().where(VkOauthAccount.user_id == User.id),
+                    exists().where(
+                        and_(
+                            VkOauthAccount.user_id == User.id,
+                            VkOauthAccount.сreated_at > User.created_at +
+                            timedelta(minutes=1)
+                        )
+                    )
+                )
+            )
+        ).group_by(
+            func.date(User.created_at)
+        ).subquery()
+
+        social_registrations_subq = select(
+            func.date(User.created_at).label("date"),
+            func.count(User.id).label("registered_from_social")
+        ).where(
+            and_(
+                date_condition(User.created_at),
+                exists().where(
+                    and_(
+                        VkOauthAccount.user_id == User.id,
+                        VkOauthAccount.сreated_at <= User.created_at +
+                        timedelta(minutes=1)
+                    )
+                )
+            )
+        ).group_by(
+            func.date(User.created_at)
+        ).subquery()
+
+        fingerprint_bans_subq = select(
+            func.date(FingerprintBlock.expiration_date).label("date"),
+            func.count(FingerprintBlock.id).label("fingerprint_bans_count")
+        ).where(
+            date_condition(FingerprintBlock.expiration_date)
+        ).group_by(
+            func.date(FingerprintBlock.expiration_date)
+        ).subquery()
+        user_bans_subq = select(
+            func.date(LoginBlock.expiration_date).label("date"),
+            func.count(LoginBlock.id).label("user_bans_count")
+        ).where(
+            date_condition(LoginBlock.expiration_date)
+        ).group_by(
+            func.date(LoginBlock.expiration_date)
+        ).subquery()
+
+        failed_logins_subq = select(
+            func.date(FailedLoginAttempt.created_at).label("date"),
+            func.count(FailedLoginAttempt.id).label("failed_login_attempts")
+        ).where(
+            date_condition(FailedLoginAttempt.created_at)
+        ).group_by(
+            func.date(FailedLoginAttempt.created_at)
+        ).subquery()
+
+        date_series = select(
+            func.generate_series(
+                cast(start_date, Date),
+                cast(end_date, Date),
+                timedelta(days=1)
+            ).cast(Date).label("date")
+        ).alias("date_series")
+
+        query = (
+            select(
+                date_series.c.date,
+                func.coalesce(email_registrations_subq.c.registered_from_email, 0).label(
+                    "registered_from_email"),
+                func.coalesce(social_registrations_subq.c.registered_from_social, 0).label(
+                    "registered_from_social"),
+                func.coalesce(fingerprint_bans_subq.c.fingerprint_bans_count, 0).label(
+                    "fingerprint_bans_count"),
+                func.coalesce(user_bans_subq.c.user_bans_count,
+                              0).label("user_bans_count"),
+                func.coalesce(failed_logins_subq.c.failed_login_attempts, 0).label(
+                    "failed_login_attempts"),
+            )
+            .select_from(date_series)
+            .outerjoin(email_registrations_subq, date_series.c.date == email_registrations_subq.c.date)
+            .outerjoin(social_registrations_subq, date_series.c.date == social_registrations_subq.c.date)
+            .outerjoin(fingerprint_bans_subq, date_series.c.date == fingerprint_bans_subq.c.date)
+            .outerjoin(user_bans_subq, date_series.c.date == user_bans_subq.c.date)
+            .outerjoin(failed_logins_subq, date_series.c.date == failed_logins_subq.c.date)
+            .order_by(date_series.c.date)
+        )
+
+        result = await self.db.execute(query)
+        return result.all()
+
+    async def get_auth_stats_min_date(self):
+        min_date_queries = []
+
+        email_registrations_query = select(
+            func.min(func.date(User.created_at))
+        ).where(
+            or_(
+                ~exists().where(VkOauthAccount.user_id == User.id),
+                exists().where(
+                    and_(
+                        VkOauthAccount.user_id == User.id,
+                        VkOauthAccount.сreated_at > User.created_at +
+                        timedelta(minutes=1)
+                    )
+                )
+            )
+        )
+        min_date_queries.append(email_registrations_query)
+
+        social_registrations_query = select(
+            func.min(func.date(User.created_at))
+        ).where(
+            exists().where(
+                and_(
+                    VkOauthAccount.user_id == User.id,
+                    VkOauthAccount.сreated_at <= User.created_at +
+                    timedelta(minutes=1)
+                )
+            )
+        )
+        min_date_queries.append(social_registrations_query)
+
+        fingerprint_bans_query = select(
+            func.min(func.date(FingerprintBlock.expiration_date))
+        )
+        min_date_queries.append(fingerprint_bans_query)
+
+        user_bans_query = select(
+            func.min(func.date(LoginBlock.expiration_date))
+        )
+        min_date_queries.append(user_bans_query)
+
+        failed_logins_query = select(
+            func.min(func.date(FailedLoginAttempt.created_at))
+        )
+        min_date_queries.append(failed_logins_query)
+
+        union_query = union(*[q.limit(1) for q in min_date_queries])
+
+        min_dates_result = await self.db.execute(union_query)
+        min_dates = [row[0]
+                     for row in min_dates_result.all() if row[0] is not None]
+        min_date_point = (datetime.now() - timedelta(days=7)).date()
+        return min([min(min_dates), min_date_point]) if min_dates else min_date_point
+
+    async def get_active_events_stats_by_cities(self) -> list[dict]:
+
+        query = (
+            select(
+                City.id.label("city_id"),
+                City.name.label("city_name"),
+                func.sum(
+                    case((Event.online == True, 1), else_=0)
+                ).label("online_events_count"),
+                func.sum(
+                    case((Event.online == False, 1), else_=0)
+                ).label("offline_events_count"),
+                func.count(Event.id).label("total_events_count")
+            )
+            .join(Event, Event.city_id == City.id)
+            .where(
+                Event.is_passed == False
+            )
+            .group_by(City.id, City.name)
+            .order_by(func.count(Event.id).desc())
+        )
+
+        result = await self.db.execute(query)
+        return result.mappings().all()

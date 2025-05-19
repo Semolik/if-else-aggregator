@@ -212,12 +212,13 @@ async def update_event(
         sessions = await events_crud.get_event_sessions(
             event_id=db_event.id
         )
+
         if sessions:
 
             await events_crud.update_event_session(
                 event_session=sessions[0],
                 start_date=db_event.start_date,
-                end_date=db_event.end_date
+                end_date=db_event.end_date,
             )
     elif event.periodic:
         out_of_range_sessions = await events_crud.get_event_sessions_out_of_range(
@@ -684,4 +685,27 @@ async def can_edit_event(
     if db_event.counterparty.user_id != current_user.id and not current_user.role_equal_or_higher(UserRole.MODERATOR):
         return False
     return True
+
+
+@api_router.get('/{event_id}/similar', response_model=List[EventRead])
+async def get_similar_events(
+    event_id: uuid.UUID,
+    city_id: uuid.UUID = Query(None),
+    db=Depends(get_async_session),
+    current_user: User = Depends(optional_current_user),
+):
+    events_crud = EventsCRUD(db)
+    db_event = await events_crud.get_event_by_id(event_id, load_relations=True)
+    if not db_event:
+        raise HTTPException(status_code=404, detail="Мероприятие не найдено")
+    similar_events = await events_crud.get_similar_events_by_tags(
+        event_id=event_id,
+        city_id=city_id,
+    )
+    return [await set_event_info(
+        db_event=event,
+        session=db,
+        current_user=current_user,
+        schema=EventRead
+    ) for event in similar_events]
 api_router.include_router(event_experts_router)
