@@ -1,5 +1,5 @@
 <template>
-    <div class="category-page" ref="scrollContainer">
+    <div class="category-page">
         <UBreadcrumb :items="sections" />
         <div class="head">
             <div class="name">
@@ -78,7 +78,7 @@ const page = ref(1);
 const hasMore = ref(true);
 const isLoading = ref(false);
 const categoryEvents = ref([]);
-const scrollContainer = ref(null);
+
 const loadMore = async (replace) => {
     if (!hasMore.value || isLoading.value) return;
 
@@ -116,7 +116,7 @@ let resetScroll = false;
 const resetedState = ref(false);
 onMounted(() => {
     resetScroll = useInfiniteScroll(
-        scrollContainer,
+        document.querySelector(".default-layout__content"),
         (e) => {
             if (resetedState.value) {
                 resetedState.value = false;
@@ -126,7 +126,7 @@ onMounted(() => {
             }
         },
         {
-            distance: 2000,
+            distance: 1000,
             canLoadMore: () => hasMore.value && !isLoading.value,
         }
     ).reset;
@@ -143,7 +143,7 @@ watch(orderMode, () => {
 <style scoped lang="scss">
 .category-page {
     padding: 20px;
-    height: 100%;
+
     overflow: auto;
     display: flex;
     flex-direction: column;
