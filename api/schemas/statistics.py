@@ -51,3 +51,12 @@ class RegistrationsDay(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+class UsersStatsDay(BaseModel):
+
+    registered_from_email: int
+    registered_from_social: int
+
+    fingerprint_bans_count: int
+    user_bans_count: int

@@ -668,8 +668,12 @@ class EventsCRUD(BaseCRUD):
                 selectinload(EventRegistration.session).options(
                     selectinload(EventSession.event).options(
                         *self.get_load_event_relations()
-                    )
-                )
+                    ),
+
+                ),
+                selectinload(EventRegistration.user).options(
+                    selectinload(User.image)
+                ),
             )
 
             end = page * page_size
@@ -1140,13 +1144,11 @@ class EventsCRUD(BaseCRUD):
 
     async def get_recommended_events(self, user_id: uuid.UUID, page: int, city_id: uuid.UUID | None = None,  page_size: int = 10):
 
-        # Подзапрос: избранные пользователем события
         favorite_event_ids_select = (
             select(EventUserInterested.event_id)
             .where(EventUserInterested.user_id == user_id)
         )
 
-        # Средний вектор интересов пользователя
         avg_vector_query = (
             select(func.avg(Event.tag_vector).cast(Vector(settings.MAX_TAGS)))
             .where(Event.id.in_(favorite_event_ids_select))
@@ -1157,49 +1159,14 @@ class EventsCRUD(BaseCRUD):
             1 - Event.tag_vector.cosine_distance(avg_vector_query)
         ).cast(Float)
 
-        # Подзапрос: считаем, просматривал ли пользователь событие
-        view_subquery = (
-            select(View.entity_id)
-            .where(
-                View.entity_type == "event",
-                View.user_id == user_id,
-                View.entity_id == Event.id
-            )
-            .limit(1)
-            .correlate(Event)
-            .exists()
-            .select()
-        )
-
-        # Флаг: 1 если пользователь смотрел, иначе 0
-        is_viewed_by_user = case(
-            (view_subquery, 1),
-            else_=0
-        ).cast(Float)
-
-        # Популярность: просмотры + заинтересованные пользователи
-        popularity_expr = (
-            func.log(1 + Event.views_count) * 0.1 +
-            func.log(1 + Event.interested_users_count) * 0.5
-        )
-
-        # Веса
-        W_SIMILARITY = 0.7
-        W_POPULARITY = 0.2
-        W_VIEWED = 0.1  # вес, если пользователь уже смотрел событие
-
-        weighted_score_expr = (
-            W_SIMILARITY * similarity_expr +
-            W_POPULARITY * popularity_expr +
-            W_VIEWED * is_viewed_by_user
-        )
+        weighted_score_expr = similarity_expr
 
         query = (
             select(Event, weighted_score_expr.label("weighted_score"))
             .where(~Event.id.in_(favorite_event_ids_select), Event.is_passed == False)
             .order_by(nulls_last(weighted_score_expr.desc()))
-
         )
+
         if city_id:
             query = query.where(Event.city_id == city_id)
 

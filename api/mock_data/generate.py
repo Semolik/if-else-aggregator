@@ -346,7 +346,8 @@ async def generate_mock_data_new(
                         detail_image_id=detail.id,
                         tags_ids=list(set([tag.id for tag in db_tags])),
                         city_id=city.id,
-                        use_marking=has_popular_expert
+                        use_marking=has_popular_expert,
+                        periodic=event['periodic'],
                     )
                     if event['periodic']:
                         session_duration = random.randint(1, 4)

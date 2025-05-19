@@ -49,3 +49,5 @@ async def get_registrations_min_date(
     session=Depends(get_async_session),
 ):
     return await StatsCRUD(session).get_registrations_stats_min_date()
+
+# @api_router.get("/users/period", response_model=list[UsersStatsDay])
