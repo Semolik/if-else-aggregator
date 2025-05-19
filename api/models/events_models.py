@@ -246,10 +246,14 @@ class Event(Base):
         ).correlate_except(EventSession).label("has_passed_sessions")
     )
     is_passed = column_property(
-        select(func.count(EventSession.id) == 0).where(
-            EventSession.event_id == id,
-            EventSession.start_date > func.now()
-        ).correlate_except(EventSession).scalar_subquery().label("is_passed")
+        case(
+            (periodic == True,
+             select(func.count(EventSession.id) == 0).where(
+                 EventSession.event_id == id,
+                 EventSession.start_date > func.now()
+             ).correlate_except(EventSession).scalar_subquery()),
+            else_=start_date > func.now()
+        )
     )
 
     views_count = column_property(
