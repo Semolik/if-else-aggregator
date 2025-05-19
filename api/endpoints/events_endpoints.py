@@ -202,12 +202,20 @@ async def update_event(
         for session in sessions:
             await events_crud.delete(session)
         if not event.periodic:
-            start_date = start_date.replace(
-                hour=0, minute=0, second=0, microsecond=0)
-            end_date = end_date.replace(
-                hour=23, minute=59, second=0, microsecond=0)
+
             await events_crud.create_event_session(
                 event_id=db_event.id,
+                start_date=db_event.start_date,
+                end_date=db_event.end_date
+            )
+    elif event.periodic == False:
+        sessions = await events_crud.get_event_sessions(
+            event_id=db_event.id
+        )
+        if sessions:
+
+            await events_crud.update_event_session(
+                event_session=sessions[0],
                 start_date=db_event.start_date,
                 end_date=db_event.end_date
             )
@@ -219,20 +227,6 @@ async def update_event(
         )
         for session in out_of_range_sessions:
             await events_crud.delete(session)
-    if event.periodic == False:
-        sessions = await events_crud.get_event_sessions(
-            event_id=db_event.id
-        )
-        if sessions:
-            start_date = event.start_date.replace(
-                hour=0, minute=0, second=0, microsecond=0)
-            end_date = event.end_date.replace(
-                hour=23, minute=59, second=0, microsecond=0)
-            await events_crud.update_event_session(
-                event_session=sessions[0],
-                start_date=start_date,
-                end_date=end_date
-            )
 
     return await set_event_info(
         db_event=await events_crud.get_event_by_id(
