@@ -1,6 +1,6 @@
 from datetime import datetime
 from typing import List, Literal
-from utilities.events import get_session_link
+from utilities.events import get_event_link, get_session_link
 from cruds.notifications_crud import NotificationsCRUD
 from schemas.users import UserReadShort, UserReadShortRegistration
 from endpoints.events_invitations_endpoints import build_event_invitation_object
@@ -193,7 +193,7 @@ async def register_to_event_session(
     await NotificationsCRUD(db).create_notification(
         user_id=event.counterparty.user_id,
         text=f"Пользователь {current_user.name} зарегистрировался на "+get_html_link(
-            text=f"мероприятие {event.name}", href=get_session_link(event_session.id))
+            text=f"мероприятие {event.name}", href=get_event_link(event.id))
     )
     db_registration = await events_crud.register_to_event_session(
         session_id=session_id,
