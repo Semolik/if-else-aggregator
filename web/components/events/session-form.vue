@@ -60,7 +60,6 @@
                 label="Время начала"
                 v-model="timeStart"
             />
-            {{ timeStart }}
             <app-input
                 type="time"
                 white

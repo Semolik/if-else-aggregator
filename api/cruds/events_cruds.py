@@ -654,11 +654,11 @@ class EventsCRUD(BaseCRUD):
             ).join(
                 EventSession, EventSession.id == EventRegistration.session_id).join(Event, Event.id == EventSession.event_id)
             if status == "upcoming":
-                query = query.where(Event.start_date > datetime.now())
+                query = query.where(EventSession.start_date > datetime.now())
             elif status == "past":
-                query = query.where(Event.start_date < datetime.now())
+                query = query.where(EventSession.start_date < datetime.now())
             elif status == "now":
-                query = query.where(func.date(Event.start_date)
+                query = query.where(func.date(EventSession.start_date)
                                     == func.current_date())
             if query_string:
                 query = query.where(
