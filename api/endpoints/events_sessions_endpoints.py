@@ -147,7 +147,7 @@ async def create_event_invitation(
     await NotificationsCRUD(db).create_notification(
         user_id=to_user_id,
         text=f"Пользователь {current_user.name} пригласил вас на "+get_html_link(
-            text=f"мероприятие {session.event.name}", href=get_session_link(session.id))
+            text=f"мероприятие {session.event.name}", href=get_event_link(event_id=session.event_id))
 
     )
     event_invitation = await events_crud.create_event_invitation(
@@ -193,7 +193,7 @@ async def register_to_event_session(
     await NotificationsCRUD(db).create_notification(
         user_id=event.counterparty.user_id,
         text=f"Пользователь {current_user.name} зарегистрировался на "+get_html_link(
-            text=f"мероприятие {event.name}", href=get_event_link(event.id))
+            text=f"мероприятие {event.name}", href=get_session_link(event_session.id))
     )
     db_registration = await events_crud.register_to_event_session(
         session_id=session_id,
