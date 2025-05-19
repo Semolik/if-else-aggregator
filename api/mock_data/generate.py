@@ -131,7 +131,7 @@ async def generate_mock_data_new(
     db=Depends(get_async_session),
     current_user: User = Depends(current_admin),
 ):
-    spheres = json.loads(open("mock_data/data-son-locations.json").read())
+    spheres = json.loads(open("mock_data/data-son-new.json").read())
     for index, sphere in enumerate(spheres):
         sphere_description = generate_event_name_and_description(
             system_message="Придумай описание сферы деятельности (это подраздел на сайте агрегатора мероприятий который будет содержать соответвенные категории) (Отвечай без рассуждений чистым ответом)",
