@@ -219,7 +219,7 @@ async def update_event(
         )
         for session in out_of_range_sessions:
             await events_crud.delete(session)
-    if not event.periodic:
+    if event.periodic == False:
         sessions = await events_crud.get_event_sessions(
             event_id=db_event.id
         )
