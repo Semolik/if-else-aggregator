@@ -60,6 +60,7 @@
                 label="Время начала"
                 v-model="timeStart"
             />
+            {{ timeStart }}
             <app-input
                 type="time"
                 white
@@ -226,27 +227,75 @@ const buttonActive = computed(
             : true)
 );
 
-watch([date, timeStart, timeEnd], ([date, timeStartValue, timeEndValue]) => {
-    const start = new Date(`${date}T${timeStartValue}`);
-    const end = new Date(`${date}T${timeEndValue}`);
-    if (start >= end) {
-        const hours = start.getHours() + 1;
-        const minutes = start.getMinutes();
-        timeEnd.value = `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}`;
-    }
-    if (end <= start) {
-        const hours = end.getHours() - 1;
-        const minutes = end.getMinutes();
-        if (hours < 0) {
-            $toast.error("Время окончания не может быть меньше времени начала");
-            const hours = start.getHours() + 1;
-            const minutes = start.getMinutes();
-            timeEnd.value = `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}`;
-            return;
+watch(
+    [date, timeStart, timeEnd],
+    (
+        [date, timeStartValue, timeEndValue],
+        [prevDate, prevTimeStart, prevTimeEnd]
+    ) => {
+        const start = new Date(`${date}T${timeStartValue}`);
+        const end = new Date(`${date}T${timeEndValue}`);
+
+        const timeStartChanged = timeStartValue !== prevTimeStart;
+        const timeEndChanged = timeEndValue !== prevTimeEnd;
+        const dateChanged = date !== prevDate;
+
+        if (start >= end) {
+            if (timeEndChanged) {
+                const newStart = new Date(end);
+                newStart.setHours(newStart.getHours() - 1);
+                timeStart.value = `${newStart.getHours().toString().padStart(2, "0")}:${newStart.getMinutes().toString().padStart(2, "0")}`;
+            } else if (timeStartChanged) {
+                const newEnd = new Date(start);
+                newEnd.setHours(newEnd.getHours() + 1);
+                timeEnd.value = `${newEnd.getHours().toString().padStart(2, "0")}:${newEnd.getMinutes().toString().padStart(2, "0")}`;
+            } else if (dateChanged) {
+                const newEnd = new Date(start);
+                newEnd.setHours(newEnd.getHours() + 1);
+                timeEnd.value = `${newEnd.getHours().toString().padStart(2, "0")}:${newEnd.getMinutes().toString().padStart(2, "0")}`;
+            }
         }
-        timeStart.value = `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}`;
-    }
-});
+    },
+    { deep: true }
+);
+watch(
+    [date, timeStart, timeEnd],
+    (
+        [date, timeStartValue, timeEndValue],
+        [prevDate, prevTimeStart, prevTimeEnd]
+    ) => {
+        const start = new Date(`${date}T${timeStartValue}`);
+        const end = new Date(`${date}T${timeEndValue}`);
+
+        // Определяем, какое поле было изменено
+        const timeStartChanged = timeStartValue !== prevTimeStart;
+        const timeEndChanged = timeEndValue !== prevTimeEnd;
+        const dateChanged = date !== prevDate;
+
+        if (start >= end) {
+            // Если изменили время окончания и оно стало раньше начала
+            if (timeEndChanged) {
+                const newStart = new Date(end);
+                newStart.setHours(newStart.getHours() - 1);
+                timeStart.value = `${newStart.getHours().toString().padStart(2, "0")}:${newStart.getMinutes().toString().padStart(2, "0")}`;
+            }
+            // Если изменили время начала и оно стало позже окончания
+            else if (timeStartChanged) {
+                const newEnd = new Date(start);
+                newEnd.setHours(newEnd.getHours() + 1);
+                timeEnd.value = `${newEnd.getHours().toString().padStart(2, "0")}:${newEnd.getMinutes().toString().padStart(2, "0")}`;
+            }
+            // Если изменили дату (но время осталось тем же)
+            else if (dateChanged) {
+                // Просто добавляем 1 час к времени окончания
+                const newEnd = new Date(start);
+                newEnd.setHours(newEnd.getHours() + 1);
+                timeEnd.value = `${newEnd.getHours().toString().padStart(2, "0")}:${newEnd.getMinutes().toString().padStart(2, "0")}`;
+            }
+        }
+    },
+    { deep: true }
+);
 const rejectPendingRegistrationsModalOpened = ref(false);
 const rejectPendingRegistrations = ref(null);
 const sendForm = async () => {
@@ -274,6 +323,7 @@ const sendForm = async () => {
         start_date: `${date.value}T${timeStart.value}`,
         end_date: `${date.value}T${timeEnd.value}`,
     };
+    console.log(sessionData);
     try {
         if (session_id) {
             session.value =
