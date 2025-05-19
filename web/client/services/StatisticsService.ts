@@ -2,6 +2,8 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { CounterpartyStatsDay } from '../models/CounterpartyStatsDay';
+import type { RegistrationsDay } from '../models/RegistrationsDay';
 import type { Statistics } from '../models/Statistics';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import { OpenAPI } from '../core/OpenAPI';
@@ -16,6 +18,74 @@ export class StatisticsService {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/statistics',
+        });
+    }
+    /**
+     * Get Counterparty Statistics
+     * @param startDate
+     * @param endDate
+     * @returns CounterpartyStatsDay Successful Response
+     * @throws ApiError
+     */
+    public static getCounterpartyStatisticsStatisticsPeriodGet(
+        startDate: string,
+        endDate: string,
+    ): CancelablePromise<Array<CounterpartyStatsDay>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/statistics/period',
+            query: {
+                'start_date': startDate,
+                'end_date': endDate,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Get Min Date
+     * @returns string Successful Response
+     * @throws ApiError
+     */
+    public static getMinDateStatisticsPeriodMinDateGet(): CancelablePromise<string> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/statistics/period/min-date',
+        });
+    }
+    /**
+     * Get Registrations Statistics
+     * @param startDate
+     * @param endDate
+     * @returns RegistrationsDay Successful Response
+     * @throws ApiError
+     */
+    public static getRegistrationsStatisticsStatisticsRegistrationsPeriodGet(
+        startDate: string,
+        endDate: string,
+    ): CancelablePromise<Array<RegistrationsDay>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/statistics/registrations/period',
+            query: {
+                'start_date': startDate,
+                'end_date': endDate,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Get Registrations Min Date
+     * @returns string Successful Response
+     * @throws ApiError
+     */
+    public static getRegistrationsMinDateStatisticsRegistrationsPeriodMinDateGet(): CancelablePromise<string> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/statistics/registrations/period/min-date',
         });
     }
 }

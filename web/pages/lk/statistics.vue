@@ -1,5 +1,5 @@
 <template>
-    <div class="grid 2xl:grid-cols-3 gap-2 h-min w-full">
+    <div class="grid md:grid-cols-2 2xl:grid-cols-3 gap-2 h-min w-full">
         <div class="flex flex-col gap-2 2xl:col-span-2">
             <UCard class="!bg-(--ui-bg)">
                 <template #header>
@@ -11,7 +11,7 @@
                 </template>
             </UCard>
 
-            <div class="grid grid-cols-2 lg:grid-cols-3 gap-2 h-min">
+            <div class="grid grid-cols-2 2xl:grid-cols-3 gap-2 h-min">
                 <UCard class="w-full">
                     <div class="text-md text-(--ui-text-muted)">
                         Количество администраторов
@@ -92,7 +92,9 @@
                 </UCard>
             </div>
         </div>
-        <UCard class="w-full flex items-center justify-center">
+        <UCard
+            class="w-full flex items-center justify-center lg:col-span-1 relative"
+        >
             <DonutChart
                 :data="[
                     totalStats.total_legal_entities,
@@ -114,13 +116,119 @@
                 </div>
             </DonutChart>
         </UCard>
+        <div
+            class="flex flex-col gap-2 md:col-span-2 2xl:col-span-3 lg:grid gap-2 grid-cols-2"
+        >
+            <UCard class="!bg-(--ui-bg)">
+                <template #header>
+                    <div class="flex flex-col gap-4">
+                        <h2 class="text-xl font-semibold">
+                            Статистика по организаторам и мероприятиям
+                        </h2>
+                    </div>
+                </template>
+                <organizations-stats-chart :data="days" admin />
+                <template #footer>
+                    <div class="flex flex-col gap-2 mb-2">
+                        <div class="flex justify-between text-sm text-gray-500">
+                            <span>{{ formatDate(dateRange[0]) }}</span>
+                            <span>{{ formatDate(dateRange[1]) }}</span>
+                        </div>
+                        <USlider
+                            v-model="dateRange"
+                            :min="minTimestamp"
+                            :max="maxTimestamp"
+                            :step="86400000"
+                            @update:modelValue="handleDateRangeChange"
+                            :min-steps-between-thumbs="2"
+                            color="neutral"
+                        />
+                    </div>
+                </template>
+            </UCard>
+            <UCard class="!bg-(--ui-bg)">
+                <template #header>
+                    <div class="flex flex-col gap-4">
+                        <h2 class="text-xl font-semibold">
+                            Регистрации на мероприятия
+                        </h2>
+                    </div>
+                </template>
+                <registration-stats-chart :data="registrationDays" />
+                <template #footer>
+                    <div class="flex flex-col gap-2 mb-2">
+                        <div class="flex justify-between text-sm text-gray-500">
+                            <span>{{ formatDate(dateRange[0]) }}</span>
+                            <span>{{ formatDate(dateRange[1]) }}</span>
+                        </div>
+                        <USlider
+                            v-model="registrationsDateRange"
+                            :min="registrationsMinTimestamp"
+                            :max="registrationsMaxTimestamp"
+                            :step="86400000"
+                            @update:modelValue="
+                                registrationsHandleDateRangeChange
+                            "
+                            :min-steps-between-thumbs="2"
+                            color="neutral"
+                        />
+                    </div>
+                </template>
+            </UCard>
+        </div>
     </div>
 </template>
 <script setup>
 import { StatisticsService } from "~/client";
+useSeoMeta({
+    title: "Статистика",
+});
 const totalStats = await StatisticsService.getUsersStatisticsStatisticsGet();
 const organizersLabels = [
-    { name: "Организации", color: "#3b82f6" }, // Blue
-    { name: "Индивидуальные предприниматели", color: "#14b8a6" }, // Teal
+    { name: "Организации", color: "#3b82f6" },
+    { name: "Индивидуальные предприниматели", color: "#14b8a6" },
 ];
+const periodMin = new Date(
+    await StatisticsService.getMinDateStatisticsPeriodMinDateGet()
+);
+const registrationsMinDate = new Date(
+    await StatisticsService.getRegistrationsMinDateStatisticsRegistrationsPeriodMinDateGet()
+);
+
+const maxDate = new Date();
+const minTimestamp = periodMin.getTime();
+const maxTimestamp = maxDate.getTime();
+const dateRange = ref([minTimestamp, maxTimestamp]);
+const registrationsMinTimestamp = registrationsMinDate.getTime();
+const registrationsMaxTimestamp = maxDate.getTime();
+const registrationsDateRange = ref([
+    registrationsMinTimestamp,
+    registrationsMaxTimestamp,
+]);
+const formatDate = (timestamp) => {
+    return new Date(timestamp).toLocaleDateString("ru-RU", {
+        day: "numeric",
+        month: "short",
+    });
+};
+const days = ref([]);
+const handleDateRangeChange = async ([start, end]) => {
+    days.value =
+        await StatisticsService.getCounterpartyStatisticsStatisticsPeriodGet(
+            new Date(start).toISOString().split("T")[0],
+            new Date(end).toISOString().split("T")[0]
+        );
+};
+
+handleDateRangeChange(dateRange.value);
+
+const registrationDays = ref([]);
+const registrationsHandleDateRangeChange = async ([start, end]) => {
+    registrationDays.value =
+        await StatisticsService.getRegistrationsStatisticsStatisticsRegistrationsPeriodGet(
+            new Date(start).toISOString().split("T")[0],
+            new Date(end).toISOString().split("T")[0]
+        );
+};
+registrationsHandleDateRangeChange(registrationsDateRange.value);
 </script>

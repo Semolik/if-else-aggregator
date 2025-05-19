@@ -8,7 +8,7 @@ import requests
 import json
 from cruds.views_crud import ViewsCRUD
 from utilities.cities import city_name_to_coordinates, geocoder_yandex_request
-from models.events_models import EventRegistration, EventRegistrationStatus, EventSession, EventUserInterested
+from models.events_models import EventRegistration, EventRegistrationStatus, EventReview, EventSession, EventUserInterested
 
 from endpoints.geo_endpoints import coordinates_to_address, geocoder_request
 from cruds.counterparties_crud import CounterpartiesCRUD
@@ -17,7 +17,7 @@ from cruds.category_crud import CategoriesCRUD
 from models.user_models import User, UserRole
 from cruds.events_cruds import EventsCRUD
 from db.session import get_async_session
-from models.counterparty_models import CounterpartyType
+from models.counterparty_models import CounterpartyFavoritesRelation, CounterpartyType
 from utilities.files import get_file_path, get_image_path
 from models.files_models import File, Image
 from cruds.base_crud import BaseCRUD
@@ -126,13 +126,29 @@ async def generate_event_reviews(
         )
 
 
+@api_router.post('/generate/blocks')
+async def generate_blocks(
+    db=Depends(get_async_session),
+    current_user: User = Depends(current_admin),
+):
+    ...
+
+
 @api_router.post("/generate/new")
 async def generate_mock_data_new(
     db=Depends(get_async_session),
     current_user: User = Depends(current_admin),
 ):
     spheres = json.loads(open("mock_data/data-son-new.json").read())
+    events_count = 0
+    for sphere in spheres:
+        for category in sphere['categories']:
+            for counterparty in category['counterparties']:
+                events_count += len(counterparty['events'])
+    current_event_index = 0
+
     for index, sphere in enumerate(spheres):
+        print(f"prepare sphere {sphere['name']}")
         sphere_description = generate_event_name_and_description(
             system_message="Придумай описание сферы деятельности (это подраздел на сайте агрегатора мероприятий который будет содержать соответвенные категории) (Отвечай без рассуждений чистым ответом)",
             human_message=f"Название сферы: {spheres[index]['name']}"
@@ -143,6 +159,8 @@ async def generate_mock_data_new(
             description=sphere_description,
         )
         for index_category, category in enumerate(sphere['categories']):
+            print(
+                f"prepare category {category['name']} of sphere {sphere['name']}")
             category_description = generate_event_name_and_description(
                 system_message="Придумай описание категории (это подраздел на сайте агрегатора мероприятий который будет содержать соответвующие мероприятия) (Отвечай без рассуждений чистым ответом)",
                 human_message=f"Название категории: {spheres[index]['categories'][index_category]['name']}"
@@ -153,6 +171,9 @@ async def generate_mock_data_new(
                 parent_id=db_sphere.id
             )
             for index_couterparty, counterparty in enumerate(category['counterparties']):
+                print(
+                    f"prepare counterparty {counterparty['name']} of category {category['name']} of sphere {sphere['name']}")
+
                 name = fake.name()
                 email = fake.email()
                 password = ''.join([random.choice(ascii_letters)
@@ -242,8 +263,15 @@ async def generate_mock_data_new(
                 )
 
                 for index_event, event in enumerate(counterparty['events']):
-                    startDate = datetime.now() + timedelta(
-                        days=random.randint(0, 10)+5)
+                    print(
+                        f"prepare event {current_event_index} of {events_count} - {event['name']}")
+                    current_event_index += 1
+                    if random.randint(0, 2) == 0:
+                        startDate = datetime.now() - timedelta(
+                            days=random.randint(0, 10))
+                    else:
+                        startDate = datetime.now() + timedelta(
+                            days=random.randint(0, 10)+5)
 
                     image_path_preview = event['image-preview']
                     image_path_detail = event['detail-image']
@@ -443,19 +471,48 @@ async def generate_mock_data_new(
                                 created_at=datetime.now() -
                                 timedelta(days=random.randint(0, 30))
                             )
+                        if random.randint(0, 2) == 0:
+                            has_relation = await db.execute(
+                                select(CounterpartyFavoritesRelation).where(
+                                    CounterpartyFavoritesRelation.user_id == user.id,
+                                    CounterpartyFavoritesRelation.counterparty_id == counterparty_id
+                                )
+                            )
+                            has_relation = has_relation.scalars().first()
+                            if not has_relation:
+                                await ViewsCRUD(db).create(
+                                    CounterpartyFavoritesRelation(
+                                        user_id=user.id,
+                                        counterparty_id=counterparty_id,
+                                        created_at=datetime.now() -
+                                        timedelta(days=random.randint(0, 30))
+                                    )
+                                )
                         if db_event and user:
                             user_id = user.id
                             interested_relation = await EventsCRUD(db).get_interested_event_relation(
                                 event_id=db_event.id, user_id=user_id
                             )
                             if not interested_relation and user:
+                                if random.random() < 0.7:
+                                    days_offset = random.randint(0, 1)
+                                else:
+                                    days_offset = random.randint(0, time_range)
                                 view = await EventsCRUD(db).create(EventUserInterested(
                                     event_id=db_event.id,
                                     user_id=user_id,
                                     created_at=user.created_at +
-                                    timedelta(
-                                        days=random.randint(0, time_range))
+                                    (timedelta(days=days_offset) if event['periodic'] else timedelta(
+                                        hours=random.randint(0, time_range) + 1))
                                 ))
+                                await ViewsCRUD(db).create_view(
+                                    user_id=user_id,
+                                    entity_id=db_event.id,
+                                    entity_type='event',
+                                    user_agent=fake.user_agent(),
+                                    ip_address=fake.ipv4(),
+                                    created_at=view.created_at
+                                )
                                 await ViewsCRUD(db).create_view(
                                     user_id=user_id,
                                     entity_id=db_event.id,
@@ -482,11 +539,26 @@ async def generate_mock_data_new(
                                             days=random.randint(0, 30)),
                                     )
                                 )
+                                registration.status = random.choice(
+                                    [EventRegistrationStatus.ACCEPTED, EventRegistrationStatus.REJECTED])
+                                max_delta = (
+                                    start_date - registration.created_at)
+                                if max_delta.days > 0:
+                                    registration.updated_at = registration.created_at + timedelta(
+                                        days=random.randint(
+                                            0, max_delta.days - 1)
+                                    )
+                                else:
+                                    hours_range = int(
+                                        max_delta.total_seconds() // 3600)
+                                    if hours_range > 0:
+                                        registration.updated_at = registration.created_at + timedelta(
+                                            hours=random.randint(
+                                                0, hours_range - 1)
+                                        )
+                                registration = await EventsCRUD(db).update(
+                                    registration)
 
-                                await EventsCRUD(db).update_event_registration(
-                                    registration,
-                                    status=EventRegistrationStatus.ACCEPTED
-                                )
                                 if random.randint(0, 4) == 0:
                                     continue
                                 if rating_type == 'good':
@@ -498,14 +570,23 @@ async def generate_mock_data_new(
                                 prompt_for_review = f"Напиши отзыв о мероприятии на {rating} из 5 (не более 500 символов), не прописывай слово отзыв в ответе, давай чистый ответ"
                                 review = generate_event_name_and_description(
                                     prompt_for_review, f'Название мероприятия: {db_event.name}, описание мероприятия: {db_event.description}').replace('"', '')
-                                await EventsCRUD(db).create_event_review(
-                                    event_id=db_event.id,
+                                if random.randint(0, 2) != 0:
+                                    created_at = start_date + (timedelta(
+                                        days=random.randint(0, time_range)) if event['periodic'] else timedelta(
+                                        hours=random.randint(0, time_range) + 1))
+                                else:
+                                    created_at = start_date - (timedelta(
+                                        days=random.randint(0, 10)) if event['periodic'] else timedelta(
+                                        hours=random.randint(0, time_range) + 1))
+                                await EventsCRUD(db).create(EventReview(
                                     user_id=user_id,
+                                    event_id=db_event.id,
                                     text=review if len(
                                         review) < 500 else review[:500],
-                                    rating=rating
-                                )
-                                for offset in range(random.randint(0, time_range)):
+                                    rating=rating,
+                                    created_at=created_at
+                                ))
+                                for offset in range(random.randint(0, 15)):
 
                                     await ViewsCRUD(db).create_view(
                                         user_id=user_id,
@@ -517,13 +598,13 @@ async def generate_mock_data_new(
                                         timedelta(
                                             days=offset)
                                     )
-                                await ViewsCRUD(db).create_view(
-                                    user_id=user_id,
-                                    entity_id=counterparty_id,
-                                    entity_type='counterparty',
-                                    user_agent=fake.user_agent(),
-                                    ip_address=fake.ipv4(),
-                                    created_at=start_date +
-                                    timedelta(
-                                        days=offset)
-                                )
+                                    await ViewsCRUD(db).create_view(
+                                        user_id=user_id,
+                                        entity_id=counterparty_id,
+                                        entity_type='counterparty',
+                                        user_agent=fake.user_agent(),
+                                        ip_address=fake.ipv4(),
+                                        created_at=start_date +
+                                        timedelta(
+                                            days=offset)
+                                    )

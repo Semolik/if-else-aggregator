@@ -8,7 +8,7 @@ from models.user_models import User, UserRole, VkOauthAccount
 from cruds.base_crud import BaseCRUD
 from models.tags_models import Tag, FavoriteTagRelation
 from models.counterparty_models import Counterparty, CounterpartyFavoritesRelation, CounterpartyNotificationSubscription, CounterpartyRequest, CounterpartyType
-from models.events_models import EventUserInterested, EventTagRelation, Event, EventRegistration, EventSession, EventReview
+from models.events_models import EventRegistrationStatus, EventUserInterested, EventTagRelation, Event, EventRegistration, EventSession, EventReview
 from models.views_models import View
 from datetime import date, datetime, timedelta
 
@@ -506,17 +506,13 @@ class StatsCRUD(BaseCRUD):
         return min([min(min_dates), min_date_point]) if min_dates else min_date_point
 
     async def get_statistics(self):
-        # Подзапрос для подсчета тегов
         tags_subquery = select(func.count(Tag.id)).scalar_subquery()
 
-        # Подзапрос для подсчета категорий с родителем
         categories_with_parent_subquery = select(
             func.count(Category.id)
         ).where(
             Category.parent_id.is_not(None)
         ).scalar_subquery()
-
-        # Подзапрос для подсчета сфер (категорий без родителя)
         spheres_subquery = select(
             func.count(Category.id)
         ).where(
@@ -524,17 +520,12 @@ class StatsCRUD(BaseCRUD):
         ).scalar_subquery()
 
         stmt = select(
-            # Модераторы
             func.sum(
                 case((User.role == UserRole.MODERATOR, 1), else_=0)
             ).label("total_moderators"),
-
-            # Админы
             func.sum(
                 case((User.role == UserRole.ADMIN, 1), else_=0)
             ).label("total_admins"),
-
-            # Пользователи через email
             func.sum(
                 case((
                     and_(
@@ -553,8 +544,6 @@ class StatsCRUD(BaseCRUD):
                     else_=0
                 )
             ).label("users_from_email"),
-
-            # Пользователи через соцсети
             func.sum(
                 case((
                     and_(
@@ -570,8 +559,6 @@ class StatsCRUD(BaseCRUD):
                     else_=0
                 )
             ).label("users_from_social"),
-
-            # Индивидуальные предприниматели
             func.count(
                 distinct(
                     case((
@@ -584,8 +571,6 @@ class StatsCRUD(BaseCRUD):
                     ))
                 )
             ).label("total_individual_entrepreneurs"),
-
-            # Юридические лица и организации
             func.count(
                 distinct(
                     case((
@@ -598,15 +583,9 @@ class StatsCRUD(BaseCRUD):
                     ))
                 )
             ).label("total_legal_entities"),
-
-            # Количество тегов
             tags_subquery.label("total_tags"),
-
-            # Количество категорий с родителем
             categories_with_parent_subquery.label(
                 "total_categories"),
-
-            # Количество сфер (категорий без родителя)
             spheres_subquery.label("total_spheres")
         ).select_from(
             User
@@ -622,3 +601,93 @@ class StatsCRUD(BaseCRUD):
 
         result = await self.db.execute(stmt)
         return result.mappings().first()
+
+    async def get_registrations_stats_by_period(
+        self,
+        start_date: date,
+        end_date: date
+    ) -> list[dict]:
+        def date_condition(col):
+            return and_(
+                func.date(col) >= start_date,
+                func.date(col) <= end_date
+            )
+
+        # Подзапрос для всех регистраций (используем created_at)
+        all_registrations_subq = select(
+            func.date(EventRegistration.created_at).label("date"),
+            func.count(EventRegistration.id).label("registrations_count")
+        ).where(
+            date_condition(EventRegistration.created_at)
+        ).group_by(
+            func.date(EventRegistration.created_at)
+        ).subquery()
+
+        # Подзапрос для принятых регистраций (используем updated_at)
+        accepted_registrations_subq = select(
+            func.date(EventRegistration.updated_at).label("date"),
+            func.count(EventRegistration.id).label(
+                "accepted_registrations_count")
+        ).where(
+            and_(
+                date_condition(EventRegistration.updated_at),
+                EventRegistration.status == EventRegistrationStatus.ACCEPTED,
+                EventRegistration.updated_at != None  # Гарантируем, что updated_at есть
+            )
+        ).group_by(
+            func.date(EventRegistration.updated_at)
+        ).subquery()
+
+        # Подзапрос для отклоненных регистраций (используем updated_at)
+        rejected_registrations_subq = select(
+            func.date(EventRegistration.updated_at).label("date"),
+            func.count(EventRegistration.id).label(
+                "rejected_registrations_count")
+        ).where(
+            and_(
+                date_condition(EventRegistration.updated_at),
+                EventRegistration.status == EventRegistrationStatus.REJECTED,
+                EventRegistration.updated_at != None  # Гарантируем, что updated_at есть
+            )
+        ).group_by(
+            func.date(EventRegistration.updated_at)
+        ).subquery()
+
+        # Генерация ряда дат
+        date_series = select(
+            func.generate_series(
+                cast(start_date, Date),
+                cast(end_date, Date),
+                timedelta(days=1)
+            ).cast(Date).label("date")
+        ).alias("date_series")
+
+        query = (
+            select(
+                date_series.c.date,
+                func.coalesce(all_registrations_subq.c.registrations_count, 0).label(
+                    "registrations_count"),
+                func.coalesce(accepted_registrations_subq.c.accepted_registrations_count, 0).label(
+                    "accepted_registrations_count"),
+                func.coalesce(rejected_registrations_subq.c.rejected_registrations_count, 0).label(
+                    "rejected_registrations_count"),
+            )
+            .select_from(date_series)
+            .outerjoin(all_registrations_subq, date_series.c.date == all_registrations_subq.c.date)
+            .outerjoin(accepted_registrations_subq, date_series.c.date == accepted_registrations_subq.c.date)
+            .outerjoin(rejected_registrations_subq, date_series.c.date == rejected_registrations_subq.c.date)
+            .order_by(date_series.c.date)
+        )
+
+        result = await self.db.execute(query)
+        return result.all()
+
+    async def get_registrations_stats_min_date(
+        self
+    ) -> date:
+        # Минимальная дата для создания регистрации
+
+        min_date_registrations_query = select(
+            func.min(func.date(EventRegistration.created_at))
+        )
+        return (await self.db.execute(min_date_registrations_query)).scalar() or (datetime.now() - timedelta(days=7)).date()

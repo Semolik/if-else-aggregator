@@ -102,6 +102,8 @@ class EventRegistration(Base):
         "users.id", ondelete="CASCADE"), nullable=False)
     created_at = Column(DateTime(timezone=False),
                         server_default=func.now(), nullable=False)
+    updated_at = Column(
+        DateTime(timezone=False), onupdate=func.now(), nullable=True)
     status = Column(Enum(EventRegistrationStatus), nullable=False,
                     default=EventRegistrationStatus.PENDING)
     user = relationship(

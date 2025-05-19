@@ -41,3 +41,13 @@ class CounterpartyStatsDay(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+class RegistrationsDay(BaseModel):
+    date: date
+    registrations_count: int
+    accepted_registrations_count: int
+    rejected_registrations_count: int
+
+    class Config:
+        from_attributes = True

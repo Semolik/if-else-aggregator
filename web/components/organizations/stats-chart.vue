@@ -8,6 +8,7 @@ interface LegendItem {
 
 const props = defineProps<{
     data: CounterpartyStatsDay[];
+    admin?: boolean;
 }>();
 
 const categories: Record<string, LegendItem> = {
@@ -16,13 +17,14 @@ const categories: Record<string, LegendItem> = {
         name: "Добавления мероприятий в избранное",
         color: "#10b981",
     },
-    notifications_subscriptions_count: {
-        name: "Подписки на уведомления",
-        color: "#f97316",
-    },
+
     counterparty_favorites_count: {
         name: "Добавления организации в избранное",
         color: "#8b5cf6",
+    },
+    notifications_subscriptions_count: {
+        name: "Подписки на уведомления",
+        color: "#f97316",
     },
     counterparty_views_count: {
         name: "Просмотры организации",
@@ -30,6 +32,9 @@ const categories: Record<string, LegendItem> = {
     },
     reviews_count: { name: "Оставленные отзывы", color: "#ef4444" },
 };
+if (props.admin) {
+    delete categories.notifications_subscriptions_count;
+}
 const formatDate = (dateString: string) => {
     const date = new Date(dateString);
     return date.toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
@@ -44,7 +49,7 @@ const formatNumber = (value: number) => {
     <div class="chart-container">
         <LineChart
             :data="props.data"
-            :height="300"
+            :height="admin ? 200 : 300"
             :categories="categories"
             :y-axis="Object.keys(categories)"
             :y-num-ticks="5"

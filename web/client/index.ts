@@ -75,6 +75,7 @@ export type { NotificationRead } from './models/NotificationRead';
 export type { Passport } from './models/Passport';
 export type { ReadEventReview } from './models/ReadEventReview';
 export type { ReadEventReviewShort } from './models/ReadEventReviewShort';
+export type { RegistrationsDay } from './models/RegistrationsDay';
 export { SearchEntity } from './models/SearchEntity';
 export type { Statistics } from './models/Statistics';
 export type { TagCreate } from './models/TagCreate';
