@@ -35,7 +35,7 @@ const similarEvents = (
 <style scoped lang="scss">
 .similar-events {
     display: flex;
-    width: 100%;
+
     gap: 10px;
     flex-direction: column;
     margin-inline: 10px;
@@ -55,6 +55,7 @@ const similarEvents = (
         @include md(true) {
             grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
         }
+
         gap: 10px;
     }
 }

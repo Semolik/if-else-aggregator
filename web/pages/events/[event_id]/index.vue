@@ -359,6 +359,7 @@
                 v-model:userReview="userReview"
                 :event_id="event.id"
             />
+
             <events-similar-block :event_id="event_id" />
         </div>
     </div>
