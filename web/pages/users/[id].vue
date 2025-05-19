@@ -113,6 +113,28 @@
             </div>
         </div>
     </div>
+
+    <UModal v-model:open="confirmRemoveModalOpened" title="Удалить из друзей?">
+        <template #body>
+            <p>Вы уверены, что хотите удалить этого пользователя из друзей?</p>
+            <div class="grid gap-2 mt-4 grid-cols-2">
+                <app-button
+                    @click="
+                        () => {
+                            toggleFriend(true);
+                        }
+                    "
+                    red
+                    active
+                >
+                    Да
+                </app-button>
+                <app-button active @click="confirmRemoveModalOpened = false">
+                    Нет
+                </app-button>
+            </div>
+        </template>
+    </UModal>
 </template>
 <script setup>
 import { UsersService } from "~/client";
@@ -134,8 +156,9 @@ useSeoMeta({
     title: `${user.value.name} | Профиль`,
 });
 const editUserModalOpened = ref(false);
+const confirmRemoveModalOpened = ref(false);
 
-const toggleFriend = async () => {
+const toggleFriend = async (remove_confirmed) => {
     try {
         if (!user.value.status.request_sent) {
             await UsersService.setFriendStatusUsersUserIdFriendStatusPost(
@@ -157,6 +180,10 @@ const toggleFriend = async () => {
             user.value.status.request_sent_by_me = false;
             user.value.status.request_accepted = false;
         } else if (user.value.status.request_accepted) {
+            if (!remove_confirmed) {
+                confirmRemoveModalOpened.value = true;
+                return;
+            }
             await UsersService.setFriendStatusUsersUserIdFriendStatusPost(
                 id,
                 false
@@ -164,6 +191,7 @@ const toggleFriend = async () => {
             user.value.status.request_sent = false;
             user.value.status.request_sent_by_me = false;
             user.value.status.request_accepted = false;
+            confirmRemoveModalOpened.value = false;
         }
     } catch (error) {
         $toast.error(HandleOpenApiError(error).message);
