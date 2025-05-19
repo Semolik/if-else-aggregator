@@ -1200,6 +1200,7 @@ class EventsCRUD(BaseCRUD):
 
         if city_id:
             query = query.where(Event.city_id == city_id)
+        query = query.where(Event.rating >= 2.5)
 
         end = page_size * page
         start = end - page_size
