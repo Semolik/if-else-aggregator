@@ -110,7 +110,7 @@ class EventRegistration(Base):
         "User", foreign_keys=[user_id]
     )
     session = relationship(
-        "EventSession", foreign_keys=[session_id], single_parent=True
+        "EventSession", foreign_keys=[session_id], single_parent=True, backref="registrations"
     )
 
 
