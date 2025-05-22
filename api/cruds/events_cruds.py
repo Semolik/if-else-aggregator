@@ -1099,7 +1099,7 @@ class EventsCRUD(BaseCRUD):
             ).where(
                 EventSession.event_id == event_id,
                 EventRegistration.status == EventRegistrationStatus.ACCEPTED
-            ).distinct()
+            ).distinct().options(selectinload(User.image))
             result = await self.db.execute(query)
             return result.scalars().all()
 
