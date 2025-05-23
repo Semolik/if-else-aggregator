@@ -1,6 +1,9 @@
 <template>
     <div
-        :class="['expert-block', { hidden: mounted && experts.length === 0 }]"
+        :class="[
+            'expert-block',
+            { '!hidden': mounted && experts.length === 0 },
+        ]"
         ref="expertBlock"
     >
         <div class="icons-block">
