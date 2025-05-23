@@ -1,5 +1,5 @@
 <template>
-    <div class="expert-block" ref="expertBlock">
+    <div class="expert-block" ref="expertBlock" v-if="experts.length">
         <div class="icons-block">
             <div class="section-title">Эксперты</div>
             <template v-if="!hideButtons">
