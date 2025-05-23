@@ -1,5 +1,8 @@
 <template>
-    <div class="expert-block" ref="expertBlock" v-if="experts.length">
+    <div
+        :class="['expert-block', { hidden: mounted && experts.length }]"
+        ref="expertBlock"
+    >
         <div class="icons-block">
             <div class="section-title">Эксперты</div>
             <template v-if="!hideButtons">
@@ -108,11 +111,13 @@ const selectedExpert = ref(null);
 const selectedExpertModalOpen = ref(false);
 const experts =
     await EventService.getEventExpertsEventsEventIdExpertsGet(event_id);
+const mounted = ref(false);
 onMounted(() => {
     swiperWidth.value = `${expertBlock.value.clientWidth}px`;
     nextTick(() => {
         hideButtons.value = 170 * experts.length < swiper.instance.value.size;
     });
+    mounted.value = true;
 });
 </script>
 <style lang="scss" scoped>
