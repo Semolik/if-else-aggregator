@@ -105,9 +105,9 @@
 
 <img src="screenshots/lk-moder-tags.png"  alt="Управление тегами">
 
-### 🪪 Верификация экспертов
+### 🪪 Верификация организаторов
 
-<img src="screenshots/lk-moder-accreditation.png"  alt="Верификация экспертов">
+<img src="screenshots/lk-moder-accreditation.png"  alt="Верификация организаторов">
 </details>
 
 ---
