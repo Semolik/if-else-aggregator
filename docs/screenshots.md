@@ -35,6 +35,10 @@
 
 <img src="screenshots/lk-favorites-events.png"  alt="Избранные события">
 
+### 📢 Подписки на организаторов
+
+<img src="screenshots/lk-organizers-notify-subscribes.png"  alt="Подписки на организаторов">
+
 ### 🏷️ Избранные теги
 
 <img src="screenshots/lk-favorites-tags.png"  alt="Избранные теги">
@@ -152,10 +156,6 @@
 ### 📊 Статистика всех событий
 
 <img src="screenshots/lk-organizer-stats.png"  alt="Статистика организатора">
-
-### 📢 Подписки участников
-
-<img src="screenshots/lk-organizers-notify-subscribes.png"  alt="Подписки на уведомления">
 
 ### 📅 Мои события
 
