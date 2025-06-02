@@ -2,7 +2,7 @@
 
 Ниже приведены основные страницы платформы, отсортированные по ролям: **пользователь**, **администратор**, **модератор** и **организатор**.
 
-<img src="screenshots/head.jpg" width="600" alt="Главная страница">
+<img src="screenshots/head.jpg"  alt="Главная страница">
 
 ---
 
@@ -13,7 +13,7 @@
 
 ### 🏠 Главная с событиями
 
-<img src="screenshots/home.png" width="600" alt="Главная страница">
+<img src="screenshots/home.png"  alt="Главная страница">
 </details>
 
 <details>
@@ -21,7 +21,7 @@
 
 ### Вид списком
 
-<img src="screenshots/home-map-2.png" width="600" alt="Карта мероприятий">
+<img src="screenshots/home-map-2.png"  alt="Карта мероприятий">
 </details>
 
 <details>
@@ -29,31 +29,31 @@
 
 ### 👤 Профиль пользователя
 
-<img src="screenshots/user-profile.png" width="600" alt="Профиль пользователя">
+<img src="screenshots/user-profile.png"  alt="Профиль пользователя">
 
 ### ❤️ Избранные события
 
-<img src="screenshots/lk-favorites-events.png" width="600" alt="Избранные события">
+<img src="screenshots/lk-favorites-events.png"  alt="Избранные события">
 
 ### 🏷️ Избранные теги
 
-<img src="screenshots/lk-favorites-tags.png" width="600" alt="Избранные теги">
+<img src="screenshots/lk-favorites-tags.png"  alt="Избранные теги">
 
 ### 👥 Друзья
 
-<img src="screenshots/lk-friends.png" width="600" alt="Друзья">
+<img src="screenshots/lk-friends.png"  alt="Друзья">
 
 ### 🔐 Безопасность / Пароль
 
-<img src="screenshots/lk-password.png" width="600" alt="Пароль">
+<img src="screenshots/lk-password.png"  alt="Пароль">
 
 ### 📋 Регистрации на мероприятия
 
-<img src="screenshots/lk-registrations.png" width="600" alt="Регистрации на события">
+<img src="screenshots/lk-registrations.png"  alt="Регистрации на события">
 
 ### 👤 Редактор профиля пользователя
 
-<img src="screenshots/lk-user.png" width="600" alt="Профиль пользователя 2">
+<img src="screenshots/lk-user.png"  alt="Профиль пользователя 2">
 
 </details>
 
@@ -62,15 +62,15 @@
 
 ### 🎉 Страница мероприятия
 
-<img src="screenshots/event.png" width="600" alt="Страница мероприятия">
+<img src="screenshots/event.png"  alt="Страница мероприятия">
 
 ### 🎟️ Приглашения — исходящие
 
-<img src="screenshots/lk-event-invite-from-me.png" width="600" alt="Исходящие приглашения">
+<img src="screenshots/lk-event-invite-from-me.png"  alt="Исходящие приглашения">
 
 ### 🎫 Приглашения — входящие
 
-<img src="screenshots/lk-event-invite-to-me.png.png" width="600" alt="Входящие приглашения">
+<img src="screenshots/lk-event-invite-to-me.png.png"  alt="Входящие приглашения">
 </details>
 
 ---
@@ -82,11 +82,11 @@
 
 ### 👮 Модераторы — список
 
-<img src="screenshots/lk-admin-moders.png" width="600" alt="Список модераторов">
+<img src="screenshots/lk-admin-moders.png"  alt="Список модераторов">
 
 ### ✅ Добавление модератора
 
-<img src="screenshots/lk-admin-add-moder.png" width="600" alt="Добавление модератора">
+<img src="screenshots/lk-admin-add-moder.png"  alt="Добавление модератора">
 </details>
 
 ---
@@ -98,16 +98,16 @@
 
 ### 📊 Статистика портала
 
-<img src="screenshots/lk-moder-portal-stats.png" width="600" alt="Статистика портала">
-<img src="screenshots/lk-moder-portal-stats-2.png" width="600" alt="Статистика портала 2">
+<img src="screenshots/lk-moder-portal-stats.png"  alt="Статистика портала">
+<img src="screenshots/lk-moder-portal-stats-2.png"  alt="Статистика портала 2">
 
 ### 🏷️ Управление тегами
 
-<img src="screenshots/lk-moder-tags.png" width="600" alt="Управление тегами">
+<img src="screenshots/lk-moder-tags.png"  alt="Управление тегами">
 
 ### 🪪 Верификация экспертов
 
-<img src="screenshots/lk-moder-accreditation.png" width="600" alt="Верификация экспертов">
+<img src="screenshots/lk-moder-accreditation.png"  alt="Верификация экспертов">
 </details>
 
 ---
@@ -119,45 +119,45 @@
 
 ### 🎯 Страница события
 
-<img src="screenshots/lk-organizer-event.png" width="600" alt="Страница события">
+<img src="screenshots/lk-organizer-event.png"  alt="Страница события">
 
 ### 🖋️ Редактирование события
 
-<img src="screenshots/lk-organizer-event-edit.png" width="600" alt="Редактирование события">
+<img src="screenshots/lk-organizer-event-edit.png"  alt="Редактирование события">
 
 ### 📈 Статистика события
 
-<img src="screenshots/lk-organizer-event-stats.png" width="600" alt="Статистика события">
+<img src="screenshots/lk-organizer-event-stats.png"  alt="Статистика события">
 
 ### 📆 Сессии — просмотр
 
-<img src="screenshots/lk-organizer-event-sessions.png" width="600" alt="Сессии события">
+<img src="screenshots/lk-organizer-event-sessions.png"  alt="Сессии события">
 
 ### ➕ Сессии — добавление
 
-<img src="screenshots/lk-organizer-event-sessions-create.png" width="600" alt="Добавление сессий">
+<img src="screenshots/lk-organizer-event-sessions-create.png"  alt="Добавление сессий">
 
 ### 👩‍🏫 Эксперты — просмотр
 
-<img src="screenshots/lk-organizer-event-experts.png" width="600" alt="Эксперты события">
+<img src="screenshots/lk-organizer-event-experts.png"  alt="Эксперты события">
 
 ### ➕ Эксперты — добавление
 
-<img src="screenshots/lk-organizer-event-experts-create.png" width="600" alt="Добавление экспертов">
+<img src="screenshots/lk-organizer-event-experts-create.png"  alt="Добавление экспертов">
 
 ### 📞 Контакты
 
-<img src="screenshots/lk-organizer-contacts.png" width="600" alt="Контакты организатора">
+<img src="screenshots/lk-organizer-contacts.png"  alt="Контакты организатора">
 
 ### 📊 Статистика всех событий
 
-<img src="screenshots/lk-organizer-stats.png" width="600" alt="Статистика организатора">
+<img src="screenshots/lk-organizer-stats.png"  alt="Статистика организатора">
 
 ### 📢 Подписки участников
 
-<img src="screenshots/lk-organizers-notify-subscribes.png" width="600" alt="Подписки на уведомления">
+<img src="screenshots/lk-organizers-notify-subscribes.png"  alt="Подписки на уведомления">
 
 ### 📅 Мои события
 
-<img src="screenshots/lk-organizer-events.png" width="600" alt="Мои события">
+<img src="screenshots/lk-organizer-events.png"  alt="Мои события">
 </details>
