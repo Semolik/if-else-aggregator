@@ -36,11 +36,6 @@ from faker import Faker
 from sqlalchemy import insert, select, func
 fake = Faker('ru_RU')
 api_router = APIRouter(prefix="/mock-data", tags=["mock-data"])
-giga = GigaChat(
-    # Для авторизации запросов используйте ключ, полученный в проекте GigaChat API
-    credentials=os.getenv('GIGACHAT_API_KEY'),
-    verify_ssl_certs=False,
-)
 
 
 async def create_user(email: str, password: str, name: str, creation_date: datetime = datetime.now(), role: UserRole = UserRole.USER, is_verified: bool = True):
@@ -59,7 +54,7 @@ async def create_user(email: str, password: str, name: str, creation_date: datet
         return user
 
 
-def generate_event_name_and_description(system_message, human_message):
+def generate_event_name_and_description(giga, system_message, human_message):
     messages = [
         SystemMessage(
             content=system_message
@@ -102,6 +97,14 @@ async def generate_event_reviews(
     db=Depends(get_async_session),
     current_user: User = Depends(current_admin),
 ):
+    if not os.getenv('GIGACHAT_API_KEY'):
+        raise HTTPException(
+            status_code=500, detail="GigaChat API key is not set in environment variables")
+    giga = GigaChat(
+        credentials=os.getenv('GIGACHAT_API_KEY'),
+        verify_ssl_certs=False,
+    )
+
     events_crud = EventsCRUD(db)
     db_event = await events_crud.get_event_by_id(event_id, load_relations=True)
     if not db_event:
@@ -139,6 +142,13 @@ async def generate_mock_data_new(
     db=Depends(get_async_session),
     current_user: User = Depends(current_admin),
 ):
+    if not os.getenv('GIGACHAT_API_KEY'):
+        raise HTTPException(
+            status_code=500, detail="GigaChat API key is not set in environment variables")
+    giga = GigaChat(
+        credentials=os.getenv('GIGACHAT_API_KEY'),
+        verify_ssl_certs=False,
+    )
     spheres = json.loads(open("mock_data/data-son-new.json").read())
     events_count = 0
     for sphere in spheres:
@@ -150,6 +160,7 @@ async def generate_mock_data_new(
     for index, sphere in enumerate(spheres):
         print(f"prepare sphere {sphere['name']}")
         sphere_description = generate_event_name_and_description(
+            giga,
             system_message="Придумай описание сферы деятельности (это подраздел на сайте агрегатора мероприятий который будет содержать соответвенные категории) (Отвечай без рассуждений чистым ответом)",
             human_message=f"Название сферы: {spheres[index]['name']}"
         )
@@ -162,6 +173,7 @@ async def generate_mock_data_new(
             print(
                 f"prepare category {category['name']} of sphere {sphere['name']}")
             category_description = generate_event_name_and_description(
+                giga,
                 system_message="Придумай описание категории (это подраздел на сайте агрегатора мероприятий который будет содержать соответвующие мероприятия) (Отвечай без рассуждений чистым ответом)",
                 human_message=f"Название категории: {spheres[index]['categories'][index_category]['name']}"
             )
@@ -395,6 +407,7 @@ async def generate_mock_data_new(
                             expert_image.save(expert_image_path)
                             expert_image_id = expert.id
                         expert_position = generate_event_name_and_description(
+                            giga,
                             system_message="Придумай должность эксперта (Отвечай только на вопрос должностью, отвечай без кавычек) на мепроприятие (я дам название и описание)",
                             human_message=f"Название: {db_event.name}\nОписание:{db_event.description}"
                         )
@@ -570,6 +583,7 @@ async def generate_mock_data_new(
                                     rating = random.randint(1, 3)
                                 prompt_for_review = f"Напиши отзыв о мероприятии на {rating} из 5 (не более 500 символов), не прописывай слово отзыв в ответе, давай чистый ответ"
                                 review = generate_event_name_and_description(
+                                    giga,
                                     prompt_for_review, f'Название мероприятия: {db_event.name}, описание мероприятия: {db_event.description}').replace('"', '')
                                 if random.randint(0, 2) != 0:
                                     created_at = start_date + (timedelta(
